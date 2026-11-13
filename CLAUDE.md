@@ -12,10 +12,15 @@ Autor principal: Javier Tejada (grupo: Javier, Pesantes, Kytzia).
 - Shaders GLSL propios en shaders/. OpenGL 3.3 Core o superior.
 - Commits pequeños en español, uno por avance funcional.
 
-## Compilar (Windows, Developer PowerShell for VS 2022)
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
-cmake --build build --config Debug
-- Usar SIEMPRE el generador de Visual Studio y x64. En el PATH hay un CMake y un MinGW de Strawberry Perl que NO deben usarse.
+## Compilar (Windows, PowerShell; comandos verificados 2026-11-13)
+$env:VCPKG_ROOT = "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\vcpkg"
+$cmake = "C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
+& $cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+& $cmake --build build --config Debug
+.\build\Debug\gemelo.exe
+- Llamar SIEMPRE al cmake de VS 2022 por ruta completa (3.31). El `cmake` del PATH es el de Strawberry Perl (C:\Strawberry\c\bin) y NO debe usarse, igual que su MinGW.
+- VCPKG_ROOT no está definida en el sistema: fijarla como arriba (vcpkg que trae VS 2022).
+- Usar SIEMPRE el generador "Visual Studio 17 2022" y x64 (también hay VS 2026 instalado; no usarlo).
 - Dependencias con vcpkg en modo manifiesto (vcpkg.json).
 
 ## Librerías permitidas
