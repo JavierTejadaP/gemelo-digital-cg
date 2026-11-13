@@ -19,3 +19,17 @@ shader y un fragment shader propios. Compilar, ejecutar y explicar cada llamada 
 advertencias; al ejecutarlo se ve el triángulo con colores interpolados (rojo, verde, azul).
 
 **Notas:** se usó el vcpkg que trae Visual Studio 2022 y el CMake de Visual Studio (no el de Strawberry Perl).
+
+## 2026-11-13 — Claude Code (Claude Opus 5.5) — Bloque 1, paso 2
+
+**Qué se pidió:** reemplazar el triángulo por un cubo 3D con un color por cara y depth test;
+matrices M, V, P con glm enviadas como uniforms (gl_Position = P·V·M·p_local). M rota con el
+tiempo, V con lookAt según la convención f, r, u del curso, P en perspectiva (45°, 0.1, 100).
+
+**Qué se usó:**
+- `src/main.cpp`: cubo de 36 vértices, `miLookAt` propia (filas r, u, −f), `glm::rotate`,
+  `glm::perspective`, `glUniformMatrix4fv`, `glEnable(GL_DEPTH_TEST)`.
+- `shaders/cubo.vert` y `shaders/cubo.frag` (reemplazan a los del triángulo).
+
+**Verificación:** compila sin advertencias; al ejecutar, el cubo gira con las caras ocultas bien
+tapadas. Al inicio el programa compara `miLookAt` con `glm::lookAt`: diferencia máxima 0.
