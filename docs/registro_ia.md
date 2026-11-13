@@ -33,3 +33,19 @@ tiempo, V con lookAt según la convención f, r, u del curso, P en perspectiva (
 
 **Verificación:** compila sin advertencias; al ejecutar, el cubo gira con las caras ocultas bien
 tapadas. Al inicio el programa compara `miLookAt` con `glm::lookAt`: diferencia máxima 0.
+
+## 2026-11-13 — Claude Code (Claude Opus 5.5) — Bloque 1, paso 3
+
+**Qué se pidió:** sistema de cámaras (libre WASD + mouse, orbital, cenital, inspección fija) con
+tecla para cambiar, otra tecla para perspectiva/ortográfica, V siempre con miLookAt, 3-4 cubos con
+su propia M y mostrar cámara/proyección activas.
+
+**Qué se usó:**
+- `src/render/camara.h` y `camara.cpp`: `calcularOjoCentroUp` por tipo de cámara, `miLookAt`
+  (movida desde main), `matrizProyeccion` (perspectiva u ortográfica con el mismo alto visible
+  a la distancia del objetivo).
+- `src/main.cpp`: teclas C (cámara) y P (proyección) con callback; WASD + mouse en la libre;
+  flechas en la orbital; 4 cubos con M = T·R·S; título de ventana y consola con el estado.
+
+**Verificación:** compila sin advertencias. Se probaron las 4 cámaras y ambas proyecciones con
+capturas: la cenital usa up = (0,0,−1) para evitar f × up = 0.

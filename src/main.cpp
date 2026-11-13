@@ -1,16 +1,18 @@
-// Bloque 1, paso 2: cubo 3D con matrices M, V, P (uniforms) y depth test.
+// Bloque 1, paso 3: varios cubos y sistema de cámaras (libre, orbital, cenital, inspección)
+// con proyección perspectiva u ortográfica.
 #include <glad/glad.h>   // SIEMPRE antes de GLFW (define las funciones de OpenGL)
 #include <GLFW/glfw3.h>
 
 #include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>  // glm::rotate, glm::perspective, glm::lookAt
-#include <glm/gtc/type_ptr.hpp>          // glm::value_ptr (puntero a los 16 floats)
+#include <glm/gtc/matrix_transform.hpp>  // glm::translate, glm::rotate, glm::scale
+#include <glm/gtc/type_ptr.hpp>          // glm::value_ptr
 
-#include <cmath>
 #include <fstream>
 #include <iostream>
 #include <sstream>
 #include <string>
+
+#include "render/camara.h"
 
 // Lee un archivo de texto completo (el código GLSL) a un string.
 static std::string leerArchivo(const std::string& ruta)
@@ -69,30 +71,76 @@ static GLuint crearPrograma(const std::string& rutaVert, const std::string& ruta
     return programa;
 }
 
-// V: mundo -> vista. Convención del curso:
-//   f = norm(centro - ojo), r = norm(f x up), u = r x f
-//   filas de la parte 3x3: r, u, -f ; traslación: -(R · ojo)
-// Es la inversa de la matriz de la cámara (cámara en 'ojo' con ejes r, u, -f).
-// OJO: glm guarda por COLUMNAS, así que V[col][fila].
-static glm::mat4 miLookAt(const glm::vec3& ojo, const glm::vec3& centro, const glm::vec3& up)
-{
-    glm::vec3 f = glm::normalize(centro - ojo);
-    glm::vec3 r = glm::normalize(glm::cross(f, up));
-    glm::vec3 u = glm::cross(r, f);
+// ---- Entrada ----
+static Camara camara;
+static bool cambioCamara = true;  // para actualizar el título solo cuando cambia algo
 
-    glm::mat4 V(1.0f);
-    V[0][0] =  r.x;  V[1][0] =  r.y;  V[2][0] =  r.z;   // fila 0 = r
-    V[0][1] =  u.x;  V[1][1] =  u.y;  V[2][1] =  u.z;   // fila 1 = u
-    V[0][2] = -f.x;  V[1][2] = -f.y;  V[2][2] = -f.z;   // fila 2 = -f
-    V[3][0] = -glm::dot(r, ojo);                        // columna 3 = traslación
-    V[3][1] = -glm::dot(u, ojo);
-    V[3][2] =  glm::dot(f, ojo);
-    return V;
+// Se llama UNA vez por pulsación (no cada cuadro), ideal para alternar modos.
+static void alPulsarTecla(GLFWwindow* ventana, int tecla, int, int accion, int)
+{
+    if (accion != GLFW_PRESS) return;
+
+    if (tecla == GLFW_KEY_ESCAPE) {
+        glfwSetWindowShouldClose(ventana, true);
+    } else if (tecla == GLFW_KEY_C) {  // siguiente cámara: Libre -> Orbital -> Cenital -> Inspección
+        camara.tipo = (TipoCamara)(((int)camara.tipo + 1) % 4);
+        cambioCamara = true;
+    } else if (tecla == GLFW_KEY_P) {  // alternar perspectiva / ortográfica
+        camara.perspectiva = !camara.perspectiva;
+        cambioCamara = true;
+    }
 }
+
+static void actualizarTitulo(GLFWwindow* ventana)
+{
+    std::string texto = std::string("Gemelo digital - Camara: ") + nombreCamara(camara.tipo) +
+                        " | Proyeccion: " + (camara.perspectiva ? "Perspectiva" : "Ortografica") +
+                        " | [C] camara  [P] proyeccion";
+    glfwSetWindowTitle(ventana, texto.c_str());
+    std::cout << texto << "\n";
+
+    // El mouse solo se captura en la cámara libre.
+    glfwSetInputMode(ventana, GLFW_CURSOR,
+                     camara.tipo == TipoCamara::Libre ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
+}
+
+// Teclas que se mantienen presionadas: se leen cada cuadro y se multiplican por dt.
+static void moverCamara(GLFWwindow* ventana, float dt, double dxMouse, double dyMouse)
+{
+    auto tecla = [&](int k) { return glfwGetKey(ventana, k) == GLFW_PRESS; };
+
+    if (camara.tipo == TipoCamara::Libre) {
+        const float sensibilidad = 0.0025f;  // radianes por píxel
+        camara.yaw   += (float)dxMouse * sensibilidad;
+        camara.pitch -= (float)dyMouse * sensibilidad;  // mouse arriba (dy < 0) = mirar arriba
+        camara.pitch = glm::clamp(camara.pitch, glm::radians(-89.0f), glm::radians(89.0f));
+
+        glm::vec3 f = frenteLibre(camara);
+        glm::vec3 r = glm::normalize(glm::cross(f, glm::vec3(0.0f, 1.0f, 0.0f)));
+        const float velocidad = 4.0f;  // unidades por segundo
+        if (tecla(GLFW_KEY_W)) camara.posLibre += f * velocidad * dt;
+        if (tecla(GLFW_KEY_S)) camara.posLibre -= f * velocidad * dt;
+        if (tecla(GLFW_KEY_D)) camara.posLibre += r * velocidad * dt;
+        if (tecla(GLFW_KEY_A)) camara.posLibre -= r * velocidad * dt;
+    } else if (camara.tipo == TipoCamara::Orbital) {
+        const float giro = 1.5f;  // radianes por segundo
+        if (tecla(GLFW_KEY_LEFT))  camara.azimut -= giro * dt;
+        if (tecla(GLFW_KEY_RIGHT)) camara.azimut += giro * dt;
+        if (tecla(GLFW_KEY_UP))    camara.elevacion += giro * dt;
+        if (tecla(GLFW_KEY_DOWN))  camara.elevacion -= giro * dt;
+        camara.elevacion = glm::clamp(camara.elevacion, glm::radians(-89.0f), glm::radians(89.0f));
+    }
+}
+
+// ---- Escena: cada cubo tiene su propia M ----
+struct Cubo {
+    glm::vec3 posicion;
+    glm::vec3 escala;
+    float velocidadGiro;  // radianes por segundo alrededor de Y (0 = quieto)
+};
 
 int main()
 {
-    // 1) Ventana y contexto OpenGL 3.3 Core
     if (!glfwInit()) {
         std::cerr << "No se pudo iniciar GLFW\n";
         return -1;
@@ -100,15 +148,16 @@ int main()
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-    glfwWindowHint(GLFW_DEPTH_BITS, 24);  // pedir buffer de profundidad (z-buffer)
+    glfwWindowHint(GLFW_DEPTH_BITS, 24);
 
-    GLFWwindow* ventana = glfwCreateWindow(1280, 720, "Gemelo digital - Bloque 1", nullptr, nullptr);
+    GLFWwindow* ventana = glfwCreateWindow(1280, 720, "Gemelo digital", nullptr, nullptr);
     if (!ventana) {
         std::cerr << "No se pudo crear la ventana\n";
         glfwTerminate();
         return -1;
     }
     glfwMakeContextCurrent(ventana);
+    glfwSetKeyCallback(ventana, alPulsarTecla);
 
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
         std::cerr << "No se pudo cargar OpenGL con GLAD\n";
@@ -116,15 +165,13 @@ int main()
     }
     std::cout << "OpenGL " << glGetString(GL_VERSION) << "\n";
 
-    // 2) Shaders propios y ubicación de los uniforms M, V, P
     GLuint programa = crearPrograma(std::string(RUTA_SHADERS) + "cubo.vert",
                                     std::string(RUTA_SHADERS) + "cubo.frag");
     GLint locM = glGetUniformLocation(programa, "uM");
     GLint locV = glGetUniformLocation(programa, "uV");
     GLint locP = glGetUniformLocation(programa, "uP");
 
-    // 3) Cubo de lado 1 centrado en el origen (coordenadas LOCALES).
-    //    6 caras x 2 triángulos x 3 vértices = 36 vértices. Por vértice: x, y, z, r, g, b.
+    // Cubo de lado 1 centrado en el origen (coordenadas LOCALES). x, y, z, r, g, b.
     float vertices[] = {
         // cara +Z (frente): rojo
         -0.5f,-0.5f, 0.5f, 1,0,0,   0.5f,-0.5f, 0.5f, 1,0,0,   0.5f, 0.5f, 0.5f, 1,0,0,
@@ -152,7 +199,6 @@ int main()
     glBindVertexArray(vao);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
     const GLsizei paso = 6 * sizeof(float);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, paso, (void*)0);                    // aPos
     glEnableVertexAttribArray(0);
@@ -160,57 +206,72 @@ int main()
     glEnableVertexAttribArray(1);
     glBindVertexArray(0);
 
-    // 4) Depth test: por cada píxel se queda el fragmento más cercano a la cámara
     glEnable(GL_DEPTH_TEST);
 
-    // 5) Cámara (fija en este paso)
-    const glm::vec3 ojo(0.0f, 2.0f, 5.0f);
-    const glm::vec3 centro(0.0f, 0.0f, 0.0f);
-    const glm::vec3 up(0.0f, 1.0f, 0.0f);
-    // V: mundo -> vista (constante mientras la cámara no se mueva)
-    const glm::mat4 V = miLookAt(ojo, centro, up);
+    // Los mismos 36 vértices se dibujan 4 veces; solo cambia M.
+    const Cubo cubos[] = {
+        { { 0.0f,  0.0f,  0.0f}, {1.0f, 1.0f, 1.0f}, 1.0f },  // 0: centro, gira (objetivo orbital)
+        { { 3.0f,  0.0f, -1.5f}, {1.0f, 1.0f, 1.0f}, 0.5f },  // 1: derecha, gira lento (inspección)
+        { {-3.0f,  0.5f, -1.0f}, {1.0f, 2.0f, 1.0f}, 0.0f },  // 2: izquierda, alto y quieto
+        { { 0.0f, -0.25f,-5.0f}, {3.0f, 0.5f, 2.0f}, 0.0f },  // 3: fondo, plano y quieto
+    };
 
-    // Comprobación: nuestra V debe coincidir con glm::lookAt
-    glm::mat4 Vglm = glm::lookAt(ojo, centro, up);
-    float difMax = 0.0f;
-    for (int c = 0; c < 4; ++c)
-        for (int f = 0; f < 4; ++f)
-            difMax = std::fmax(difMax, std::fabs(V[c][f] - Vglm[c][f]));
-    std::cout << "Diferencia maxima miLookAt vs glm::lookAt: " << difMax << "\n";
+    double xAnterior, yAnterior;
+    glfwGetCursorPos(ventana, &xAnterior, &yAnterior);
+    double tAnterior = glfwGetTime();
 
-    // 6) Bucle de dibujo
     while (!glfwWindowShouldClose(ventana)) {
-        if (glfwGetKey(ventana, GLFW_KEY_ESCAPE) == GLFW_PRESS)
-            glfwSetWindowShouldClose(ventana, true);
+        // Tiempo entre cuadros (dt) y movimiento del mouse desde el cuadro anterior
+        double t = glfwGetTime();
+        float dt = (float)(t - tAnterior);
+        tAnterior = t;
+        double x, y;
+        glfwGetCursorPos(ventana, &x, &y);
+        double dx = x - xAnterior, dy = y - yAnterior;
+        xAnterior = x;
+        yAnterior = y;
+
+        if (cambioCamara) {
+            actualizarTitulo(ventana);
+            cambioCamara = false;
+            dx = dy = 0.0;  // al capturar/soltar el mouse el cursor salta: ignorar ese salto
+            glfwGetCursorPos(ventana, &xAnterior, &yAnterior);
+        }
+        moverCamara(ventana, dt, dx, dy);
 
         int ancho, alto;
         glfwGetFramebufferSize(ventana, &ancho, &alto);
-        if (ancho == 0 || alto == 0) {  // ventana minimizada: no dividir entre 0
+        if (ancho == 0 || alto == 0) {  // minimizada: no dividir entre 0
             glfwPollEvents();
             continue;
         }
-        // Viewport: NDC (-1..1) -> ventana (píxeles)
-        glViewport(0, 0, ancho, alto);
+        glViewport(0, 0, ancho, alto);  // NDC -> ventana
 
-        // M: local -> mundo. Rotación alrededor del eje (1,1,0) según el tiempo.
-        float t = (float)glfwGetTime();
-        glm::mat4 M = glm::rotate(glm::mat4(1.0f), t, glm::normalize(glm::vec3(1.0f, 1.0f, 0.0f)));
+        // V: mundo -> vista, para la cámara activa (siempre con miLookAt)
+        OjoCentroUp ocu = calcularOjoCentroUp(camara);
+        glm::mat4 V = miLookAt(ocu.ojo, ocu.centro, ocu.up);
 
-        // P: vista -> recorte (clip). Perspectiva: fov vertical 45°, near 0.1, far 100.
-        float aspecto = (float)ancho / (float)alto;
-        glm::mat4 P = glm::perspective(glm::radians(45.0f), aspecto, 0.1f, 100.0f);
+        // P: vista -> recorte. En la libre no hay objetivo: se usa distancia 8 para la ortográfica.
+        float distancia = (camara.tipo == TipoCamara::Libre) ? 8.0f : glm::length(ocu.centro - ocu.ojo);
+        glm::mat4 P = matrizProyeccion(camara, (float)ancho / (float)alto, distancia);
 
         glClearColor(0.10f, 0.10f, 0.12f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);  // limpiar color Y profundidad
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         glUseProgram(programa);
-        // GL_FALSE: glm ya guarda por columnas, igual que GLSL; no hay que transponer
-        glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(M));
         glUniformMatrix4fv(locV, 1, GL_FALSE, glm::value_ptr(V));
         glUniformMatrix4fv(locP, 1, GL_FALSE, glm::value_ptr(P));
-
         glBindVertexArray(vao);
-        glDrawArrays(GL_TRIANGLES, 0, 36);  // 36 vértices = 12 triángulos = 6 caras
+
+        for (const Cubo& c : cubos) {
+            // M: local -> mundo. M = T · R · S (primero escala, luego rota, luego traslada)
+            glm::mat4 M(1.0f);
+            M = glm::translate(M, c.posicion);
+            M = glm::rotate(M, (float)t * c.velocidadGiro, glm::vec3(0.0f, 1.0f, 0.0f));
+            M = glm::scale(M, c.escala);
+            glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(M));
+            glDrawArrays(GL_TRIANGLES, 0, 36);
+        }
 
         glfwSwapBuffers(ventana);
         glfwPollEvents();

@@ -9,7 +9,10 @@ find_package(glfw3 CONFIG REQUIRED)   # ventana + teclado/ratón
 find_package(glad CONFIG REQUIRED)    # cargador de funciones OpenGL
 find_package(glm CONFIG REQUIRED)     # matemática (vectores, matrices)
 
-add_executable(gemelo src/main.cpp)
+add_executable(gemelo
+    src/main.cpp
+    src/render/camara.cpp
+)
 
 target_link_libraries(gemelo PRIVATE glfw glad::glad glm::glm)
 
