@@ -1,0 +1,24 @@
+﻿# Compilación
+build/
+out/
+.vs/
+*.exe
+*.pdb
+*.ilk
+*.obj.tmp
+vcpkg_installed/
+
+# Credenciales y configuración local (NUNCA subir)
+.env
+config_local.json
+*.key
+
+# Datos personales de pruebas de voz (consentimiento / retención mínima)
+datos_privados/
+grabaciones/
+
+# Modelos de IA locales (pesados)
+modelos_ia/
+*.gguf
+*.bin
+*.onnx
