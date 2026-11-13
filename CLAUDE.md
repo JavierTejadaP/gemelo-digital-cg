@@ -20,7 +20,7 @@ cmake --build build --config Debug
 
 ## Librerías permitidas
 glfw3, glad, glm, assimp, imgui, nlohmann-json, miniaudio, stb_image.
-Voz: whisper.cpp (STT), Ollama o API (IA), Piper (TTS), Rhubarb Lip Sync (visemas).
+Voz (el profesor NO indicó librerías específicas; solo dijo que STT/TTS son librerías ya existentes y que la IA va por API o local con Ollama). Candidatas sugeridas por Claude, a evaluar y justificar en docs/dependencias.md antes de usarlas: STT (p. ej. whisper.cpp), TTS en español (p. ej. Piper), visemas (p. ej. Rhubarb Lip Sync).
 
 ## Convenciones matemáticas del curso (no cambiar)
 - Mano derecha, vectores columna, se multiplica por la izquierda.
