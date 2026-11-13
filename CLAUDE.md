@@ -25,7 +25,7 @@ $cmake = "C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\Co
 
 ## Librerías permitidas
 glfw3, glad, glm, assimp, imgui, nlohmann-json, miniaudio, stb_image.
-Voz (el profesor NO indicó librerías específicas; solo dijo que STT/TTS son librerías ya existentes y que la IA va por API o local con Ollama). Candidatas sugeridas por Claude, a evaluar y justificar en docs/dependencias.md antes de usarlas: STT (p. ej. whisper.cpp), TTS en español (p. ej. Piper), visemas (p. ej. Rhubarb Lip Sync).
+Voz: el profesor NO indicó librerías específicas; solo dijo que STT/TTS son librerías existentes y que la IA va por API o local con Ollama. Candidatas sugeridas (a evaluar y justificar en docs/dependencias.md): whisper.cpp (STT), Piper (TTS), Rhubarb Lip Sync (visemas).
 
 ## Convenciones matemáticas del curso (no cambiar)
 - Mano derecha, vectores columna, se multiplica por la izquierda.
