@@ -1,0 +1,19 @@
+// Texturas 2D: carga con stb_image, subida a la GPU con mipmaps y opciones de wrap/filtrado.
+#pragma once
+#include <glad/glad.h>
+#include <string>
+
+// Opciones elegidas en el panel (se aplican a todas las texturas).
+struct OpcionesTextura {
+    bool usar = true;      // false: Kd sale solo del material
+    bool repetir = true;   // true: GL_REPEAT; false: GL_CLAMP_TO_EDGE
+    bool lineal = true;    // true: GL_LINEAR; false: GL_NEAREST
+    bool mipmaps = true;   // al alejarse, usar las versiones reducidas de la imagen
+};
+
+// Carga una imagen y la sube como textura con su cadena de mipmaps.
+// Si falla, devuelve una textura blanca de 1x1 (así Kd · 1 = Kd y la escena sigue funcionando).
+GLuint cargarTextura(const std::string& ruta);
+
+// Aplica wrap y filtrado a la textura (glTexParameteri). Se llama cuando cambian las opciones.
+void aplicarOpciones(GLuint textura, const OpcionesTextura& op);

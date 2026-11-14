@@ -26,6 +26,7 @@
 #include "render/depuracion.h"
 #include "render/luces.h"
 #include "interfaz/panel_luces.h"
+#include "render/textura.h"
 
 // Lee un archivo de texto completo (el código GLSL) a un string.
 static std::string leerArchivo(const std::string& ruta)
@@ -100,9 +101,16 @@ static void dibujarDepuracion(GLuint vao, GLuint vbo, const std::vector<float>& 
     glDrawArrays(modo, 0, (GLsizei)(v.size() / 6));
 }
 
+// (u, v) de los 6 vértices de una cara. Todas las caras están escritas igual: A B C, C D A,
+// con A, B, C, D dando la vuelta a la cara => A = (0,0), B = (1,0), C = (1,1), D = (0,1).
+static const float UV_CARA[6][2] = { {0, 0}, {1, 0}, {1, 1}, {1, 1}, {0, 1}, {0, 0} };
+
 // Copia 'nTriangulos' triángulos (x, y, z, r, g, b por vértice) agregando a cada vértice la
-// normal de su cara: (B − A) × (C − A), normalizada. Queda x, y, z, r, g, b, nx, ny, nz.
-static void agregarConNormales(std::vector<float>& salida, const float* v, int nTriangulos)
+// normal de su cara, (B − A) × (C − A) normalizada, y su (u, v) multiplicado por 'repeticiones'
+// (1 = la imagen una vez por cara; 15 = 15 veces, con GL_REPEAT).
+// Queda x, y, z, r, g, b, nx, ny, nz, u, v.
+static void agregarConNormales(std::vector<float>& salida, const float* v, int nTriangulos,
+                               float repeticiones)
 {
     for (int t = 0; t < nTriangulos; t++) {
         const float* a = v + (t * 3 + 0) * 6;
@@ -110,8 +118,12 @@ static void agregarConNormales(std::vector<float>& salida, const float* v, int n
         const float* c = v + (t * 3 + 2) * 6;
         glm::vec3 A(a[0], a[1], a[2]), B(b[0], b[1], b[2]), C(c[0], c[1], c[2]);
         glm::vec3 n = glm::normalize(glm::cross(B - A, C - A));
-        for (const float* q : { a, b, c })
-            salida.insert(salida.end(), { q[0], q[1], q[2], q[3], q[4], q[5], n.x, n.y, n.z });
+        const float* q[3] = { a, b, c };
+        for (int k = 0; k < 3; k++) {
+            const float* uv = UV_CARA[(t * 3 + k) % 6];
+            salida.insert(salida.end(), { q[k][0], q[k][1], q[k][2], q[k][3], q[k][4], q[k][5],
+                                          n.x, n.y, n.z, uv[0] * repeticiones, uv[1] * repeticiones });
+        }
     }
 }
 
@@ -322,11 +334,13 @@ int main()
     const glm::mat4 M_PISO = glm::scale(glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, -0.5f, 0.0f)),
                                         glm::vec3(30.0f, 1.0f, 30.0f));  // local -> mundo
 
-    // Geometría iluminada: x, y, z, r, g, b, nx, ny, nz. Vértices 0..35 = cubo, 36..41 = piso.
+    // Geometría iluminada: x, y, z, r, g, b, nx, ny, nz, u, v. Vértices 0..35 = cubo, 36..41 = piso.
     // (El arreglo 'vertices' de 6 floats se sigue usando para el picking y las normales de depuración.)
+    // Piso de 30 x 30 con u, v de 0 a 15: la baldosa (2 x 2 baldosas) se repite 15 veces por lado,
+    // o sea una baldosa por unidad de mundo.
     std::vector<float> geometria;
-    agregarConNormales(geometria, vertices, 12);
-    agregarConNormales(geometria, piso, 2);
+    agregarConNormales(geometria, vertices, 12, 1.0f);
+    agregarConNormales(geometria, piso, 2, 15.0f);
 
     GLuint vao = 0, vbo = 0;
     glGenVertexArrays(1, &vao);
@@ -334,15 +348,25 @@ int main()
     glBindVertexArray(vao);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
     glBufferData(GL_ARRAY_BUFFER, geometria.size() * sizeof(float), geometria.data(), GL_STATIC_DRAW);
-    const GLsizei pasoLuz = 9 * sizeof(float);
+    const GLsizei pasoLuz = 11 * sizeof(float);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, pasoLuz, (void*)0);                    // aPos
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, pasoLuz, (void*)(3 * sizeof(float)));  // aColor
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, pasoLuz, (void*)(6 * sizeof(float)));  // aNormal
     glEnableVertexAttribArray(2);
+    glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, pasoLuz, (void*)(9 * sizeof(float)));  // aUV
+    glEnableVertexAttribArray(3);
     glBindVertexArray(0);
     const GLsizei paso = 6 * sizeof(float);  // los VAO de depuración: x, y, z, r, g, b
+
+    // Texturas: caja para los cubos, baldosa para el piso (unidad de textura 0).
+    GLuint texCaja = cargarTextura(std::string(RUTA_ASSETS) + "texturas/caja.png");
+    GLuint texBaldosa = cargarTextura(std::string(RUTA_ASSETS) + "texturas/baldosa.png");
+    OpcionesTextura opcionesTex, opcionesTexAplicadas;
+    glUseProgram(programaLuz);
+    glUniform1i(glGetUniformLocation(programaLuz, "uTextura"), 0);  // sampler -> unidad 0
+    GLint locUsarTextura = glGetUniformLocation(programaLuz, "uUsarTextura");
 
     // Vértice resaltado: UN punto blanco que pasa por el mismo shader (mismas M, V, P).
     // Su posición local se actualiza cada cuadro con el vértice elegido en el inspector.
@@ -556,8 +580,15 @@ int main()
                              V, P, ancho, alto))
             cambioCamara = true;
         int selMat = inspector.seleccionado;  // el material se puede editar en los 5 cubos
-        dibujarPanelLuces(iluminacion, selMat >= 0 ? &materiales[selMat] : nullptr,
+        dibujarPanelLuces(iluminacion, opcionesTex, selMat >= 0 ? &materiales[selMat] : nullptr,
                           selMat >= 0 ? nombresCubos[selMat] : "");
+        // Wrap y filtrado son estado de la textura en la GPU: se cambian solo si el panel los cambió.
+        if (opcionesTex.repetir != opcionesTexAplicadas.repetir || opcionesTex.lineal != opcionesTexAplicadas.lineal ||
+            opcionesTex.mipmaps != opcionesTexAplicadas.mipmaps) {
+            aplicarOpciones(texCaja, opcionesTex);
+            aplicarOpciones(texBaldosa, opcionesTex);
+            opcionesTexAplicadas = opcionesTex;
+        }
 
         glClearColor(0.10f, 0.10f, 0.12f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -567,7 +598,10 @@ int main()
         glUniformMatrix4fv(locLuzV, 1, GL_FALSE, glm::value_ptr(V));
         glUniformMatrix4fv(locLuzP, 1, GL_FALSE, glm::value_ptr(P));
         enviarLuces(programaLuz, iluminacion, ocu.ojo, (float)t);
+        glUniform1i(locUsarTextura, opcionesTex.usar ? 1 : 0);
+        glActiveTexture(GL_TEXTURE0);
         glBindVertexArray(vao);
+        glBindTexture(GL_TEXTURE_2D, texCaja);
         for (int i = 0; i < N_CUBOS; i++) {
             glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(modelos[i]));
             glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(modelos[i])));
@@ -577,6 +611,7 @@ int main()
         glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(M_PISO));
         glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(M_PISO)));
         enviarMaterial(programaLuz, MATERIAL_PISO);
+        glBindTexture(GL_TEXTURE_2D, texBaldosa);
         glDrawArrays(GL_TRIANGLES, 36, 6);
 
         // ---- Depuración y ayudas (color plano, sin iluminación) ----
@@ -739,6 +774,8 @@ int main()
     glDeleteBuffers(1, &vboPunto);
     glDeleteVertexArrays(1, &vao);
     glDeleteBuffers(1, &vbo);
+    glDeleteTextures(1, &texCaja);
+    glDeleteTextures(1, &texBaldosa);
     glDeleteProgram(programaLuz);
     glDeleteProgram(programa);
     glfwDestroyWindow(ventana);

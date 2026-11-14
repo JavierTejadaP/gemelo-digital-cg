@@ -6,6 +6,7 @@
 // Luz:      La = ambiental, Ld = difusa, Ls = especular (RGB cada una).
 // Material: Ka = ambiental, Kd = difuso, Ks = especular (RGB), brillo = exponente.
 // N = normal, L = hacia la luz, V = hacia el ojo, H = normalize(L + V) (half-vector).
+// Con textura: Kd = Kd_material · color_textura(u, v).
 //
 // Phong vs Blinn-Phong (solo cambia la especular):
 //   Phong:       Ks·Ls·max(R·V, 0)^brillo, con R = reflect(-L, N) = 2(N·L)N − L,
@@ -19,7 +20,12 @@
 
 in vec3 vPosMundo;
 in vec3 vNormalMundo;
+in vec2 vUV;
 out vec4 FragColor;
+
+uniform sampler2D uTextura;  // unidad de textura 0
+uniform bool uUsarTextura;
+vec3 Kd;                     // Kd efectivo = Kd del material · color de la textura (se calcula en main())
 
 struct Material { vec3 Ka; vec3 Kd; vec3 Ks; float brillo; };
 
@@ -46,7 +52,7 @@ vec3 aporteLuz(vec3 N, vec3 V, vec3 L, vec3 La, vec3 Ld, vec3 Ls, float factor)
 {
     vec3 ambiental = uMaterial.Ka * La;                 // luz rebotada: no depende de N ni de L
     float NL = max(dot(N, L), 0.0);                     // Lambert: coseno entre normal y luz
-    vec3 difusa = uMaterial.Kd * Ld * NL;
+    vec3 difusa = Kd * Ld * NL;
     vec3 H = normalize(L + V);                          // half-vector
     float NH = (NL > 0.0) ? max(dot(N, H), 0.0) : 0.0;  // sin brillo si la luz llega por detrás
     vec3 especular = uMaterial.Ks * Ls * pow(NH, uMaterial.brillo);
@@ -61,6 +67,10 @@ float atenuacion(float kc, float kl, float kq, float d)
 
 void main()
 {
+    // Kd sale de la textura multiplicada por el material. texture() lee el texel en (u, v),
+    // aplicando el wrap (u, v fuera de [0,1]) y el filtrado/mipmap elegidos en la CPU.
+    Kd = uMaterial.Kd * (uUsarTextura ? texture(uTextura, vUV).rgb : vec3(1.0));
+
     vec3 N = normalize(vNormalMundo);
     vec3 V = normalize(uOjo - vPosMundo);
     vec3 color = uMaterial.Ka * uLaEscena;

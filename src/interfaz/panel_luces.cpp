@@ -25,7 +25,7 @@ static void controlesAtenuacion(float& kc, float& kl, float& kq)
                 kc, kl, d, kq, d, atenuacion(kc, kl, kq, d));
 }
 
-void dibujarPanelLuces(Iluminacion& il, Material* materialSel, const char* nombreSel)
+void dibujarPanelLuces(Iluminacion& il, OpcionesTextura& tex, Material* materialSel, const char* nombreSel)
 {
     ImGui::SetNextWindowPos(ImVec2(900, 10), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2(370, 600), ImGuiCond_FirstUseEver);
@@ -41,6 +41,22 @@ void dibujarPanelLuces(Iluminacion& il, Material* materialSel, const char* nombr
     ImGui::SameLine();
     if (ImGui::Button("Restaurar")) il = Iluminacion();
     ImGui::ColorEdit3("La de la escena", &il.LaEscena.x, RGB);
+
+    // ---- Texturas ----
+    if (ImGui::CollapsingHeader("Texturas", ImGuiTreeNodeFlags_DefaultOpen)) {
+        ImGui::Checkbox("Usar textura (Kd = Kd_material * textura)", &tex.usar);
+        int wrap = tex.repetir ? 0 : 1;
+        ImGui::TextUnformatted("Wrap:");   ImGui::SameLine();
+        ImGui::RadioButton("GL_REPEAT", &wrap, 0); ImGui::SameLine();
+        ImGui::RadioButton("GL_CLAMP_TO_EDGE", &wrap, 1);
+        tex.repetir = (wrap == 0);
+        int filtro = tex.lineal ? 1 : 0;
+        ImGui::TextUnformatted("Filtro:"); ImGui::SameLine();
+        ImGui::RadioButton("GL_NEAREST", &filtro, 0); ImGui::SameLine();
+        ImGui::RadioButton("GL_LINEAR", &filtro, 1);
+        tex.lineal = (filtro == 1);
+        ImGui::Checkbox("Mipmaps", &tex.mipmaps);
+    }
 
     // ---- Material del cubo seleccionado ----
     if (ImGui::CollapsingHeader("Material del cubo seleccionado", ImGuiTreeNodeFlags_DefaultOpen)) {

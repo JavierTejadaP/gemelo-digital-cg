@@ -230,3 +230,26 @@ explicar en un comentario la diferencia con Phong (R·V).
 **Verificación:** compila sin advertencias, los shaders compilan. En pantalla: escena iluminada
 con los nuevos materiales; clic en el cubo rojo lo selecciona (ahora sí con clic rápido) y el
 panel muestra su Ka, Kd, Ks y brillo. Ejemplo numérico revisado con un cálculo aparte.
+
+## 2026-11-14 — Claude Code (Claude Opus 5.5) — Bloque 2, paso 2: texturas
+
+**Qué se pidió:** texturas con stb_image: coordenadas (u, v) en los vértices del cubo y del piso,
+2 texturas (baldosa repetida con GL_REPEAT en el piso y otra para los cubos), mipmaps y filtrado;
+Kd = textura · material; panel para activar/desactivar y elegir REPEAT/CLAMP_TO_EDGE y
+NEAREST/LINEAR.
+
+**Qué se usó:**
+- `stb` (vcpkg, `find_package(Stb)`), justificado en `docs/dependencias.md`.
+- `assets/texturas/generar_texturas.py`: genera `baldosa.png` y `caja.png` (256x256) sin
+  imágenes de terceros, armando el PNG a mano con zlib. Los PNG se suben con Git LFS.
+- `src/render/textura.h/.cpp`: `cargarTextura` (volteo vertical, `glTexImage2D`,
+  `glGenerateMipmap`, textura blanca 1x1 si falla) y `aplicarOpciones` (wrap S/T, filtro de
+  magnificación y de minificación con o sin mipmaps).
+- Shaders: atributo `aUV` (location 3), `sampler2D uTextura`, `Kd = uMaterial.Kd · texture(...)`.
+- `src/main.cpp`: 11 floats por vértice; u, v de 0 a 1 por cara del cubo y de 0 a 15 en el piso
+  (una baldosa por unidad de mundo).
+- Panel "Iluminacion" → "Texturas".
+
+**Verificación:** compila sin advertencias. En pantalla: piso con baldosas repetidas y cubos con la
+caja teñida por su Kd; con CLAMP_TO_EDGE el piso muestra una sola baldosa en la esquina y el
+resto repite el borde; con NEAREST sin mipmaps aparece aliasing en el piso lejano.

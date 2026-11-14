@@ -9,6 +9,7 @@ find_package(glfw3 CONFIG REQUIRED)   # ventana + teclado/ratón
 find_package(glad CONFIG REQUIRED)    # cargador de funciones OpenGL
 find_package(glm CONFIG REQUIRED)     # matemática (vectores, matrices)
 find_package(imgui CONFIG REQUIRED)   # interfaz de depuración (paneles, botones, sliders)
+find_package(Stb REQUIRED)            # stb: solo cabeceras (lectura de imágenes)
 
 add_executable(gemelo
     src/main.cpp
@@ -16,6 +17,7 @@ add_executable(gemelo
     src/render/picking.cpp
     src/render/depuracion.cpp
     src/render/luces.cpp
+    src/render/textura.cpp
     src/interfaz/inspector.cpp
     src/interfaz/gizmo.cpp
     src/interfaz/panel_luces.cpp
@@ -24,7 +26,8 @@ add_executable(gemelo
 target_link_libraries(gemelo PRIVATE glfw glad::glad glm::glm imgui::imgui)
 
 # Includes desde src/ (ej. #include "render/camara.h" desde cualquier carpeta)
-target_include_directories(gemelo PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_include_directories(gemelo PRIVATE ${CMAKE_SOURCE_DIR}/src ${Stb_INCLUDE_DIR})
 
 # Ruta absoluta a shaders/ para que el .exe los encuentre desde cualquier carpeta
-target_compile_definitions(gemelo PRIVATE RUTA_SHADERS="${CMAKE_SOURCE_DIR}/shaders/")
+target_compile_definitions(gemelo PRIVATE RUTA_SHADERS="${CMAKE_SOURCE_DIR}/shaders/"
+                                         RUTA_ASSETS="${CMAKE_SOURCE_DIR}/assets/")
