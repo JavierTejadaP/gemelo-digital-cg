@@ -158,3 +158,27 @@ alrededor del eje dibujado (dif. 6e-8); arrastrar 60 px sobre el eje X mueve el 
 pantalla y solo cambia x; mover el mouse perpendicular al eje no cambia nada; k = 0.5 en escala Y
 da ×1.5; en la cámara cenital, girar el mouse 30° antihorario da +30° en Y y una esquina del cubo
 gira 30° en pantalla. El arrastre real con el mouse no se probó a mano (pantalla en uso).
+
+## 2026-11-14 — Claude Code (Claude Opus 5.5) — Bloque 1, visualización de depuración
+
+**Qué se pidió:** casillas en el panel para 1) frustum de una cámara congelada visto desde otra
+(8 esquinas con (P·V)^-1 sobre el cubo NDC), 2) normales de cada cara, 3) planos near/far y
+4) estado de clipping del vértice del inspector (cada desigualdad −w ≤ x, y, z ≤ w).
+
+**Qué se usó:**
+- `src/render/depuracion.h/.cpp`: `esquinasFrustum` ((P·V)^-1 sobre (±1, ±1, ±1, 1) y división
+  entre w) y `normalesCaras` (normal local por producto cruz y paso a mundo con la matriz normal
+  N = (M^-1)^T).
+- `src/interfaz/inspector`: sección "Depuracion" (botón congelar, 4 casillas) y tabla de las
+  6 desigualdades con su plano (izquierdo, derecho, inferior, superior, near, far).
+- `shaders/cubo.frag`: uniform `uAlfa` para dibujar los planos semitransparentes.
+- `src/main.cpp`: buffer de depuración que se llena cada cuadro; 12 aristas del frustum (esquinas
+  que difieren en un bit), planos con blending sin escribir profundidad, normales naranjas.
+
+**Verificación:** compila sin advertencias, arranca y los shaders compilan sin errores. Programa de
+prueba aparte (no incluido en el repo): las 8 esquinas vuelven a NDC (±1, ±1, ±1) y están a
+profundidad 0.1 y 100 del ojo; en ortográfica near y far miden igual (8.84 x 4.97), en perspectiva
+el far es 1000 veces el near; las 6 normales apuntan hacia afuera; con S = (3, 0.5, 1) una normal
+diagonal transformada con M deja de ser perpendicular (producto 2.88) y con N sí (0.000); un punto
+antes del near falla solo −w ≤ z y uno muy a la izquierda falla solo −w ≤ x. No se revisó en
+pantalla (estaba en uso).

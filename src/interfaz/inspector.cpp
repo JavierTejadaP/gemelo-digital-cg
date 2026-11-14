@@ -170,6 +170,60 @@ bool dibujarInspector(EstadoInspector& estado, Camara& camara, ModoGizmo& modo,
             ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.4f, 1.0f), "Dentro del volumen de vision: se dibuja");
         else
             ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.4f, 1.0f), "Fuera del volumen de vision: lo recorta la GPU");
+
+        // Clipping: el vértice está dentro solo si cumple LAS SEIS desigualdades (en recorte,
+        // antes de dividir entre w). Cada una corresponde a un plano del frustum.
+        if (estado.verClipping) {
+            const glm::vec4& c = e.recorte;
+            struct Desigualdad { const char* texto; const char* plano; float izq, der; };
+            const Desigualdad d[6] = {
+                { "-w <= x", "izquierdo", -c.w, c.x }, { " x <= w", "derecho",  c.x, c.w },
+                { "-w <= y", "inferior",  -c.w, c.y }, { " y <= w", "superior", c.y, c.w },
+                { "-w <= z", "near",      -c.w, c.z }, { " z <= w", "far",      c.z, c.w },
+            };
+            if (ImGui::BeginTable("clipping", 4, ImGuiTableFlags_Borders | ImGuiTableFlags_SizingFixedFit)) {
+                ImGui::TableSetupColumn("Desigualdad");
+                ImGui::TableSetupColumn("Valores");
+                ImGui::TableSetupColumn("Plano");
+                ImGui::TableSetupColumn("Estado");
+                ImGui::TableHeadersRow();
+                for (const Desigualdad& q : d) {
+                    bool ok = q.izq <= q.der;
+                    ImGui::TableNextRow();
+                    ImGui::TableSetColumnIndex(0); ImGui::TextUnformatted(q.texto);
+                    ImGui::TableSetColumnIndex(1); ImGui::Text("%8.3f <= %8.3f", q.izq, q.der);
+                    ImGui::TableSetColumnIndex(2); ImGui::TextUnformatted(q.plano);
+                    ImGui::TableSetColumnIndex(3);
+                    ImGui::TextColored(ok ? ImVec4(0.4f, 1, 0.4f, 1) : ImVec4(1, 0.4f, 0.4f, 1),
+                                       ok ? "dentro" : "FUERA");
+                }
+                ImGui::EndTable();
+            }
+            ImGui::Text("w = %.3f %s", c.w, c.w > 0.0f ? "(> 0: delante de la camara)" : "(<= 0: detras de la camara)");
+        }
+    }
+
+    // ---- Visualización de depuración ----
+    if (ImGui::CollapsingHeader("Depuracion", ImGuiTreeNodeFlags_DefaultOpen)) {
+        // Congelar = guardar V y P de ESTE cuadro. Luego se cambia de cámara para verla desde afuera.
+        bool congelar = ImGui::Button(estado.hayCongelada ? "Volver a congelar camara actual"
+                                                          : "Congelar camara actual");
+        bool necesitaCongelada = false;
+        necesitaCongelada |= ImGui::Checkbox("Frustum de la camara congelada", &estado.verFrustum) && estado.verFrustum;
+        necesitaCongelada |= ImGui::Checkbox("Planos near (verde) y far (rojo)", &estado.verPlanos) && estado.verPlanos;
+        ImGui::Checkbox("Normales de las caras", &estado.verNormales);
+        ImGui::Checkbox("Estado de clipping del vertice", &estado.verClipping);
+        if (congelar || (necesitaCongelada && !estado.hayCongelada)) {
+            estado.hayCongelada = true;
+            estado.Vcongelada = V;
+            estado.Pcongelada = P;
+            estado.tipoCongelada = camara.tipo;
+            estado.perspectivaCongelada = camara.perspectiva;
+        }
+        if (estado.hayCongelada)
+            ImGui::Text("Congelada: %s, %s. Cambia de camara (C) para verla.",
+                        nombreCamara(estado.tipoCongelada),
+                        estado.perspectivaCongelada ? "perspectiva" : "ortografica");
     }
 
     // ---- Gizmo del cubo seleccionado ----

@@ -13,6 +13,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include <imgui.h>
 #include <imgui_impl_glfw.h>     // ImGui lee teclado/mouse desde GLFW
@@ -22,6 +23,7 @@
 #include "render/camara.h"
 #include "render/picking.h"
 #include "interfaz/gizmo.h"
+#include "render/depuracion.h"
 
 // Lee un archivo de texto completo (el código GLSL) a un string.
 static std::string leerArchivo(const std::string& ruta)
@@ -78,6 +80,22 @@ static GLuint crearPrograma(const std::string& rutaVert, const std::string& ruta
     glDeleteShader(vs);
     glDeleteShader(fs);
     return programa;
+}
+
+// ---- Ayudas para la depuración visual ----
+static void agregarVertice(std::vector<float>& v, const glm::vec3& p, const glm::vec3& color)
+{
+    v.insert(v.end(), { p.x, p.y, p.z, color.r, color.g, color.b });
+}
+
+// Sube los vértices al buffer y los dibuja (GL_LINES o GL_TRIANGLES).
+static void dibujarDepuracion(GLuint vao, GLuint vbo, const std::vector<float>& v, GLenum modo)
+{
+    if (v.empty()) return;
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, v.size() * sizeof(float), v.data(), GL_DYNAMIC_DRAW);
+    glBindVertexArray(vao);
+    glDrawArrays(modo, 0, (GLsizei)(v.size() / 6));
 }
 
 // ---- Entrada ----
@@ -228,6 +246,7 @@ int main()
     GLint locM = glGetUniformLocation(programa, "uM");
     GLint locV = glGetUniformLocation(programa, "uV");
     GLint locP = glGetUniformLocation(programa, "uP");
+    GLint locAlfa = glGetUniformLocation(programa, "uAlfa");
 
     // Cubo de lado 1 centrado en el origen (coordenadas LOCALES). x, y, z, r, g, b.
     float vertices[] = {
@@ -288,6 +307,18 @@ int main()
     glBindVertexArray(vaoRayo);
     glBindBuffer(GL_ARRAY_BUFFER, vboRayo);
     glBufferData(GL_ARRAY_BUFFER, sizeof(rayoVerts), rayoVerts, GL_DYNAMIC_DRAW);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, paso, (void*)0);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, paso, (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+    glBindVertexArray(0);
+
+    // Depuración: buffer que se rellena cada cuadro con lo que haya que dibujar (líneas o triángulos).
+    GLuint vaoDepuracion = 0, vboDepuracion = 0;
+    glGenVertexArrays(1, &vaoDepuracion);
+    glGenBuffers(1, &vboDepuracion);
+    glBindVertexArray(vaoDepuracion);
+    glBindBuffer(GL_ARRAY_BUFFER, vboDepuracion);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, paso, (void*)0);
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, paso, (void*)(3 * sizeof(float)));
@@ -461,6 +492,7 @@ int main()
         glUseProgram(programa);
         glUniformMatrix4fv(locV, 1, GL_FALSE, glm::value_ptr(V));
         glUniformMatrix4fv(locP, 1, GL_FALSE, glm::value_ptr(P));
+        glUniform1f(locAlfa, 1.0f);  // todo opaco salvo los planos de depuración
         glBindVertexArray(vao);
 
         for (int i = 0; i < N_CUBOS; i++) {
@@ -530,6 +562,59 @@ int main()
         }
         glEnable(GL_DEPTH_TEST);
 
+        // ---- Visualización de depuración (todo en MUNDO, M = I) ----
+        glm::mat4 identidad(1.0f);
+        glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(identidad));
+        std::vector<float> lineas, triangulos;  // x, y, z, r, g, b por vértice
+
+        // Normales: una línea de 0.5 unidades desde el centro de cada cara (naranja).
+        if (inspector.verNormales) {
+            for (int i = 0; i < N_CUBOS; i++) {
+                glm::vec3 centros[6], normales[6];
+                normalesCaras(vertices, 6, modelos[i], centros, normales);
+                for (int c = 0; c < 6; c++) {
+                    agregarVertice(lineas, centros[c], {1.0f, 0.5f, 0.0f});
+                    agregarVertice(lineas, centros[c] + 0.5f * normales[c], {1.0f, 0.5f, 0.0f});
+                }
+            }
+            dibujarDepuracion(vaoDepuracion, vboDepuracion, lineas, GL_LINES);  // con depth test
+            lineas.clear();
+        }
+
+        if (inspector.hayCongelada && (inspector.verFrustum || inspector.verPlanos)) {
+            glm::vec3 e[8];
+            esquinasFrustum(inspector.Vcongelada, inspector.Pcongelada, e);
+
+            // Planos near (esquinas 0-3, verde) y far (4-7, rojo), semitransparentes:
+            // con blending y sin escribir profundidad, para que no tapen lo de atrás.
+            if (inspector.verPlanos) {
+                const int quad[6] = { 0, 1, 3, 0, 3, 2 };  // 2 triángulos con las esquinas 0,1,2,3
+                for (int k : quad) agregarVertice(triangulos, e[k], {0.0f, 1.0f, 0.0f});
+                for (int k : quad) agregarVertice(triangulos, e[k + 4], {1.0f, 0.0f, 0.0f});
+                glEnable(GL_BLEND);
+                glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+                glDepthMask(GL_FALSE);
+                glUniform1f(locAlfa, 0.25f);
+                dibujarDepuracion(vaoDepuracion, vboDepuracion, triangulos, GL_TRIANGLES);
+                glUniform1f(locAlfa, 1.0f);
+                glDepthMask(GL_TRUE);
+                glDisable(GL_BLEND);
+            }
+
+            // Frustum: las 12 aristas unen esquinas que difieren en UN bit (una sola coordenada NDC).
+            if (inspector.verFrustum) {
+                for (int i = 0; i < 8; i++)
+                    for (int bit = 1; bit <= 4; bit <<= 1)
+                        if (!(i & bit)) {
+                            agregarVertice(lineas, e[i], {1.0f, 1.0f, 1.0f});
+                            agregarVertice(lineas, e[i | bit], {1.0f, 1.0f, 1.0f});
+                        }
+                glDisable(GL_DEPTH_TEST);  // siempre visible
+                dibujarDepuracion(vaoDepuracion, vboDepuracion, lineas, GL_LINES);
+                glEnable(GL_DEPTH_TEST);
+            }
+        }
+
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
@@ -541,6 +626,8 @@ int main()
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
 
+    glDeleteVertexArrays(1, &vaoDepuracion);
+    glDeleteBuffers(1, &vboDepuracion);
     glDeleteVertexArrays(1, &vaoGizmo);
     glDeleteBuffers(1, &vboGizmo);
     glDeleteVertexArrays(1, &vaoRayo);

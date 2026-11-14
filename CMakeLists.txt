@@ -14,6 +14,7 @@ add_executable(gemelo
     src/main.cpp
     src/render/camara.cpp
     src/render/picking.cpp
+    src/render/depuracion.cpp
     src/interfaz/inspector.cpp
     src/interfaz/gizmo.cpp
 )

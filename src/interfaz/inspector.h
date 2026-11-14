@@ -38,6 +38,17 @@ struct EstadoInspector {
     Impacto impacto;
 
     int seleccionado = -1;  // cubo elegido con el picking (-1 = ninguno); a él se le pone el gizmo
+
+    // Visualización de depuración (casillas del panel).
+    bool verFrustum = false;   // frustum de la cámara congelada
+    bool verPlanos = false;    // planos near (verde) y far (rojo) de la cámara congelada
+    bool verNormales = false;  // normal de cada cara de cada cubo
+    bool verClipping = false;  // las 6 desigualdades -w <= x, y, z <= w del vértice del inspector
+    // Cámara congelada: se guardan sus V y P tal como estaban al congelarla.
+    bool hayCongelada = false;
+    glm::mat4 Vcongelada{1.0f}, Pcongelada{1.0f};
+    TipoCamara tipoCongelada = TipoCamara::Orbital;
+    bool perspectivaCongelada = true;
 };
 
 // Dibuja el panel con ImGui (entre ImGui::NewFrame y ImGui::Render).
