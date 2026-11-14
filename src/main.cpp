@@ -24,6 +24,8 @@
 #include "render/picking.h"
 #include "interfaz/gizmo.h"
 #include "render/depuracion.h"
+#include "render/luces.h"
+#include "interfaz/panel_luces.h"
 
 // Lee un archivo de texto completo (el código GLSL) a un string.
 static std::string leerArchivo(const std::string& ruta)
@@ -96,6 +98,27 @@ static void dibujarDepuracion(GLuint vao, GLuint vbo, const std::vector<float>& 
     glBufferData(GL_ARRAY_BUFFER, v.size() * sizeof(float), v.data(), GL_DYNAMIC_DRAW);
     glBindVertexArray(vao);
     glDrawArrays(modo, 0, (GLsizei)(v.size() / 6));
+}
+
+// Copia 'nTriangulos' triángulos (x, y, z, r, g, b por vértice) agregando a cada vértice la
+// normal de su cara: (B − A) × (C − A), normalizada. Queda x, y, z, r, g, b, nx, ny, nz.
+static void agregarConNormales(std::vector<float>& salida, const float* v, int nTriangulos)
+{
+    for (int t = 0; t < nTriangulos; t++) {
+        const float* a = v + (t * 3 + 0) * 6;
+        const float* b = v + (t * 3 + 1) * 6;
+        const float* c = v + (t * 3 + 2) * 6;
+        glm::vec3 A(a[0], a[1], a[2]), B(b[0], b[1], b[2]), C(c[0], c[1], c[2]);
+        glm::vec3 n = glm::normalize(glm::cross(B - A, C - A));
+        for (const float* q : { a, b, c })
+            salida.insert(salida.end(), { q[0], q[1], q[2], q[3], q[4], q[5], n.x, n.y, n.z });
+    }
+}
+
+// Matriz normal: pasa normales de local a mundo. N = (M^-1)^T (solo la parte 3x3).
+static glm::mat3 matrizNormal(const glm::mat4& M)
+{
+    return glm::transpose(glm::inverse(glm::mat3(M)));
 }
 
 // ---- Entrada ----
@@ -248,6 +271,16 @@ int main()
     GLint locP = glGetUniformLocation(programa, "uP");
     GLint locAlfa = glGetUniformLocation(programa, "uAlfa");
 
+    // Shader con iluminación Blinn-Phong para los cubos y el piso. El de arriba (color plano)
+    // queda para líneas y puntos de depuración.
+    GLuint programaLuz = crearPrograma(std::string(RUTA_SHADERS) + "iluminacion.vert",
+                                       std::string(RUTA_SHADERS) + "iluminacion.frag");
+    GLint locLuzM = glGetUniformLocation(programaLuz, "uM");
+    GLint locLuzV = glGetUniformLocation(programaLuz, "uV");
+    GLint locLuzP = glGetUniformLocation(programaLuz, "uP");
+    GLint locLuzN = glGetUniformLocation(programaLuz, "uN");
+    Iluminacion iluminacion;
+
     // Cubo de lado 1 centrado en el origen (coordenadas LOCALES). x, y, z, r, g, b.
     float vertices[] = {
         // cara +Z (frente): rojo
@@ -270,18 +303,37 @@ int main()
          0.5f,-0.5f, 0.5f, 1,0,1,  -0.5f,-0.5f, 0.5f, 1,0,1,  -0.5f,-0.5f,-0.5f, 1,0,1,
     };
 
+    // Piso: cuadrado de lado 1 en y = 0 (LOCAL), gris. Se escala a 30 x 30 con su M.
+    // Orden antihorario visto desde arriba -> su normal (producto cruz) apunta a +Y.
+    const float piso[] = {
+        -0.5f, 0.0f,  0.5f, 0.55f,0.55f,0.55f,   0.5f, 0.0f,  0.5f, 0.55f,0.55f,0.55f,
+         0.5f, 0.0f, -0.5f, 0.55f,0.55f,0.55f,   0.5f, 0.0f, -0.5f, 0.55f,0.55f,0.55f,
+        -0.5f, 0.0f, -0.5f, 0.55f,0.55f,0.55f,  -0.5f, 0.0f,  0.5f, 0.55f,0.55f,0.55f,
+    };
+    const glm::mat4 M_PISO = glm::scale(glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, -0.5f, 0.0f)),
+                                        glm::vec3(30.0f, 1.0f, 30.0f));  // local -> mundo
+
+    // Geometría iluminada: x, y, z, r, g, b, nx, ny, nz. Vértices 0..35 = cubo, 36..41 = piso.
+    // (El arreglo 'vertices' de 6 floats se sigue usando para el picking y las normales de depuración.)
+    std::vector<float> geometria;
+    agregarConNormales(geometria, vertices, 12);
+    agregarConNormales(geometria, piso, 2);
+
     GLuint vao = 0, vbo = 0;
     glGenVertexArrays(1, &vao);
     glGenBuffers(1, &vbo);
     glBindVertexArray(vao);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-    const GLsizei paso = 6 * sizeof(float);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, paso, (void*)0);                    // aPos
+    glBufferData(GL_ARRAY_BUFFER, geometria.size() * sizeof(float), geometria.data(), GL_STATIC_DRAW);
+    const GLsizei pasoLuz = 9 * sizeof(float);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, pasoLuz, (void*)0);                    // aPos
     glEnableVertexAttribArray(0);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, paso, (void*)(3 * sizeof(float)));  // aColor
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, pasoLuz, (void*)(3 * sizeof(float)));  // aColor
     glEnableVertexAttribArray(1);
+    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, pasoLuz, (void*)(6 * sizeof(float)));  // aNormal
+    glEnableVertexAttribArray(2);
     glBindVertexArray(0);
+    const GLsizei paso = 6 * sizeof(float);  // los VAO de depuración: x, y, z, r, g, b
 
     // Vértice resaltado: UN punto blanco que pasa por el mismo shader (mismas M, V, P).
     // Su posición local se actualiza cada cuadro con el vértice elegido en el inspector.
@@ -485,20 +537,31 @@ int main()
         if (dibujarInspector(inspector, camara, modoGizmo, trSel, nombresCubos, modelos, N_CUBOS, ocu,
                              V, P, ancho, alto))
             cambioCamara = true;
+        dibujarPanelLuces(iluminacion);
 
         glClearColor(0.10f, 0.10f, 0.12f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+        // ---- Escena iluminada (Blinn-Phong): cubos y piso ----
+        glUseProgram(programaLuz);
+        glUniformMatrix4fv(locLuzV, 1, GL_FALSE, glm::value_ptr(V));
+        glUniformMatrix4fv(locLuzP, 1, GL_FALSE, glm::value_ptr(P));
+        enviarLuces(programaLuz, iluminacion, ocu.ojo, (float)t);
+        glBindVertexArray(vao);
+        for (int i = 0; i < N_CUBOS; i++) {
+            glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(modelos[i]));
+            glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(modelos[i])));
+            glDrawArrays(GL_TRIANGLES, 0, 36);
+        }
+        glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(M_PISO));
+        glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(M_PISO)));
+        glDrawArrays(GL_TRIANGLES, 36, 6);
+
+        // ---- Depuración y ayudas (color plano, sin iluminación) ----
         glUseProgram(programa);
         glUniformMatrix4fv(locV, 1, GL_FALSE, glm::value_ptr(V));
         glUniformMatrix4fv(locP, 1, GL_FALSE, glm::value_ptr(P));
         glUniform1f(locAlfa, 1.0f);  // todo opaco salvo los planos de depuración
-        glBindVertexArray(vao);
-
-        for (int i = 0; i < N_CUBOS; i++) {
-            glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(modelos[i]));
-            glDrawArrays(GL_TRIANGLES, 0, 36);
-        }
 
         // Vértice elegido: punto blanco con la M de su cubo. Sin depth test para que se
         // vea aunque quede detrás de una cara (si está fuera del volumen de visión, se recorta).
@@ -615,6 +678,24 @@ int main()
             }
         }
 
+        // Marcadores de las luces encendidas (un punto de su color): para ver dónde están al moverlas.
+        {
+            std::vector<float> marcas;
+            for (const LuzPuntual& l : iluminacion.puntuales)
+                if (l.encendida) agregarVertice(marcas, l.posicion, l.color);
+            if (iluminacion.focal.encendida)
+                agregarVertice(marcas, iluminacion.focal.posicion, iluminacion.focal.color);
+            if (iluminacion.emergencia)
+                for (int i = 0; i < N_EMERGENCIA; i++) {
+                    LuzPuntual l = luzEmergencia(i, (float)t);
+                    agregarVertice(marcas, l.posicion, l.encendida ? l.color : glm::vec3(0.25f, 0.0f, 0.0f));
+                }
+            glm::mat4 identidadMarcas(1.0f);
+            glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(identidadMarcas));
+            glPointSize(10.0f);
+            dibujarDepuracion(vaoDepuracion, vboDepuracion, marcas, GL_POINTS);
+        }
+
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
@@ -636,6 +717,7 @@ int main()
     glDeleteBuffers(1, &vboPunto);
     glDeleteVertexArrays(1, &vao);
     glDeleteBuffers(1, &vbo);
+    glDeleteProgram(programaLuz);
     glDeleteProgram(programa);
     glfwDestroyWindow(ventana);
     glfwTerminate();

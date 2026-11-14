@@ -182,3 +182,28 @@ el far es 1000 veces el near; las 6 normales apuntan hacia afuera; con S = (3, 0
 diagonal transformada con M deja de ser perpendicular (producto 2.88) y con N sí (0.000); un punto
 antes del near falla solo −w ≤ z y uno muy a la izquierda falla solo −w ≤ x. No se revisó en
 pantalla (estaba en uso).
+
+## 2026-11-14 — Claude Code (Claude Opus 5.5) — Bloque 2, paso 1: iluminación Blinn-Phong
+
+**Qué se pidió:** piso y shader Blinn-Phong por fragmento con 1 luz direccional, 2 puntuales con
+atenuación (constante, lineal, cuadrática) y 1 focal con ángulo interno/externo; normales con
+N = (M^-1)^T; panel para encender/apagar, mover y cambiar color/intensidad; botones "Apagón" y
+"Luces de emergencia" (puntuales rojas que parpadean).
+
+**Qué se usó:**
+- `shaders/iluminacion.vert/.frag`: Blinn-Phong en mundo (ambiente + difusa max(N·L, 0) +
+  especular max(N·H, 0)^brillo con H = norm(L + V)), atenuación 1/(kc + kl·d + kq·d²) y
+  borde suave del foco con los cosenos de los ángulos interno/externo. `cubo.vert/.frag` quedan
+  para líneas y puntos de depuración.
+- `src/render/luces.h/.cpp`: estado de las luces, `atenuacion`, `aplicarApagon`,
+  `luzEmergencia` (4 rojas en las esquinas del recorrido, onda cuadrada de 1 Hz alternada) y
+  `enviarLuces` (solo envía las puntuales encendidas).
+- `src/interfaz/panel_luces.h/.cpp`: ventana "Iluminacion" con los controles y una calculadora
+  de atenuación para una distancia de prueba.
+- `src/main.cpp`: normal de cara por producto cruz en cada vértice (9 floats), piso de 30 x 30 en
+  y = −0.5, N = (M^-1)^T por objeto en la CPU (uniform mat3) y puntos que marcan cada luz.
+
+**Verificación:** compila sin advertencias y los shaders compilan y enlazan sin errores. Se vio en
+pantalla: cubos sombreados y el círculo del foco en el piso; "Apagón" deja la escena casi negra;
+"Luces de emergencia" muestra zonas rojas que alternan. Ejemplo numérico revisado con un cálculo
+aparte (cara superior del cubo 0 y puntual cálida a d = 3).
