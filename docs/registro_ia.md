@@ -49,3 +49,21 @@ su propia M y mostrar cámara/proyección activas.
 
 **Verificación:** compila sin advertencias. Se probaron las 4 cámaras y ambas proyecciones con
 capturas: la cenital usa up = (0,0,−1) para evitar f × up = 0.
+
+## 2026-11-14 — Claude Code (Claude Opus 5.5) — Bloque 1, paso 4
+
+**Qué se pidió:** quinta cámara, "seguimiento", detrás de un objeto en movimiento (por ahora un
+cubo que recorre la escena; después será el avatar): ojo = pos − distancia·dir + altura·(0,1,0),
+centro = pos, con interpolación para que no salte. Incluirla en el ciclo de la tecla C.
+
+**Qué se usó:**
+- `src/render/camara.h` y `camara.cpp`: `TipoCamara::Seguimiento`, `actualizarSeguimiento`
+  (ojo y centro ideales + `glm::mix` con alfa = 1 − e^(−suavidad·dt), independiente de los FPS).
+- `src/main.cpp`: recorrido rectangular de 4 puntos a 2 u/s (`posicionEnRecorrido`), quinto
+  cubo con M = T·R_y(atan2(dir.x, dir.z))·S para que su cara roja mire hacia donde avanza;
+  la tecla C ahora cicla entre 5 cámaras.
+
+**Verificación:** compila sin advertencias. En la ventana se vio la cámara detrás del cubo móvil.
+Las esquinas se revisaron con una simulación a 60 Hz (programa aparte, no incluido en el repo):
+el ojo se mueve como máximo 0.39 unidades por cuadro (sin suavizar saltaría 5.66) y la mirada
+gira como máximo 4° por cuadro; el giro en la esquina dura unos 0.5 s.

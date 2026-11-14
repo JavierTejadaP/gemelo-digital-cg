@@ -15,6 +15,20 @@ glm::vec3 frenteLibre(const Camara& c)
                     -std::cos(c.pitch) * std::cos(c.yaw));
 }
 
+void actualizarSeguimiento(Camara& c, const glm::vec3& posObjeto, const glm::vec3& dirAvance, float dt)
+{
+    // Objetivo ideal: atrás del objeto (contra su avance) y arriba; mirando al objeto.
+    glm::vec3 ojoIdeal = posObjeto - c.distanciaSeguimiento * dirAvance
+                       + c.alturaSeguimiento * glm::vec3(0.0f, 1.0f, 0.0f);
+    glm::vec3 centroIdeal = posObjeto;
+
+    // Interpolación lineal: nuevo = actual + alfa · (ideal - actual), con alfa en [0, 1].
+    // alfa = 1 - e^(-suavidad·dt) hace que el resultado no dependa de los FPS.
+    float alfa = 1.0f - std::exp(-c.suavidad * dt);
+    c.ojoSeguimiento    = glm::mix(c.ojoSeguimiento, ojoIdeal, alfa);
+    c.centroSeguimiento = glm::mix(c.centroSeguimiento, centroIdeal, alfa);
+}
+
 OjoCentroUp calcularOjoCentroUp(const Camara& c)
 {
     switch (c.tipo) {
@@ -34,6 +48,10 @@ OjoCentroUp calcularOjoCentroUp(const Camara& c)
         // Mira hacia abajo: f = (0,-1,0) es paralelo a (0,1,0) y f x up = 0 (r indefinido).
         // Por eso el up es (0,0,-1): -Z del mundo queda hacia arriba en la pantalla.
         return { {0.0f, c.alturaCenital, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, -1.0f} };
+
+    case TipoCamara::Seguimiento:
+        // Ya vienen suavizados por actualizarSeguimiento.
+        return { c.ojoSeguimiento, c.centroSeguimiento, {0.0f, 1.0f, 0.0f} };
 
     case TipoCamara::Inspeccion:
     default:
@@ -81,6 +99,7 @@ const char* nombreCamara(TipoCamara t)
     case TipoCamara::Orbital:    return "Orbital (flechas)";
     case TipoCamara::Cenital:    return "Cenital";
     case TipoCamara::Inspeccion: return "Inspeccion (fija)";
+    case TipoCamara::Seguimiento: return "Seguimiento (cubo en recorrido)";
     }
     return "?";
 }

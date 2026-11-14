@@ -1,5 +1,5 @@
-// Bloque 1, paso 3: varios cubos y sistema de cámaras (libre, orbital, cenital, inspección)
-// con proyección perspectiva u ortográfica.
+// Bloque 1, paso 3: varios cubos y sistema de cámaras (libre, orbital, cenital, inspección,
+// seguimiento) con proyección perspectiva u ortográfica.
 #include <glad/glad.h>   // SIEMPRE antes de GLFW (define las funciones de OpenGL)
 #include <GLFW/glfw3.h>
 
@@ -7,6 +7,7 @@
 #include <glm/gtc/matrix_transform.hpp>  // glm::translate, glm::rotate, glm::scale
 #include <glm/gtc/type_ptr.hpp>          // glm::value_ptr
 
+#include <cmath>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -82,8 +83,8 @@ static void alPulsarTecla(GLFWwindow* ventana, int tecla, int, int accion, int)
 
     if (tecla == GLFW_KEY_ESCAPE) {
         glfwSetWindowShouldClose(ventana, true);
-    } else if (tecla == GLFW_KEY_C) {  // siguiente cámara: Libre -> Orbital -> Cenital -> Inspección
-        camara.tipo = (TipoCamara)(((int)camara.tipo + 1) % 4);
+    } else if (tecla == GLFW_KEY_C) {  // Libre -> Orbital -> Cenital -> Inspección -> Seguimiento
+        camara.tipo = (TipoCamara)(((int)camara.tipo + 1) % 5);
         cambioCamara = true;
     } else if (tecla == GLFW_KEY_P) {  // alternar perspectiva / ortográfica
         camara.perspectiva = !camara.perspectiva;
@@ -138,6 +139,36 @@ struct Cubo {
     glm::vec3 escala;
     float velocidadGiro;  // radianes por segundo alrededor de Y (0 = quieto)
 };
+
+// ---- Recorrido del cubo móvil: rectángulo cerrado de 4 puntos en el piso (y = 0), en MUNDO ----
+static const glm::vec3 PUNTOS_RECORRIDO[] = {
+    {-5.0f, 0.0f,  3.0f}, { 5.0f, 0.0f,  3.0f}, { 5.0f, 0.0f, -7.0f}, {-5.0f, 0.0f, -7.0f},
+};
+static const int N_PUNTOS = 4;
+static const float VELOCIDAD_RECORRIDO = 2.0f;  // unidades por segundo
+
+// Posición del cubo móvil en el instante t y dirección (unitaria) hacia donde avanza.
+static void posicionEnRecorrido(float t, glm::vec3& pos, glm::vec3& dir)
+{
+    // Longitud total del recorrido (suma de los tramos A->B, el último vuelve al primero).
+    float total = 0.0f;
+    for (int i = 0; i < N_PUNTOS; i++)
+        total += glm::length(PUNTOS_RECORRIDO[(i + 1) % N_PUNTOS] - PUNTOS_RECORRIDO[i]);
+
+    // s = distancia recorrida dentro de la vuelta actual; se busca en qué tramo cae.
+    float s = std::fmod(t * VELOCIDAD_RECORRIDO, total);
+    for (int i = 0; i < N_PUNTOS; i++) {
+        glm::vec3 a = PUNTOS_RECORRIDO[i];
+        glm::vec3 b = PUNTOS_RECORRIDO[(i + 1) % N_PUNTOS];
+        float largo = glm::length(b - a);
+        if (s <= largo || i == N_PUNTOS - 1) {
+            dir = (b - a) / largo;
+            pos = a + dir * s;  // avanzar s unidades desde a
+            return;
+        }
+        s -= largo;
+    }
+}
 
 int main()
 {
@@ -239,6 +270,12 @@ int main()
         }
         moverCamara(ventana, dt, dx, dy);
 
+        // Cubo móvil: dónde está y hacia dónde avanza. La cámara de seguimiento se
+        // actualiza siempre (aunque no esté activa) para que al elegirla ya esté en su sitio.
+        glm::vec3 posMovil, dirMovil;
+        posicionEnRecorrido((float)t, posMovil, dirMovil);
+        actualizarSeguimiento(camara, posMovil, dirMovil, dt);
+
         int ancho, alto;
         glfwGetFramebufferSize(ventana, &ancho, &alto);
         if (ancho == 0 || alto == 0) {  // minimizada: no dividir entre 0
@@ -269,6 +306,18 @@ int main()
             M = glm::translate(M, c.posicion);
             M = glm::rotate(M, (float)t * c.velocidadGiro, glm::vec3(0.0f, 1.0f, 0.0f));
             M = glm::scale(M, c.escala);
+            glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(M));
+            glDrawArrays(GL_TRIANGLES, 0, 36);
+        }
+
+        // Cubo móvil. M: local -> mundo = T(pos) · R_y(ángulo) · S.
+        // El ángulo gira la cara roja (+Z local) hacia la dirección de avance:
+        // R_y(θ)·(0,0,1) = (sen θ, 0, cos θ) = dir  =>  θ = atan2(dir.x, dir.z).
+        {
+            glm::mat4 M(1.0f);
+            M = glm::translate(M, posMovil);
+            M = glm::rotate(M, std::atan2(dirMovil.x, dirMovil.z), glm::vec3(0.0f, 1.0f, 0.0f));
+            M = glm::scale(M, glm::vec3(0.6f));
             glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(M));
             glDrawArrays(GL_TRIANGLES, 0, 36);
         }
