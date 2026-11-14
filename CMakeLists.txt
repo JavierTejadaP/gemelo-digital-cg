@@ -15,6 +15,7 @@ add_executable(gemelo
     src/render/camara.cpp
     src/render/picking.cpp
     src/interfaz/inspector.cpp
+    src/interfaz/gizmo.cpp
 )
 
 target_link_libraries(gemelo PRIVATE glfw glad::glad glm::glm imgui::imgui)

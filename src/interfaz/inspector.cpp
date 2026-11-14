@@ -65,7 +65,8 @@ static void filaEtapa(const char* nombre, const char* operacion, const float* v,
     ImGui::TextUnformatted(operacion);
 }
 
-bool dibujarInspector(EstadoInspector& estado, Camara& camara, const char* const nombresCubos[],
+bool dibujarInspector(EstadoInspector& estado, Camara& camara, ModoGizmo& modo,
+                      const Transformacion* trSel, const char* const nombresCubos[],
                       const glm::mat4 modelos[], int nCubos, const OjoCentroUp& ocu,
                       const glm::mat4& V, const glm::mat4& P, int ancho, int alto)
 {
@@ -169,6 +170,27 @@ bool dibujarInspector(EstadoInspector& estado, Camara& camara, const char* const
             ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.4f, 1.0f), "Dentro del volumen de vision: se dibuja");
         else
             ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.4f, 1.0f), "Fuera del volumen de vision: lo recorta la GPU");
+    }
+
+    // ---- Gizmo del cubo seleccionado ----
+    if (ImGui::CollapsingHeader("Gizmo (T / R / E)", ImGuiTreeNodeFlags_DefaultOpen)) {
+        int m = (int)modo;
+        ImGui::RadioButton("Trasladar [T]", &m, 0); ImGui::SameLine();
+        ImGui::RadioButton("Rotar [R]", &m, 1);     ImGui::SameLine();
+        ImGui::RadioButton("Escalar [E]", &m, 2);
+        modo = (ModoGizmo)m;
+        if (estado.seleccionado < 0) {
+            ImGui::TextUnformatted("Haz clic en un cubo para seleccionarlo.");
+        } else if (!trSel) {
+            ImGui::Text("%s: lo controla el recorrido, no se edita.", nombresCubos[estado.seleccionado]);
+        } else {
+            ImGui::Text("Seleccionado: %s (su giro se pausa)", nombresCubos[estado.seleccionado]);
+            ImGui::Text("T: posicion = (%.3f, %.3f, %.3f)", trSel->posicion.x, trSel->posicion.y, trSel->posicion.z);
+            ImGui::Text("R: angulos  = (%.1f, %.1f, %.1f) grados  [R = Ry*Rx*Rz]",
+                        glm::degrees(trSel->angulos.x), glm::degrees(trSel->angulos.y), glm::degrees(trSel->angulos.z));
+            ImGui::Text("S: escala   = (%.3f, %.3f, %.3f)", trSel->escala.x, trSel->escala.y, trSel->escala.z);
+            ImGui::TextUnformatted("Arrastra un eje (clic izquierdo). La M de arriba se actualiza.");
+        }
     }
 
     // ---- Picking: último clic izquierdo ----

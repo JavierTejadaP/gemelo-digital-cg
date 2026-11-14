@@ -5,6 +5,7 @@
 
 #include "render/camara.h"
 #include "render/picking.h"
+#include "interfaz/gizmo.h"
 
 // Un vértice en cada etapa del pipeline.
 struct EtapasVertice {
@@ -35,11 +36,16 @@ struct EstadoInspector {
     Rayo rayo;
     PasosRayo pasos;
     Impacto impacto;
+
+    int seleccionado = -1;  // cubo elegido con el picking (-1 = ninguno); a él se le pone el gizmo
 };
 
 // Dibuja el panel con ImGui (entre ImGui::NewFrame y ImGui::Render).
 // modelos[i] = M (local -> mundo) del cubo i en este cuadro; V y P = las que se usaron al dibujar.
+// modo = modo del gizmo (el panel puede cambiarlo); trSel = transformación del cubo
+// seleccionado o nullptr si no hay uno editable.
 // Devuelve true si el usuario cambió la cámara o la proyección (para actualizar el título).
-bool dibujarInspector(EstadoInspector& estado, Camara& camara, const char* const nombresCubos[],
+bool dibujarInspector(EstadoInspector& estado, Camara& camara, ModoGizmo& modo,
+                      const Transformacion* trSel, const char* const nombresCubos[],
                       const glm::mat4 modelos[], int nCubos, const OjoCentroUp& ocu,
                       const glm::mat4& V, const glm::mat4& P, int ancho, int alto);

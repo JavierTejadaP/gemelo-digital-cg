@@ -133,3 +133,28 @@ el ojo y en ortográfica es paralelo a f. Esa prueba encontró un fallo: el cent
 compartida por los dos triángulos de la cara y, por redondeo, el rayo no tocaba ninguno y llegaba a
 la cara de atrás. Se corrigió con una tolerancia de 1e-5 en u, v. El clic real en la ventana no se
 probó a mano (la pantalla estaba en uso).
+
+## 2026-11-14 — Claude Code (Claude Opus 5.5) — Bloque 1, gizmos de transformación
+
+**Qué se pidió:** gizmos de traslación, rotación y escala hechos a mano (sin ImGuizmo) para el cubo
+seleccionado con el picking; teclas T/R/E o botones del panel; 3 ejes (X rojo, Y verde, Z azul)
+en el centro del objeto; arrastrar un eje cambia solo esa componente; M = T·R·S actualizada y
+visible en el inspector.
+
+**Qué se usó:**
+- `src/interfaz/gizmo.h/.cpp`: `Transformacion` (posición, ángulos de Euler con R = Ry·Rx·Rz,
+  escala), `matrizModelo`, `ejesGizmo` (traslación: ejes del mundo; escala: columnas de R;
+  rotación: eje de cada ángulo de Euler), `aVentana`, `ejeBajoMouse` (distancia en píxeles al eje
+  proyectado) y `arrastrarGizmo` (k = (m·s)/|s|² para traslación y escala; ángulo barrido
+  alrededor del centro en pantalla con atan2 para rotación).
+- `src/main.cpp`: cubos 0-3 editables (el móvil lo controla el recorrido); el seleccionado pausa
+  su giro; clic sobre un eje = arrastre, clic en otro lado = picking/selección; ejes dibujados
+  sin depth test y el activo en amarillo. **Enderezar horizonte pasa de R a H** (R es rotar).
+- `src/interfaz/inspector`: sección "Gizmo" con modo, T, R (grados) y S del seleccionado.
+
+**Verificación:** compila sin advertencias y el programa arranca. Programa de prueba aparte (no
+incluido en el repo): M nueva = M anterior (dif. 0); sumar d a cada ángulo de Euler = girar d
+alrededor del eje dibujado (dif. 6e-8); arrastrar 60 px sobre el eje X mueve el centro 60 px en
+pantalla y solo cambia x; mover el mouse perpendicular al eje no cambia nada; k = 0.5 en escala Y
+da ×1.5; en la cámara cenital, girar el mouse 30° antihorario da +30° en Y y una esquina del cubo
+gira 30° en pantalla. El arrastre real con el mouse no se probó a mano (pantalla en uso).

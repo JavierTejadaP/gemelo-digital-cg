@@ -7,6 +7,7 @@
 #include <glm/gtc/matrix_transform.hpp>  // glm::translate, glm::rotate, glm::scale
 #include <glm/gtc/type_ptr.hpp>          // glm::value_ptr
 
+#include <algorithm>
 #include <cmath>
 #include <fstream>
 #include <iostream>
@@ -20,6 +21,7 @@
 #include "interfaz/inspector.h"
 #include "render/camara.h"
 #include "render/picking.h"
+#include "interfaz/gizmo.h"
 
 // Lee un archivo de texto completo (el código GLSL) a un string.
 static std::string leerArchivo(const std::string& ruta)
@@ -81,6 +83,7 @@ static GLuint crearPrograma(const std::string& rutaVert, const std::string& ruta
 // ---- Entrada ----
 static Camara camara;
 static bool cambioCamara = true;  // para actualizar el título solo cuando cambia algo
+static ModoGizmo modoGizmo = ModoGizmo::Trasladar;
 
 // Se llama UNA vez por pulsación (no cada cuadro), ideal para alternar modos.
 static void alPulsarTecla(GLFWwindow* ventana, int tecla, int, int accion, int)
@@ -93,8 +96,14 @@ static void alPulsarTecla(GLFWwindow* ventana, int tecla, int, int accion, int)
     } else if (tecla == GLFW_KEY_C) {  // Libre -> Orbital -> Cenital -> Inspección -> Seguimiento
         camara.tipo = (TipoCamara)(((int)camara.tipo + 1) % 5);
         cambioCamara = true;
-    } else if (tecla == GLFW_KEY_R && camara.tipo == TipoCamara::Libre) {  // enderezar horizonte
+    } else if (tecla == GLFW_KEY_H && camara.tipo == TipoCamara::Libre) {  // enderezar horizonte
         enderezarHorizonte(camara);
+    } else if (tecla == GLFW_KEY_T) {  // gizmo: trasladar
+        modoGizmo = ModoGizmo::Trasladar;
+    } else if (tecla == GLFW_KEY_R) {  // gizmo: rotar
+        modoGizmo = ModoGizmo::Rotar;
+    } else if (tecla == GLFW_KEY_E) {  // gizmo: escalar
+        modoGizmo = ModoGizmo::Escalar;
     } else if (tecla == GLFW_KEY_P) {  // alternar perspectiva / ortográfica
         camara.perspectiva = !camara.perspectiva;
         cambioCamara = true;
@@ -105,7 +114,7 @@ static void actualizarTitulo(GLFWwindow* ventana)
 {
     std::string texto = std::string("Gemelo digital - Camara: ") + nombreCamara(camara.tipo) +
                         " | Proyeccion: " + (camara.perspectiva ? "Perspectiva" : "Ortografica") +
-                        " | [C] camara  [P] proyeccion  [R] enderezar  [clic der.] mirar (libre)";
+                        " | [C] camara  [P] proyeccion  [T/R/E] gizmo  [H] enderezar  [clic der.] mirar (libre)";
     glfwSetWindowTitle(ventana, texto.c_str());
     std::cout << texto << "\n";
 }
@@ -143,11 +152,10 @@ static void moverCamara(GLFWwindow* ventana, float dt, bool mirando, double dxMo
     }
 }
 
-// ---- Escena: cada cubo tiene su propia M ----
+// ---- Escena: cada cubo tiene su propia M = T · R · S (editable con el gizmo) ----
 struct Cubo {
-    glm::vec3 posicion;
-    glm::vec3 escala;
-    float velocidadGiro;  // radianes por segundo alrededor de Y (0 = quieto)
+    Transformacion tr;
+    float velocidadGiro;  // radianes por segundo alrededor de Y (0 = quieto); suma a tr.angulos.y
 };
 
 // ---- Recorrido del cubo móvil: rectángulo cerrado de 4 puntos en el piso (y = 0), en MUNDO ----
@@ -286,15 +294,32 @@ int main()
     glEnableVertexAttribArray(1);
     glBindVertexArray(0);
 
+    // Gizmo: 3 líneas (6 vértices) en MUNDO, desde el centro del objeto a lo largo de cada eje.
+    float gizmoVerts[6 * 6] = { 0 };
+    GLuint vaoGizmo = 0, vboGizmo = 0;
+    glGenVertexArrays(1, &vaoGizmo);
+    glGenBuffers(1, &vboGizmo);
+    glBindVertexArray(vaoGizmo);
+    glBindBuffer(GL_ARRAY_BUFFER, vboGizmo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(gizmoVerts), gizmoVerts, GL_DYNAMIC_DRAW);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, paso, (void*)0);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, paso, (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+    glBindVertexArray(0);
+
     glEnable(GL_DEPTH_TEST);
 
     // Los mismos 36 vértices se dibujan 5 veces; solo cambia M. El quinto es el cubo móvil.
-    const Cubo cubos[] = {
-        { { 0.0f,  0.0f,  0.0f}, {1.0f, 1.0f, 1.0f}, 1.0f },  // 0: centro, gira (objetivo orbital)
-        { { 3.0f,  0.0f, -1.5f}, {1.0f, 1.0f, 1.0f}, 0.5f },  // 1: derecha, gira lento (inspección)
-        { {-3.0f,  0.5f, -1.0f}, {1.0f, 2.0f, 1.0f}, 0.0f },  // 2: izquierda, alto y quieto
-        { { 0.0f, -0.25f,-5.0f}, {3.0f, 0.5f, 2.0f}, 0.0f },  // 3: fondo, plano y quieto
+    // Los 4 primeros son editables con el gizmo. { posición, ángulos, escala }, velocidad de giro.
+    Cubo cubos[] = {
+        { { { 0.0f,  0.0f,  0.0f}, {0, 0, 0}, {1.0f, 1.0f, 1.0f} }, 1.0f },  // 0: centro, gira (objetivo orbital)
+        { { { 3.0f,  0.0f, -1.5f}, {0, 0, 0}, {1.0f, 1.0f, 1.0f} }, 0.5f },  // 1: derecha, gira lento (inspección)
+        { { {-3.0f,  0.5f, -1.0f}, {0, 0, 0}, {1.0f, 2.0f, 1.0f} }, 0.0f },  // 2: izquierda, alto y quieto
+        { { { 0.0f, -0.25f,-5.0f}, {0, 0, 0}, {3.0f, 0.5f, 2.0f} }, 0.0f },  // 3: fondo, plano y quieto
     };
+    const int N_EDITABLES = 4;            // el 5.º (móvil) lo controla el recorrido
+    const float LARGO_GIZMO = 1.5f;       // largo de cada eje del gizmo, en unidades de mundo
     const int N_CUBOS = 5;
     const char* nombresCubos[N_CUBOS] = {
         "0: centro (gira)", "1: derecha (gira lento)", "2: izquierda (alto)",
@@ -303,6 +328,8 @@ int main()
     EstadoInspector inspector;
     bool mirando = false;  // clic derecho mantenido en la cámara libre
     bool clicIzqAnterior = false;  // para detectar el instante en que se presiona
+    int ejeArrastrado = -1;        // eje del gizmo que se está arrastrando (-1 = ninguno)
+    glm::vec2 mouseAnterior(0.0f); // mouse del cuadro anterior, en píxeles del framebuffer
 
     double xAnterior, yAnterior;
     glfwGetCursorPos(ventana, &xAnterior, &yAnterior);
@@ -358,17 +385,31 @@ int main()
         float distancia = (camara.tipo == TipoCamara::Libre) ? 8.0f : glm::length(ocu.centro - ocu.ojo);
         glm::mat4 P = matrizProyeccion(camara, (float)ancho / (float)alto, distancia);
 
+        // Mouse en píxeles del FRAMEBUFFER (origen arriba-izquierda). GLFW lo da en coordenadas
+        // de ventana; se escala por si difieren (pantallas con escala de DPI).
+        int anchoVentana, altoVentana;
+        glfwGetWindowSize(ventana, &anchoVentana, &altoVentana);
+        glm::vec2 mouse((float)x * ancho / std::max(anchoVentana, 1), (float)y * alto / std::max(altoVentana, 1));
+        bool clicIzq = glfwGetMouseButton(ventana, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
+        int sel = inspector.seleccionado;
+        bool selEditable = sel >= 0 && sel < N_EDITABLES;
+
+        // Gizmo: mientras se arrastra un eje, el movimiento del mouse cambia SOLO esa componente.
+        if (!clicIzq) ejeArrastrado = -1;
+        if (ejeArrastrado >= 0 && selEditable && mouse != mouseAnterior)
+            arrastrarGizmo(modoGizmo, ejeArrastrado, cubos[sel].tr, LARGO_GIZMO, mouseAnterior, mouse,
+                           ocu.ojo, V, P, ancho, alto);
+
+        // Animación: los cubos que giran suman ángulo en Y, salvo el seleccionado
+        // (se pausa para poder editarlo sin que se mueva).
+        for (int i = 0; i < N_EDITABLES; i++)
+            if (i != sel) cubos[i].tr.angulos.y += cubos[i].velocidadGiro * dt;
+
         // M: local -> mundo de cada cubo en este cuadro. Se calculan UNA vez y las usan
-        // tanto el dibujo (shader) como el inspector (CPU): son exactamente las mismas.
+        // el dibujo (shader), el inspector y el picking (CPU): son exactamente las mismas.
         glm::mat4 modelos[N_CUBOS];
-        for (int i = 0; i < 4; i++) {
-            // M = T · R · S (primero escala, luego rota, luego traslada)
-            glm::mat4 M(1.0f);
-            M = glm::translate(M, cubos[i].posicion);
-            M = glm::rotate(M, (float)t * cubos[i].velocidadGiro, glm::vec3(0.0f, 1.0f, 0.0f));
-            M = glm::scale(M, cubos[i].escala);
-            modelos[i] = M;
-        }
+        for (int i = 0; i < N_EDITABLES; i++)
+            modelos[i] = matrizModelo(cubos[i].tr);  // M = T · R · S
         // Cubo móvil. M = T(pos) · R_y(ángulo) · S. El ángulo gira la cara roja (+Z local)
         // hacia la dirección de avance: R_y(θ)·(0,0,1) = (sen θ, 0, cos θ) = dir => θ = atan2(dir.x, dir.z).
         {
@@ -379,26 +420,39 @@ int main()
             modelos[4] = M;
         }
 
-        // Picking: al PRESIONAR el clic izquierdo (no mientras se mantiene) y fuera del panel.
-        // Se usan las mismas V, P y M de este cuadro. GLFW da el mouse en coordenadas de
-        // ventana; se escala al framebuffer por si difieren (pantallas con escala de DPI).
-        bool clicIzq = glfwGetMouseButton(ventana, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
+        // Ejes del gizmo del cubo seleccionado y cuál está bajo el mouse (se resalta en amarillo).
+        glm::vec3 ejes[3];
+        int ejeResaltado = ejeArrastrado;
+        if (selEditable) {
+            ejesGizmo(modoGizmo, cubos[sel].tr, ejes);
+            if (ejeResaltado < 0 && !ImGui::GetIO().WantCaptureMouse)
+                ejeResaltado = ejeBajoMouse(mouse, cubos[sel].tr.posicion, ejes, LARGO_GIZMO, V, P, ancho, alto);
+        }
+
+        // Al PRESIONAR el clic izquierdo (no mientras se mantiene), fuera del panel:
+        // si está sobre un eje del gizmo, empieza el arrastre; si no, picking (selecciona).
         if (clicIzq && !clicIzqAnterior && !mirando && !ImGui::GetIO().WantCaptureMouse) {
-            int anchoVentana, altoVentana;
-            glfwGetWindowSize(ventana, &anchoVentana, &altoVentana);
-            float xFb = (float)x * ancho / anchoVentana;
-            float yFb = (float)y * alto / altoVentana;
-            inspector.rayo = rayoDesdeVentana(xFb, yFb, ancho, alto, V, P, &inspector.pasos);
-            inspector.impacto = lanzarRayo(inspector.rayo, modelos, N_CUBOS, vertices, 12);
-            inspector.hayRayo = true;
+            if (ejeResaltado >= 0) {
+                ejeArrastrado = ejeResaltado;
+            } else {
+                inspector.rayo = rayoDesdeVentana(mouse.x, mouse.y, ancho, alto, V, P, &inspector.pasos);
+                inspector.impacto = lanzarRayo(inspector.rayo, modelos, N_CUBOS, vertices, 12);
+                inspector.hayRayo = true;
+                // Clic sobre un cubo: lo selecciona (y el inspector muestra su M). En el vacío: nada.
+                inspector.seleccionado = inspector.impacto.hay ? inspector.impacto.objeto : -1;
+                if (inspector.impacto.hay) inspector.cubo = inspector.impacto.objeto;
+            }
         }
         clicIzqAnterior = clicIzq;
+        mouseAnterior = mouse;
 
         // Panel (se arma ahora; se dibuja al final, encima de la escena).
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
-        if (dibujarInspector(inspector, camara, nombresCubos, modelos, N_CUBOS, ocu, V, P, ancho, alto))
+        const Transformacion* trSel = selEditable ? &cubos[sel].tr : nullptr;
+        if (dibujarInspector(inspector, camara, modoGizmo, trSel, nombresCubos, modelos, N_CUBOS, ocu,
+                             V, P, ancho, alto))
             cambioCamara = true;
 
         glClearColor(0.10f, 0.10f, 0.12f, 1.0f);
@@ -450,6 +504,30 @@ int main()
                 glDrawArrays(GL_POINTS, 2, 1);
             }
         }
+
+        // Gizmo del cubo seleccionado: X rojo, Y verde, Z azul; el eje bajo el mouse o
+        // arrastrado, en amarillo. Se dibuja sin depth test para que no lo tape el cubo.
+        if (selEditable) {
+            const Transformacion& tr = cubos[sel].tr;
+            glm::vec3 colores[3] = { {1, 0, 0}, {0, 1, 0}, {0, 0.4f, 1} };
+            for (int i = 0; i < 3; i++) {
+                glm::vec3 c = (i == ejeResaltado) ? glm::vec3(1, 1, 0) : colores[i];
+                glm::vec3 extremos[2] = { tr.posicion, tr.posicion + LARGO_GIZMO * ejes[i] };
+                for (int k = 0; k < 2; k++) {
+                    float* v = gizmoVerts + (i * 2 + k) * 6;
+                    v[0] = extremos[k].x; v[1] = extremos[k].y; v[2] = extremos[k].z;
+                    v[3] = c.r;           v[4] = c.g;           v[5] = c.b;
+                }
+            }
+            glBindBuffer(GL_ARRAY_BUFFER, vboGizmo);
+            glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(gizmoVerts), gizmoVerts);
+            glm::mat4 identidad(1.0f);  // ya están en mundo: M = I
+            glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(identidad));
+            glBindVertexArray(vaoGizmo);
+            glDrawArrays(GL_LINES, 0, 6);
+            glPointSize(8.0f);
+            for (int i = 0; i < 3; i++) glDrawArrays(GL_POINTS, i * 2 + 1, 1);  // marca en la punta
+        }
         glEnable(GL_DEPTH_TEST);
 
         ImGui::Render();
@@ -463,6 +541,8 @@ int main()
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
 
+    glDeleteVertexArrays(1, &vaoGizmo);
+    glDeleteBuffers(1, &vboGizmo);
     glDeleteVertexArrays(1, &vaoRayo);
     glDeleteBuffers(1, &vboRayo);
     glDeleteVertexArrays(1, &vaoPunto);
