@@ -1,21 +1,31 @@
-// Luces de la escena (Blinn-Phong): 1 direccional, 2 puntuales, 1 focal, y los modos de
-// escena "apagón" y "luces de emergencia". Todo en coordenadas de MUNDO.
+// Luces y materiales del modelo de iluminación del curso (Blinn-Phong). Todo en MUNDO.
+// Por cada luz:
+//   Ka·La + [ Kd·Ld·max(N·L,0) + Ks·Ls·max(N·H,0)^brillo ] · atenuación · factor_foco
 #pragma once
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 
+// Material de un objeto: cuánto refleja de cada componente de la luz (RGB, de 0 a 1).
+struct Material {
+    glm::vec3 Ka{0.5f};    // material ambiental
+    glm::vec3 Kd{0.5f};    // material difuso (el "color" del objeto)
+    glm::vec3 Ks{0.5f};    // material especular (color del brillo)
+    float brillo = 32.0f;  // coeficiente de brillo (exponente): más alto = brillo más pequeño
+};
+
+// Material con Ka = Kd = color, Ks gris y el brillo dado.
+Material materialDeColor(const glm::vec3& color, float ks, float brillo);
+
 struct LuzDireccional {  // como el sol: solo dirección (hacia donde viaja la luz)
     bool encendida = true;
     glm::vec3 direccion{-0.4f, -1.0f, -0.3f};
-    glm::vec3 color{1.0f, 0.97f, 0.9f};
-    float intensidad = 0.6f;
+    glm::vec3 La{0.05f}, Ld{0.60f, 0.58f, 0.54f}, Ls{0.6f};
 };
 
 struct LuzPuntual {  // como un foco de techo: posición y atenuación 1 / (kc + kl·d + kq·d²)
     bool encendida = true;
     glm::vec3 posicion{0.0f, 1.5f, 0.0f};
-    glm::vec3 color{1.0f};
-    float intensidad = 1.0f;
+    glm::vec3 La{0.05f}, Ld{1.0f}, Ls{1.0f};
     float kc = 1.0f, kl = 0.14f, kq = 0.07f;
 };
 
@@ -23,21 +33,18 @@ struct LuzFocal {  // linterna/reflector: puntual limitada a un cono
     bool encendida = true;
     glm::vec3 posicion{0.0f, 4.0f, 3.0f};
     glm::vec3 direccion{0.0f, -4.0f, -3.0f};  // eje del cono (hacia donde apunta)
-    glm::vec3 color{1.0f};
-    float intensidad = 1.5f;
+    glm::vec3 La{0.0f}, Ld{1.5f}, Ls{1.5f};
     float kc = 1.0f, kl = 0.09f, kq = 0.032f;
-    float anguloInterno = 12.0f;  // grados: hasta aquí, intensidad completa
-    float anguloExterno = 18.0f;  // grados: desde aquí, nada
+    float anguloInterno = 12.0f;  // grados: hasta aquí, factor_foco = 1
+    float anguloExterno = 18.0f;  // grados: desde aquí, factor_foco = 0
 };
 
 struct Iluminacion {
-    glm::vec3 ambiente{0.15f};
-    float brillo = 32.0f;      // exponente especular
-    float especular = 0.5f;    // fuerza de la especular
+    glm::vec3 LaEscena{0.10f};  // ambiental general (no es de ninguna luz); en el shader: Ka·LaEscena
     LuzDireccional direccional;
     LuzPuntual puntuales[2];
     LuzFocal focal;
-    bool emergencia = false;   // luces rojas que parpadean
+    bool emergencia = false;    // luces rojas que parpadean
 
     Iluminacion();  // valores iniciales de las dos puntuales (cálida y fría)
 };
@@ -47,7 +54,7 @@ static const int N_EMERGENCIA = 4;
 // Atenuación de una luz a distancia d: 1 / (kc + kl·d + kq·d²).
 float atenuacion(float kc, float kl, float kq, float d);
 
-// Apagón: apaga todas las luces (también las de emergencia) y deja un ambiente mínimo.
+// Apagón: apaga todas las luces (también las de emergencia) y deja un ambiental mínimo.
 void aplicarApagon(Iluminacion& il);
 
 // Luz de emergencia i (0..3) en el instante t: roja, en las esquinas del recorrido;
@@ -56,3 +63,6 @@ LuzPuntual luzEmergencia(int i, float t);
 
 // Envía todas las luces al shader de iluminación (programa ya en uso con glUseProgram).
 void enviarLuces(GLuint programa, const Iluminacion& il, const glm::vec3& ojo, float t);
+
+// Envía el material del objeto que se va a dibujar.
+void enviarMaterial(GLuint programa, const Material& m);

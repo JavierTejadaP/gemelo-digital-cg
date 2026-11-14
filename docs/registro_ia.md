@@ -207,3 +207,26 @@ N = (M^-1)^T; panel para encender/apagar, mover y cambiar color/intensidad; boto
 pantalla: cubos sombreados y el círculo del foco en el piso; "Apagón" deja la escena casi negra;
 "Luces de emergencia" muestra zonas rojas que alternan. Ejemplo numérico revisado con un cálculo
 aparte (cara superior del cubo 0 y puntual cálida a d = 3).
+
+## 2026-11-14 — Claude Code (Claude Opus 5.5) — Bloque 2: modelo de iluminación del profesor
+
+**Qué se pidió:** ajustar la iluminación a la notación de la clase del 21/10: cada luz con La, Ld,
+Ls (RGB) y cada objeto con material Ka, Kd, Ks y brillo; por luz
+Ka·La + [Kd·Ld·max(N·L,0) + Ks·Ls·max(N·H,0)^brillo]·atenuación·factor_foco. Esos nombres en
+shader, código y panel (editar el material del cubo seleccionado); mantener Blinn-Phong con H y
+explicar en un comentario la diferencia con Phong (R·V).
+
+**Qué se usó:**
+- `shaders/iluminacion.frag`: structs `Material {Ka, Kd, Ks, brillo}` y luces con `La, Ld, Ls`;
+  función `aporteLuz` con la fórmula exacta (la ambiental queda fuera de la atenuación y del
+  foco); comentario Phong vs Blinn-Phong. `uLaEscena` = ambiental general, para el apagón.
+- `src/render/luces.h/.cpp`: `Material`, `materialDeColor`, `enviarMaterial`; luces con La/Ld/Ls.
+- `src/interfaz/panel_luces`: La/Ld/Ls por luz y Ka/Kd/Ks/brillo del cubo seleccionado.
+- `src/main.cpp`: un material por cubo y otro para el piso. Los colores por cara ya no se ven
+  en la escena iluminada (el color lo da Kd); el picking nombra las caras por dirección.
+- **Arreglo:** un clic rápido (presionar y soltar entre dos cuadros) se perdía porque el botón
+  se leía una vez por cuadro; ahora un callback de GLFW registra cada PRESS.
+
+**Verificación:** compila sin advertencias, los shaders compilan. En pantalla: escena iluminada
+con los nuevos materiales; clic en el cubo rojo lo selecciona (ahora sí con clic rápido) y el
+panel muestra su Ka, Kd, Ks y brillo. Ejemplo numérico revisado con un cálculo aparte.

@@ -261,8 +261,8 @@ bool dibujarInspector(EstadoInspector& estado, Camara& camara, ModoGizmo& modo,
             ImGui::Text("rayo dir    = (%.3f, %.3f, %.3f)", estado.rayo.dir.x, estado.rayo.dir.y, estado.rayo.dir.z);
             const Impacto& im = estado.impacto;
             if (im.hay) {
-                const char* caras[6] = { "+Z (roja)", "-Z (verde)", "+X (azul)", "-X (amarilla)",
-                                         "+Y (cian)", "-Y (magenta)" };
+                const char* caras[6] = { "+Z (frente)", "-Z (atras)", "+X (derecha)", "-X (izquierda)",
+                                         "+Y (arriba)", "-Y (abajo)" };
                 ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.2f, 1.0f), "Objeto: %s", nombresCubos[im.objeto]);
                 ImGui::Text("Triangulo: %d (cara %s)", im.triangulo, caras[im.triangulo / 2]);
                 ImGui::Text("Punto (mundo) = (%.3f, %.3f, %.3f)", im.punto.x, im.punto.y, im.punto.z);

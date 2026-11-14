@@ -2,6 +2,17 @@
 
 #include <imgui.h>
 
+// Colores RGB que pueden pasar de 1 (luces intensas): HDR + valores en float.
+static const ImGuiColorEditFlags RGB = ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR;
+
+// La, Ld, Ls de una luz.
+static void componentesLuz(glm::vec3& La, glm::vec3& Ld, glm::vec3& Ls)
+{
+    ImGui::ColorEdit3("La (ambiental)", &La.x, RGB);
+    ImGui::ColorEdit3("Ld (difusa)", &Ld.x, RGB);
+    ImGui::ColorEdit3("Ls (especular)", &Ls.x, RGB);
+}
+
 // Controles de atenuación + una calculadora: cuánto llega a la distancia d.
 static void controlesAtenuacion(float& kc, float& kl, float& kq)
 {
@@ -14,11 +25,13 @@ static void controlesAtenuacion(float& kc, float& kl, float& kq)
                 kc, kl, d, kq, d, atenuacion(kc, kl, kq, d));
 }
 
-void dibujarPanelLuces(Iluminacion& il)
+void dibujarPanelLuces(Iluminacion& il, Material* materialSel, const char* nombreSel)
 {
     ImGui::SetNextWindowPos(ImVec2(900, 10), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2(370, 600), ImGuiCond_FirstUseEver);
     ImGui::Begin("Iluminacion");
+
+    ImGui::TextWrapped("Por luz: Ka*La + [Kd*Ld*max(N.L,0) + Ks*Ls*max(N.H,0)^brillo] * atenuacion * foco");
 
     // ---- Escenas ----
     if (ImGui::Button("Apagon")) aplicarApagon(il);
@@ -27,18 +40,27 @@ void dibujarPanelLuces(Iluminacion& il)
         il.emergencia = !il.emergencia;
     ImGui::SameLine();
     if (ImGui::Button("Restaurar")) il = Iluminacion();
+    ImGui::ColorEdit3("La de la escena", &il.LaEscena.x, RGB);
 
-    ImGui::ColorEdit3("Ambiente", &il.ambiente.x);
-    ImGui::SliderFloat("Brillo (exponente)", &il.brillo, 1.0f, 256.0f, "%.0f", ImGuiSliderFlags_Logarithmic);
-    ImGui::SliderFloat("Fuerza especular", &il.especular, 0.0f, 2.0f);
+    // ---- Material del cubo seleccionado ----
+    if (ImGui::CollapsingHeader("Material del cubo seleccionado", ImGuiTreeNodeFlags_DefaultOpen)) {
+        if (!materialSel) {
+            ImGui::TextUnformatted("Haz clic en un cubo para editar su material.");
+        } else {
+            ImGui::Text("%s", nombreSel);
+            ImGui::ColorEdit3("Ka (ambiental)", &materialSel->Ka.x, ImGuiColorEditFlags_Float);
+            ImGui::ColorEdit3("Kd (difuso)", &materialSel->Kd.x, ImGuiColorEditFlags_Float);
+            ImGui::ColorEdit3("Ks (especular)", &materialSel->Ks.x, ImGuiColorEditFlags_Float);
+            ImGui::SliderFloat("brillo", &materialSel->brillo, 1.0f, 256.0f, "%.0f", ImGuiSliderFlags_Logarithmic);
+        }
+    }
 
     // ImGui identifica cada control por su texto: PushID evita choques entre luces iguales.
     ImGui::PushID("dir");
     if (ImGui::CollapsingHeader("Direccional (sol)")) {
         ImGui::Checkbox("Encendida", &il.direccional.encendida);
         ImGui::DragFloat3("Direccion", &il.direccional.direccion.x, 0.01f, -1.0f, 1.0f);
-        ImGui::ColorEdit3("Color", &il.direccional.color.x);
-        ImGui::SliderFloat("Intensidad", &il.direccional.intensidad, 0.0f, 3.0f);
+        componentesLuz(il.direccional.La, il.direccional.Ld, il.direccional.Ls);
     }
     ImGui::PopID();
 
@@ -48,8 +70,7 @@ void dibujarPanelLuces(Iluminacion& il)
         if (ImGui::CollapsingHeader(i == 0 ? "Puntual 1 (calida)" : "Puntual 2 (fria)")) {
             ImGui::Checkbox("Encendida", &l.encendida);
             ImGui::DragFloat3("Posicion", &l.posicion.x, 0.05f);
-            ImGui::ColorEdit3("Color", &l.color.x);
-            ImGui::SliderFloat("Intensidad", &l.intensidad, 0.0f, 5.0f);
+            componentesLuz(l.La, l.Ld, l.Ls);
             controlesAtenuacion(l.kc, l.kl, l.kq);
         }
         ImGui::PopID();
@@ -61,8 +82,7 @@ void dibujarPanelLuces(Iluminacion& il)
         ImGui::Checkbox("Encendida", &f.encendida);
         ImGui::DragFloat3("Posicion", &f.posicion.x, 0.05f);
         ImGui::DragFloat3("Direccion", &f.direccion.x, 0.02f);
-        ImGui::ColorEdit3("Color", &f.color.x);
-        ImGui::SliderFloat("Intensidad", &f.intensidad, 0.0f, 5.0f);
+        componentesLuz(f.La, f.Ld, f.Ls);
         ImGui::SliderFloat("Angulo interno", &f.anguloInterno, 1.0f, f.anguloExterno, "%.1f grados");
         ImGui::SliderFloat("Angulo externo", &f.anguloExterno, f.anguloInterno, 80.0f, "%.1f grados");
         controlesAtenuacion(f.kc, f.kl, f.kq);

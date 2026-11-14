@@ -4,12 +4,29 @@
 #include <string>
 #include <glm/gtc/type_ptr.hpp>
 
+Material materialDeColor(const glm::vec3& color, float ks, float brillo)
+{
+    Material m;
+    m.Ka = color;  // lo usual: el objeto refleja la ambiental con el mismo color que la difusa
+    m.Kd = color;
+    m.Ks = glm::vec3(ks);
+    m.brillo = brillo;
+    return m;
+}
+
 Iluminacion::Iluminacion()
 {
-    puntuales[0].posicion = {2.0f, 1.5f, 2.0f};
-    puntuales[0].color = {1.0f, 0.85f, 0.6f};   // cálida
-    puntuales[1].posicion = {-2.0f, 1.5f, -3.0f};
-    puntuales[1].color = {0.5f, 0.7f, 1.0f};    // fría
+    LuzPuntual& c = puntuales[0];  // cálida
+    c.posicion = {2.0f, 1.5f, 2.0f};
+    c.La = {0.05f, 0.04f, 0.03f};
+    c.Ld = {1.0f, 0.85f, 0.6f};
+    c.Ls = {1.0f, 0.85f, 0.6f};
+
+    LuzPuntual& f = puntuales[1];  // fría
+    f.posicion = {-2.0f, 1.5f, -3.0f};
+    f.La = {0.02f, 0.03f, 0.05f};
+    f.Ld = {0.5f, 0.7f, 1.0f};
+    f.Ls = {0.5f, 0.7f, 1.0f};
 }
 
 float atenuacion(float kc, float kl, float kq, float d)
@@ -24,7 +41,7 @@ void aplicarApagon(Iluminacion& il)
     il.puntuales[1].encendida = false;
     il.focal.encendida = false;
     il.emergencia = false;
-    il.ambiente = glm::vec3(0.03f);  // ambiente mínimo: se distinguen las siluetas
+    il.LaEscena = glm::vec3(0.03f);  // ambiental mínimo: se distinguen las siluetas
 }
 
 LuzPuntual luzEmergencia(int i, float t)
@@ -34,12 +51,13 @@ LuzPuntual luzEmergencia(int i, float t)
     };
     LuzPuntual l;
     l.posicion = pos[i];
-    l.color = {1.0f, 0.05f, 0.05f};
+    l.La = {0.05f, 0.0f, 0.0f};
+    l.Ld = {2.0f, 0.1f, 0.1f};
+    l.Ls = {2.0f, 0.1f, 0.1f};
     l.kc = 1.0f; l.kl = 0.22f; l.kq = 0.20f;  // alcance corto (unas 20 unidades)
     // Parpadeo: onda cuadrada de 1 Hz; las luces pares y las impares van desfasadas medio ciclo.
     bool primeraMitad = std::fmod(t, 1.0f) < 0.5f;
     l.encendida = (i % 2 == 0) ? primeraMitad : !primeraMitad;
-    l.intensidad = 2.0f;
     return l;
 }
 
@@ -52,8 +70,9 @@ static void enviarPuntual(GLuint p, int indice, const LuzPuntual& l)
 {
     std::string b = "uPuntuales[" + std::to_string(indice) + "].";
     uni(p, b + "posicion", l.posicion);
-    uni(p, b + "color", l.color);
-    uni(p, b + "intensidad", l.intensidad);
+    uni(p, b + "La", l.La);
+    uni(p, b + "Ld", l.Ld);
+    uni(p, b + "Ls", l.Ls);
     uni(p, b + "kc", l.kc);
     uni(p, b + "kl", l.kl);
     uni(p, b + "kq", l.kq);
@@ -62,14 +81,14 @@ static void enviarPuntual(GLuint p, int indice, const LuzPuntual& l)
 void enviarLuces(GLuint p, const Iluminacion& il, const glm::vec3& ojo, float t)
 {
     uni(p, "uOjo", ojo);
-    uni(p, "uAmbiente", il.ambiente);
-    uni(p, "uBrillo", il.brillo);
-    uni(p, "uEspecular", il.especular);
+    uni(p, "uLaEscena", il.LaEscena);
 
-    uni(p, "uDireccional.encendida", (int)il.direccional.encendida);
-    uni(p, "uDireccional.direccion", il.direccional.direccion);
-    uni(p, "uDireccional.color", il.direccional.color);
-    uni(p, "uDireccional.intensidad", il.direccional.intensidad);
+    const LuzDireccional& d = il.direccional;
+    uni(p, "uDireccional.encendida", (int)d.encendida);
+    uni(p, "uDireccional.direccion", d.direccion);
+    uni(p, "uDireccional.La", d.La);
+    uni(p, "uDireccional.Ld", d.Ld);
+    uni(p, "uDireccional.Ls", d.Ls);
 
     // Puntuales: solo se envían las encendidas, juntas al inicio del arreglo.
     int n = 0;
@@ -86,12 +105,21 @@ void enviarLuces(GLuint p, const Iluminacion& il, const glm::vec3& ojo, float t)
     uni(p, "uFocal.encendida", (int)f.encendida);
     uni(p, "uFocal.posicion", f.posicion);
     uni(p, "uFocal.direccion", f.direccion);
-    uni(p, "uFocal.color", f.color);
-    uni(p, "uFocal.intensidad", f.intensidad);
+    uni(p, "uFocal.La", f.La);
+    uni(p, "uFocal.Ld", f.Ld);
+    uni(p, "uFocal.Ls", f.Ls);
     uni(p, "uFocal.kc", f.kc);
     uni(p, "uFocal.kl", f.kl);
     uni(p, "uFocal.kq", f.kq);
     // El shader compara cosenos (más barato que acos por píxel): cos baja al crecer el ángulo.
     uni(p, "uFocal.cosInterno", std::cos(glm::radians(f.anguloInterno)));
     uni(p, "uFocal.cosExterno", std::cos(glm::radians(f.anguloExterno)));
+}
+
+void enviarMaterial(GLuint p, const Material& m)
+{
+    uni(p, "uMaterial.Ka", m.Ka);
+    uni(p, "uMaterial.Kd", m.Kd);
+    uni(p, "uMaterial.Ks", m.Ks);
+    uni(p, "uMaterial.brillo", m.brillo);
 }

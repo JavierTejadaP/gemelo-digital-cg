@@ -125,6 +125,14 @@ static glm::mat3 matrizNormal(const glm::mat4& M)
 static Camara camara;
 static bool cambioCamara = true;  // para actualizar el título solo cuando cambia algo
 static ModoGizmo modoGizmo = ModoGizmo::Trasladar;
+static bool clicIzqPendiente = false;  // lo pone el callback; el bucle lo consume una vez
+
+// Se llama en cada evento del mouse. Leer el botón una vez por cuadro no basta: un clic
+// rápido (presionar y soltar entre dos cuadros) se perdería. El evento PRESS no se pierde.
+static void alPulsarMouse(GLFWwindow*, int boton, int accion, int)
+{
+    if (boton == GLFW_MOUSE_BUTTON_LEFT && accion == GLFW_PRESS) clicIzqPendiente = true;
+}
 
 // Se llama UNA vez por pulsación (no cada cuadro), ideal para alternar modos.
 static void alPulsarTecla(GLFWwindow* ventana, int tecla, int, int accion, int)
@@ -248,6 +256,7 @@ int main()
     }
     glfwMakeContextCurrent(ventana);
     glfwSetKeyCallback(ventana, alPulsarTecla);
+    glfwSetMouseButtonCallback(ventana, alPulsarMouse);  // ImGui también lo encadena
 
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
         std::cerr << "No se pudo cargar OpenGL con GLAD\n";
@@ -408,9 +417,17 @@ int main()
         "0: centro (gira)", "1: derecha (gira lento)", "2: izquierda (alto)",
         "3: fondo (plano)", "4: movil (recorrido)",
     };
+    // Material de cada cubo (Ka = Kd = color, Ks gris, brillo) y del piso. Editables en el panel.
+    Material materiales[N_CUBOS] = {
+        materialDeColor({0.80f, 0.20f, 0.20f}, 0.5f, 32.0f),  // 0: rojo
+        materialDeColor({0.20f, 0.40f, 0.90f}, 0.5f, 64.0f),  // 1: azul
+        materialDeColor({0.90f, 0.80f, 0.20f}, 0.5f, 32.0f),  // 2: amarillo
+        materialDeColor({0.30f, 0.70f, 0.30f}, 0.2f, 16.0f),  // 3: verde
+        materialDeColor({0.90f, 0.50f, 0.10f}, 0.8f, 128.0f), // 4: naranja, muy brillante
+    };
+    const Material MATERIAL_PISO = materialDeColor({0.55f, 0.55f, 0.55f}, 0.1f, 8.0f);
     EstadoInspector inspector;
     bool mirando = false;  // clic derecho mantenido en la cámara libre
-    bool clicIzqAnterior = false;  // para detectar el instante en que se presiona
     int ejeArrastrado = -1;        // eje del gizmo que se está arrastrando (-1 = ninguno)
     glm::vec2 mouseAnterior(0.0f); // mouse del cuadro anterior, en píxeles del framebuffer
 
@@ -514,7 +531,9 @@ int main()
 
         // Al PRESIONAR el clic izquierdo (no mientras se mantiene), fuera del panel:
         // si está sobre un eje del gizmo, empieza el arrastre; si no, picking (selecciona).
-        if (clicIzq && !clicIzqAnterior && !mirando && !ImGui::GetIO().WantCaptureMouse) {
+        bool presiono = clicIzqPendiente;  // hubo un PRESS desde el cuadro anterior
+        clicIzqPendiente = false;
+        if (presiono && !mirando && !ImGui::GetIO().WantCaptureMouse) {
             if (ejeResaltado >= 0) {
                 ejeArrastrado = ejeResaltado;
             } else {
@@ -526,7 +545,6 @@ int main()
                 if (inspector.impacto.hay) inspector.cubo = inspector.impacto.objeto;
             }
         }
-        clicIzqAnterior = clicIzq;
         mouseAnterior = mouse;
 
         // Panel (se arma ahora; se dibuja al final, encima de la escena).
@@ -537,7 +555,9 @@ int main()
         if (dibujarInspector(inspector, camara, modoGizmo, trSel, nombresCubos, modelos, N_CUBOS, ocu,
                              V, P, ancho, alto))
             cambioCamara = true;
-        dibujarPanelLuces(iluminacion);
+        int selMat = inspector.seleccionado;  // el material se puede editar en los 5 cubos
+        dibujarPanelLuces(iluminacion, selMat >= 0 ? &materiales[selMat] : nullptr,
+                          selMat >= 0 ? nombresCubos[selMat] : "");
 
         glClearColor(0.10f, 0.10f, 0.12f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -551,10 +571,12 @@ int main()
         for (int i = 0; i < N_CUBOS; i++) {
             glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(modelos[i]));
             glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(modelos[i])));
+            enviarMaterial(programaLuz, materiales[i]);
             glDrawArrays(GL_TRIANGLES, 0, 36);
         }
         glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(M_PISO));
         glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(M_PISO)));
+        enviarMaterial(programaLuz, MATERIAL_PISO);
         glDrawArrays(GL_TRIANGLES, 36, 6);
 
         // ---- Depuración y ayudas (color plano, sin iluminación) ----
@@ -682,13 +704,13 @@ int main()
         {
             std::vector<float> marcas;
             for (const LuzPuntual& l : iluminacion.puntuales)
-                if (l.encendida) agregarVertice(marcas, l.posicion, l.color);
+                if (l.encendida) agregarVertice(marcas, l.posicion, glm::min(l.Ld, glm::vec3(1.0f)));
             if (iluminacion.focal.encendida)
-                agregarVertice(marcas, iluminacion.focal.posicion, iluminacion.focal.color);
+                agregarVertice(marcas, iluminacion.focal.posicion, glm::min(iluminacion.focal.Ld, glm::vec3(1.0f)));
             if (iluminacion.emergencia)
                 for (int i = 0; i < N_EMERGENCIA; i++) {
                     LuzPuntual l = luzEmergencia(i, (float)t);
-                    agregarVertice(marcas, l.posicion, l.encendida ? l.color : glm::vec3(0.25f, 0.0f, 0.0f));
+                    agregarVertice(marcas, l.posicion, l.encendida ? glm::vec3(1.0f, 0.1f, 0.1f) : glm::vec3(0.25f, 0.0f, 0.0f));
                 }
             glm::mat4 identidadMarcas(1.0f);
             glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(identidadMarcas));
