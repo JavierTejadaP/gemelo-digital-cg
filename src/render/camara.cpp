@@ -7,12 +7,48 @@ static const float FOV_Y = glm::radians(45.0f);
 static const float NEAR_PLANO = 0.1f;
 static const float FAR_PLANO = 100.0f;
 
-glm::vec3 frenteLibre(const Camara& c)
+// Rota el vector v un ángulo 'ang' alrededor del eje unitario 'eje' (fórmula de Rodrigues):
+// v' = v·cos + (eje × v)·sen + eje·(eje · v)·(1 − cos). Regla de la mano derecha.
+static glm::vec3 rotarAlrededor(const glm::vec3& v, const glm::vec3& eje, float ang)
 {
-    // Esféricas con yaw = 0, pitch = 0 -> (0, 0, -1): la cámara por defecto mira a -Z.
-    return glm::vec3(std::cos(c.pitch) * std::sin(c.yaw),
-                     std::sin(c.pitch),
-                    -std::cos(c.pitch) * std::cos(c.yaw));
+    float co = std::cos(ang), se = std::sin(ang);
+    return v * co + glm::cross(eje, v) * se + eje * glm::dot(eje, v) * (1.0f - co);
+}
+
+// Gram-Schmidt: vuelve a dejar f, u (y r) unitarios y perpendiculares.
+// Hace falta porque los redondeos de float, cuadro tras cuadro, los van torciendo.
+static void ortonormalizar(Camara& c)
+{
+    c.fLibre = glm::normalize(c.fLibre);
+    glm::vec3 r = glm::normalize(glm::cross(c.fLibre, c.uLibre));
+    c.uLibre = glm::cross(r, c.fLibre);  // ya unitario: r y f son unitarios y perpendiculares
+}
+
+void rotarLibre(Camara& c, float angGiro, float angInclinacion)
+{
+    glm::vec3 r = glm::cross(c.fLibre, c.uLibre);  // derecha de la cámara
+
+    // Girar a los lados: eje = u de la cámara. f cambia, u se queda igual.
+    c.fLibre = rotarAlrededor(c.fLibre, c.uLibre, angGiro);
+
+    // Inclinar arriba/abajo: eje = r de la cámara. Giran f y u juntos; r se queda igual.
+    c.fLibre = rotarAlrededor(c.fLibre, r, angInclinacion);
+    c.uLibre = rotarAlrededor(c.uLibre, r, angInclinacion);
+
+    ortonormalizar(c);
+}
+
+void enderezarHorizonte(Camara& c)
+{
+    const glm::vec3 Y(0.0f, 1.0f, 0.0f);
+    glm::vec3 r = glm::cross(c.fLibre, Y);
+    // Si f es casi vertical, f × Y ≈ 0 y no define r: se usa la r actual aplanada al piso.
+    if (glm::length(r) < 1e-3f) {
+        r = glm::cross(c.fLibre, c.uLibre);
+        r.y = 0.0f;
+    }
+    r = glm::normalize(r);           // r horizontal (sin componente en Y)
+    c.uLibre = glm::cross(r, c.fLibre);  // u ⟂ f y lo más parecido posible a +Y
 }
 
 void actualizarSeguimiento(Camara& c, const glm::vec3& posObjeto, const glm::vec3& dirAvance, float dt)
@@ -33,8 +69,10 @@ OjoCentroUp calcularOjoCentroUp(const Camara& c)
 {
     switch (c.tipo) {
     case TipoCamara::Libre:
-        // El ojo es la posición; el centro es "un paso" hacia adelante.
-        return { c.posLibre, c.posLibre + frenteLibre(c), {0.0f, 1.0f, 0.0f} };
+        // El ojo es la posición; el centro es "un paso" hacia adelante (ojo + f).
+        // El up es el u PROPIO de la cámara, no (0,1,0): así lookAt no vuelve a calcular
+        // r a partir del eje Y del mundo y la imagen no gira al mirar hacia abajo.
+        return { c.posLibre, c.posLibre + c.fLibre, c.uLibre };
 
     case TipoCamara::Orbital: {
         // Ojo sobre una esfera de radio 'radio' alrededor del centro.

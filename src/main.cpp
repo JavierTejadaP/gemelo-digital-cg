@@ -86,6 +86,8 @@ static void alPulsarTecla(GLFWwindow* ventana, int tecla, int, int accion, int)
     } else if (tecla == GLFW_KEY_C) {  // Libre -> Orbital -> Cenital -> Inspección -> Seguimiento
         camara.tipo = (TipoCamara)(((int)camara.tipo + 1) % 5);
         cambioCamara = true;
+    } else if (tecla == GLFW_KEY_R && camara.tipo == TipoCamara::Libre) {  // enderezar horizonte
+        enderezarHorizonte(camara);
     } else if (tecla == GLFW_KEY_P) {  // alternar perspectiva / ortográfica
         camara.perspectiva = !camara.perspectiva;
         cambioCamara = true;
@@ -96,7 +98,7 @@ static void actualizarTitulo(GLFWwindow* ventana)
 {
     std::string texto = std::string("Gemelo digital - Camara: ") + nombreCamara(camara.tipo) +
                         " | Proyeccion: " + (camara.perspectiva ? "Perspectiva" : "Ortografica") +
-                        " | [C] camara  [P] proyeccion";
+                        " | [C] camara  [P] proyeccion  [R] enderezar (libre)";
     glfwSetWindowTitle(ventana, texto.c_str());
     std::cout << texto << "\n";
 
@@ -111,13 +113,14 @@ static void moverCamara(GLFWwindow* ventana, float dt, double dxMouse, double dy
     auto tecla = [&](int k) { return glfwGetKey(ventana, k) == GLFW_PRESS; };
 
     if (camara.tipo == TipoCamara::Libre) {
+        // Mouse a la derecha (dx > 0) = girar a la derecha = ángulo negativo alrededor de u.
+        // Mouse arriba (dy < 0) = mirar arriba = ángulo positivo alrededor de r.
+        // Sin límite de ±89°: la base r, u, f nunca se degenera.
         const float sensibilidad = 0.0025f;  // radianes por píxel
-        camara.yaw   += (float)dxMouse * sensibilidad;
-        camara.pitch -= (float)dyMouse * sensibilidad;  // mouse arriba (dy < 0) = mirar arriba
-        camara.pitch = glm::clamp(camara.pitch, glm::radians(-89.0f), glm::radians(89.0f));
+        rotarLibre(camara, -(float)dxMouse * sensibilidad, -(float)dyMouse * sensibilidad);
 
-        glm::vec3 f = frenteLibre(camara);
-        glm::vec3 r = glm::normalize(glm::cross(f, glm::vec3(0.0f, 1.0f, 0.0f)));
+        glm::vec3 f = camara.fLibre;
+        glm::vec3 r = glm::cross(camara.fLibre, camara.uLibre);  // ya unitario
         const float velocidad = 4.0f;  // unidades por segundo
         if (tecla(GLFW_KEY_W)) camara.posLibre += f * velocidad * dt;
         if (tecla(GLFW_KEY_S)) camara.posLibre -= f * velocidad * dt;

@@ -67,3 +67,23 @@ centro = pos, con interpolación para que no salte. Incluirla en el ciclo de la 
 Las esquinas se revisaron con una simulación a 60 Hz (programa aparte, no incluido en el repo):
 el ojo se mueve como máximo 0.39 unidades por cuadro (sin suavizar saltaría 5.66) y la mirada
 gira como máximo 4° por cuadro; el giro en la esquina dura unos 0.5 s.
+
+## 2026-11-14 — Claude Code (Claude Opus 5.5) — Bloque 1, paso 5
+
+**Qué se pidió (cambio pedido por el profesor):** que la cámara libre, al mirar hacia abajo y
+girar a los lados, desplace la vista en vez de girar la imagen. Orientación con base propia r, u, f;
+mouse horizontal = rotación alrededor de u, vertical = alrededor de r; re-ortonormalizar cada
+cuadro; tecla R para enderezar el horizonte; V = miLookAt(ojo, ojo + f, u); sin límite de ±89°.
+
+**Qué se usó:**
+- `src/render/camara.h` y `camara.cpp`: `fLibre` y `uLibre` reemplazan a yaw/pitch;
+  `rotarAlrededor` (fórmula de Rodrigues), `ortonormalizar` (Gram-Schmidt), `rotarLibre`,
+  `enderezarHorizonte` (r = norm(f × Y), u = r × f; si f es vertical se aplana la r actual).
+- `src/main.cpp`: el mouse llama a `rotarLibre`; WASD usa f y r propios; tecla R.
+
+**Verificación:** compila sin advertencias y el programa arranca. Con un programa de prueba aparte
+(no incluido en el repo), cámara en y = 7 mirando hacia abajo y giro de 10° a la derecha: con la
+base propia dos puntos del piso se desplazan juntos en pantalla (giro de la imagen 0.00°); con el
+método anterior (yaw alrededor de Y del mundo, up = (0,1,0)) la imagen giraba 17° en NDC. Tras R,
+r.y = 0 y f no cambia. Tras 100 000 giros pequeños, |f| = |u| = 1 y f·u = 0. No se probó a mano con
+el mouse en la ventana (la pantalla estaba en uso).

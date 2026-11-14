@@ -8,10 +8,12 @@ struct Camara {
     TipoCamara tipo = TipoCamara::Orbital;
     bool perspectiva = true;  // false = ortográfica
 
-    // Libre: posición + ángulos (en radianes). yaw = 0 y pitch = 0 miran a -Z.
+    // Libre: posición + base PROPIA de la cámara (en mundo, unitarios y perpendiculares).
+    // f = hacia dónde mira, u = su "arriba"; r = f × u se calcula cuando hace falta.
+    // Al inicio mira a -Z con up = (0,1,0), como la cámara por defecto del curso.
     glm::vec3 posLibre{0.0f, 1.0f, 8.0f};
-    float yaw = 0.0f;    // giro alrededor del eje Y del mundo
-    float pitch = 0.0f;  // inclinación arriba/abajo, limitada a ±89°
+    glm::vec3 fLibre{0.0f, 0.0f, -1.0f};
+    glm::vec3 uLibre{0.0f, 1.0f, 0.0f};
 
     // Orbital: coordenadas esféricas alrededor de un centro.
     glm::vec3 centroOrbital{0.0f, 0.0f, 0.0f};
@@ -40,8 +42,12 @@ struct OjoCentroUp {
     glm::vec3 ojo, centro, up;
 };
 
-// Dirección hacia donde mira la cámara libre (vector unitario, en mundo).
-glm::vec3 frenteLibre(const Camara& c);
+// Cámara libre: gira 'angGiro' alrededor de su propio u (mouse horizontal) y
+// 'angInclinacion' alrededor de su propio r (mouse vertical). Ángulos en radianes.
+void rotarLibre(Camara& c, float angGiro, float angInclinacion);
+
+// Cámara libre: endereza el horizonte (deja u lo más cerca posible de +Y sin cambiar f).
+void enderezarHorizonte(Camara& c);
 
 // Seguimiento: calcula el ojo y centro "ideales" a partir del objeto y acerca
 // los suavizados hacia ellos. posObjeto y dirAvance están en MUNDO; dirAvance unitario.
