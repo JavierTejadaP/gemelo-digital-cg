@@ -4,6 +4,7 @@
 #include <glm/glm.hpp>
 
 #include "render/camara.h"
+#include "render/picking.h"
 
 // Un vértice en cada etapa del pipeline.
 struct EtapasVertice {
@@ -28,6 +29,12 @@ EtapasVertice calcularEtapas(const glm::vec3& pLocal, const glm::mat4& M, const 
 struct EstadoInspector {
     int cubo = 2;
     int vertice = 7;  // (+0.5, +0.5, +0.5)
+
+    // Último clic izquierdo (picking). El rayo queda fijo en mundo para verlo desde otra cámara.
+    bool hayRayo = false;
+    Rayo rayo;
+    PasosRayo pasos;
+    Impacto impacto;
 };
 
 // Dibuja el panel con ImGui (entre ImGui::NewFrame y ImGui::Render).

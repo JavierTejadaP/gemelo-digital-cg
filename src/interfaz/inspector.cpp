@@ -171,6 +171,32 @@ bool dibujarInspector(EstadoInspector& estado, Camara& camara, const char* const
             ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.4f, 1.0f), "Fuera del volumen de vision: lo recorta la GPU");
     }
 
+    // ---- Picking: último clic izquierdo ----
+    if (ImGui::CollapsingHeader("Picking (clic izquierdo)", ImGuiTreeNodeFlags_DefaultOpen)) {
+        if (!estado.hayRayo) {
+            ImGui::TextUnformatted("Haz clic izquierdo en la escena (fuera del panel).");
+        } else {
+            const PasosRayo& p = estado.pasos;
+            ImGui::Text("ventana  = (%.1f, %.1f) px (origen arriba-izquierda)", p.ventana.x, p.ventana.y);
+            ImGui::Text("NDC      = (%.4f, %.4f)", p.ndc.x, p.ndc.y);
+            ImGui::Text("vista cerca = (%.3f, %.3f, %.3f)", p.vistaCerca.x, p.vistaCerca.y, p.vistaCerca.z);
+            ImGui::Text("vista lejos = (%.3f, %.3f, %.3f)", p.vistaLejos.x, p.vistaLejos.y, p.vistaLejos.z);
+            ImGui::Text("rayo origen = (%.3f, %.3f, %.3f)", estado.rayo.origen.x, estado.rayo.origen.y, estado.rayo.origen.z);
+            ImGui::Text("rayo dir    = (%.3f, %.3f, %.3f)", estado.rayo.dir.x, estado.rayo.dir.y, estado.rayo.dir.z);
+            const Impacto& im = estado.impacto;
+            if (im.hay) {
+                const char* caras[6] = { "+Z (roja)", "-Z (verde)", "+X (azul)", "-X (amarilla)",
+                                         "+Y (cian)", "-Y (magenta)" };
+                ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.2f, 1.0f), "Objeto: %s", nombresCubos[im.objeto]);
+                ImGui::Text("Triangulo: %d (cara %s)", im.triangulo, caras[im.triangulo / 2]);
+                ImGui::Text("Punto (mundo) = (%.3f, %.3f, %.3f)", im.punto.x, im.punto.y, im.punto.z);
+                ImGui::Text("Distancia t   = %.3f (desde el plano cercano)", im.distancia);
+            } else {
+                ImGui::TextUnformatted("El rayo no toca ningun cubo.");
+            }
+        }
+    }
+
     ImGui::End();
     return cambio;
 }

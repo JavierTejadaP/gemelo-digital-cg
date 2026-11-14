@@ -19,6 +19,7 @@
 
 #include "interfaz/inspector.h"
 #include "render/camara.h"
+#include "render/picking.h"
 
 // Lee un archivo de texto completo (el código GLSL) a un string.
 static std::string leerArchivo(const std::string& ruta)
@@ -270,6 +271,21 @@ int main()
     glEnableVertexAttribArray(1);
     glBindVertexArray(0);
 
+    // Rayo del picking: 3 vértices en MUNDO (M = identidad).
+    // 0 y 1 = la línea (amarilla), 2 = el punto de impacto (rojo).
+    float rayoVerts[3 * 6] = { 0 };
+    GLuint vaoRayo = 0, vboRayo = 0;
+    glGenVertexArrays(1, &vaoRayo);
+    glGenBuffers(1, &vboRayo);
+    glBindVertexArray(vaoRayo);
+    glBindBuffer(GL_ARRAY_BUFFER, vboRayo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(rayoVerts), rayoVerts, GL_DYNAMIC_DRAW);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, paso, (void*)0);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, paso, (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+    glBindVertexArray(0);
+
     glEnable(GL_DEPTH_TEST);
 
     // Los mismos 36 vértices se dibujan 5 veces; solo cambia M. El quinto es el cubo móvil.
@@ -286,6 +302,7 @@ int main()
     };
     EstadoInspector inspector;
     bool mirando = false;  // clic derecho mantenido en la cámara libre
+    bool clicIzqAnterior = false;  // para detectar el instante en que se presiona
 
     double xAnterior, yAnterior;
     glfwGetCursorPos(ventana, &xAnterior, &yAnterior);
@@ -362,6 +379,21 @@ int main()
             modelos[4] = M;
         }
 
+        // Picking: al PRESIONAR el clic izquierdo (no mientras se mantiene) y fuera del panel.
+        // Se usan las mismas V, P y M de este cuadro. GLFW da el mouse en coordenadas de
+        // ventana; se escala al framebuffer por si difieren (pantallas con escala de DPI).
+        bool clicIzq = glfwGetMouseButton(ventana, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
+        if (clicIzq && !clicIzqAnterior && !mirando && !ImGui::GetIO().WantCaptureMouse) {
+            int anchoVentana, altoVentana;
+            glfwGetWindowSize(ventana, &anchoVentana, &altoVentana);
+            float xFb = (float)x * ancho / anchoVentana;
+            float yFb = (float)y * alto / altoVentana;
+            inspector.rayo = rayoDesdeVentana(xFb, yFb, ancho, alto, V, P, &inspector.pasos);
+            inspector.impacto = lanzarRayo(inspector.rayo, modelos, N_CUBOS, vertices, 12);
+            inspector.hayRayo = true;
+        }
+        clicIzqAnterior = clicIzq;
+
         // Panel (se arma ahora; se dibuja al final, encima de la escena).
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
@@ -392,6 +424,32 @@ int main()
         glDisable(GL_DEPTH_TEST);
         glPointSize(12.0f);
         glDrawArrays(GL_POINTS, 0, 1);
+
+        // Rayo del último clic: línea amarilla desde el plano cercano hasta el impacto
+        // (o hasta el plano lejano si no tocó nada) y punto rojo en el impacto.
+        // Desde la misma cámara del clic el rayo se ve como un punto: hay que cambiar de
+        // cámara (o moverla) para verlo como línea.
+        if (inspector.hayRayo) {
+            const Impacto& im = inspector.impacto;
+            glm::vec3 fin = im.hay ? im.punto : inspector.rayo.lejos;
+            glm::vec3 puntos[3] = { inspector.rayo.origen, fin, im.punto };
+            glm::vec3 colores[3] = { {1, 1, 0}, {1, 1, 0}, {1, 0, 0} };
+            for (int k = 0; k < 3; k++) {
+                rayoVerts[k * 6 + 0] = puntos[k].x;  rayoVerts[k * 6 + 3] = colores[k].r;
+                rayoVerts[k * 6 + 1] = puntos[k].y;  rayoVerts[k * 6 + 4] = colores[k].g;
+                rayoVerts[k * 6 + 2] = puntos[k].z;  rayoVerts[k * 6 + 5] = colores[k].b;
+            }
+            glBindBuffer(GL_ARRAY_BUFFER, vboRayo);
+            glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(rayoVerts), rayoVerts);
+            glm::mat4 identidad(1.0f);  // ya están en mundo: M = I
+            glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(identidad));
+            glBindVertexArray(vaoRayo);
+            glDrawArrays(GL_LINES, 0, 2);
+            if (im.hay) {
+                glPointSize(14.0f);
+                glDrawArrays(GL_POINTS, 2, 1);
+            }
+        }
         glEnable(GL_DEPTH_TEST);
 
         ImGui::Render();
@@ -405,6 +463,8 @@ int main()
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
 
+    glDeleteVertexArrays(1, &vaoRayo);
+    glDeleteBuffers(1, &vboRayo);
     glDeleteVertexArrays(1, &vaoPunto);
     glDeleteBuffers(1, &vboPunto);
     glDeleteVertexArrays(1, &vao);

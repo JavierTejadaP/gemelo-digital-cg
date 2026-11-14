@@ -13,6 +13,7 @@ find_package(imgui CONFIG REQUIRED)   # interfaz de depuración (paneles, botone
 add_executable(gemelo
     src/main.cpp
     src/render/camara.cpp
+    src/render/picking.cpp
     src/interfaz/inspector.cpp
 )
 

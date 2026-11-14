@@ -108,3 +108,28 @@ vértice en la escena; editar ojo, fov, near, far, cámara y proyección en vivo
 **Verificación:** compila sin advertencias. Programa de prueba aparte (no incluido en el repo):
 cubo 2, vértice 7, cámara orbital por defecto y 1280x720 → ventana (270.25, 593.13, 0.984),
 idéntico a `glm::project` (diferencia 0). El panel no se revisó en pantalla (estaba en uso).
+
+## 2026-11-14 — Claude Code (Claude Opus 5.5) — Bloque 1, picking con ray casting
+
+**Qué se pidió:** al hacer clic izquierdo (fuera del panel), reconstruir el rayo en mundo con las
+inversas (ventana → NDC con y invertida → recorte en z = −1 y z = +1 → vista con P^-1 → mundo con
+V^-1), intersecarlo con cada triángulo de cada cubo (Möller–Trumbore a mano, usando M), mostrar
+objeto, triángulo, punto y distancia en el panel, dibujar el rayo y el impacto. Debe funcionar
+también en ortográfica.
+
+**Qué se usó:**
+- `src/render/picking.h/.cpp`: `rayoDesdeVentana` (con división entre w tras P^-1),
+  `intersecarTriangulo` (Möller–Trumbore con regla de Cramer), `lanzarRayo` (vértices a mundo con
+  M y el impacto de menor t).
+- `src/interfaz/inspector`: sección "Picking" con los pasos del rayo y el resultado.
+- `src/main.cpp`: clic izquierdo detectado al presionar, mouse escalado de ventana a framebuffer,
+  línea amarilla (GL_LINES) y punto rojo en el impacto, en mundo (M = I).
+
+**Verificación:** compila sin advertencias y el programa arranca. Programa de prueba aparte (no
+incluido en el repo), cámara orbital por defecto, 1280x720: clic en el centro → cubo 0, cara +Z,
+punto (0, 0.211, 0.5), t = 5.357, igual en perspectiva y ortográfica. Clic en la proyección del
+centro de la cara +Z del cubo 2 → error 1e-7 en ambas proyecciones; en perspectiva el rayo pasa por
+el ojo y en ortográfica es paralelo a f. Esa prueba encontró un fallo: el centro cae en la diagonal
+compartida por los dos triángulos de la cara y, por redondeo, el rayo no tocaba ninguno y llegaba a
+la cara de atrás. Se corrigió con una tolerancia de 1e-5 en u, v. El clic real en la ventana no se
+probó a mano (la pantalla estaba en uso).
