@@ -87,3 +87,24 @@ base propia dos puntos del piso se desplazan juntos en pantalla (giro de la imag
 método anterior (yaw alrededor de Y del mundo, up = (0,1,0)) la imagen giraba 17° en NDC. Tras R,
 r.y = 0 y f no cambia. Tras 100 000 giros pequeños, |f| = |u| = 1 y f·u = 0. No se probó a mano con
 el mouse en la ventana (la pantalla estaba en uso).
+
+## 2026-11-14 — Claude Code (Claude Opus 5.5) — Bloque 1, inspector de vértices
+
+**Qué se pidió (pedido como "paso 4"):** agregar Dear ImGui y un "Inspector de vértices": elegir
+cubo y uno de sus 8 vértices; mostrar M, V, P (4x4) y el vértice en cada etapa (local, mundo,
+vista, recorte, NDC, ventana), calculado en la CPU con las mismas matrices del shader; resaltar el
+vértice en la escena; editar ojo, fov, near, far, cámara y proyección en vivo.
+
+**Qué se usó:**
+- `vcpkg.json` y `CMakeLists.txt`: imgui con los bindings de GLFW y OpenGL 3; `src/` como
+  carpeta de includes. Justificación en `docs/dependencias.md`.
+- `src/interfaz/inspector.h/.cpp`: `verticeCubo` (esquina i por bits), `calcularEtapas` (M·p,
+  V·p, P·p, división por w, viewport, prueba de recorte -w ≤ x,y,z ≤ w) y el panel.
+- `src/render/camara`: fov, near y far pasan a ser campos de `Camara` (editables).
+- `src/main.cpp`: las 5 M se calculan una vez por cuadro y las usan el dibujo y el inspector;
+  punto blanco (GL_POINTS, 12 px, sin depth test) con la M del cubo elegido; en la cámara libre
+  se mira con clic derecho mantenido para que el mouse quede libre para el panel.
+
+**Verificación:** compila sin advertencias. Programa de prueba aparte (no incluido en el repo):
+cubo 2, vértice 7, cámara orbital por defecto y 1280x720 → ventana (270.25, 593.13, 0.984),
+idéntico a `glm::project` (diferencia 0). El panel no se revisó en pantalla (estaba en uso).

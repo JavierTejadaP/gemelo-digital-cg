@@ -8,6 +8,11 @@ struct Camara {
     TipoCamara tipo = TipoCamara::Orbital;
     bool perspectiva = true;  // false = ortográfica
 
+    // Parámetros de P (editables en vivo desde el inspector).
+    float fovY = 45.0f;    // apertura vertical, en GRADOS
+    float cerca = 0.1f;    // near: distancia al plano cercano (> 0)
+    float lejos = 100.0f;  // far: distancia al plano lejano (> near)
+
     // Libre: posición + base PROPIA de la cámara (en mundo, unitarios y perpendiculares).
     // f = hacia dónde mira, u = su "arriba"; r = f × u se calcula cuando hace falta.
     // Al inicio mira a -Z con up = (0,1,0), como la cámara por defecto del curso.

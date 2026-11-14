@@ -1,5 +1,5 @@
-// Bloque 1, paso 3: varios cubos y sistema de cámaras (libre, orbital, cenital, inspección,
-// seguimiento) con proyección perspectiva u ortográfica.
+// Bloque 1: varios cubos, sistema de cámaras (libre, orbital, cenital, inspección,
+// seguimiento) con proyección perspectiva u ortográfica, e inspector de vértices (ImGui).
 #include <glad/glad.h>   // SIEMPRE antes de GLFW (define las funciones de OpenGL)
 #include <GLFW/glfw3.h>
 
@@ -13,6 +13,11 @@
 #include <sstream>
 #include <string>
 
+#include <imgui.h>
+#include <imgui_impl_glfw.h>     // ImGui lee teclado/mouse desde GLFW
+#include <imgui_impl_opengl3.h>  // ImGui dibuja sus paneles con OpenGL 3
+
+#include "interfaz/inspector.h"
 #include "render/camara.h"
 
 // Lee un archivo de texto completo (el código GLSL) a un string.
@@ -80,6 +85,7 @@ static bool cambioCamara = true;  // para actualizar el título solo cuando camb
 static void alPulsarTecla(GLFWwindow* ventana, int tecla, int, int accion, int)
 {
     if (accion != GLFW_PRESS) return;
+    if (ImGui::GetIO().WantCaptureKeyboard) return;  // se está escribiendo en el panel
 
     if (tecla == GLFW_KEY_ESCAPE) {
         glfwSetWindowShouldClose(ventana, true);
@@ -98,26 +104,26 @@ static void actualizarTitulo(GLFWwindow* ventana)
 {
     std::string texto = std::string("Gemelo digital - Camara: ") + nombreCamara(camara.tipo) +
                         " | Proyeccion: " + (camara.perspectiva ? "Perspectiva" : "Ortografica") +
-                        " | [C] camara  [P] proyeccion  [R] enderezar (libre)";
+                        " | [C] camara  [P] proyeccion  [R] enderezar  [clic der.] mirar (libre)";
     glfwSetWindowTitle(ventana, texto.c_str());
     std::cout << texto << "\n";
-
-    // El mouse solo se captura en la cámara libre.
-    glfwSetInputMode(ventana, GLFW_CURSOR,
-                     camara.tipo == TipoCamara::Libre ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
 }
 
 // Teclas que se mantienen presionadas: se leen cada cuadro y se multiplican por dt.
-static void moverCamara(GLFWwindow* ventana, float dt, double dxMouse, double dyMouse)
+// mirando = true mientras se mantiene el clic derecho en la cámara libre.
+static void moverCamara(GLFWwindow* ventana, float dt, bool mirando, double dxMouse, double dyMouse)
 {
-    auto tecla = [&](int k) { return glfwGetKey(ventana, k) == GLFW_PRESS; };
+    // Si se está escribiendo en el panel, las teclas no mueven la cámara.
+    bool teclado = !ImGui::GetIO().WantCaptureKeyboard;
+    auto tecla = [&](int k) { return teclado && glfwGetKey(ventana, k) == GLFW_PRESS; };
 
     if (camara.tipo == TipoCamara::Libre) {
         // Mouse a la derecha (dx > 0) = girar a la derecha = ángulo negativo alrededor de u.
         // Mouse arriba (dy < 0) = mirar arriba = ángulo positivo alrededor de r.
         // Sin límite de ±89°: la base r, u, f nunca se degenera.
         const float sensibilidad = 0.0025f;  // radianes por píxel
-        rotarLibre(camara, -(float)dxMouse * sensibilidad, -(float)dyMouse * sensibilidad);
+        if (mirando)
+            rotarLibre(camara, -(float)dxMouse * sensibilidad, -(float)dyMouse * sensibilidad);
 
         glm::vec3 f = camara.fLibre;
         glm::vec3 r = glm::cross(camara.fLibre, camara.uLibre);  // ya unitario
@@ -199,6 +205,15 @@ int main()
     }
     std::cout << "OpenGL " << glGetString(GL_VERSION) << "\n";
 
+    // Dear ImGui: se instala DESPUÉS de nuestro callback de teclado; ImGui lo encadena
+    // (primero procesa la tecla él y luego llama a alPulsarTecla).
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGui::GetIO().IniFilename = nullptr;  // no guardar imgui.ini
+    ImGui::StyleColorsDark();
+    ImGui_ImplGlfw_InitForOpenGL(ventana, true);
+    ImGui_ImplOpenGL3_Init("#version 330");
+
     GLuint programa = crearPrograma(std::string(RUTA_SHADERS) + "cubo.vert",
                                     std::string(RUTA_SHADERS) + "cubo.frag");
     GLint locM = glGetUniformLocation(programa, "uM");
@@ -240,15 +255,37 @@ int main()
     glEnableVertexAttribArray(1);
     glBindVertexArray(0);
 
+    // Vértice resaltado: UN punto blanco que pasa por el mismo shader (mismas M, V, P).
+    // Su posición local se actualiza cada cuadro con el vértice elegido en el inspector.
+    float punto[6] = { 0, 0, 0, 1, 1, 1 };  // x, y, z, r, g, b
+    GLuint vaoPunto = 0, vboPunto = 0;
+    glGenVertexArrays(1, &vaoPunto);
+    glGenBuffers(1, &vboPunto);
+    glBindVertexArray(vaoPunto);
+    glBindBuffer(GL_ARRAY_BUFFER, vboPunto);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(punto), punto, GL_DYNAMIC_DRAW);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, paso, (void*)0);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, paso, (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+    glBindVertexArray(0);
+
     glEnable(GL_DEPTH_TEST);
 
-    // Los mismos 36 vértices se dibujan 4 veces; solo cambia M.
+    // Los mismos 36 vértices se dibujan 5 veces; solo cambia M. El quinto es el cubo móvil.
     const Cubo cubos[] = {
         { { 0.0f,  0.0f,  0.0f}, {1.0f, 1.0f, 1.0f}, 1.0f },  // 0: centro, gira (objetivo orbital)
         { { 3.0f,  0.0f, -1.5f}, {1.0f, 1.0f, 1.0f}, 0.5f },  // 1: derecha, gira lento (inspección)
         { {-3.0f,  0.5f, -1.0f}, {1.0f, 2.0f, 1.0f}, 0.0f },  // 2: izquierda, alto y quieto
         { { 0.0f, -0.25f,-5.0f}, {3.0f, 0.5f, 2.0f}, 0.0f },  // 3: fondo, plano y quieto
     };
+    const int N_CUBOS = 5;
+    const char* nombresCubos[N_CUBOS] = {
+        "0: centro (gira)", "1: derecha (gira lento)", "2: izquierda (alto)",
+        "3: fondo (plano)", "4: movil (recorrido)",
+    };
+    EstadoInspector inspector;
+    bool mirando = false;  // clic derecho mantenido en la cámara libre
 
     double xAnterior, yAnterior;
     glfwGetCursorPos(ventana, &xAnterior, &yAnterior);
@@ -259,19 +296,28 @@ int main()
         double t = glfwGetTime();
         float dt = (float)(t - tAnterior);
         tAnterior = t;
+        if (cambioCamara) {
+            actualizarTitulo(ventana);
+            cambioCamara = false;
+        }
+
+        // Cámara libre: se mira con el mouse SOLO mientras se mantiene el clic derecho
+        // (así el mouse queda libre para usar el panel). Si el clic empezó sobre el panel,
+        // no cuenta. Al capturar/soltar el cursor salta: se ignora ese salto.
+        bool clicDerecho = glfwGetMouseButton(ventana, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS;
+        bool quiereMirar = camara.tipo == TipoCamara::Libre && clicDerecho &&
+                           (mirando || !ImGui::GetIO().WantCaptureMouse);
+        if (quiereMirar != mirando) {
+            mirando = quiereMirar;
+            glfwSetInputMode(ventana, GLFW_CURSOR, mirando ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
+            glfwGetCursorPos(ventana, &xAnterior, &yAnterior);
+        }
         double x, y;
         glfwGetCursorPos(ventana, &x, &y);
         double dx = x - xAnterior, dy = y - yAnterior;
         xAnterior = x;
         yAnterior = y;
-
-        if (cambioCamara) {
-            actualizarTitulo(ventana);
-            cambioCamara = false;
-            dx = dy = 0.0;  // al capturar/soltar el mouse el cursor salta: ignorar ese salto
-            glfwGetCursorPos(ventana, &xAnterior, &yAnterior);
-        }
-        moverCamara(ventana, dt, dx, dy);
+        moverCamara(ventana, dt, mirando, dx, dy);
 
         // Cubo móvil: dónde está y hacia dónde avanza. La cámara de seguimiento se
         // actualiza siempre (aunque no esté activa) para que al elegirla ya esté en su sitio.
@@ -295,6 +341,34 @@ int main()
         float distancia = (camara.tipo == TipoCamara::Libre) ? 8.0f : glm::length(ocu.centro - ocu.ojo);
         glm::mat4 P = matrizProyeccion(camara, (float)ancho / (float)alto, distancia);
 
+        // M: local -> mundo de cada cubo en este cuadro. Se calculan UNA vez y las usan
+        // tanto el dibujo (shader) como el inspector (CPU): son exactamente las mismas.
+        glm::mat4 modelos[N_CUBOS];
+        for (int i = 0; i < 4; i++) {
+            // M = T · R · S (primero escala, luego rota, luego traslada)
+            glm::mat4 M(1.0f);
+            M = glm::translate(M, cubos[i].posicion);
+            M = glm::rotate(M, (float)t * cubos[i].velocidadGiro, glm::vec3(0.0f, 1.0f, 0.0f));
+            M = glm::scale(M, cubos[i].escala);
+            modelos[i] = M;
+        }
+        // Cubo móvil. M = T(pos) · R_y(ángulo) · S. El ángulo gira la cara roja (+Z local)
+        // hacia la dirección de avance: R_y(θ)·(0,0,1) = (sen θ, 0, cos θ) = dir => θ = atan2(dir.x, dir.z).
+        {
+            glm::mat4 M(1.0f);
+            M = glm::translate(M, posMovil);
+            M = glm::rotate(M, std::atan2(dirMovil.x, dirMovil.z), glm::vec3(0.0f, 1.0f, 0.0f));
+            M = glm::scale(M, glm::vec3(0.6f));
+            modelos[4] = M;
+        }
+
+        // Panel (se arma ahora; se dibuja al final, encima de la escena).
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
+        if (dibujarInspector(inspector, camara, nombresCubos, modelos, N_CUBOS, ocu, V, P, ancho, alto))
+            cambioCamara = true;
+
         glClearColor(0.10f, 0.10f, 0.12f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -303,32 +377,36 @@ int main()
         glUniformMatrix4fv(locP, 1, GL_FALSE, glm::value_ptr(P));
         glBindVertexArray(vao);
 
-        for (const Cubo& c : cubos) {
-            // M: local -> mundo. M = T · R · S (primero escala, luego rota, luego traslada)
-            glm::mat4 M(1.0f);
-            M = glm::translate(M, c.posicion);
-            M = glm::rotate(M, (float)t * c.velocidadGiro, glm::vec3(0.0f, 1.0f, 0.0f));
-            M = glm::scale(M, c.escala);
-            glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(M));
+        for (int i = 0; i < N_CUBOS; i++) {
+            glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(modelos[i]));
             glDrawArrays(GL_TRIANGLES, 0, 36);
         }
 
-        // Cubo móvil. M: local -> mundo = T(pos) · R_y(ángulo) · S.
-        // El ángulo gira la cara roja (+Z local) hacia la dirección de avance:
-        // R_y(θ)·(0,0,1) = (sen θ, 0, cos θ) = dir  =>  θ = atan2(dir.x, dir.z).
-        {
-            glm::mat4 M(1.0f);
-            M = glm::translate(M, posMovil);
-            M = glm::rotate(M, std::atan2(dirMovil.x, dirMovil.z), glm::vec3(0.0f, 1.0f, 0.0f));
-            M = glm::scale(M, glm::vec3(0.6f));
-            glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(M));
-            glDrawArrays(GL_TRIANGLES, 0, 36);
-        }
+        // Vértice elegido: punto blanco con la M de su cubo. Sin depth test para que se
+        // vea aunque quede detrás de una cara (si está fuera del volumen de visión, se recorta).
+        glm::vec3 pLocal = verticeCubo(inspector.vertice);
+        glBindBuffer(GL_ARRAY_BUFFER, vboPunto);
+        glBufferSubData(GL_ARRAY_BUFFER, 0, 3 * sizeof(float), &pLocal.x);
+        glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(modelos[inspector.cubo]));
+        glBindVertexArray(vaoPunto);
+        glDisable(GL_DEPTH_TEST);
+        glPointSize(12.0f);
+        glDrawArrays(GL_POINTS, 0, 1);
+        glEnable(GL_DEPTH_TEST);
+
+        ImGui::Render();
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
         glfwSwapBuffers(ventana);
         glfwPollEvents();
     }
 
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
+
+    glDeleteVertexArrays(1, &vaoPunto);
+    glDeleteBuffers(1, &vboPunto);
     glDeleteVertexArrays(1, &vao);
     glDeleteBuffers(1, &vbo);
     glDeleteProgram(programa);

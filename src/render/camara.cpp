@@ -3,10 +3,6 @@
 #include <cmath>
 #include <glm/gtc/matrix_transform.hpp>  // glm::perspective, glm::ortho
 
-static const float FOV_Y = glm::radians(45.0f);
-static const float NEAR_PLANO = 0.1f;
-static const float FAR_PLANO = 100.0f;
-
 // Rota el vector v un ángulo 'ang' alrededor del eje unitario 'eje' (fórmula de Rodrigues):
 // v' = v·cos + (eje × v)·sen + eje·(eje · v)·(1 − cos). Regla de la mano derecha.
 static glm::vec3 rotarAlrededor(const glm::vec3& v, const glm::vec3& eje, float ang)
@@ -118,16 +114,17 @@ glm::mat4 miLookAt(const glm::vec3& ojo, const glm::vec3& centro, const glm::vec
 
 glm::mat4 matrizProyeccion(const Camara& c, float aspecto, float distancia)
 {
+    const float fov = glm::radians(c.fovY);
     if (c.perspectiva) {
         // P: vista -> recorte. w_clip = -z_vista (habrá división de perspectiva).
-        return glm::perspective(FOV_Y, aspecto, NEAR_PLANO, FAR_PLANO);
+        return glm::perspective(fov, aspecto, c.cerca, c.lejos);
     }
     // P: vista -> recorte. Ortográfica: caja [-ancho,ancho] x [-alto,alto] x [-near,-far].
     // w_clip = 1 (sin efecto de perspectiva). Alto elegido para ver lo mismo que la
     // perspectiva a la distancia del objetivo: alto = distancia · tan(fov/2).
-    float alto = distancia * std::tan(FOV_Y / 2.0f);
+    float alto = distancia * std::tan(fov / 2.0f);
     float ancho = alto * aspecto;
-    return glm::ortho(-ancho, ancho, -alto, alto, NEAR_PLANO, FAR_PLANO);
+    return glm::ortho(-ancho, ancho, -alto, alto, c.cerca, c.lejos);
 }
 
 const char* nombreCamara(TipoCamara t)

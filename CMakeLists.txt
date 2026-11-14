@@ -8,13 +8,18 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(glfw3 CONFIG REQUIRED)   # ventana + teclado/ratón
 find_package(glad CONFIG REQUIRED)    # cargador de funciones OpenGL
 find_package(glm CONFIG REQUIRED)     # matemática (vectores, matrices)
+find_package(imgui CONFIG REQUIRED)   # interfaz de depuración (paneles, botones, sliders)
 
 add_executable(gemelo
     src/main.cpp
     src/render/camara.cpp
+    src/interfaz/inspector.cpp
 )
 
-target_link_libraries(gemelo PRIVATE glfw glad::glad glm::glm)
+target_link_libraries(gemelo PRIVATE glfw glad::glad glm::glm imgui::imgui)
+
+# Includes desde src/ (ej. #include "render/camara.h" desde cualquier carpeta)
+target_include_directories(gemelo PRIVATE ${CMAKE_SOURCE_DIR}/src)
 
 # Ruta absoluta a shaders/ para que el .exe los encuentre desde cualquier carpeta
 target_compile_definitions(gemelo PRIVATE RUTA_SHADERS="${CMAKE_SOURCE_DIR}/shaders/")
