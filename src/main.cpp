@@ -27,6 +27,8 @@
 #include "render/luces.h"
 #include "interfaz/panel_luces.h"
 #include "render/textura.h"
+#include "escena/grafo.h"
+#include "escena/bvh.h"
 
 // Lee un archivo de texto completo (el código GLSL) a un string.
 static std::string leerArchivo(const std::string& ruta)
@@ -125,6 +127,16 @@ static void agregarConNormales(std::vector<float>& salida, const float* v, int n
                                           n.x, n.y, n.z, uv[0] * repeticiones, uv[1] * repeticiones });
         }
     }
+}
+
+// Dónde se dibuja el gizmo, en MUNDO. En un cubo: su posición. En un nodo del edificio: el
+// centro de su geometría (pivote) más lo trasladado, llevado a mundo con M_mundo(padre) · M_archivo.
+static glm::vec3 centroGizmo(const GrafoEscena& g, int nodo, const Transformacion& trCubo)
+{
+    if (nodo < 0) return trCubo.posicion;
+    const Nodo& n = g.nodos[nodo];
+    glm::mat4 Mpadre = n.padre >= 0 ? g.nodos[n.padre].Mmundo : glm::mat4(1.0f);
+    return glm::vec3(Mpadre * n.Marchivo * glm::vec4(n.pivote + n.edicion.posicion, 1.0f));
 }
 
 // Matriz normal: pasa normales de local a mundo. N = (M^-1)^T (solo la parte 3x3).
@@ -368,6 +380,13 @@ int main()
     glUniform1i(glGetUniformLocation(programaLuz, "uTextura"), 0);  // sampler -> unidad 0
     GLint locUsarTextura = glGetUniformLocation(programaLuz, "uUsarTextura");
 
+    // Edificio (BORRADOR, medidas estimadas desde fotos): grafo de escena + BVH para el picking.
+    GrafoEscena edificio;
+    cargarModelo(std::string(RUTA_ASSETS) + "edificio/edificio_borrador.glb", edificio);
+    BVH bvh;
+    construirBVH(bvh, edificio);
+    std::cout << "BVH: " << bvh.nodos.size() << " nodos para " << edificio.instancias.size() << " mallas\n";
+
     // Vértice resaltado: UN punto blanco que pasa por el mismo shader (mismas M, V, P).
     // Su posición local se actualiza cada cuadro con el vértice elegido en el inspector.
     float punto[6] = { 0, 0, 0, 1, 1, 1 };  // x, y, z, r, g, b
@@ -515,14 +534,27 @@ int main()
         glfwGetWindowSize(ventana, &anchoVentana, &altoVentana);
         glm::vec2 mouse((float)x * ancho / std::max(anchoVentana, 1), (float)y * alto / std::max(altoVentana, 1));
         bool clicIzq = glfwGetMouseButton(ventana, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
-        int sel = inspector.seleccionado;
-        bool selEditable = sel >= 0 && sel < N_EDITABLES;
+        if (!inspector.verCubos) inspector.seleccionado = -1;  // cubos ocultos: no se seleccionan
+        int sel = inspector.seleccionado;     // cubo de prueba elegido (-1 = ninguno)
+        int nodoSel = inspector.nodoSel;      // elemento del edificio elegido (-1 = ninguno)
+        Transformacion* trSel = nodoSel >= 0 ? &edificio.nodos[nodoSel].edicion
+                              : (sel >= 0 && sel < N_EDITABLES ? &cubos[sel].tr : nullptr);
 
         // Gizmo: mientras se arrastra un eje, el movimiento del mouse cambia SOLO esa componente.
         if (!clicIzq) ejeArrastrado = -1;
-        if (ejeArrastrado >= 0 && selEditable && mouse != mouseAnterior)
-            arrastrarGizmo(modoGizmo, ejeArrastrado, cubos[sel].tr, LARGO_GIZMO, mouseAnterior, mouse,
-                           ocu.ojo, V, P, ancho, alto);
+        if (ejeArrastrado >= 0 && trSel && mouse != mouseAnterior) {
+            arrastrarGizmo(modoGizmo, ejeArrastrado, *trSel, centroGizmo(edificio, nodoSel, cubos[std::max(sel, 0)].tr),
+                           LARGO_GIZMO, mouseAnterior, mouse, ocu.ojo, V, P, ancho, alto);
+            if (nodoSel >= 0) {
+                // El nodo cambió: se recalcula M_mundo de su subárbol (recorrido recursivo desde
+                // él, con la M_mundo de su padre), los triángulos en mundo y la BVH.
+                const Nodo& n = edificio.nodos[nodoSel];
+                actualizarTransformaciones(edificio, nodoSel,
+                                           n.padre >= 0 ? edificio.nodos[n.padre].Mmundo : glm::mat4(1.0f));
+                actualizarInstancias(edificio);
+                construirBVH(bvh, edificio);
+            }
+        }
 
         // Animación: los cubos que giran suman ángulo en Y, salvo el seleccionado
         // (se pausa para poder editarlo sin que se mueva).
@@ -544,13 +576,14 @@ int main()
             modelos[4] = M;
         }
 
-        // Ejes del gizmo del cubo seleccionado y cuál está bajo el mouse (se resalta en amarillo).
+        // Ejes del gizmo de lo seleccionado y cuál está bajo el mouse (se resalta en amarillo).
         glm::vec3 ejes[3];
+        glm::vec3 centroSel = centroGizmo(edificio, nodoSel, cubos[std::max(sel, 0)].tr);
         int ejeResaltado = ejeArrastrado;
-        if (selEditable) {
-            ejesGizmo(modoGizmo, cubos[sel].tr, ejes);
+        if (trSel) {
+            ejesGizmo(modoGizmo, *trSel, ejes);
             if (ejeResaltado < 0 && !ImGui::GetIO().WantCaptureMouse)
-                ejeResaltado = ejeBajoMouse(mouse, cubos[sel].tr.posicion, ejes, LARGO_GIZMO, V, P, ancho, alto);
+                ejeResaltado = ejeBajoMouse(mouse, centroSel, ejes, LARGO_GIZMO, V, P, ancho, alto);
         }
 
         // Al PRESIONAR el clic izquierdo (no mientras se mantiene), fuera del panel:
@@ -562,26 +595,72 @@ int main()
                 ejeArrastrado = ejeResaltado;
             } else {
                 inspector.rayo = rayoDesdeVentana(mouse.x, mouse.y, ancho, alto, V, P, &inspector.pasos);
-                inspector.impacto = lanzarRayo(inspector.rayo, modelos, N_CUBOS, vertices, 12);
                 inspector.hayRayo = true;
-                // Clic sobre un cubo: lo selecciona (y el inspector muestra su M). En el vacío: nada.
-                inspector.seleccionado = inspector.impacto.hay ? inspector.impacto.objeto : -1;
-                if (inspector.impacto.hay) inspector.cubo = inspector.impacto.objeto;
+                // Cubos de prueba (si se ven): fuerza bruta, son solo 60 triángulos.
+                Impacto cubo;
+                if (inspector.verCubos) cubo = lanzarRayo(inspector.rayo, modelos, N_CUBOS, vertices, 12);
+                // Edificio: con BVH. La fuerza bruta se corre solo para comparar en el panel.
+                ResultadoPicking conBVH = pickingBVH(bvh, edificio, inspector.rayo);
+                ResultadoPicking sinAcel = pickingFuerzaBruta(edificio, inspector.rayo);
+                inspector.triConBVH = conBVH.triangulosProbados;
+                inspector.cajasBVH = conBVH.cajasProbadas;
+                inspector.triSinAcel = sinAcel.triangulosProbados;
+                inspector.mismoResultado = conBVH.hay == sinAcel.hay &&
+                    (!conBVH.hay || (conBVH.instancia == sinAcel.instancia && conBVH.triangulo == sinAcel.triangulo));
+
+                // Gana el impacto más cercano (cubo o edificio).
+                inspector.seleccionado = inspector.nodoSel = inspector.instanciaSel = -1;
+                inspector.impacto = Impacto();
+                if (cubo.hay && (!conBVH.hay || cubo.distancia < conBVH.t)) {
+                    inspector.impacto = cubo;
+                    inspector.seleccionado = inspector.cubo = cubo.objeto;
+                } else if (conBVH.hay) {
+                    inspector.impacto.hay = true;
+                    inspector.impacto.objeto = -1;  // -1 = no es un cubo
+                    inspector.impacto.triangulo = conBVH.triangulo;
+                    inspector.impacto.punto = conBVH.punto;
+                    inspector.impacto.distancia = conBVH.t;
+                    inspector.instanciaSel = conBVH.instancia;
+                    inspector.trianguloSel = conBVH.triangulo;
+                    inspector.verticeTri = 0;
+                    // Se selecciona el ELEMENTO (padre de la malla tocada) para mover todas sus piezas.
+                    int nodoMalla = edificio.instancias[conBVH.instancia].nodo;
+                    int padre = edificio.nodos[nodoMalla].padre;
+                    inspector.nodoSel = padre > 0 ? padre : nodoMalla;
+                }
             }
         }
         mouseAnterior = mouse;
+        // La selección pudo cambiar con el clic: se vuelve a calcular para el panel y el dibujo.
+        sel = inspector.seleccionado;
+        nodoSel = inspector.nodoSel;
+        trSel = nodoSel >= 0 ? &edificio.nodos[nodoSel].edicion
+              : (sel >= 0 && sel < N_EDITABLES ? &cubos[sel].tr : nullptr);
+        if (trSel) {
+            ejesGizmo(modoGizmo, *trSel, ejes);
+            centroSel = centroGizmo(edificio, nodoSel, cubos[std::max(sel, 0)].tr);
+        }
+        std::string nombreSel = nodoSel >= 0 ? rutaNodo(edificio, nodoSel) : (sel >= 0 ? nombresCubos[sel] : "");
 
         // Panel (se arma ahora; se dibuja al final, encima de la escena).
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
-        const Transformacion* trSel = selEditable ? &cubos[sel].tr : nullptr;
-        if (dibujarInspector(inspector, camara, modoGizmo, trSel, nombresCubos, modelos, N_CUBOS, ocu,
-                             V, P, ancho, alto))
+        if (dibujarInspector(inspector, camara, modoGizmo, trSel, nombreSel, nombresCubos, modelos, N_CUBOS,
+                             edificio, ocu, V, P, ancho, alto))
             cambioCamara = true;
-        int selMat = inspector.seleccionado;  // el material se puede editar en los 5 cubos
-        dibujarPanelLuces(iluminacion, opcionesTex, selMat >= 0 ? &materiales[selMat] : nullptr,
-                          selMat >= 0 ? nombresCubos[selMat] : "");
+        // Material editable: el de la malla tocada del edificio, o el del cubo (los 5 cubos).
+        Material* matSel = nullptr;
+        std::string nombreMat;
+        if (inspector.instanciaSel >= 0) {
+            const Instancia& ins = edificio.instancias[inspector.instanciaSel];
+            matSel = &edificio.mallas[ins.malla].material;
+            nombreMat = edificio.nodos[ins.nodo].nombre + " (" + edificio.mallas[ins.malla].nombreMaterial + ")";
+        } else if (sel >= 0) {
+            matSel = &materiales[sel];
+            nombreMat = nombresCubos[sel];
+        }
+        dibujarPanelLuces(iluminacion, opcionesTex, matSel, nombreMat.c_str());
         // Wrap y filtrado son estado de la textura en la GPU: se cambian solo si el panel los cambió.
         if (opcionesTex.repetir != opcionesTexAplicadas.repetir || opcionesTex.lineal != opcionesTexAplicadas.lineal ||
             opcionesTex.mipmaps != opcionesTexAplicadas.mipmaps) {
@@ -600,19 +679,50 @@ int main()
         enviarLuces(programaLuz, iluminacion, ocu.ojo, (float)t);
         glUniform1i(locUsarTextura, opcionesTex.usar ? 1 : 0);
         glActiveTexture(GL_TEXTURE0);
-        glBindVertexArray(vao);
-        glBindTexture(GL_TEXTURE_2D, texCaja);
-        for (int i = 0; i < N_CUBOS; i++) {
-            glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(modelos[i]));
-            glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(modelos[i])));
-            enviarMaterial(programaLuz, materiales[i]);
-            glDrawArrays(GL_TRIANGLES, 0, 36);
+        if (inspector.verCubos) {  // escena de prueba: cubos con textura de caja y piso de baldosas
+            glBindVertexArray(vao);
+            glBindTexture(GL_TEXTURE_2D, texCaja);
+            for (int i = 0; i < N_CUBOS; i++) {
+                glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(modelos[i]));
+                glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(modelos[i])));
+                enviarMaterial(programaLuz, materiales[i]);
+                glDrawArrays(GL_TRIANGLES, 0, 36);
+            }
+            glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(M_PISO));
+            glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(M_PISO)));
+            enviarMaterial(programaLuz, MATERIAL_PISO);
+            glBindTexture(GL_TEXTURE_2D, texBaldosa);
+            glDrawArrays(GL_TRIANGLES, 36, 6);
         }
-        glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(M_PISO));
-        glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(M_PISO)));
-        enviarMaterial(programaLuz, MATERIAL_PISO);
-        glBindTexture(GL_TEXTURE_2D, texBaldosa);
-        glDrawArrays(GL_TRIANGLES, 36, 6);
+
+        // Edificio: cada malla con la M_mundo de su nodo (grafo de escena) y su material.
+        // Primero las opacas; luego las transparentes (vidrio, reja) de la más lejana a la más
+        // cercana, con blending y sin escribir profundidad (si escribieran, taparían lo de atrás).
+        glUniform1i(locUsarTextura, 0);
+        auto dibujarInstancia = [&](const Instancia& ins) {
+            const Malla& m = edificio.mallas[ins.malla];
+            const glm::mat4& M = edificio.nodos[ins.nodo].Mmundo;
+            glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(M));
+            glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(M)));
+            enviarMaterial(programaLuz, m.material);
+            glBindVertexArray(m.vao);
+            glDrawArrays(GL_TRIANGLES, 0, m.nVertices);
+        };
+        std::vector<int> transparentes;
+        for (int i = 0; i < (int)edificio.instancias.size(); i++) {
+            if (edificio.mallas[edificio.instancias[i].malla].material.alfa < 0.999f) transparentes.push_back(i);
+            else dibujarInstancia(edificio.instancias[i]);
+        }
+        std::sort(transparentes.begin(), transparentes.end(), [&](int a, int b) {
+            return glm::length(edificio.instancias[a].cajaMundo.centro() - ocu.ojo) >
+                   glm::length(edificio.instancias[b].cajaMundo.centro() - ocu.ojo);
+        });
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);  // color = a·nuevo + (1 − a)·lo de atrás
+        glDepthMask(GL_FALSE);
+        for (int i : transparentes) dibujarInstancia(edificio.instancias[i]);
+        glDepthMask(GL_TRUE);
+        glDisable(GL_BLEND);
 
         // ---- Depuración y ayudas (color plano, sin iluminación) ----
         glUseProgram(programa);
@@ -620,16 +730,20 @@ int main()
         glUniformMatrix4fv(locP, 1, GL_FALSE, glm::value_ptr(P));
         glUniform1f(locAlfa, 1.0f);  // todo opaco salvo los planos de depuración
 
-        // Vértice elegido: punto blanco con la M de su cubo. Sin depth test para que se
-        // vea aunque quede detrás de una cara (si está fuera del volumen de visión, se recorta).
-        glm::vec3 pLocal = verticeCubo(inspector.vertice);
-        glBindBuffer(GL_ARRAY_BUFFER, vboPunto);
-        glBufferSubData(GL_ARRAY_BUFFER, 0, 3 * sizeof(float), &pLocal.x);
-        glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(modelos[inspector.cubo]));
-        glBindVertexArray(vaoPunto);
+        // Vértice del inspector: punto blanco con la M de su cubo o de su nodo. Sin depth test
+        // para que se vea aunque quede detrás de una cara (si está fuera del volumen, se recorta).
         glDisable(GL_DEPTH_TEST);
-        glPointSize(12.0f);
-        glDrawArrays(GL_POINTS, 0, 1);
+        if (inspector.instanciaSel >= 0 || inspector.verCubos) {
+            glm::vec3 pLocal;
+            glm::mat4 Mvertice;
+            verticeInspeccionado(inspector, modelos, edificio, pLocal, Mvertice);
+            glBindBuffer(GL_ARRAY_BUFFER, vboPunto);
+            glBufferSubData(GL_ARRAY_BUFFER, 0, 3 * sizeof(float), &pLocal.x);
+            glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(Mvertice));
+            glBindVertexArray(vaoPunto);
+            glPointSize(12.0f);
+            glDrawArrays(GL_POINTS, 0, 1);
+        }
 
         // Rayo del último clic: línea amarilla desde el plano cercano hasta el impacto
         // (o hasta el plano lejano si no tocó nada) y punto rojo en el impacto.
@@ -659,12 +773,11 @@ int main()
 
         // Gizmo del cubo seleccionado: X rojo, Y verde, Z azul; el eje bajo el mouse o
         // arrastrado, en amarillo. Se dibuja sin depth test para que no lo tape el cubo.
-        if (selEditable) {
-            const Transformacion& tr = cubos[sel].tr;
+        if (trSel) {
             glm::vec3 colores[3] = { {1, 0, 0}, {0, 1, 0}, {0, 0.4f, 1} };
             for (int i = 0; i < 3; i++) {
                 glm::vec3 c = (i == ejeResaltado) ? glm::vec3(1, 1, 0) : colores[i];
-                glm::vec3 extremos[2] = { tr.posicion, tr.posicion + LARGO_GIZMO * ejes[i] };
+                glm::vec3 extremos[2] = { centroSel, centroSel + LARGO_GIZMO * ejes[i] };
                 for (int k = 0; k < 2; k++) {
                     float* v = gizmoVerts + (i * 2 + k) * 6;
                     v[0] = extremos[k].x; v[1] = extremos[k].y; v[2] = extremos[k].z;
@@ -688,7 +801,7 @@ int main()
         std::vector<float> lineas, triangulos;  // x, y, z, r, g, b por vértice
 
         // Normales: una línea de 0.5 unidades desde el centro de cada cara (naranja).
-        if (inspector.verNormales) {
+        if (inspector.verNormales && inspector.verCubos) {
             for (int i = 0; i < N_CUBOS; i++) {
                 glm::vec3 centros[6], normales[6];
                 normalesCaras(vertices, 6, modelos[i], centros, normales);
@@ -774,6 +887,7 @@ int main()
     glDeleteBuffers(1, &vboPunto);
     glDeleteVertexArrays(1, &vao);
     glDeleteBuffers(1, &vbo);
+    liberarModelo(edificio);
     glDeleteTextures(1, &texCaja);
     glDeleteTextures(1, &texBaldosa);
     glDeleteProgram(programaLuz);

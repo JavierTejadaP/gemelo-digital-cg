@@ -16,14 +16,17 @@ Material materialDeColor(const glm::vec3& color, float ks, float brillo)
 
 Iluminacion::Iluminacion()
 {
-    LuzPuntual& c = puntuales[0];  // cálida
-    c.posicion = {2.0f, 1.5f, 2.0f};
+    // Luces dentro del piso 3 del edificio (piso en y = 6, techo en y = 9).
+    LuzPuntual& c = puntuales[0];  // cálida, en el vestíbulo
+    c.posicion = {3.0f, 8.5f, 0.0f};
+    c.kl = 0.09f; c.kq = 0.032f;
     c.La = {0.05f, 0.04f, 0.03f};
     c.Ld = {1.0f, 0.85f, 0.6f};
     c.Ls = {1.0f, 0.85f, 0.6f};
 
-    LuzPuntual& f = puntuales[1];  // fría
-    f.posicion = {-2.0f, 1.5f, -3.0f};
+    LuzPuntual& f = puntuales[1];  // fría, en el pasillo
+    f.posicion = {20.0f, 8.5f, 0.0f};
+    f.kl = 0.09f; f.kq = 0.032f;
     f.La = {0.02f, 0.03f, 0.05f};
     f.Ld = {0.5f, 0.7f, 1.0f};
     f.Ls = {0.5f, 0.7f, 1.0f};
@@ -47,7 +50,7 @@ void aplicarApagon(Iluminacion& il)
 LuzPuntual luzEmergencia(int i, float t)
 {
     static const glm::vec3 pos[N_EMERGENCIA] = {
-        {-5.0f, 2.0f, 3.0f}, {5.0f, 2.0f, 3.0f}, {5.0f, 2.0f, -7.0f}, {-5.0f, 2.0f, -7.0f},
+        {3.0f, 8.6f, 0.0f}, {15.0f, 8.6f, 0.0f}, {30.0f, 8.6f, 0.0f}, {45.0f, 8.6f, 0.0f},  // vestíbulo y pasillo
     };
     LuzPuntual l;
     l.posicion = pos[i];
@@ -122,4 +125,5 @@ void enviarMaterial(GLuint p, const Material& m)
     uni(p, "uMaterial.Kd", m.Kd);
     uni(p, "uMaterial.Ks", m.Ks);
     uni(p, "uMaterial.brillo", m.brillo);
+    uni(p, "uMaterial.alfa", m.alfa);
 }

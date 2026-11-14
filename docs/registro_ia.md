@@ -253,3 +253,31 @@ NEAREST/LINEAR.
 **Verificación:** compila sin advertencias. En pantalla: piso con baldosas repetidas y cubos con la
 caja teñida por su Kd; con CLAMP_TO_EDGE el piso muestra una sola baldosa en la esquina y el
 resto repite el borde; con NEAREST sin mipmaps aparece aliasing en el piso lejano.
+
+## 2026-11-14 — Claude Code (Claude Opus 5.5) — Bloque 2, paso 3: edificio con Assimp y grafo de escena
+
+**Qué se pidió:** copiar el modelo BORRADOR (`.glb`, `.json`, 3 `.py` a `assets/edificio/`, 2
+imágenes a `docs/`) y anotarlo como borrador; cargarlo con Assimp en un grafo de escena que respete
+la jerarquía (M_mundo = M_padre · M_local, recursivo; Piso3 con +6 en Y); materiales glTF a
+Ka/Kd/Ks/brillo con vidrio y reja transparentes; picking, inspector y gizmos sobre las mallas
+(nombre del nodo en el panel); aceleración espacial con conteo de triángulos con y sin ella; cámara
+libre en (2, 7.6, 0) mirando a +X; cubos de prueba ocultos con una casilla.
+
+**Qué se usó:**
+- `assimp` 6.0.2 (vcpkg), justificado en `docs/dependencias.md`; borrador anotado en `README.md`.
+- `src/escena/aabb.h`: AABB y rayo contra AABB (losas).
+- `src/escena/grafo.h/.cpp`: copia del árbol de Assimp (matrices por filas -> glm por columnas),
+  mallas sin índices con normal de cara, material PBR -> Ka = Kd = color base,
+  Ks = 0.5·(1 − rugosidad), brillo = 2 + 126·(1 − rugosidad), alfa = A del color base;
+  `actualizarTransformaciones` recursiva; pivote = centro de la caja del subárbol para el gizmo.
+- `src/escena/bvh.h/.cpp`: BVH sobre las AABB de las 110 mallas (mediana en el eje más largo,
+  hojas de 2), recorrido con pila y corte por el mejor t; fuerza bruta solo para comparar.
+- Shader: `uMaterial.alfa`, normal invertida en caras traseras (`gl_FrontFacing`).
+- `src/main.cpp`: opacas primero, transparentes de atrás hacia adelante con blending y sin escribir
+  profundidad; selección del elemento (padre de la malla tocada); luces movidas al piso 3.
+
+**Verificación:** compila sin advertencias. Programa de prueba aparte (no incluido): 200 nodos,
+110 mallas, 3396 triángulos; vértice de puerta (7, 2.1, 1.4) -> (7, 8.1, 1.4) en mundo; 144 rayos
+desde la cámara inicial: 305 triángulos + 40 cajas en promedio con BVH contra 3396 sin aceleración,
+0 resultados distintos; mover MuroPasilloNorte +1 en Z mueve su puerta a z = 2.4. En pantalla: vista
+del pasillo desde el vestíbulo; clic en un muro muestra su ruta, la tabla del grafo y el gizmo.

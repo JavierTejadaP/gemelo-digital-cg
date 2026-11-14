@@ -34,7 +34,8 @@ int ejeBajoMouse(const glm::vec2& mouse, const glm::vec3& centro, const glm::vec
                  const glm::mat4& V, const glm::mat4& P, int ancho, int alto);
 
 // Aplica a 'tr' el arrastre del mouse de 'antes' a 'ahora' (píxeles) sobre el eje 'eje' (0, 1, 2).
-// ojo = posición de la cámara en mundo (para saber si el eje de giro mira hacia ella).
-void arrastrarGizmo(ModoGizmo modo, int eje, Transformacion& tr, float largo,
+// centro = dónde está el gizmo en MUNDO (en los cubos es tr.posicion; en un nodo del edificio
+// es su pivote llevado a mundo). ojo = posición de la cámara (si el eje de giro mira hacia ella).
+void arrastrarGizmo(ModoGizmo modo, int eje, Transformacion& tr, const glm::vec3& centro, float largo,
                     const glm::vec2& antes, const glm::vec2& ahora, const glm::vec3& ojo,
                     const glm::mat4& V, const glm::mat4& P, int ancho, int alto);

@@ -79,13 +79,12 @@ int ejeBajoMouse(const glm::vec2& mouse, const glm::vec3& centro, const glm::vec
     return mejor;
 }
 
-void arrastrarGizmo(ModoGizmo modo, int eje, Transformacion& tr, float largo,
+void arrastrarGizmo(ModoGizmo modo, int eje, Transformacion& tr, const glm::vec3& centro, float largo,
                     const glm::vec2& antes, const glm::vec2& ahora, const glm::vec3& ojo,
                     const glm::mat4& V, const glm::mat4& P, int ancho, int alto)
 {
     glm::vec3 ejes[3];
     ejesGizmo(modo, tr, ejes);
-    glm::vec3 centro = tr.posicion;
 
     glm::vec2 a;  // centro del objeto en la ventana
     if (!aVentana(centro, V, P, ancho, alto, a)) return;

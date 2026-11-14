@@ -59,11 +59,12 @@ void dibujarPanelLuces(Iluminacion& il, OpcionesTextura& tex, Material* material
     }
 
     // ---- Material del cubo seleccionado ----
-    if (ImGui::CollapsingHeader("Material del cubo seleccionado", ImGuiTreeNodeFlags_DefaultOpen)) {
+    if (ImGui::CollapsingHeader("Material de lo seleccionado", ImGuiTreeNodeFlags_DefaultOpen)) {
         if (!materialSel) {
-            ImGui::TextUnformatted("Haz clic en un cubo para editar su material.");
+            ImGui::TextUnformatted("Haz clic en un objeto para editar su material.");
         } else {
-            ImGui::Text("%s", nombreSel);
+            ImGui::TextWrapped("%s", nombreSel);
+            ImGui::SliderFloat("alfa (opacidad)", &materialSel->alfa, 0.05f, 1.0f, "%.2f");
             ImGui::ColorEdit3("Ka (ambiental)", &materialSel->Ka.x, ImGuiColorEditFlags_Float);
             ImGui::ColorEdit3("Kd (difuso)", &materialSel->Kd.x, ImGuiColorEditFlags_Float);
             ImGui::ColorEdit3("Ks (especular)", &materialSel->Ks.x, ImGuiColorEditFlags_Float);

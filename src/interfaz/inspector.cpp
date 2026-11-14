@@ -65,9 +65,51 @@ static void filaEtapa(const char* nombre, const char* operacion, const float* v,
     ImGui::TextUnformatted(operacion);
 }
 
+void verticeInspeccionado(const EstadoInspector& estado, const glm::mat4 modelos[],
+                          const GrafoEscena& g, glm::vec3& pLocal, glm::mat4& M)
+{
+    if (estado.instanciaSel >= 0) {
+        const Instancia& ins = g.instancias[estado.instanciaSel];
+        pLocal = g.mallas[ins.malla].posiciones[estado.trianguloSel * 3 + estado.verticeTri];
+        M = g.nodos[ins.nodo].Mmundo;
+    } else {
+        pLocal = verticeCubo(estado.vertice);
+        M = modelos[estado.cubo];
+    }
+}
+
+// Grafo de escena: el vértice expresado en el sistema de cada nodo, subiendo hasta la raíz.
+// En cada paso p_padre = M_local(nodo) · p_nodo; al llegar arriba, p está en mundo.
+static void seccionGrafo(const EstadoInspector& estado, const GrafoEscena& g)
+{
+    const Instancia& ins = g.instancias[estado.instanciaSel];
+    glm::vec3 pLocal = g.mallas[ins.malla].posiciones[estado.trianguloSel * 3 + estado.verticeTri];
+    glm::vec4 p(pLocal, 1.0f);
+    if (ImGui::BeginTable("grafo", 3, ImGuiTableFlags_Borders | ImGuiTableFlags_SizingFixedFit)) {
+        ImGui::TableSetupColumn("Nodo");
+        ImGui::TableSetupColumn("traslacion de M_local");
+        ImGui::TableSetupColumn("p en el sistema del padre");
+        ImGui::TableHeadersRow();
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0); ImGui::TextUnformatted("(p_local)");
+        ImGui::TableSetColumnIndex(2); ImGui::Text("(%.3f, %.3f, %.3f)", p.x, p.y, p.z);
+        for (int n = ins.nodo; n >= 0; n = g.nodos[n].padre) {
+            const glm::mat4& L = g.nodos[n].Mlocal;
+            p = L * p;  // sistema del nodo -> sistema del padre
+            ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(0); ImGui::TextUnformatted(g.nodos[n].nombre.c_str());
+            ImGui::TableSetColumnIndex(1); ImGui::Text("(%.2f, %.2f, %.2f)", L[3].x, L[3].y, L[3].z);
+            ImGui::TableSetColumnIndex(2); ImGui::Text("(%.3f, %.3f, %.3f)", p.x, p.y, p.z);
+        }
+        ImGui::EndTable();
+    }
+    ImGui::TextUnformatted("Ultima fila = mundo. M_mundo = M_raiz * ... * M_padre * M_local.");
+}
+
 bool dibujarInspector(EstadoInspector& estado, Camara& camara, ModoGizmo& modo,
-                      const Transformacion* trSel, const char* const nombresCubos[],
-                      const glm::mat4 modelos[], int nCubos, const OjoCentroUp& ocu,
+                      const Transformacion* trSel, const std::string& nombreSel,
+                      const char* const nombresCubos[], const glm::mat4 modelos[], int nCubos,
+                      const GrafoEscena& g, const OjoCentroUp& ocu,
                       const glm::mat4& V, const glm::mat4& P, int ancho, int alto)
 {
     bool cambio = false;
@@ -122,18 +164,40 @@ bool dibujarInspector(EstadoInspector& estado, Camara& camara, ModoGizmo& modo,
 
     // ---- Elección del vértice ----
     if (ImGui::CollapsingHeader("Vertice", ImGuiTreeNodeFlags_DefaultOpen)) {
-        ImGui::Combo("Cubo", &estado.cubo, nombresCubos, nCubos);
-        char etiquetas[8][40];
-        const char* punteros[8];
-        for (int i = 0; i < 8; i++) {
-            glm::vec3 v = verticeCubo(i);
-            std::snprintf(etiquetas[i], sizeof(etiquetas[i]), "%d: (%+.1f, %+.1f, %+.1f)", i, v.x, v.y, v.z);
-            punteros[i] = etiquetas[i];
+        if (estado.instanciaSel >= 0) {
+            // Vértice del edificio: uno de los 3 del triángulo tocado con el picking.
+            const Instancia& ins = g.instancias[estado.instanciaSel];
+            ImGui::TextWrapped("Malla: %s", rutaNodo(g, ins.nodo).c_str());
+            ImGui::Text("Triangulo %d", estado.trianguloSel);
+            char etiquetas[3][64];
+            const char* punteros[3];
+            for (int k = 0; k < 3; k++) {
+                glm::vec3 v = g.mallas[ins.malla].posiciones[estado.trianguloSel * 3 + k];
+                std::snprintf(etiquetas[k], sizeof(etiquetas[k]), "%d: (%.3f, %.3f, %.3f)", k, v.x, v.y, v.z);
+                punteros[k] = etiquetas[k];
+            }
+            ImGui::Combo("Vertice", &estado.verticeTri, punteros, 3);
+            if (ImGui::Button("Volver a los cubos")) estado.instanciaSel = -1;
+        } else {
+            ImGui::Combo("Cubo", &estado.cubo, nombresCubos, nCubos);
+            char etiquetas[8][40];
+            const char* punteros[8];
+            for (int i = 0; i < 8; i++) {
+                glm::vec3 v = verticeCubo(i);
+                std::snprintf(etiquetas[i], sizeof(etiquetas[i]), "%d: (%+.1f, %+.1f, %+.1f)", i, v.x, v.y, v.z);
+                punteros[i] = etiquetas[i];
+            }
+            ImGui::Combo("Vertice", &estado.vertice, punteros, 8);
         }
-        ImGui::Combo("Vertice", &estado.vertice, punteros, 8);
     }
 
-    const glm::mat4& M = modelos[estado.cubo];
+    glm::vec3 pVertice;
+    glm::mat4 M;
+    verticeInspeccionado(estado, modelos, g, pVertice, M);
+
+    // ---- Grafo de escena: del vértice local hasta el mundo, nodo por nodo ----
+    if (estado.instanciaSel >= 0 && ImGui::CollapsingHeader("Grafo de escena", ImGuiTreeNodeFlags_DefaultOpen))
+        seccionGrafo(estado, g);
 
     // ---- Matrices (las mismas que recibe el shader) ----
     if (ImGui::CollapsingHeader("Matrices", ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -148,7 +212,7 @@ bool dibujarInspector(EstadoInspector& estado, Camara& camara, ModoGizmo& modo,
 
     // ---- El vértice etapa por etapa ----
     if (ImGui::CollapsingHeader("Etapas del vertice", ImGuiTreeNodeFlags_DefaultOpen)) {
-        EtapasVertice e = calcularEtapas(verticeCubo(estado.vertice), M, V, P, ancho, alto);
+        EtapasVertice e = calcularEtapas(pVertice, M, V, P, ancho, alto);
         if (ImGui::BeginTable("etapas", 6, ImGuiTableFlags_Borders | ImGuiTableFlags_SizingFixedFit)) {
             ImGui::TableSetupColumn("Etapa");
             ImGui::TableSetupColumn("x");
@@ -213,6 +277,7 @@ bool dibujarInspector(EstadoInspector& estado, Camara& camara, ModoGizmo& modo,
         necesitaCongelada |= ImGui::Checkbox("Planos near (verde) y far (rojo)", &estado.verPlanos) && estado.verPlanos;
         ImGui::Checkbox("Normales de las caras", &estado.verNormales);
         ImGui::Checkbox("Estado de clipping del vertice", &estado.verClipping);
+        ImGui::Checkbox("Mostrar cubos de prueba", &estado.verCubos);
         if (congelar || (necesitaCongelada && !estado.hayCongelada)) {
             estado.hayCongelada = true;
             estado.Vcongelada = V;
@@ -233,12 +298,14 @@ bool dibujarInspector(EstadoInspector& estado, Camara& camara, ModoGizmo& modo,
         ImGui::RadioButton("Rotar [R]", &m, 1);     ImGui::SameLine();
         ImGui::RadioButton("Escalar [E]", &m, 2);
         modo = (ModoGizmo)m;
-        if (estado.seleccionado < 0) {
-            ImGui::TextUnformatted("Haz clic en un cubo para seleccionarlo.");
+        if (estado.seleccionado < 0 && estado.nodoSel < 0) {
+            ImGui::TextUnformatted("Haz clic en un objeto para seleccionarlo.");
         } else if (!trSel) {
-            ImGui::Text("%s: lo controla el recorrido, no se edita.", nombresCubos[estado.seleccionado]);
+            ImGui::Text("%s: lo controla el recorrido, no se edita.", nombreSel.c_str());
         } else {
-            ImGui::Text("Seleccionado: %s (su giro se pausa)", nombresCubos[estado.seleccionado]);
+            ImGui::TextWrapped("Seleccionado: %s", nombreSel.c_str());
+            if (estado.nodoSel >= 0)
+                ImGui::TextUnformatted("(relativo a su posicion original; gira/escala en el centro de su caja)");
             ImGui::Text("T: posicion = (%.3f, %.3f, %.3f)", trSel->posicion.x, trSel->posicion.y, trSel->posicion.z);
             ImGui::Text("R: angulos  = (%.1f, %.1f, %.1f) grados  [R = Ry*Rx*Rz]",
                         glm::degrees(trSel->angulos.x), glm::degrees(trSel->angulos.y), glm::degrees(trSel->angulos.z));
@@ -261,15 +328,30 @@ bool dibujarInspector(EstadoInspector& estado, Camara& camara, ModoGizmo& modo,
             ImGui::Text("rayo dir    = (%.3f, %.3f, %.3f)", estado.rayo.dir.x, estado.rayo.dir.y, estado.rayo.dir.z);
             const Impacto& im = estado.impacto;
             if (im.hay) {
-                const char* caras[6] = { "+Z (frente)", "-Z (atras)", "+X (derecha)", "-X (izquierda)",
-                                         "+Y (arriba)", "-Y (abajo)" };
-                ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.2f, 1.0f), "Objeto: %s", nombresCubos[im.objeto]);
-                ImGui::Text("Triangulo: %d (cara %s)", im.triangulo, caras[im.triangulo / 2]);
+                if (im.objeto >= 0) {  // un cubo de prueba
+                    const char* caras[6] = { "+Z (frente)", "-Z (atras)", "+X (derecha)", "-X (izquierda)",
+                                             "+Y (arriba)", "-Y (abajo)" };
+                    ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.2f, 1.0f), "Objeto: %s", nombresCubos[im.objeto]);
+                    ImGui::Text("Triangulo: %d (cara %s)", im.triangulo, caras[im.triangulo / 2]);
+                } else {               // una malla del edificio
+                    const Instancia& ins = g.instancias[estado.instanciaSel];
+                    ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.2f, 1.0f), "Nodo: %s", g.nodos[ins.nodo].nombre.c_str());
+                    ImGui::TextWrapped("Ruta: %s", rutaNodo(g, ins.nodo).c_str());
+                    ImGui::Text("Material: %s   Triangulo: %d", g.mallas[ins.malla].nombreMaterial.c_str(), im.triangulo);
+                }
                 ImGui::Text("Punto (mundo) = (%.3f, %.3f, %.3f)", im.punto.x, im.punto.y, im.punto.z);
                 ImGui::Text("Distancia t   = %.3f (desde el plano cercano)", im.distancia);
             } else {
-                ImGui::TextUnformatted("El rayo no toca ningun cubo.");
+                ImGui::TextUnformatted("El rayo no toca nada.");
             }
+            // Aceleración: cuántos triángulos tuvo que probar Möller–Trumbore.
+            ImGui::Separator();
+            ImGui::Text("Edificio: %d triangulos en total", g.totalTriangulos);
+            ImGui::Text("Sin aceleracion: %d triangulos probados", estado.triSinAcel);
+            ImGui::Text("Con BVH: %d triangulos + %d cajas (AABB) probadas", estado.triConBVH, estado.cajasBVH);
+            if (estado.triConBVH > 0)
+                ImGui::Text("=> %.1f veces menos triangulos; mismo resultado: %s",
+                            (float)estado.triSinAcel / estado.triConBVH, estado.mismoResultado ? "si" : "NO");
         }
     }
 

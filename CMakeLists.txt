@@ -10,6 +10,7 @@ find_package(glad CONFIG REQUIRED)    # cargador de funciones OpenGL
 find_package(glm CONFIG REQUIRED)     # matemática (vectores, matrices)
 find_package(imgui CONFIG REQUIRED)   # interfaz de depuración (paneles, botones, sliders)
 find_package(Stb REQUIRED)            # stb: solo cabeceras (lectura de imágenes)
+find_package(assimp CONFIG REQUIRED)  # lectura de modelos 3D (.glb del edificio)
 
 add_executable(gemelo
     src/main.cpp
@@ -18,12 +19,14 @@ add_executable(gemelo
     src/render/depuracion.cpp
     src/render/luces.cpp
     src/render/textura.cpp
+    src/escena/grafo.cpp
+    src/escena/bvh.cpp
     src/interfaz/inspector.cpp
     src/interfaz/gizmo.cpp
     src/interfaz/panel_luces.cpp
 )
 
-target_link_libraries(gemelo PRIVATE glfw glad::glad glm::glm imgui::imgui)
+target_link_libraries(gemelo PRIVATE glfw glad::glad glm::glm imgui::imgui assimp::assimp)
 
 # Includes desde src/ (ej. #include "render/camara.h" desde cualquier carpeta)
 target_include_directories(gemelo PRIVATE ${CMAKE_SOURCE_DIR}/src ${Stb_INCLUDE_DIR})

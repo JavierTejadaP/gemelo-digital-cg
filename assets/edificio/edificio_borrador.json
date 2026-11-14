@@ -1,0 +1,1251 @@
+{
+  "_aviso": "BORRADOR. Todas las medidas son ESTIMADAS desde fotos (Escuela de Informática UNT, piso 3; ingreso según fotos 360 de 2015 y foto de la mampara; largo y 2da escalera según vistas aéreas; lados del pasillo según foto del pasillo). Reemplazar cada valor con medidas propias de campo antes de usarlo como escenario final.",
+  "unidades": "metros; X a lo largo del pasillo, Z transversal, Y hacia arriba; origen = inicio oeste del eje del pasillo",
+  "piso": {
+    "nombre": "Piso3",
+    "nivel": 3,
+    "elevacion": 6.0,
+    "nota": "Informática está en el 3er piso; elevación = 2 pisos x alto estimado. Pisos 1 y 2 no modelados."
+  },
+  "alto_piso": 3.0,
+  "espesor_muro": 0.15,
+  "alto_zocalo": 1.2,
+  "ambientes": [
+    {
+      "nombre": "TerrazaIngreso",
+      "rect": [
+        -5.0,
+        -4.8,
+        0,
+        3.6
+      ]
+    },
+    {
+      "nombre": "Vestibulo",
+      "rect": [
+        0,
+        -1.8,
+        6.0,
+        1.8
+      ]
+    },
+    {
+      "nombre": "Pasillo",
+      "rect": [
+        6.0,
+        -1.4,
+        52.0,
+        1.4
+      ]
+    },
+    {
+      "nombre": "CajaEscaleraA",
+      "rect": [
+        0,
+        -8.4,
+        6.0,
+        -1.8
+      ]
+    },
+    {
+      "nombre": "SalaDocentes",
+      "rect": [
+        0,
+        1.8,
+        6.0,
+        8.4
+      ]
+    },
+    {
+      "nombre": "Aula1",
+      "rect": [
+        6.0,
+        -8.4,
+        16.0,
+        -1.4
+      ]
+    },
+    {
+      "nombre": "Aula2",
+      "rect": [
+        16.0,
+        -8.4,
+        26.0,
+        -1.4
+      ]
+    },
+    {
+      "nombre": "Aula3",
+      "rect": [
+        26.0,
+        -8.4,
+        36.0,
+        -1.4
+      ]
+    },
+    {
+      "nombre": "Aula4",
+      "rect": [
+        36.0,
+        -8.4,
+        46.0,
+        -1.4
+      ]
+    },
+    {
+      "nombre": "CajaEscaleraB",
+      "rect": [
+        46.0,
+        -8.4,
+        52.0,
+        -1.4
+      ]
+    },
+    {
+      "nombre": "Laboratorio",
+      "rect": [
+        6.0,
+        1.4,
+        16,
+        8.4
+      ]
+    },
+    {
+      "nombre": "AmbienteFondo_CONFIRMAR",
+      "rect": [
+        52.0,
+        -1.4,
+        56.0,
+        1.4
+      ]
+    },
+    {
+      "nombre": "Oficina1",
+      "rect": [
+        16.0,
+        1.4,
+        22.0,
+        8.4
+      ]
+    },
+    {
+      "nombre": "Oficina2",
+      "rect": [
+        22.0,
+        1.4,
+        28.0,
+        8.4
+      ]
+    },
+    {
+      "nombre": "Oficina3",
+      "rect": [
+        28.0,
+        1.4,
+        34.0,
+        8.4
+      ]
+    },
+    {
+      "nombre": "Oficina4",
+      "rect": [
+        34.0,
+        1.4,
+        40.0,
+        8.4
+      ]
+    },
+    {
+      "nombre": "Oficina5",
+      "rect": [
+        40.0,
+        1.4,
+        46.0,
+        8.4
+      ]
+    },
+    {
+      "nombre": "Oficina6",
+      "rect": [
+        46.0,
+        1.4,
+        52.0,
+        8.4
+      ]
+    }
+  ],
+  "muros": [
+    {
+      "nombre": "MuroPasilloSur",
+      "padre": "Piso2",
+      "desde": [
+        6.0,
+        -1.4
+      ],
+      "hasta": [
+        52.0,
+        -1.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "pared",
+      "aberturas": [
+        {
+          "pos": 1.0,
+          "ancho": 1.0,
+          "y0": 0.0,
+          "y1": 2.1,
+          "tipo": "puerta"
+        },
+        {
+          "pos": 11.0,
+          "ancho": 1.0,
+          "y0": 0.0,
+          "y1": 2.1,
+          "tipo": "puerta"
+        },
+        {
+          "pos": 21.0,
+          "ancho": 1.0,
+          "y0": 0.0,
+          "y1": 2.1,
+          "tipo": "puerta"
+        },
+        {
+          "pos": 31.0,
+          "ancho": 1.0,
+          "y0": 0.0,
+          "y1": 2.1,
+          "tipo": "puerta"
+        },
+        {
+          "pos": 42.0,
+          "ancho": 1.2,
+          "y0": 0.0,
+          "y1": 2.1,
+          "tipo": "puerta"
+        }
+      ]
+    },
+    {
+      "nombre": "MuroPasilloNorte",
+      "padre": "Piso2",
+      "desde": [
+        6.0,
+        1.4
+      ],
+      "hasta": [
+        52.0,
+        1.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "pared",
+      "aberturas": [
+        {
+          "pos": 1.0,
+          "ancho": 1.0,
+          "y0": 0.0,
+          "y1": 2.1,
+          "tipo": "puerta"
+        },
+        {
+          "pos": 2.5,
+          "ancho": 7.0,
+          "y0": 1.8,
+          "y1": 2.7,
+          "tipo": "ventana_alta"
+        },
+        {
+          "pos": 11.0,
+          "ancho": 1.0,
+          "y0": 0.0,
+          "y1": 2.1,
+          "tipo": "puerta"
+        },
+        {
+          "pos": 17.0,
+          "ancho": 1.0,
+          "y0": 0.0,
+          "y1": 2.1,
+          "tipo": "puerta"
+        },
+        {
+          "pos": 23.0,
+          "ancho": 1.0,
+          "y0": 0.0,
+          "y1": 2.1,
+          "tipo": "puerta"
+        },
+        {
+          "pos": 29.0,
+          "ancho": 1.0,
+          "y0": 0.0,
+          "y1": 2.1,
+          "tipo": "puerta"
+        },
+        {
+          "pos": 35.0,
+          "ancho": 1.0,
+          "y0": 0.0,
+          "y1": 2.1,
+          "tipo": "puerta"
+        },
+        {
+          "pos": 41.0,
+          "ancho": 1.0,
+          "y0": 0.0,
+          "y1": 2.1,
+          "tipo": "puerta"
+        }
+      ]
+    },
+    {
+      "nombre": "FondoPasillo",
+      "padre": "Piso2",
+      "desde": [
+        52.0,
+        1.4
+      ],
+      "hasta": [
+        52.0,
+        -1.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "pared",
+      "aberturas": [
+        {
+          "pos": 0.6,
+          "ancho": 1.6,
+          "y0": 0.0,
+          "y1": 2.1,
+          "tipo": "vano"
+        }
+      ]
+    },
+    {
+      "nombre": "AmbienteFondo_Este",
+      "padre": "Piso2",
+      "desde": [
+        56.0,
+        1.4
+      ],
+      "hasta": [
+        56.0,
+        -1.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "ladrillo",
+      "aberturas": []
+    },
+    {
+      "nombre": "AmbienteFondo_Sur",
+      "padre": "Piso2",
+      "desde": [
+        52.0,
+        -1.4
+      ],
+      "hasta": [
+        56.0,
+        -1.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "ladrillo",
+      "aberturas": []
+    },
+    {
+      "nombre": "AmbienteFondo_Norte",
+      "padre": "Piso2",
+      "desde": [
+        52.0,
+        1.4
+      ],
+      "hasta": [
+        56.0,
+        1.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "ladrillo",
+      "aberturas": []
+    },
+    {
+      "nombre": "VestibuloSur",
+      "padre": "Piso2",
+      "desde": [
+        0,
+        -1.8
+      ],
+      "hasta": [
+        6.0,
+        -1.8
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "pared",
+      "aberturas": []
+    },
+    {
+      "nombre": "VestibuloNorte",
+      "padre": "Piso2",
+      "desde": [
+        0,
+        1.8
+      ],
+      "hasta": [
+        6.0,
+        1.8
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "pared",
+      "aberturas": [
+        {
+          "pos": 4.0,
+          "ancho": 1.0,
+          "y0": 0.0,
+          "y1": 2.1,
+          "tipo": "puerta"
+        }
+      ]
+    },
+    {
+      "nombre": "MamparaIngreso",
+      "padre": "Piso2",
+      "desde": [
+        0,
+        1.8
+      ],
+      "hasta": [
+        0,
+        -1.8
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "vidrio",
+      "aberturas": [
+        {
+          "pos": 1.1,
+          "ancho": 1.6,
+          "y0": 0.0,
+          "y1": 2.1,
+          "tipo": "vano"
+        }
+      ]
+    },
+    {
+      "nombre": "CajaEscaleraA_Oeste",
+      "padre": "Piso2",
+      "desde": [
+        0,
+        -1.8
+      ],
+      "hasta": [
+        0,
+        -8.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "ladrillo",
+      "aberturas": [
+        {
+          "pos": 0.2,
+          "ancho": 1.6,
+          "y0": 0.0,
+          "y1": 2.4,
+          "tipo": "reja"
+        },
+        {
+          "pos": 2.2,
+          "ancho": 2.0,
+          "y0": 1.0,
+          "y1": 2.6,
+          "tipo": "reja"
+        }
+      ]
+    },
+    {
+      "nombre": "CajaEscaleraA_Este",
+      "padre": "Piso2",
+      "desde": [
+        6.0,
+        -1.4
+      ],
+      "hasta": [
+        6.0,
+        -8.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "pared",
+      "aberturas": []
+    },
+    {
+      "nombre": "CajaEscaleraB_Oeste",
+      "padre": "Piso2",
+      "desde": [
+        46.0,
+        -1.4
+      ],
+      "hasta": [
+        46.0,
+        -8.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "pared",
+      "aberturas": []
+    },
+    {
+      "nombre": "CierreEsteEscaleraB",
+      "padre": "Piso2",
+      "desde": [
+        52.0,
+        -1.4
+      ],
+      "hasta": [
+        52.0,
+        -8.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "ladrillo",
+      "aberturas": []
+    },
+    {
+      "nombre": "SalaDocentes_Oeste",
+      "padre": "Piso2",
+      "desde": [
+        0,
+        1.8
+      ],
+      "hasta": [
+        0,
+        8.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "ladrillo",
+      "aberturas": [
+        {
+          "pos": 1.0,
+          "ancho": 3.0,
+          "y0": 1.0,
+          "y1": 2.6,
+          "tipo": "ventana"
+        }
+      ]
+    },
+    {
+      "nombre": "DivSala_Lab",
+      "padre": "Piso2",
+      "desde": [
+        6.0,
+        1.4
+      ],
+      "hasta": [
+        6.0,
+        8.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "pared",
+      "aberturas": []
+    },
+    {
+      "nombre": "DivAula1_2",
+      "padre": "Piso2",
+      "desde": [
+        16.0,
+        -1.4
+      ],
+      "hasta": [
+        16.0,
+        -8.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "pared",
+      "aberturas": []
+    },
+    {
+      "nombre": "DivAula2_3",
+      "padre": "Piso2",
+      "desde": [
+        26.0,
+        -1.4
+      ],
+      "hasta": [
+        26.0,
+        -8.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "pared",
+      "aberturas": []
+    },
+    {
+      "nombre": "DivAula3_4",
+      "padre": "Piso2",
+      "desde": [
+        36.0,
+        -1.4
+      ],
+      "hasta": [
+        36.0,
+        -8.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "pared",
+      "aberturas": []
+    },
+    {
+      "nombre": "DivNorte0",
+      "padre": "Piso2",
+      "desde": [
+        16.0,
+        1.4
+      ],
+      "hasta": [
+        16.0,
+        8.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "pared",
+      "aberturas": []
+    },
+    {
+      "nombre": "DivNorte1",
+      "padre": "Piso2",
+      "desde": [
+        22.0,
+        1.4
+      ],
+      "hasta": [
+        22.0,
+        8.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "pared",
+      "aberturas": []
+    },
+    {
+      "nombre": "DivNorte2",
+      "padre": "Piso2",
+      "desde": [
+        28.0,
+        1.4
+      ],
+      "hasta": [
+        28.0,
+        8.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "pared",
+      "aberturas": []
+    },
+    {
+      "nombre": "DivNorte3",
+      "padre": "Piso2",
+      "desde": [
+        34.0,
+        1.4
+      ],
+      "hasta": [
+        34.0,
+        8.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "pared",
+      "aberturas": []
+    },
+    {
+      "nombre": "DivNorte4",
+      "padre": "Piso2",
+      "desde": [
+        40.0,
+        1.4
+      ],
+      "hasta": [
+        40.0,
+        8.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "pared",
+      "aberturas": []
+    },
+    {
+      "nombre": "DivNorte5",
+      "padre": "Piso2",
+      "desde": [
+        46.0,
+        1.4
+      ],
+      "hasta": [
+        46.0,
+        8.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "pared",
+      "aberturas": []
+    },
+    {
+      "nombre": "FachadaSur",
+      "padre": "Piso2",
+      "desde": [
+        0,
+        -8.4
+      ],
+      "hasta": [
+        52.0,
+        -8.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "ladrillo",
+      "aberturas": [
+        {
+          "pos": 8.5,
+          "ancho": 5.0,
+          "y0": 1.0,
+          "y1": 2.6,
+          "tipo": "ventana"
+        },
+        {
+          "pos": 18.5,
+          "ancho": 5.0,
+          "y0": 1.0,
+          "y1": 2.6,
+          "tipo": "ventana"
+        },
+        {
+          "pos": 28.5,
+          "ancho": 5.0,
+          "y0": 1.0,
+          "y1": 2.6,
+          "tipo": "ventana"
+        },
+        {
+          "pos": 38.5,
+          "ancho": 5.0,
+          "y0": 1.0,
+          "y1": 2.6,
+          "tipo": "ventana"
+        }
+      ]
+    },
+    {
+      "nombre": "FachadaNorte",
+      "padre": "Piso2",
+      "desde": [
+        0,
+        8.4
+      ],
+      "hasta": [
+        52.0,
+        8.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "ladrillo",
+      "aberturas": [
+        {
+          "pos": 7.0,
+          "ancho": 8.0,
+          "y0": 1.0,
+          "y1": 2.6,
+          "tipo": "ventana"
+        },
+        {
+          "pos": 18.5,
+          "ancho": 4.0,
+          "y0": 1.0,
+          "y1": 2.6,
+          "tipo": "ventana"
+        },
+        {
+          "pos": 24.5,
+          "ancho": 4.0,
+          "y0": 1.0,
+          "y1": 2.6,
+          "tipo": "ventana"
+        },
+        {
+          "pos": 30.5,
+          "ancho": 4.0,
+          "y0": 1.0,
+          "y1": 2.6,
+          "tipo": "ventana"
+        },
+        {
+          "pos": 36.5,
+          "ancho": 4.0,
+          "y0": 1.0,
+          "y1": 2.6,
+          "tipo": "ventana"
+        },
+        {
+          "pos": 42.5,
+          "ancho": 4.0,
+          "y0": 1.0,
+          "y1": 2.6,
+          "tipo": "ventana"
+        },
+        {
+          "pos": 48.5,
+          "ancho": 4.0,
+          "y0": 1.0,
+          "y1": 2.6,
+          "tipo": "ventana"
+        }
+      ]
+    },
+    {
+      "nombre": "CierreEsteOf",
+      "padre": "Piso2",
+      "desde": [
+        52.0,
+        1.4
+      ],
+      "hasta": [
+        52.0,
+        8.4
+      ],
+      "alto": 3.0,
+      "espesor": 0.15,
+      "material": "ladrillo",
+      "aberturas": []
+    }
+  ],
+  "barandas": [
+    {
+      "nombre": "BarandaTerrazaOeste",
+      "desde": [
+        -5.0,
+        3.6
+      ],
+      "hasta": [
+        -5.0,
+        -4.8
+      ]
+    },
+    {
+      "nombre": "BarandaTerrazaSur",
+      "desde": [
+        -5.0,
+        -4.8
+      ],
+      "hasta": [
+        0,
+        -4.8
+      ]
+    },
+    {
+      "nombre": "BarandaTerrazaNorte",
+      "desde": [
+        -5.0,
+        3.6
+      ],
+      "hasta": [
+        -1.8,
+        3.6
+      ]
+    },
+    {
+      "nombre": "BarandaEscaleraExterior",
+      "desde": [
+        -1.9,
+        3.6
+      ],
+      "hasta": [
+        -1.9,
+        8.8
+      ]
+    }
+  ],
+  "escaleras": [
+    {
+      "nombre": "EscaleraA_ConReja",
+      "inicio": [
+        0.3,
+        -3.0
+      ],
+      "direccion": [
+        1,
+        0
+      ],
+      "ancho": 2.0,
+      "peldanos": 18,
+      "contrahuella": 0.167,
+      "huella": 0.28,
+      "salida": true,
+      "nota": "baja al piso 2 y sigue al 1"
+    },
+    {
+      "nombre": "EscaleraExterior_Fachada",
+      "inicio": [
+        -1.0,
+        3.6
+      ],
+      "direccion": [
+        0,
+        1
+      ],
+      "ancho": 1.6,
+      "peldanos": 18,
+      "contrahuella": 0.167,
+      "huella": 0.28,
+      "salida": true,
+      "nota": "baja pegada a la fachada desde la terraza (foto 360)"
+    },
+    {
+      "nombre": "EscaleraB_Fondo",
+      "inicio": [
+        51.7,
+        -3.0
+      ],
+      "direccion": [
+        -1,
+        0
+      ],
+      "ancho": 2.4,
+      "peldanos": 18,
+      "contrahuella": 0.167,
+      "huella": 0.28,
+      "salida": true,
+      "nota": "volumen al fondo visto en la vista aérea: CONFIRMAR que es escalera"
+    }
+  ],
+  "columnas": [
+    {
+      "nombre": "Pilastra_N_1",
+      "centro": [
+        10.5,
+        -1.25
+      ],
+      "lado": 0.3,
+      "alto": 3.0
+    },
+    {
+      "nombre": "Pilastra_S_1",
+      "centro": [
+        10.5,
+        1.25
+      ],
+      "lado": 0.3,
+      "alto": 3.0
+    },
+    {
+      "nombre": "Pilastra_N_2",
+      "centro": [
+        15.0,
+        -1.25
+      ],
+      "lado": 0.3,
+      "alto": 3.0
+    },
+    {
+      "nombre": "Pilastra_S_2",
+      "centro": [
+        15.0,
+        1.25
+      ],
+      "lado": 0.3,
+      "alto": 3.0
+    },
+    {
+      "nombre": "Pilastra_N_3",
+      "centro": [
+        19.5,
+        -1.25
+      ],
+      "lado": 0.3,
+      "alto": 3.0
+    },
+    {
+      "nombre": "Pilastra_S_3",
+      "centro": [
+        19.5,
+        1.25
+      ],
+      "lado": 0.3,
+      "alto": 3.0
+    },
+    {
+      "nombre": "Pilastra_N_4",
+      "centro": [
+        24.0,
+        -1.25
+      ],
+      "lado": 0.3,
+      "alto": 3.0
+    },
+    {
+      "nombre": "Pilastra_S_4",
+      "centro": [
+        24.0,
+        1.25
+      ],
+      "lado": 0.3,
+      "alto": 3.0
+    },
+    {
+      "nombre": "Pilastra_N_5",
+      "centro": [
+        28.5,
+        -1.25
+      ],
+      "lado": 0.3,
+      "alto": 3.0
+    },
+    {
+      "nombre": "Pilastra_S_5",
+      "centro": [
+        28.5,
+        1.25
+      ],
+      "lado": 0.3,
+      "alto": 3.0
+    },
+    {
+      "nombre": "Pilastra_N_6",
+      "centro": [
+        33.0,
+        -1.25
+      ],
+      "lado": 0.3,
+      "alto": 3.0
+    },
+    {
+      "nombre": "Pilastra_S_6",
+      "centro": [
+        33.0,
+        1.25
+      ],
+      "lado": 0.3,
+      "alto": 3.0
+    },
+    {
+      "nombre": "Pilastra_N_7",
+      "centro": [
+        37.5,
+        -1.25
+      ],
+      "lado": 0.3,
+      "alto": 3.0
+    },
+    {
+      "nombre": "Pilastra_S_7",
+      "centro": [
+        37.5,
+        1.25
+      ],
+      "lado": 0.3,
+      "alto": 3.0
+    },
+    {
+      "nombre": "Pilastra_N_8",
+      "centro": [
+        42.0,
+        -1.25
+      ],
+      "lado": 0.3,
+      "alto": 3.0
+    },
+    {
+      "nombre": "Pilastra_S_8",
+      "centro": [
+        42.0,
+        1.25
+      ],
+      "lado": 0.3,
+      "alto": 3.0
+    },
+    {
+      "nombre": "Pilastra_N_9",
+      "centro": [
+        46.5,
+        -1.25
+      ],
+      "lado": 0.3,
+      "alto": 3.0
+    },
+    {
+      "nombre": "Pilastra_S_9",
+      "centro": [
+        46.5,
+        1.25
+      ],
+      "lado": 0.3,
+      "alto": 3.0
+    }
+  ],
+  "obstaculos": [
+    {
+      "nombre": "MaceteroTerraza1",
+      "centro": [
+        -0.6,
+        1.0
+      ],
+      "tam": [
+        0.5,
+        0.75,
+        0.5
+      ],
+      "material": "barro"
+    },
+    {
+      "nombre": "MaceteroTerraza2",
+      "centro": [
+        -0.6,
+        1.6
+      ],
+      "tam": [
+        0.5,
+        0.75,
+        0.5
+      ],
+      "material": "barro"
+    },
+    {
+      "nombre": "MacetaReja",
+      "centro": [
+        -0.4,
+        -4.4
+      ],
+      "tam": [
+        0.4,
+        0.4,
+        0.4
+      ],
+      "material": "barro"
+    },
+    {
+      "nombre": "ExtintorVestibulo",
+      "centro": [
+        0.5,
+        -1.6500000000000001
+      ],
+      "tam": [
+        0.2,
+        0.6,
+        0.2
+      ],
+      "material": "rojo"
+    },
+    {
+      "nombre": "TachoVestibulo",
+      "centro": [
+        0.3,
+        -1.3
+      ],
+      "tam": [
+        0.45,
+        0.8,
+        0.45
+      ],
+      "material": "verde"
+    },
+    {
+      "nombre": "BancaVestibulo",
+      "centro": [
+        2.4,
+        -1.5
+      ],
+      "tam": [
+        1.6,
+        0.45,
+        0.45
+      ],
+      "material": "madera"
+    },
+    {
+      "nombre": "Banca1",
+      "centro": [
+        33.5,
+        1.0999999999999999
+      ],
+      "tam": [
+        1.5,
+        0.45,
+        0.4
+      ],
+      "material": "madera"
+    },
+    {
+      "nombre": "Vitrina",
+      "centro": [
+        30.0,
+        1.2999999999999998
+      ],
+      "tam": [
+        1.0,
+        1.2,
+        0.2
+      ],
+      "material": "madera"
+    },
+    {
+      "nombre": "TachoFondo",
+      "centro": [
+        44.0,
+        -1.0999999999999999
+      ],
+      "tam": [
+        0.4,
+        0.7,
+        0.4
+      ],
+      "material": "verde"
+    },
+    {
+      "nombre": "Tacho1",
+      "centro": [
+        9.5,
+        -1.0999999999999999
+      ],
+      "tam": [
+        0.4,
+        0.7,
+        0.4
+      ],
+      "material": "verde"
+    },
+    {
+      "nombre": "Tacho2",
+      "centro": [
+        17.0,
+        1.0999999999999999
+      ],
+      "tam": [
+        0.4,
+        0.7,
+        0.4
+      ],
+      "material": "verde"
+    },
+    {
+      "nombre": "MesaLab1",
+      "centro": [
+        11.0,
+        4.9
+      ],
+      "tam": [
+        6.0,
+        0.75,
+        1.2
+      ],
+      "material": "madera"
+    }
+  ]
+}

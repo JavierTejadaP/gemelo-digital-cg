@@ -6,6 +6,8 @@
 #include "render/camara.h"
 #include "render/picking.h"
 #include "interfaz/gizmo.h"
+#include "escena/grafo.h"
+#include <string>
 
 // Un vértice en cada etapa del pipeline.
 struct EtapasVertice {
@@ -39,6 +41,17 @@ struct EstadoInspector {
 
     int seleccionado = -1;  // cubo elegido con el picking (-1 = ninguno); a él se le pone el gizmo
 
+    // Edificio: lo elegido con el picking. El gizmo mueve el ELEMENTO (p. ej. "MuroPasilloSur"),
+    // que es el padre de la malla tocada (p. ej. "MuroPasilloSur_madera").
+    int nodoSel = -1;        // elemento seleccionado (-1 = ninguno)
+    int instanciaSel = -1;   // malla tocada (índice de GrafoEscena::instancias)
+    int trianguloSel = 0;    // triángulo tocado dentro de esa malla
+    int verticeTri = 0;      // cuál de sus 3 vértices sigue el inspector
+    // Comparación del picking con y sin aceleración (último clic).
+    int triConBVH = 0, cajasBVH = 0, triSinAcel = 0;
+    bool mismoResultado = true;
+    bool verCubos = false;   // cubos de prueba (ocultos por defecto)
+
     // Visualización de depuración (casillas del panel).
     bool verFrustum = false;   // frustum de la cámara congelada
     bool verPlanos = false;    // planos near (verde) y far (rojo) de la cámara congelada
@@ -53,10 +66,16 @@ struct EstadoInspector {
 
 // Dibuja el panel con ImGui (entre ImGui::NewFrame y ImGui::Render).
 // modelos[i] = M (local -> mundo) del cubo i en este cuadro; V y P = las que se usaron al dibujar.
-// modo = modo del gizmo (el panel puede cambiarlo); trSel = transformación del cubo
-// seleccionado o nullptr si no hay uno editable.
+// Vértice que sigue el inspector (en LOCAL) y la M que lo lleva a mundo: el del triángulo
+// tocado en el edificio si hay uno elegido; si no, la esquina elegida del cubo.
+void verticeInspeccionado(const EstadoInspector& estado, const glm::mat4 modelos[],
+                          const GrafoEscena& g, glm::vec3& pLocal, glm::mat4& M);
+
+// modo = modo del gizmo (el panel puede cambiarlo); trSel = transformación de lo seleccionado
+// (cubo o nodo) o nullptr si no hay nada editable; nombreSel = su nombre.
 // Devuelve true si el usuario cambió la cámara o la proyección (para actualizar el título).
 bool dibujarInspector(EstadoInspector& estado, Camara& camara, ModoGizmo& modo,
-                      const Transformacion* trSel, const char* const nombresCubos[],
-                      const glm::mat4 modelos[], int nCubos, const OjoCentroUp& ocu,
+                      const Transformacion* trSel, const std::string& nombreSel,
+                      const char* const nombresCubos[], const glm::mat4 modelos[], int nCubos,
+                      const GrafoEscena& g, const OjoCentroUp& ocu,
                       const glm::mat4& V, const glm::mat4& P, int ancho, int alto);

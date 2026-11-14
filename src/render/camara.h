@@ -5,7 +5,7 @@
 enum class TipoCamara { Libre, Orbital, Cenital, Inspeccion, Seguimiento };
 
 struct Camara {
-    TipoCamara tipo = TipoCamara::Orbital;
+    TipoCamara tipo = TipoCamara::Libre;  // empieza dentro del edificio, en el vestíbulo
     bool perspectiva = true;  // false = ortográfica
 
     // Parámetros de P (editables en vivo desde el inspector).
@@ -15,9 +15,9 @@ struct Camara {
 
     // Libre: posición + base PROPIA de la cámara (en mundo, unitarios y perpendiculares).
     // f = hacia dónde mira, u = su "arriba"; r = f × u se calcula cuando hace falta.
-    // Al inicio mira a -Z con up = (0,1,0), como la cámara por defecto del curso.
-    glm::vec3 posLibre{0.0f, 1.0f, 8.0f};
-    glm::vec3 fLibre{0.0f, 0.0f, -1.0f};
+    // Al inicio: en el vestíbulo del piso 3 (piso en y = 6; ojos a 1.6 m), mirando al pasillo (+X).
+    glm::vec3 posLibre{2.0f, 7.6f, 0.0f};
+    glm::vec3 fLibre{1.0f, 0.0f, 0.0f};
     glm::vec3 uLibre{0.0f, 1.0f, 0.0f};
 
     // Orbital: coordenadas esféricas alrededor de un centro.

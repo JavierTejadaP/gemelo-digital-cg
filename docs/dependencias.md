@@ -11,7 +11,10 @@ por el `baseline` de `vcpkg-configuration.json`, así cualquier integrante obtie
 | glm (1.0.2) | Matemática para gráficos: vec3, mat4, transformaciones | Mismas convenciones que GLSL (vectores columna). Solo cálculo, no renderiza | MIT |
 | imgui (1.91.9, features `glfw-binding` y `opengl3-binding`) | Dear ImGui: interfaz de depuración en modo inmediato (paneles, sliders, tablas) | Para el inspector de vértices y para cambiar cámara, fov, near y far en vivo durante la sustentación. Solo dibuja la interfaz; no calcula ni dibuja la escena 3D (las matrices M, V, P y las etapas del vértice las calcula nuestro código) | MIT |
 | stb (2024-07-29, `stb_image.h`) | Cabecera de un solo archivo que lee PNG/JPG/BMP/TGA a un arreglo de píxeles en memoria | Para cargar las texturas. Solo decodifica la imagen: subirla a la GPU (`glTexImage2D`), los mipmaps, el filtrado, el wrap y el muestreo en el shader los hace nuestro código | MIT o dominio público (a elección) |
+| assimp | Open Asset Import Library: lee modelos 3D (aquí glTF binario `.glb`) a una estructura en memoria (nodos con su matriz, mallas, materiales) | Para cargar el edificio. Solo lee el archivo: el grafo de escena (M_mundo = M_padre · M_local), la conversión de materiales a Ka/Kd/Ks/brillo, el dibujo, la transparencia, el picking y la BVH los hace nuestro código | BSD de 3 cláusulas |
 
 Las texturas (`assets/texturas/*.png`) no son de terceros: las genera `assets/texturas/generar_texturas.py`.
+
+**Modelo del edificio (`assets/edificio/`): BORRADOR con medidas ESTIMADAS desde fotos**, no medidas de campo. Lo generan nuestros scripts (`armar_json.py` -> `edificio_borrador.json` -> `generar_edificio.py` -> `edificio_borrador.glb`). Esos scripts usan, solo para preparar el archivo y fuera del programa, trimesh (MIT), numpy (BSD-3) y, para las vistas previas, matplotlib (licencia PSF/BSD); no son dependencias del ejecutable.
 
 Ninguna de estas librerías implementa los módulos evaluados (pipeline, iluminación, simulación, etc.).

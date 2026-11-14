@@ -27,7 +27,7 @@ uniform sampler2D uTextura;  // unidad de textura 0
 uniform bool uUsarTextura;
 vec3 Kd;                     // Kd efectivo = Kd del material · color de la textura (se calcula en main())
 
-struct Material { vec3 Ka; vec3 Kd; vec3 Ks; float brillo; };
+struct Material { vec3 Ka; vec3 Kd; vec3 Ks; float brillo; float alfa; };  // alfa = opacidad
 
 struct LuzDireccional { bool encendida; vec3 direccion; vec3 La; vec3 Ld; vec3 Ls; };
 struct LuzPuntual     { vec3 posicion; vec3 La; vec3 Ld; vec3 Ls; float kc, kl, kq; };
@@ -72,6 +72,9 @@ void main()
     Kd = uMaterial.Kd * (uUsarTextura ? texture(uTextura, vUV).rgb : vec3(1.0));
 
     vec3 N = normalize(vNormalMundo);
+    // Materiales de dos caras (muros delgados, vidrio): si vemos la cara de atrás del
+    // triángulo, su normal apunta lejos de nosotros; se invierte para iluminarla bien.
+    if (!gl_FrontFacing) N = -N;
     vec3 V = normalize(uOjo - vPosMundo);
     vec3 color = uMaterial.Ka * uLaEscena;
 
@@ -100,5 +103,5 @@ void main()
         color += aporteLuz(N, V, L, uFocal.La, uFocal.Ld, uFocal.Ls, at * foco);
     }
 
-    FragColor = vec4(color, 1.0);  // si pasa de 1, la GPU lo recorta a 1
+    FragColor = vec4(color, uMaterial.alfa);  // si un canal pasa de 1, la GPU lo recorta a 1
 }
