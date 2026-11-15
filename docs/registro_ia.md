@@ -294,3 +294,29 @@ versión más nueva del borrador (Vitrina movida de x = 30.0 a x = 31.5); se cop
 
 **Verificación:** compila sin advertencias; el programa carga 200 nodos, 110 mallas, 3396
 triángulos y arma la BVH (127 nodos). La cámara libre arranca en (2, 7.6, 0) mirando a +X.
+
+## 2026-11-15 — Claude Code (Claude Opus 5.5) — Bloque 3, paso 1 (navegación)
+
+**Qué se pidió:** grafo de navegación desde el JSON del edificio (nodo por ambiente, por puerta/vano
+y por escalera de salida; peso = distancia euclidiana), A* a mano con heurística en línea recta y
+Dijkstra para comparar; panel con origen por clic en el piso, ruta dibujada, longitud y nodos
+expandidos; bloquear/desbloquear puerta o escalera (clic + tecla B) con recálculo.
+
+**Qué se usó:**
+- `nlohmann-json` 3.12.0 (vcpkg), justificado en `docs/dependencias.md`.
+- `src/navegacion/grafo_nav.h/.cpp`: lectura del JSON, nodos (ambiente, puerta, paso, escalera,
+  salida), aristas dentro de cada ambiente, `buscarRuta` (A* con lista abierta en
+  `std::priority_queue`; Dijkstra = mismo código con h = 0).
+- `src/interfaz/panel_navegacion.h/.cpp`: tabla A* vs Dijkstra, ruta, lista de bloqueados.
+- `src/main.cpp`: origen = impacto del picking si cae en el suelo de un ambiente (y ≈ 0 en el
+  sistema del piso); tecla B / botón bloquean el nodo más cercano al último clic (≤ 2.5 m);
+  dibujo del grafo y de la ruta en mundo (p_mundo = M_piso · p_piso).
+- Simplificaciones declaradas en `README.md`.
+
+**Verificación:** compila sin advertencias. Programa de prueba aparte (no incluido): 41 nodos,
+139 aristas, 3 salidas; desde 5 orígenes A* y Dijkstra dan la misma longitud y A* expande menos
+(p. ej. Pasillo (30, 0): 28.010 m, 20 vs 32 nodos); bloqueando escaleras la ruta cambia y con las
+tres bloqueadas no hay ruta. La prueba detectó y se corrigió que la Escalera A quedaba asignada a
+la terraza (tolerancia de borde) y la ruta cruzaba el muro sin pasar por la reja. En la ventana:
+clic en el piso del pasillo -> 17.68 m (A* 12, Dijkstra 20 nodos); B junto al paso
+Vestíbulo-Pasillo lo bloquea y la ruta pasa a la Escalera B (51.01 m, 26 vs 29).

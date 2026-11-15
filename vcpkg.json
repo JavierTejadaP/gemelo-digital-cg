@@ -7,6 +7,7 @@
     "glm",
     "stb",
     "assimp",
+    "nlohmann-json",
     {
       "name": "imgui",
       "features": [

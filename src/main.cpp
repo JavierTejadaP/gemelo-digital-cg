@@ -29,6 +29,8 @@
 #include "render/textura.h"
 #include "escena/grafo.h"
 #include "escena/bvh.h"
+#include "navegacion/grafo_nav.h"
+#include "interfaz/panel_navegacion.h"
 
 // Lee un archivo de texto completo (el código GLSL) a un string.
 static std::string leerArchivo(const std::string& ruta)
@@ -150,6 +152,7 @@ static Camara camara;
 static bool cambioCamara = true;  // para actualizar el título solo cuando cambia algo
 static ModoGizmo modoGizmo = ModoGizmo::Trasladar;
 static bool clicIzqPendiente = false;  // lo pone el callback; el bucle lo consume una vez
+static bool teclaBPendiente = false;   // tecla B: bloquear/desbloquear la puerta o escalera del clic
 
 // Se llama en cada evento del mouse. Leer el botón una vez por cuadro no basta: un clic
 // rápido (presionar y soltar entre dos cuadros) se perdería. El evento PRESS no se pierde.
@@ -180,6 +183,8 @@ static void alPulsarTecla(GLFWwindow* ventana, int tecla, int, int accion, int)
     } else if (tecla == GLFW_KEY_P) {  // alternar perspectiva / ortográfica
         camara.perspectiva = !camara.perspectiva;
         cambioCamara = true;
+    } else if (tecla == GLFW_KEY_B) {  // bloquear/desbloquear (lo procesa el bucle)
+        teclaBPendiente = true;
     }
 }
 
@@ -187,7 +192,7 @@ static void actualizarTitulo(GLFWwindow* ventana)
 {
     std::string texto = std::string("Gemelo digital - Camara: ") + nombreCamara(camara.tipo) +
                         " | Proyeccion: " + (camara.perspectiva ? "Perspectiva" : "Ortografica") +
-                        " | [C] camara  [P] proyeccion  [T/R/E] gizmo  [H] enderezar  [clic der.] mirar (libre)";
+                        " | [C] camara  [P] proyeccion  [T/R/E] gizmo  [H] enderezar  [B] bloquear  [clic der.] mirar (libre)";
     glfwSetWindowTitle(ventana, texto.c_str());
     std::cout << texto << "\n";
 }
@@ -386,6 +391,11 @@ int main()
     BVH bvh;
     construirBVH(bvh, edificio);
     std::cout << "BVH: " << bvh.nodos.size() << " nodos para " << edificio.instancias.size() << " mallas\n";
+
+    // Navegación: grafo armado desde el JSON del edificio (ambientes, aberturas, escaleras).
+    GrafoNav grafoNav;
+    cargarGrafoNav(std::string(RUTA_ASSETS) + "edificio/edificio_borrador.json", grafoNav);
+    EstadoNav nav;
 
     // Vértice resaltado: UN punto blanco que pasa por el mismo shader (mismas M, V, P).
     // Su posición local se actualiza cada cuadro con el vértice elegido en el inspector.
@@ -590,10 +600,12 @@ int main()
         // si está sobre un eje del gizmo, empieza el arrastre; si no, picking (selecciona).
         bool presiono = clicIzqPendiente;  // hubo un PRESS desde el cuadro anterior
         clicIzqPendiente = false;
+        bool huboPicking = false;
         if (presiono && !mirando && !ImGui::GetIO().WantCaptureMouse) {
             if (ejeResaltado >= 0) {
                 ejeArrastrado = ejeResaltado;
             } else {
+                huboPicking = true;
                 inspector.rayo = rayoDesdeVentana(mouse.x, mouse.y, ancho, alto, V, P, &inspector.pasos);
                 inspector.hayRayo = true;
                 // Cubos de prueba (si se ven): fuerza bruta, son solo 60 triángulos.
@@ -631,6 +643,40 @@ int main()
             }
         }
         mouseAnterior = mouse;
+
+        // ---- Navegación ----
+        // Origen: clic sobre el PISO de un ambiente. El punto de impacto se pasa de mundo al
+        // sistema del piso (M_piso^-1); es piso si quedó a la altura del suelo (y ≈ 0).
+        if (huboPicking && nav.clicEligeOrigen && inspector.impacto.hay) {
+            glm::vec3 p = mundoAPiso(grafoNav, inspector.impacto.punto);
+            int amb = ambienteEn(grafoNav, p.x, p.z);
+            if (std::fabs(p.y) < 0.05f && amb >= 0) {
+                nav.hayOrigen = true;
+                nav.origen = glm::vec3(p.x, 0.0f, p.z);
+                nav.ambienteOrigen = amb;
+                nav.recalcular = true;
+                nav.mensaje.clear();
+            }
+        }
+        // Bloqueo (tecla B o botón): la puerta, paso o escalera más cercana al último clic.
+        if (teclaBPendiente || nav.pedirBloqueo) {
+            teclaBPendiente = nav.pedirBloqueo = false;
+            int n = inspector.impacto.hay
+                  ? nodoBloqueableCercano(grafoNav, mundoAPiso(grafoNav, inspector.impacto.punto), 2.5f) : -1;
+            if (n >= 0) {
+                NodoNav& nodo = grafoNav.nodos[n];
+                nodo.bloqueado = !nodo.bloqueado;
+                nav.mensaje = (nodo.bloqueado ? "Bloqueado: " : "Desbloqueado: ") + nodo.nombre;
+                nav.recalcular = true;
+            } else {
+                nav.mensaje = "Haz clic a menos de 2.5 m de una puerta, paso o escalera y pulsa B.";
+            }
+        }
+        if (nav.recalcular) {
+            calcularRutas(nav, grafoNav);
+            nav.recalcular = false;
+        }
+
         // La selección pudo cambiar con el clic: se vuelve a calcular para el panel y el dibujo.
         sel = inspector.seleccionado;
         nodoSel = inspector.nodoSel;
@@ -661,6 +707,7 @@ int main()
             nombreMat = nombresCubos[sel];
         }
         dibujarPanelLuces(iluminacion, opcionesTex, matSel, nombreMat.c_str());
+        dibujarPanelNavegacion(nav, grafoNav);
         // Wrap y filtrado son estado de la textura en la GPU: se cambian solo si el panel los cambió.
         if (opcionesTex.repetir != opcionesTexAplicadas.repetir || opcionesTex.lineal != opcionesTexAplicadas.lineal ||
             opcionesTex.mipmaps != opcionesTexAplicadas.mipmaps) {
@@ -864,6 +911,51 @@ int main()
             glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(identidadMarcas));
             glPointSize(10.0f);
             dibujarDepuracion(vaoDepuracion, vboDepuracion, marcas, GL_POINTS);
+        }
+
+        // Navegación: grafo y ruta, en MUNDO (p_mundo = M_piso · p_piso), un poco sobre el suelo
+        // y sin depth test para que los muros no los tapen.
+        {
+            glm::mat4 identidadNav(1.0f);
+            glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(identidadNav));
+            glDisable(GL_DEPTH_TEST);
+            const glm::vec3 alzar(0.0f, 0.05f, 0.0f);
+            std::vector<float> lineasNav, puntosNav;
+            if (nav.verGrafo) {
+                for (int a = 0; a < (int)grafoNav.nodos.size(); a++)
+                    for (const AristaNav& e : grafoNav.vecinos[a])
+                        if (a < e.destino) {  // cada arista una sola vez
+                            agregarVertice(lineasNav, pisoAMundo(grafoNav, grafoNav.nodos[a].pos) + alzar, {0.35f, 0.35f, 0.4f});
+                            agregarVertice(lineasNav, pisoAMundo(grafoNav, grafoNav.nodos[e.destino].pos) + alzar, {0.35f, 0.35f, 0.4f});
+                        }
+                for (const NodoNav& n : grafoNav.nodos) {
+                    glm::vec3 c = n.bloqueado ? glm::vec3(1, 0, 0)
+                                : n.tipo == TipoNodoNav::Ambiente ? glm::vec3(0.2f, 0.5f, 1.0f)
+                                : (n.tipo == TipoNodoNav::Escalera || n.tipo == TipoNodoNav::Salida) ? glm::vec3(1, 0.9f, 0)
+                                : glm::vec3(1, 1, 1);
+                    agregarVertice(puntosNav, pisoAMundo(grafoNav, n.pos) + alzar, c);
+                }
+            }
+            // Ruta de A*: origen -> nodos -> salida (verde).
+            if (nav.hayOrigen && nav.aEstrella.hay) {
+                glm::vec3 anterior = pisoAMundo(grafoNav, nav.origen) + 2.0f * alzar;
+                for (int n : nav.aEstrella.nodos) {
+                    glm::vec3 p = pisoAMundo(grafoNav, grafoNav.nodos[n].pos) + 2.0f * alzar;
+                    agregarVertice(lineasNav, anterior, {0.1f, 1.0f, 0.3f});
+                    agregarVertice(lineasNav, p, {0.1f, 1.0f, 0.3f});
+                    anterior = p;
+                }
+            }
+            dibujarDepuracion(vaoDepuracion, vboDepuracion, lineasNav, GL_LINES);
+            glPointSize(8.0f);
+            dibujarDepuracion(vaoDepuracion, vboDepuracion, puntosNav, GL_POINTS);
+            if (nav.hayOrigen) {  // origen: punto magenta grande
+                std::vector<float> origenNav;
+                agregarVertice(origenNav, pisoAMundo(grafoNav, nav.origen) + 2.0f * alzar, {1.0f, 0.2f, 1.0f});
+                glPointSize(14.0f);
+                dibujarDepuracion(vaoDepuracion, vboDepuracion, origenNav, GL_POINTS);
+            }
+            glEnable(GL_DEPTH_TEST);
         }
 
         ImGui::Render();
