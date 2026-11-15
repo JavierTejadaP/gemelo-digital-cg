@@ -295,7 +295,7 @@ versión más nueva del borrador (Vitrina movida de x = 30.0 a x = 31.5); se cop
 **Verificación:** compila sin advertencias; el programa carga 200 nodos, 110 mallas, 3396
 triángulos y arma la BVH (127 nodos). La cámara libre arranca en (2, 7.6, 0) mirando a +X.
 
-## 2026-11-15 — Claude Code (Claude Opus 5.5) — Bloque 3, paso 1 (navegación)
+## 2026-11-14 — Claude Code (Claude Opus 5.5) — Bloque 3, paso 1 (navegación)
 
 **Qué se pidió:** grafo de navegación desde el JSON del edificio (nodo por ambiente, por puerta/vano
 y por escalera de salida; peso = distancia euclidiana), A* a mano con heurística en línea recta y
