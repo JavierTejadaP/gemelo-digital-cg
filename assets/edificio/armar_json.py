@@ -12,7 +12,7 @@ def puerta(pos, ancho=1.0, alto=2.1, tipo="puerta"):
     return {"pos": pos, "ancho": ancho, "y0": 0.0, "y1": alto, "tipo": tipo}
 
 muros = []
-def muro(nombre, a, b, material="pared", aberturas=None, alto=H, padre="Piso2"):
+def muro(nombre, a, b, material="pared", aberturas=None, alto=H, padre="Piso3"):
     muros.append({"nombre": nombre, "padre": padre, "desde": a, "hasta": b, "alto": alto,
                   "espesor": T, "material": material, "aberturas": aberturas or []})
 

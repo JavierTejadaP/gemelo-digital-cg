@@ -177,7 +177,7 @@
   "muros": [
     {
       "nombre": "MuroPasilloSur",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         6.0,
         -1.4
@@ -229,7 +229,7 @@
     },
     {
       "nombre": "MuroPasilloNorte",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         6.0,
         1.4
@@ -302,7 +302,7 @@
     },
     {
       "nombre": "FondoPasillo",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         52.0,
         1.4
@@ -326,7 +326,7 @@
     },
     {
       "nombre": "AmbienteFondo_Este",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         56.0,
         1.4
@@ -342,7 +342,7 @@
     },
     {
       "nombre": "AmbienteFondo_Sur",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         52.0,
         -1.4
@@ -358,7 +358,7 @@
     },
     {
       "nombre": "AmbienteFondo_Norte",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         52.0,
         1.4
@@ -374,7 +374,7 @@
     },
     {
       "nombre": "VestibuloSur",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         0,
         -1.8
@@ -390,7 +390,7 @@
     },
     {
       "nombre": "VestibuloNorte",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         0,
         1.8
@@ -414,7 +414,7 @@
     },
     {
       "nombre": "MamparaIngreso",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         0,
         1.8
@@ -438,7 +438,7 @@
     },
     {
       "nombre": "CajaEscaleraA_Oeste",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         0,
         -1.8
@@ -469,7 +469,7 @@
     },
     {
       "nombre": "CajaEscaleraA_Este",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         6.0,
         -1.4
@@ -485,7 +485,7 @@
     },
     {
       "nombre": "CajaEscaleraB_Oeste",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         46.0,
         -1.4
@@ -501,7 +501,7 @@
     },
     {
       "nombre": "CierreEsteEscaleraB",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         52.0,
         -1.4
@@ -517,7 +517,7 @@
     },
     {
       "nombre": "SalaDocentes_Oeste",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         0,
         1.8
@@ -541,7 +541,7 @@
     },
     {
       "nombre": "DivSala_Lab",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         6.0,
         1.4
@@ -557,7 +557,7 @@
     },
     {
       "nombre": "DivAula1_2",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         16.0,
         -1.4
@@ -573,7 +573,7 @@
     },
     {
       "nombre": "DivAula2_3",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         26.0,
         -1.4
@@ -589,7 +589,7 @@
     },
     {
       "nombre": "DivAula3_4",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         36.0,
         -1.4
@@ -605,7 +605,7 @@
     },
     {
       "nombre": "DivNorte0",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         16.0,
         1.4
@@ -621,7 +621,7 @@
     },
     {
       "nombre": "DivNorte1",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         22.0,
         1.4
@@ -637,7 +637,7 @@
     },
     {
       "nombre": "DivNorte2",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         28.0,
         1.4
@@ -653,7 +653,7 @@
     },
     {
       "nombre": "DivNorte3",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         34.0,
         1.4
@@ -669,7 +669,7 @@
     },
     {
       "nombre": "DivNorte4",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         40.0,
         1.4
@@ -685,7 +685,7 @@
     },
     {
       "nombre": "DivNorte5",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         46.0,
         1.4
@@ -701,7 +701,7 @@
     },
     {
       "nombre": "FachadaSur",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         0,
         -8.4
@@ -746,7 +746,7 @@
     },
     {
       "nombre": "FachadaNorte",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         0,
         8.4
@@ -812,7 +812,7 @@
     },
     {
       "nombre": "CierreEsteOf",
-      "padre": "Piso2",
+      "padre": "Piso3",
       "desde": [
         52.0,
         1.4
