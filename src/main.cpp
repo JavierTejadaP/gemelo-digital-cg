@@ -600,12 +600,24 @@ int main()
         // si está sobre un eje del gizmo, empieza el arrastre; si no, picking (selecciona).
         bool presiono = clicIzqPendiente;  // hubo un PRESS desde el cuadro anterior
         clicIzqPendiente = false;
-        bool huboPicking = false;
-        if (presiono && !mirando && !ImGui::GetIO().WantCaptureMouse) {
+        bool clicEscena = presiono && !mirando && !ImGui::GetIO().WantCaptureMouse;
+        if (clicEscena && nav.modoClic != ModoClic::Seleccionar) {
+            // Modos de navegación: el clic NO selecciona ni arrastra el gizmo; solo busca qué punto
+            // del edificio tocó (mismo rayo y misma BVH) y lo pasa de mundo al sistema del piso.
+            Rayo r = rayoDesdeVentana(mouse.x, mouse.y, ancho, alto, V, P);
+            ResultadoPicking toque = pickingBVH(bvh, edificio, r);
+            if (!toque.hay) {
+                nav.mensaje = "El clic no toco el edificio.";
+            } else {
+                nav.hayPunto = true;
+                nav.ultimoPunto = mundoAPiso(grafoNav, toque.punto);
+                if (nav.modoClic == ModoClic::Origen) fijarOrigen(nav, grafoNav, nav.ultimoPunto);
+                else alternarBloqueo(nav, grafoNav, nav.ultimoPunto);
+            }
+        } else if (clicEscena) {
             if (ejeResaltado >= 0) {
                 ejeArrastrado = ejeResaltado;
             } else {
-                huboPicking = true;
                 inspector.rayo = rayoDesdeVentana(mouse.x, mouse.y, ancho, alto, V, P, &inspector.pasos);
                 inspector.hayRayo = true;
                 // Cubos de prueba (si se ven): fuerza bruta, son solo 60 triángulos.
@@ -639,38 +651,20 @@ int main()
                     int nodoMalla = edificio.instancias[conBVH.instancia].nodo;
                     int padre = edificio.nodos[nodoMalla].padre;
                     inspector.nodoSel = padre > 0 ? padre : nodoMalla;
+                    // Se recuerda también para la tecla B (bloquear lo más cercano a este clic).
+                    nav.hayPunto = true;
+                    nav.ultimoPunto = mundoAPiso(grafoNav, conBVH.punto);
                 }
             }
         }
         mouseAnterior = mouse;
 
         // ---- Navegación ----
-        // Origen: clic sobre el PISO de un ambiente. El punto de impacto se pasa de mundo al
-        // sistema del piso (M_piso^-1); es piso si quedó a la altura del suelo (y ≈ 0).
-        if (huboPicking && nav.clicEligeOrigen && inspector.impacto.hay) {
-            glm::vec3 p = mundoAPiso(grafoNav, inspector.impacto.punto);
-            int amb = ambienteEn(grafoNav, p.x, p.z);
-            if (std::fabs(p.y) < 0.05f && amb >= 0) {
-                nav.hayOrigen = true;
-                nav.origen = glm::vec3(p.x, 0.0f, p.z);
-                nav.ambienteOrigen = amb;
-                nav.recalcular = true;
-                nav.mensaje.clear();
-            }
-        }
-        // Bloqueo (tecla B o botón): la puerta, paso o escalera más cercana al último clic.
+        // Tecla B o botón: bloquear/desbloquear lo más cercano al último punto tocado (cualquier modo).
         if (teclaBPendiente || nav.pedirBloqueo) {
             teclaBPendiente = nav.pedirBloqueo = false;
-            int n = inspector.impacto.hay
-                  ? nodoBloqueableCercano(grafoNav, mundoAPiso(grafoNav, inspector.impacto.punto), 2.5f) : -1;
-            if (n >= 0) {
-                NodoNav& nodo = grafoNav.nodos[n];
-                nodo.bloqueado = !nodo.bloqueado;
-                nav.mensaje = (nodo.bloqueado ? "Bloqueado: " : "Desbloqueado: ") + nodo.nombre;
-                nav.recalcular = true;
-            } else {
-                nav.mensaje = "Haz clic a menos de 2.5 m de una puerta, paso o escalera y pulsa B.";
-            }
+            if (nav.hayPunto) alternarBloqueo(nav, grafoNav, nav.ultimoPunto);
+            else nav.mensaje = "Primero haz clic cerca de una puerta, paso o escalera.";
         }
         if (nav.recalcular) {
             calcularRutas(nav, grafoNav);

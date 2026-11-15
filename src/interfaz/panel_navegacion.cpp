@@ -10,6 +10,32 @@ void calcularRutas(EstadoNav& e, const GrafoNav& g)
     e.dijkstra = buscarRuta(g, e.origen, e.ambienteOrigen, false);
 }
 
+void fijarOrigen(EstadoNav& e, const GrafoNav& g, const glm::vec3& p)
+{
+    int amb = ambienteEn(g, p.x, p.z);
+    if (std::fabs(p.y) > 0.05f || amb < 0) {  // y = 0 es el suelo en el sistema del piso
+        e.mensaje = "El origen debe estar sobre el suelo de un ambiente.";
+        return;
+    }
+    e.hayOrigen = true;
+    e.origen = glm::vec3(p.x, 0.0f, p.z);
+    e.ambienteOrigen = amb;
+    e.recalcular = true;
+    e.mensaje.clear();
+}
+
+void alternarBloqueo(EstadoNav& e, GrafoNav& g, const glm::vec3& p)
+{
+    int n = nodoBloqueableCercano(g, p, 2.5f);
+    if (n < 0) {
+        e.mensaje = "No hay puerta, paso ni escalera a menos de 2.5 m del clic.";
+        return;
+    }
+    g.nodos[n].bloqueado = !g.nodos[n].bloqueado;
+    e.mensaje = (g.nodos[n].bloqueado ? "Bloqueado: " : "Desbloqueado: ") + g.nodos[n].nombre;
+    e.recalcular = true;
+}
+
 void dibujarPanelNavegacion(EstadoNav& e, GrafoNav& g)
 {
     ImGuiIO& io = ImGui::GetIO();
@@ -18,13 +44,17 @@ void dibujarPanelNavegacion(EstadoNav& e, GrafoNav& g)
     ImGui::Begin("Navegacion (A* vs Dijkstra)");
 
     ImGui::Text("Grafo: %d nodos, %d aristas (edificio BORRADOR)", (int)g.nodos.size(), g.nAristas);
-    ImGui::Checkbox("Clic en el piso elige el origen", &e.clicEligeOrigen);
-    ImGui::SameLine();
+    ImGui::TextUnformatted("Clic izquierdo:");
+    int modo = (int)e.modoClic;
+    ImGui::RadioButton("Seleccionar/Gizmo", &modo, (int)ModoClic::Seleccionar); ImGui::SameLine();
+    ImGui::RadioButton("Origen de ruta", &modo, (int)ModoClic::Origen); ImGui::SameLine();
+    ImGui::RadioButton("Bloquear", &modo, (int)ModoClic::Bloquear);
+    e.modoClic = (ModoClic)modo;
     ImGui::Checkbox("Ver grafo", &e.verGrafo);
     ImGui::TextDisabled("Verde: ruta  Azul: ambiente  Blanco: puerta/paso  Amarillo: escalera  Rojo: bloqueado");
 
     if (!e.hayOrigen) {
-        ImGui::TextWrapped("Haz clic en el piso de un ambiente para elegir el origen.");
+        ImGui::TextWrapped("Elige \"Origen de ruta\" y haz clic en el piso de un ambiente.");
     } else {
         ImGui::Text("Origen: (%.2f, %.2f) en %s", e.origen.x, e.origen.z,
                     g.ambientes[e.ambienteOrigen].nombre.c_str());

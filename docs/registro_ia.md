@@ -320,3 +320,20 @@ tres bloqueadas no hay ruta. La prueba detectó y se corrigió que la Escalera A
 la terraza (tolerancia de borde) y la ruta cruzaba el muro sin pasar por la reja. En la ventana:
 clic en el piso del pasillo -> 17.68 m (A* 12, Dijkstra 20 nodos); B junto al paso
 Vestíbulo-Pasillo lo bloquea y la ruta pasa a la Escalera B (51.01 m, 26 vs 29).
+
+## 2026-11-14 — Claude Code (Claude Opus 5.5) — Bloque 3: modo de clic
+
+**Qué se pidió:** (1) confirmar que `assets/edificio` tiene el borrador con nombres Izq/Der y, si
+no, copiarlo desde Sync; (2) selector de modo de clic (Seleccionar/Gizmo, Origen de ruta,
+Bloquear) para que poner el origen no seleccione ni mueva el piso.
+
+**Qué se hizo:** (1) no se copió nada: ni el repo ni la carpeta de Sync (ni otra carpeta del
+usuario) tienen `MuroPasilloIzq`/`MuroPasilloDer`; Sync sigue con la versión del 14/11 17:59 y
+copiarla desharía la corrección a `Piso3`. (2) `ModoClic` en `panel_navegacion.h`; en los modos
+Origen y Bloquear el clic hace su propio picking con la BVH y no toca la selección ni el gizmo;
+`fijarOrigen` y `alternarBloqueo` en `panel_navegacion.cpp`; la tecla B usa el último punto
+tocado en cualquier modo.
+
+**Verificación:** compila sin advertencias. En la ventana: modo Origen + clic en el piso del
+pasillo -> origen (8.95, 0), 17.88 m, sin selección; modo Bloquear + clic junto al paso
+Vestíbulo-Pasillo -> bloqueado, ruta a la Escalera B (49.03 m, A* 26 vs Dijkstra 29).
