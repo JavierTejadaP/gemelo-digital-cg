@@ -107,7 +107,7 @@ obstaculos = [  # tamaño [x, y, z] en metros
     {"nombre": "TachoVestibulo", "centro": [0.3, V - 0.5], "tam": [0.45, 0.8, 0.45], "material": "verde"},
     {"nombre": "BancaVestibulo", "centro": [2.4, V - 0.3], "tam": [1.6, 0.45, 0.45], "material": "madera"},
     {"nombre": "Banca1", "centro": [33.5, z_s + 0.3], "tam": [1.5, 0.45, 0.4], "material": "madera"},
-    {"nombre": "Vitrina", "centro": [30.0, z_s + 0.1], "tam": [1.0, 1.2, 0.2], "material": "madera"},
+    {"nombre": "Vitrina", "centro": [31.5, z_s + 0.1], "tam": [1.0, 1.2, 0.2], "material": "madera"},
     {"nombre": "TachoFondo", "centro": [44.0, z_n - 0.3], "tam": [0.4, 0.7, 0.4], "material": "verde"},
     {"nombre": "Tacho1", "centro": [9.5, z_n - 0.3], "tam": [0.4, 0.7, 0.4], "material": "verde"},
     {"nombre": "Tacho2", "centro": [17.0, z_s + 0.3], "tam": [0.4, 0.7, 0.4], "material": "verde"},

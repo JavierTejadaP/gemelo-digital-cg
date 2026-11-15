@@ -281,3 +281,16 @@ libre en (2, 7.6, 0) mirando a +X; cubos de prueba ocultos con una casilla.
 desde la cámara inicial: 305 triángulos + 40 cajas en promedio con BVH contra 3396 sin aceleración,
 0 resultados distintos; mover MuroPasilloNorte +1 en Z mueve su puerta a z = 2.4. En pantalla: vista
 del pasillo desde el vestíbulo; clic en un muro muestra su ruta, la tabla del grafo y el gizmo.
+
+## 2026-11-14 — Claude Code (Claude Opus 5.5) — Bloque 2, paso 3 (actualización del borrador)
+
+**Qué se pidió:** copiar la carpeta `modelo_borrador` al repo e integrar el edificio (Assimp, grafo
+de escena, materiales, transparencia, picking/inspector/gizmos, aceleración espacial, cámara en el
+vestíbulo, casilla de cubos).
+
+**Qué se hizo:** la integración ya estaba en el commit 2798ecb. La carpeta de origen tenía una
+versión más nueva del borrador (Vitrina movida de x = 30.0 a x = 31.5); se copiaron
+`armar_json.py`, `edificio_borrador.json`, `edificio_borrador.glb` y las vistas previas de `docs/`.
+
+**Verificación:** compila sin advertencias; el programa carga 200 nodos, 110 mallas, 3396
+triángulos y arma la BVH (127 nodos). La cámara libre arranca en (2, 7.6, 0) mirando a +X.
