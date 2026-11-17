@@ -9,7 +9,8 @@
 enum class ModoClic {
     Seleccionar,  // picking: selecciona objeto/elemento y permite arrastrar el gizmo
     Origen,       // fija el origen de la ruta (solo sobre el suelo); no selecciona nada
-    Bloquear      // bloquea/desbloquea la puerta, paso o escalera más cercana; no selecciona nada
+    Bloquear,     // bloquea/desbloquea la puerta, paso o escalera más cercana; no selecciona nada
+    FocoIncendio  // elige el ambiente donde empieza el incendio (lo guarda el panel de simulación)
 };
 
 struct EstadoNav {

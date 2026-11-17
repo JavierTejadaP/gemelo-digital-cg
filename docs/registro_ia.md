@@ -425,3 +425,36 @@ En la ventana (cámara cenital ortográfica): estados con sus colores, colas en 
 semilla 1 el panel da los mismos 46.92 s / 26.82 s / 44 contactos aunque la alarma se dio en otro
 instante y se pasó a x4 a mitad; CSV exportado a `pruebas/evacuacion_n50_s1_*.csv`; bloqueo de la
 escalera con el modo Bloquear -> 50 por la escalera exterior (53.25 s).
+
+## 2026-11-17 — Claude Code (Claude Opus 5.5) — Bloque 3, paso 3 (escenarios)
+
+**Qué se pidió:** (1) incendio con foco por clic o al azar con semilla, propagación por
+ambientes con tiempo configurable, humo que frena a los agentes y bloqueo de aberturas sobre un
+umbral, con recálculo; (2) sismo con duración, bloqueos al azar de puertas y una escalera,
+escombros en el pasillo y estado Protegiendose antes de evacuar; (3) evacuación general. Panel para
+elegir escenario, comandos encolados y métricas por escenario al CSV (escenario y semilla).
+
+**Qué se usó:**
+- `src/simulacion/escenarios.h/.cpp`: modelo de fuego (I = min(1, (t − t_ign)/T_prop), contagio a
+  vecinos en t_ign + T_prop), humo (producción + difusión entre vecinos − ventilación en terrazas,
+  Euler explícito), bloqueo por umbral; sismo (Fisher–Yates parcial para las puertas, una escalera,
+  escombros contra un muro del pasillo con dirección "libre").
+- `simulacion.h/.cpp`: escenario, `rngEscenario`, `tInicioReaccion`, estado Protegiendose,
+  `aplicarBloqueo` compartido (manual, fuego y sismo), freno por humo, exposición al humo,
+  separación y esquive de escombros; Reiniciar libera los bloqueos del escenario.
+- `comandos.h`: `IniciarIncendio`, `IniciarSismo` (con sus parámetros). `metricas`: CSV por
+  escenario. `panel_simulacion`: selector y parámetros; `panel_navegacion`: modo "Foco de incendio";
+  `main.cpp`: tecla I = escenario elegido, capa de fuego/humo y escombros.
+
+**Verificación:** compila sin advertencias. Programa de prueba aparte (no incluido), sin ventana:
+- Fuego, foco Aula3, T_prop = 45 s: I(10 s) = 0.222 = 10/45, bloqueo de su puerta a 22.5 s
+  (I = 0.5), el Pasillo se enciende a los 45.0 s y desde él casi todo a los 90 s.
+- Evacuación, incendio y sismo (N = 50, semilla 1): idénticos bit a bit con cuadros de 1/60 s x1,
+  1/30 s x4 y 1/144 s x2.
+- 15 semillas × {30, 100} agentes en incendio y en sismo: las 60 corridas terminan (evacuados +
+  atrapados = N); ningún agente quedó fuera de un ambiente ni dentro de un escombro.
+En la ventana (cenital ortográfica): foco elegido con clic en Aula3 → 50/50 en 47.43 s, primer
+bloqueo 22.5 s; con T_prop = 21 s el pasillo bloquea sus puertas a 31.5 s y quedan 16 atrapados;
+sismo semilla 1 → agentes violeta durante 15 s, 4 escombros, 43 evacuados y 7 atrapados en 62.10 s
+(igual que sin ventana). CSV en `pruebas/` (evacuación e incendio regenerados con el mismo
+`exportarCSV` por un programa aparte, sismo exportado desde la ventana).

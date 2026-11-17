@@ -29,6 +29,7 @@ add_executable(gemelo
     src/interfaz/panel_navegacion.cpp
     src/render/cilindro.cpp
     src/simulacion/simulacion.cpp
+    src/simulacion/escenarios.cpp
     src/metricas/metricas.cpp
     src/interfaz/panel_simulacion.cpp
 )

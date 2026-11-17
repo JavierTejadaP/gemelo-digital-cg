@@ -18,8 +18,12 @@ const float RADIO_AGENTE = 0.25f;   // m (cilindro de 0.5 m de diámetro)
 const float ALTO_AGENTE = 1.70f;    // m (solo para dibujar)
 
 // Normal --(alarma)--> Alerta --(pasa su tiempo de reacción)--> Evacuando
+// Normal --(sismo)--> Protegiendose --(termina el temblor)--> Alerta
 // Evacuando <--> Esperando (puerta llena / sin ruta) ; Evacuando --(llega a la escalera)--> Evacuado
-enum class EstadoAgente { Normal, Alerta, Evacuando, Esperando, Evacuado };
+enum class EstadoAgente { Normal, Protegiendose, Alerta, Evacuando, Esperando, Evacuado };
+const int N_ESTADOS = 6;
+
+enum class Escenario { Evacuacion, Incendio, Sismo };
 
 struct Agente {
     glm::vec2 pos{ 0.0f };          // (x, z) en el sistema del piso
@@ -35,6 +39,7 @@ struct Agente {
     int salida = -1;                // nodo Escalera por el que salió
     float tiempoEvacuacion = -1.0f; // s desde la alarma hasta salir
     int contactos = 0;              // veces que tocó a otro agente
+    float exposicionHumo = 0.0f;    // ∫ humo dt mientras estuvo en el piso (s con humo = 1)
 };
 
 // Congestión de una puerta (una entrada por nodo del grafo; solo se usan las puertas).
@@ -43,11 +48,39 @@ struct CongestionPuerta {
     float esperaTotal = 0.0f;  // suma de lo que esperaron todos (agente·segundo)
 };
 
+// Incendio: cada AMBIENTE es una celda. Ver escenarios.cpp para el modelo.
+struct Incendio {
+    bool activo = false;
+    int foco = -1;                   // ambiente donde empieza
+    float tPropagacion = 45.0f;      // s: lo que tarda un ambiente en arder del todo y contagiar
+    float umbral = 0.5f;             // intensidad desde la que se bloquean sus aberturas
+    std::vector<std::vector<int>> vecinos;  // ambientes unidos por una puerta, vano, reja o paso
+    std::vector<char> encendido, exterior;  // exterior = terraza (el humo se ventila)
+    std::vector<double> tIgnicion;   // instante en que se encendió cada ambiente
+    std::vector<float> intensidad;   // 0..1
+    std::vector<float> humo;         // 0..1
+    float tPrimerBloqueo = -1.0f;    // s desde la alarma hasta la primera abertura bloqueada
+};
+
+// Escombro caído contra un muro del pasillo (círculo en el plano XZ).
+struct Escombro {
+    glm::vec2 centro;
+    float radio;
+    glm::vec2 libre;  // dirección unitaria hacia el lado libre del pasillo (para esquivarlo)
+};
+
+struct Sismo {
+    bool activo = false;
+    float duracion = 15.0f;          // s que dura el temblor (los agentes se protegen)
+    std::vector<Escombro> escombros;
+};
+
 struct Simulacion {
     // Configuración del último Reiniciar
     int nAgentes = 50;
     unsigned semilla = 1;
-    std::mt19937 rng;              // TODO lo aleatorio sale de aquí: misma semilla = misma simulación
+    std::mt19937 rng;              // TODO lo aleatorio de los agentes sale de aquí
+    std::mt19937 rngEscenario;     // lo aleatorio del escenario (foco, bloqueos, escombros); misma semilla
 
     // Reloj
     bool pausa = false;
@@ -56,7 +89,13 @@ struct Simulacion {
     long pasos = 0;
     double tiempo = 0.0;           // tiempo simulado = pasos · DT_SIM
     bool alarma = false;
-    double tAlarma = 0.0;
+    double tAlarma = 0.0;          // inicio del escenario (las métricas de tiempo se miden desde aquí)
+    double tInicioReaccion = 0.0;  // desde aquí corre el tiempo de reacción (en el sismo: al terminar)
+
+    Escenario escenario = Escenario::Evacuacion;
+    Incendio incendio;
+    Sismo sismo;
+    std::vector<int> bloqueosEscenario;  // nodos que bloqueó el escenario (se liberan al Reiniciar)
 
     std::vector<Agente> agentes;
     int contactos = 0;                          // inicios de contacto entre dos agentes
@@ -65,8 +104,9 @@ struct Simulacion {
     bool cambioBloqueos = false;   // se aplicó un bloqueo: el panel de navegación debe recalcular
 };
 
-// Crea N agentes repartidos en aulas, laboratorios y oficinas (estado Normal).
-void reiniciarSimulacion(Simulacion& s, const GrafoNav& g, int n, unsigned semilla);
+// Crea N agentes repartidos en aulas, laboratorios y oficinas (estado Normal). Libera los
+// bloqueos que puso el escenario anterior (los manuales se mantienen).
+void reiniciarSimulacion(Simulacion& s, GrafoNav& g, int n, unsigned semilla);
 
 // Se llama una vez por cuadro con el tiempo real transcurrido. Suma dtReal·velocidad al
 // acumulador y ejecuta tantos pasos de DT_SIM como quepan; al inicio de cada paso se aplican
@@ -74,9 +114,19 @@ void reiniciarSimulacion(Simulacion& s, const GrafoNav& g, int n, unsigned semil
 void actualizarSimulacion(Simulacion& s, GrafoNav& g, ColaComandos& cola, float dtReal);
 
 // Un paso fijo: estados, velocidad (ruta + separación), movimiento contra muros, contactos.
-void pasoSimulacion(Simulacion& s, const GrafoNav& g, float dt);
+void pasoSimulacion(Simulacion& s, GrafoNav& g, float dt);
 
 // Aplica un comando (lo usa actualizarSimulacion; público para las pruebas).
 void aplicarComando(Simulacion& s, GrafoNav& g, const Comando& c);
 
+// Bloquea o desbloquea una abertura y hace recalcular a los agentes afectados.
+void aplicarBloqueo(Simulacion& s, GrafoNav& g, int nodo, bool bloquear);
+
+// Número al azar en [a, b) desde mt19937 (igual con cualquier compilador).
+float azar(std::mt19937& rng, float a, float b);
+
+// ¿Es un aula, laboratorio u oficina? (por el prefijo del nombre en el JSON)
+bool esOcupable(const std::string& nombreAmbiente);
+
 const char* nombreEstado(EstadoAgente e);
+const char* nombreEscenario(Escenario e);

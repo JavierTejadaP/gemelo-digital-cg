@@ -52,7 +52,7 @@ verticales (contrahuellas de la escalera) la textura sale estirada en franjas.
 - **Cola de comandos** (`simulacion/comandos.h`): teclado y paneles encolan `IniciarEvacuacion`,
   `Reiniciar`, `Pausar`, `Reanudar`, `CambiarVelocidad`, `BloquearAbertura`; la simulación los
   aplica al inicio de cada paso (en pausa, una vez por cuadro). La cola tiene mutex para la voz.
-- **Estados:** Normal → (alarma) Alerta → (tiempo de reacción ~U(1, 5) s) Evacuando ⇄ Esperando →
+- **Estados:** Normal → (alarma) Alerta (en el sismo, antes Protegiendose) → (tiempo de reacción ~U(1, 5) s) Evacuando ⇄ Esperando →
   Evacuado. Esperando = la próxima puerta está llena (o no hay ninguna salida libre).
 - **Movimiento:** v = v_deseada · dirección al objetivo + K · Σ max(0, (D − d)/D) · (p_i − p_j)/d,
   limitada a la rapidez deseada (~U(1.1, 1.5) m/s); D = 1 m, K = 1 m/s. Luego p = p + v·dt, sin
@@ -67,6 +67,32 @@ verticales (contrahuellas de la escalera) la textura sale estirada en franjas.
 - **Métricas** (panel y `pruebas/evacuacion_n<N>_s<semilla>_{resumen,agentes}.csv`): tiempo total,
   evacuados por salida, tiempo medio y máximo por agente, contactos (pares que empiezan a tocarse) y
   congestión por puerta (cola máxima y espera acumulada en agente·s).
+
+## Escenarios (Bloque 3, paso 3)
+
+Panel "Simulacion (escenarios)": se elige el escenario y sus parámetros; el botón o la tecla **I**
+encolan `IniciarEvacuacion`, `IniciarIncendio` o `IniciarSismo` (uno por Reiniciar). El azar del
+escenario (foco, bloqueos, escombros) sale de un segundo `mt19937` derivado de la semilla, así no
+depende del momento en que se inicia. Código: `src/simulacion/escenarios.h/.cpp`.
+
+- **Incendio** (celdas = ambientes del JSON; vecinos = comparten puerta, vano, reja o paso). Foco con
+  clic (modo "Foco de incendio" del panel de navegación) o al azar. Un ambiente encendido en t_ign
+  arde con I = min(1, (t − t_ign)/T_prop) y al llegar a 1 enciende a sus vecinos. Humo por ambiente:
+  H += dt·(0.05·I + 0.02·Σ(H_vecino − H) − 0.2·H solo en terrazas), en [0, 1]. Con humo H la rapidez
+  es v·(1 − 0.6·H). Si I ≥ umbral (0.5 por defecto) se bloquean las puertas, pasos y escaleras de ese
+  ambiente y los agentes afectados recalculan con A*. Se dibuja como un rectángulo translúcido sobre
+  el suelo (amarillo → rojo con el fuego; gris con el humo).
+- **Sismo:** durante la duración todos pasan a Protegiendose (quietos); al terminar, Alerta (el tiempo
+  de reacción corre desde ahí). Al empezar se bloquean N puertas al azar y una escalera, y caen
+  escombros (círculos de 0.35–0.6 m) contra un muro del pasillo, lejos de las puertas. Los agentes se
+  separan de ellos como de otro agente y, si hay uno adelante a menos de 2.5 m en su camino, se
+  corren hacia el lado libre: + 1 m/s · (1 − distancia/2.5) · libre.
+- **Simplificaciones:** el fuego no distingue puertas abiertas o cerradas ni materiales; el humo es
+  uniforme dentro de cada ambiente; A* no evita el humo (solo la distancia); los atrapados ("sin
+  ruta") esperan quietos.
+- **CSV:** `pruebas/<escenario>_n<N>_s<semilla>_{resumen,agentes}.csv` con los parámetros del
+  escenario, bloqueos, atrapados y, en incendio, ambientes en llamas, primer bloqueo y exposición al
+  humo (∫H dt por agente).
 
 ![Planta (borrador)](docs/vista_planta.png)
 ![Vista 3D (borrador)](docs/vista_3d.png)

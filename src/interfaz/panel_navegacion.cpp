@@ -48,7 +48,8 @@ void dibujarPanelNavegacion(EstadoNav& e, const GrafoNav& g, ColaComandos& cola)
     int modo = (int)e.modoClic;
     ImGui::RadioButton("Seleccionar/Gizmo", &modo, (int)ModoClic::Seleccionar); ImGui::SameLine();
     ImGui::RadioButton("Origen de ruta", &modo, (int)ModoClic::Origen); ImGui::SameLine();
-    ImGui::RadioButton("Bloquear", &modo, (int)ModoClic::Bloquear);
+    ImGui::RadioButton("Bloquear", &modo, (int)ModoClic::Bloquear); ImGui::SameLine();
+    ImGui::RadioButton("Foco de incendio", &modo, (int)ModoClic::FocoIncendio);
     e.modoClic = (ModoClic)modo;
     ImGui::Checkbox("Ver grafo", &e.verGrafo);
     ImGui::TextDisabled("Verde: ruta  Azul: ambiente  Blanco: puerta/paso  Amarillo: escalera  Rojo: bloqueado");

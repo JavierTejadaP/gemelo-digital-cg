@@ -160,6 +160,7 @@ static bool teclaBPendiente = false;   // tecla B: bloquear/desbloquear la puert
 // Simulación y su cola de comandos: el teclado (aquí), los paneles y luego la voz solo ENCOLAN.
 static Simulacion sim;
 static ColaComandos colaComandos;
+static EstadoPanelSim panelSim;  // escenario elegido en el panel (la tecla I inicia ese mismo)
 
 // Se llama en cada evento del mouse. Leer el botón una vez por cuadro no basta: un clic
 // rápido (presionar y soltar entre dos cuadros) se perdería. El evento PRESS no se pierde.
@@ -194,8 +195,8 @@ static void alPulsarTecla(GLFWwindow* ventana, int tecla, int, int accion, int)
         teclaBPendiente = true;
     } else if (tecla == GLFW_KEY_SPACE) {  // simulación: pausa / play
         colaComandos.encolar(sim.pausa ? cmdReanudar() : cmdPausar());
-    } else if (tecla == GLFW_KEY_I) {      // simulación: suena la alarma
-        colaComandos.encolar(cmdIniciarEvacuacion());
+    } else if (tecla == GLFW_KEY_I) {      // simulación: inicia el escenario elegido en el panel
+        colaComandos.encolar(comandoIniciarEscenario(panelSim));
     } else if (tecla == GLFW_KEY_1 || tecla == GLFW_KEY_2 || tecla == GLFW_KEY_4) {  // x1, x2, x4
         colaComandos.encolar(cmdCambiarVelocidad((float)(tecla - GLFW_KEY_0)));
     }
@@ -416,7 +417,6 @@ int main()
 
     // Simulación de evacuación: agentes iniciales (50, semilla 1) en estado Normal.
     reiniciarSimulacion(sim, grafoNav, 50, 1);
-    EstadoPanelSim panelSim;
     GLsizei nVerticesCilindro = 0;
     GLuint vaoCilindro = crearCilindro(16, nVerticesCilindro);
 
@@ -634,8 +634,22 @@ int main()
             } else {
                 nav.hayPunto = true;
                 nav.ultimoPunto = mundoAPiso(grafoNav, toque.punto);
-                if (nav.modoClic == ModoClic::Origen) fijarOrigen(nav, grafoNav, nav.ultimoPunto);
-                else alternarBloqueo(nav, grafoNav, colaComandos, nav.ultimoPunto);
+                if (nav.modoClic == ModoClic::Origen) {
+                    fijarOrigen(nav, grafoNav, nav.ultimoPunto);
+                } else if (nav.modoClic == ModoClic::FocoIncendio) {
+                    // Solo se ANOTA el foco en el panel; el incendio empieza con el comando IniciarIncendio.
+                    int amb = ambienteEn(grafoNav, nav.ultimoPunto.x, nav.ultimoPunto.z);
+                    if (amb >= 0) {
+                        panelSim.foco = amb;
+                        panelSim.focoAlAzar = false;
+                        panelSim.escenario = 1;
+                        nav.mensaje = "Foco de incendio: " + grafoNav.ambientes[amb].nombre;
+                    } else {
+                        nav.mensaje = "El foco debe estar dentro de un ambiente.";
+                    }
+                } else {
+                    alternarBloqueo(nav, grafoNav, colaComandos, nav.ultimoPunto);
+                }
             }
         } else if (clicEscena) {
             if (ejeResaltado >= 0) {
@@ -800,7 +814,8 @@ int main()
         glBindVertexArray(vaoCilindro);
         for (const Agente& ag : sim.agentes) {
             if (ag.estado == EstadoAgente::Evacuado) continue;  // ya salió del piso
-            static const glm::vec3 COLOR[4] = { {0.30f, 0.80f, 0.30f}, {0.95f, 0.85f, 0.20f},
+            // Normal, Protegiendose, Alerta, Evacuando, Esperando (mismos colores que el panel)
+            static const glm::vec3 COLOR[5] = { {0.30f, 0.80f, 0.30f}, {0.75f, 0.35f, 0.95f}, {0.95f, 0.85f, 0.20f},
                                                 {0.30f, 0.55f, 1.00f}, {1.00f, 0.45f, 0.10f} };
             glm::vec3 pMundo = pisoAMundo(grafoNav, glm::vec3(ag.pos.x, 0.0f, ag.pos.y));
             glm::mat4 M = glm::scale(glm::translate(glm::mat4(1.0f), pMundo),
@@ -809,6 +824,17 @@ int main()
             glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(M)));
             enviarMaterial(programaLuz, materialDeColor(COLOR[(int)ag.estado], 0.3f, 16.0f));
             glDrawArrays(GL_TRIANGLES, 0, nVerticesCilindro);
+        }
+        // Escombros del sismo: el cubo de lado 1 (vértices 0..35 del vao), M = T(centro + h/2·Y) · S(2r, h, 2r).
+        glBindVertexArray(vao);
+        for (const Escombro& e : sim.sismo.escombros) {
+            const float h = 0.6f;
+            glm::vec3 pMundo = pisoAMundo(grafoNav, glm::vec3(e.centro.x, h / 2.0f, e.centro.y));
+            glm::mat4 M = glm::scale(glm::translate(glm::mat4(1.0f), pMundo), glm::vec3(2.0f * e.radio, h, 2.0f * e.radio));
+            glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(M));
+            glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(M)));
+            enviarMaterial(programaLuz, materialDeColor({0.45f, 0.40f, 0.35f}, 0.1f, 8.0f));
+            glDrawArrays(GL_TRIANGLES, 0, 36);
         }
 
         std::sort(transparentes.begin(), transparentes.end(), [&](int a, int b) {
@@ -827,6 +853,33 @@ int main()
         glUniformMatrix4fv(locV, 1, GL_FALSE, glm::value_ptr(V));
         glUniformMatrix4fv(locP, 1, GL_FALSE, glm::value_ptr(P));
         glUniform1f(locAlfa, 1.0f);  // todo opaco salvo los planos de depuración
+
+        // Incendio: un rectángulo translúcido sobre el suelo de cada ambiente con fuego o humo.
+        // Fuego: de amarillo (I ≈ 0) a rojo (I = 1). Solo humo: gris, más oscuro cuanto más humo.
+        if (sim.incendio.activo) {
+            std::vector<float> capa;
+            for (int a = 0; a < (int)grafoNav.ambientes.size(); a++) {
+                float I = sim.incendio.intensidad[a], H = sim.incendio.humo[a];
+                if (!sim.incendio.encendido[a] && H < 0.02f) continue;
+                glm::vec3 color = sim.incendio.encendido[a] ? glm::mix(glm::vec3(1.0f, 0.85f, 0.2f), glm::vec3(0.9f, 0.05f, 0.0f), I)
+                                                            : glm::mix(glm::vec3(0.75f), glm::vec3(0.12f), H);
+                const AmbienteNav& r = grafoNav.ambientes[a];
+                const float y = 0.03f;  // 3 cm sobre el suelo del piso, para no pelear con él en el z-buffer
+                glm::vec3 p00 = pisoAMundo(grafoNav, {r.x0, y, r.z0}), p10 = pisoAMundo(grafoNav, {r.x1, y, r.z0});
+                glm::vec3 p11 = pisoAMundo(grafoNav, {r.x1, y, r.z1}), p01 = pisoAMundo(grafoNav, {r.x0, y, r.z1});
+                for (const glm::vec3& p : { p00, p10, p11, p11, p01, p00 }) agregarVertice(capa, p, color);
+            }
+            glm::mat4 identidad(1.0f);
+            glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(identidad));
+            glEnable(GL_BLEND);
+            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+            glDepthMask(GL_FALSE);
+            glUniform1f(locAlfa, 0.55f);
+            dibujarDepuracion(vaoDepuracion, vboDepuracion, capa, GL_TRIANGLES);
+            glUniform1f(locAlfa, 1.0f);
+            glDepthMask(GL_TRUE);
+            glDisable(GL_BLEND);
+        }
 
         // Vértice del inspector: punto blanco con la M de su cubo o de su nodo. Sin depth test
         // para que se vea aunque quede detrás de una cara (si está fuera del volumen, se recorta).

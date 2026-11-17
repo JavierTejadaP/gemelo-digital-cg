@@ -1,4 +1,5 @@
 #include "simulacion.h"
+#include "simulacion/escenarios.h"
 
 #include <algorithm>
 #include <cmath>
@@ -13,6 +14,9 @@ static const float RADIO_PUERTA = 0.6f;  // un agente "ocupa" la puerta si su ce
 static const float ANCHO_POR_PERSONA = 0.7f;  // capacidad de una puerta = ancho / 0.7 (mínimo 1)
 static const float DIST_COLA = 1.2f;      // a menos de esto de una puerta llena, se detiene a esperar
 static const int MAX_PASOS_CUADRO = 20;   // si el render se atrasa mucho, no se intenta alcanzar todo
+static const float FRENO_HUMO = 0.6f;     // con humo H la rapidez es v·(1 − 0.6·H): con H = 1, el 40 %
+static const float K_ESQUIVAR = 1.0f;     // m/s: cuánto se corre al lado libre ante un escombro adelante
+static const float ALCANCE_ESQUIVAR = 2.5f;  // m: empieza a esquivar un escombro a esta distancia
 
 static bool seMueve(EstadoAgente e) { return e == EstadoAgente::Evacuando || e == EstadoAgente::Esperando; }
 static bool presente(EstadoAgente e) { return e != EstadoAgente::Evacuado; }
@@ -21,6 +25,7 @@ const char* nombreEstado(EstadoAgente e)
 {
     switch (e) {
     case EstadoAgente::Normal:    return "Normal";
+    case EstadoAgente::Protegiendose: return "Protegiendose";
     case EstadoAgente::Alerta:    return "Alerta";
     case EstadoAgente::Evacuando: return "Evacuando";
     case EstadoAgente::Esperando: return "Esperando";
@@ -28,9 +33,18 @@ const char* nombreEstado(EstadoAgente e)
     }
 }
 
+const char* nombreEscenario(Escenario e)
+{
+    switch (e) {
+    case Escenario::Incendio: return "incendio";
+    case Escenario::Sismo:    return "sismo";
+    default:                  return "evacuacion";
+    }
+}
+
 // Número al azar en [a, b). Se arma a mano desde mt19937 (cuyo resultado SÍ fija el estándar
 // de C++) para que la misma semilla dé los mismos números con cualquier compilador.
-static float azar(std::mt19937& rng, float a, float b)
+float azar(std::mt19937& rng, float a, float b)
 {
     return a + (b - a) * (float)(rng() / 4294967296.0);
 }
@@ -163,23 +177,33 @@ static bool puertaLlena(const Simulacion& s, const GrafoNav& g, int i, int nodo,
 }
 
 // Aulas, laboratorios y oficinas (por el prefijo del nombre en el JSON).
-static bool esOcupable(const std::string& nombre)
+bool esOcupable(const std::string& nombre)
 {
     for (const char* prefijo : { "Aula", "Laboratorio", "Of", "Cubiculo", "Sala", "Direccion" })
         if (nombre.rfind(prefijo, 0) == 0) return true;
     return false;
 }
 
-void reiniciarSimulacion(Simulacion& s, const GrafoNav& g, int n, unsigned semilla)
+void reiniciarSimulacion(Simulacion& s, GrafoNav& g, int n, unsigned semilla)
 {
+    // Se liberan las aberturas que bloqueó el escenario anterior (las manuales siguen).
+    for (int nodo : s.bloqueosEscenario) g.nodos[nodo].bloqueado = false;
+    if (!s.bloqueosEscenario.empty()) s.cambioBloqueos = true;
+    s.bloqueosEscenario.clear();
+    s.escenario = Escenario::Evacuacion;
+    s.incendio = Incendio();
+    s.sismo = Sismo();
+
     s.nAgentes = n;
     s.semilla = semilla;
     s.rng.seed(semilla);
+    s.rngEscenario.seed(semilla + 1000003u);  // otra secuencia, derivada de la misma semilla
     s.acumulador = 0.0;
     s.pasos = 0;
     s.tiempo = 0.0;
     s.alarma = false;
     s.tAlarma = 0.0;
+    s.tInicioReaccion = 0.0;
     s.contactos = 0;
     s.agentes.clear();
     s.enContacto.assign(n, std::vector<char>(n, 0));
@@ -222,15 +246,51 @@ void reiniciarSimulacion(Simulacion& s, const GrafoNav& g, int n, unsigned semil
     }
 }
 
+void aplicarBloqueo(Simulacion& s, GrafoNav& g, int nodo, bool bloquear)
+{
+    g.nodos[nodo].bloqueado = bloquear;
+    s.cambioBloqueos = true;
+    // Recalculan los que tienen un nodo bloqueado en lo que les falta de ruta, y los que no
+    // tenían ruta (quizá ahora sí la hay).
+    for (Agente& a : s.agentes) {
+        if (!seMueve(a.estado)) continue;
+        bool afectada = a.sinRuta;
+        for (size_t k = a.siguiente; k < a.ruta.size() && !afectada; k++)
+            afectada = g.nodos[a.ruta[k]].bloqueado;
+        if (afectada) calcularRuta(a, g);
+    }
+}
+
+// Empieza un escenario: suena la alarma (una sola vez por Reiniciar) y cada agente Normal pasa
+// a 'estado' (Alerta; en el sismo, Protegiendose).
+static void empezarEscenario(Simulacion& s, Escenario e, EstadoAgente estado)
+{
+    s.escenario = e;
+    s.alarma = true;
+    s.tAlarma = s.tInicioReaccion = s.tiempo;
+    for (Agente& a : s.agentes)
+        if (a.estado == EstadoAgente::Normal) a.estado = estado;
+}
+
 void aplicarComando(Simulacion& s, GrafoNav& g, const Comando& c)
 {
     switch (c.tipo) {
     case TipoComando::IniciarEvacuacion:
-        if (s.alarma) break;  // la alarma suena una sola vez
-        s.alarma = true;
-        s.tAlarma = s.tiempo;
-        for (Agente& a : s.agentes)
-            if (a.estado == EstadoAgente::Normal) a.estado = EstadoAgente::Alerta;
+        if (s.alarma) break;  // un escenario por Reiniciar
+        empezarEscenario(s, Escenario::Evacuacion, EstadoAgente::Alerta);
+        break;
+    case TipoComando::IniciarIncendio:
+        if (s.alarma) break;
+        // Validación: el foco debe ser un ambiente del JSON (o -1 = al azar).
+        if (c.entero < -1 || c.entero >= (int)g.ambientes.size()) break;
+        empezarEscenario(s, Escenario::Incendio, EstadoAgente::Alerta);
+        iniciarIncendio(s, g, c.entero, c.real, c.real2);
+        break;
+    case TipoComando::IniciarSismo:
+        if (s.alarma) break;
+        empezarEscenario(s, Escenario::Sismo, EstadoAgente::Protegiendose);
+        iniciarSismo(s, g, c.real, c.entero, c.entero2);
+        s.tInicioReaccion = s.tAlarma + s.sismo.duracion;  // reaccionan cuando deja de temblar
         break;
     case TipoComando::Reiniciar:
         reiniciarSimulacion(s, g, std::clamp(c.entero, 1, 200), c.semilla);
@@ -250,17 +310,7 @@ void aplicarComando(Simulacion& s, GrafoNav& g, const Comando& c)
         if (n < 0 || n >= (int)g.nodos.size()) break;
         TipoNodoNav t = g.nodos[n].tipo;
         if (t != TipoNodoNav::Puerta && t != TipoNodoNav::Paso && t != TipoNodoNav::Escalera) break;
-        g.nodos[n].bloqueado = c.bandera;
-        s.cambioBloqueos = true;
-        // Recalculan los que tienen un nodo bloqueado en lo que les falta de ruta, y los que no
-        // tenían ruta (quizá ahora sí la hay).
-        for (Agente& a : s.agentes) {
-            if (!seMueve(a.estado)) continue;
-            bool afectada = a.sinRuta;
-            for (size_t k = a.siguiente; k < a.ruta.size() && !afectada; k++)
-                afectada = g.nodos[a.ruta[k]].bloqueado;
-            if (afectada) calcularRuta(a, g);
-        }
+        aplicarBloqueo(s, g, n, c.bandera);
         break;
     }
     }
@@ -289,22 +339,33 @@ void actualizarSimulacion(Simulacion& s, GrafoNav& g, ColaComandos& cola, float 
     }
 }
 
-void pasoSimulacion(Simulacion& s, const GrafoNav& g, float dt)
+void pasoSimulacion(Simulacion& s, GrafoNav& g, float dt)
 {
     s.pasos++;
     s.tiempo += dt;
     const int N = (int)s.agentes.size();
 
-    // 1) Alerta -> Evacuando cuando pasa su tiempo de reacción (o Esperando si no hay salida).
+    // 0) Escenario: el incendio avanza (fuego, humo y bloqueos) antes de mover a nadie.
+    actualizarIncendio(s, g, dt);
+
+    // 1) Protegiendose -> Alerta cuando deja de temblar; Alerta -> Evacuando cuando pasa su
+    //    tiempo de reacción, contado desde tInicioReaccion (o Esperando si no hay salida).
     for (Agente& a : s.agentes) {
-        if (a.estado != EstadoAgente::Alerta || s.tiempo - s.tAlarma < a.tiempoReaccion) continue;
+        if (a.estado == EstadoAgente::Protegiendose && s.tiempo >= s.tInicioReaccion)
+            a.estado = EstadoAgente::Alerta;
+        if (a.estado != EstadoAgente::Alerta || s.tiempo - s.tInicioReaccion < a.tiempoReaccion) continue;
         calcularRuta(a, g);
         a.estado = a.sinRuta ? EstadoAgente::Esperando : EstadoAgente::Evacuando;
     }
+    // Exposición al humo de los que siguen en el piso.
+    if (s.incendio.activo)
+        for (Agente& a : s.agentes)
+            if (presente(a.estado)) a.exposicionHumo += humoEn(s, g, a.pos) * dt;
 
     // 2) Velocidad deseada: hacia el siguiente nodo de la ruta a su rapidez, o 0 si espera.
     //    Aquí se decide Evacuando <-> Esperando.
     std::vector<glm::vec2> vel(N, glm::vec2(0.0f));
+    std::vector<float> rapidez(N, 0.0f);          // rapidez deseada en este paso (el humo la baja)
     std::vector<int> esperan(g.nodos.size(), 0);  // cuántos esperan cada puerta en este paso
     for (int i = 0; i < N; i++) {
         Agente& a = s.agentes[i];
@@ -312,6 +373,7 @@ void pasoSimulacion(Simulacion& s, const GrafoNav& g, float dt)
         // Si los empujones lo dejaron detrás de un muro (ya no ve su objetivo), recalcula
         // su ruta con A* desde donde está.
         if (!a.sinRuta && cruzaMuro(g, a.pos, objetivo(a, g))) calcularRuta(a, g);
+        rapidez[i] = a.velocidadDeseada * (1.0f - FRENO_HUMO * humoEn(s, g, a.pos));
         if (a.sinRuta) { a.estado = EstadoAgente::Esperando; continue; }
         int nodo = a.ruta[a.siguiente];
         glm::vec2 hacia = objetivo(a, g) - a.pos;
@@ -324,27 +386,41 @@ void pasoSimulacion(Simulacion& s, const GrafoNav& g, float dt)
             s.congestion[nodo].esperaTotal += dt;
         } else {
             a.estado = EstadoAgente::Evacuando;
-            if (d > 1e-4f) vel[i] = a.velocidadDeseada * hacia / d;
+            if (d > 1e-4f) vel[i] = rapidez[i] * hacia / d;
         }
     }
     for (size_t n = 0; n < esperan.size(); n++)
         s.congestion[n].colaMax = std::max(s.congestion[n].colaMax, esperan[n]);
 
     // 3) Separación: v_i = v_deseada_i + K · Σ_j max(0, (D − d_ij)/D) · (p_i − p_j)/d_ij,
-    //    limitada a la rapidez deseada del agente.
+    //    limitada a la rapidez deseada del agente. Los escombros del sismo empujan igual (con
+    //    D = su radio + r + 0.5 m) y, si hay uno ADELANTE en su camino, el agente se corre hacia
+    //    el lado libre del pasillo: + K_ESQUIVAR · (1 − adelante/ALCANCE) · libre.
     for (int i = 0; i < N; i++) {
         Agente& a = s.agentes[i];
         if (!seMueve(a.estado)) continue;
-        glm::vec2 sep(0.0f);
+        glm::vec2 sep(0.0f), esquivar(0.0f);
         for (int j = 0; j < N; j++) {
             if (j == i || !presente(s.agentes[j].estado)) continue;
             glm::vec2 dif = a.pos - s.agentes[j].pos;
             float d = glm::length(dif);
             if (d < D_SEPARACION && d > 1e-6f) sep += (D_SEPARACION - d) / D_SEPARACION * (dif / d);
         }
-        glm::vec2 v = vel[i] + K_SEPARACION * sep;
-        float rapidez = glm::length(v);
-        if (rapidez > a.velocidadDeseada) v *= a.velocidadDeseada / rapidez;
+        float rv = glm::length(vel[i]);
+        for (const Escombro& e : s.sismo.escombros) {
+            glm::vec2 dif = a.pos - e.centro;
+            float d = glm::length(dif), D = e.radio + RADIO_AGENTE + 0.5f;
+            if (d < D && d > 1e-6f) sep += (D - d) / D * (dif / d);
+            if (rv < 1e-4f) continue;
+            glm::vec2 dir = vel[i] / rv;                                // hacia donde quiere ir
+            float adelante = glm::dot(-dif, dir);                       // distancia al escombro en esa dirección
+            float lateral = std::fabs(dir.x * -dif.y - dir.y * -dif.x); // distancia de su centro a la línea de avance
+            if (adelante > 0.0f && adelante < ALCANCE_ESQUIVAR && lateral < e.radio + RADIO_AGENTE + 0.2f)
+                esquivar += (1.0f - adelante / ALCANCE_ESQUIVAR) * e.libre;
+        }
+        glm::vec2 v = vel[i] + K_SEPARACION * sep + K_ESQUIVAR * esquivar;
+        float r = glm::length(v);
+        if (r > rapidez[i]) v *= rapidez[i] / r;
         vel[i] = v;
     }
 
@@ -387,8 +463,14 @@ void pasoSimulacion(Simulacion& s, const GrafoNav& g, float dt)
     }
 
     // 6) Muros: si el centro quedó a menos de DIST_MURO de un tramo sólido, se empuja hacia afuera.
+    //    Escombros: si el círculo del agente pisa el del escombro, sale lo que pisa.
     for (Agente& a : s.agentes) {
         if (!seMueve(a.estado)) continue;
+        for (const Escombro& e : s.sismo.escombros) {
+            glm::vec2 dif = a.pos - e.centro;
+            float d = glm::length(dif);
+            if (d < e.radio + RADIO_AGENTE && d > 1e-6f) mover(g, a.pos, dif / d * (e.radio + RADIO_AGENTE - d));
+        }
         for (const SegmentoMuro& m : g.muros) {
             glm::vec2 dif = a.pos - puntoCercano(a.pos, m.a, m.b);
             float d = glm::length(dif);

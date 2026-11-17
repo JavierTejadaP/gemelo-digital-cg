@@ -7,7 +7,9 @@
 #include <mutex>
 
 enum class TipoComando {
-    IniciarEvacuacion,  // suena la alarma: todos los agentes pasan de Normal a Alerta
+    IniciarEvacuacion,  // escenario general: suena la alarma, todos pasan de Normal a Alerta
+    IniciarIncendio,    // entero = ambiente del foco (-1 = al azar), real = T_prop (s), real2 = umbral
+    IniciarSismo,       // real = duración (s), entero = puertas a bloquear, entero2 = escombros
     Reiniciar,          // nuevos agentes: entero = N, semilla = semilla aleatoria
     Pausar,
     Reanudar,
@@ -18,13 +20,31 @@ enum class TipoComando {
 struct Comando {
     TipoComando tipo;
     int entero = 0;
+    int entero2 = 0;
     unsigned semilla = 0;
     float real = 1.0f;
+    float real2 = 0.0f;
     bool bandera = true;
 };
 
 // Atajos para armar cada comando.
 inline Comando cmdIniciarEvacuacion() { return { TipoComando::IniciarEvacuacion }; }
+inline Comando cmdIniciarIncendio(int foco, float tPropagacion, float umbral)
+{
+    Comando c{ TipoComando::IniciarIncendio };
+    c.entero = foco;
+    c.real = tPropagacion;
+    c.real2 = umbral;
+    return c;
+}
+inline Comando cmdIniciarSismo(float duracion, int puertas, int escombros)
+{
+    Comando c{ TipoComando::IniciarSismo };
+    c.real = duracion;
+    c.entero = puertas;
+    c.entero2 = escombros;
+    return c;
+}
 inline Comando cmdPausar() { return { TipoComando::Pausar }; }
 inline Comando cmdReanudar() { return { TipoComando::Reanudar }; }
 inline Comando cmdReiniciar(int n, unsigned semilla)
