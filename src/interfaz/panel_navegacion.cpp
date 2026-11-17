@@ -24,19 +24,19 @@ void fijarOrigen(EstadoNav& e, const GrafoNav& g, const glm::vec3& p)
     e.mensaje.clear();
 }
 
-void alternarBloqueo(EstadoNav& e, GrafoNav& g, const glm::vec3& p)
+void alternarBloqueo(EstadoNav& e, const GrafoNav& g, ColaComandos& cola, const glm::vec3& p)
 {
     int n = nodoBloqueableCercano(g, p, 2.5f);
     if (n < 0) {
         e.mensaje = "No hay puerta, paso ni escalera a menos de 2.5 m del clic.";
         return;
     }
-    g.nodos[n].bloqueado = !g.nodos[n].bloqueado;
-    e.mensaje = (g.nodos[n].bloqueado ? "Bloqueado: " : "Desbloqueado: ") + g.nodos[n].nombre;
-    e.recalcular = true;
+    bool bloquear = !g.nodos[n].bloqueado;
+    cola.encolar(cmdBloquearAbertura(n, bloquear));  // el panel recalcula cuando se aplique
+    e.mensaje = (bloquear ? "Bloqueado: " : "Desbloqueado: ") + g.nodos[n].nombre;
 }
 
-void dibujarPanelNavegacion(EstadoNav& e, GrafoNav& g)
+void dibujarPanelNavegacion(EstadoNav& e, const GrafoNav& g, ColaComandos& cola)
 {
     ImGuiIO& io = ImGui::GetIO();
     ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 420.0f, io.DisplaySize.y - 330.0f), ImGuiCond_FirstUseEver);
@@ -87,12 +87,12 @@ void dibujarPanelNavegacion(EstadoNav& e, GrafoNav& g)
 
     ImGui::Separator();
     if (ImGui::Button("Bloquear/desbloquear lo mas cercano al ultimo clic [B]")) e.pedirBloqueo = true;
-    for (NodoNav& n : g.nodos) {
+    for (int i = 0; i < (int)g.nodos.size(); i++) {
+        const NodoNav& n = g.nodos[i];
         if (!n.bloqueado) continue;
-        ImGui::PushID(&n);
+        ImGui::PushID(i);
         if (ImGui::SmallButton("Desbloquear")) {
-            n.bloqueado = false;
-            e.recalcular = true;
+            cola.encolar(cmdBloquearAbertura(i, false));
             e.mensaje = "Desbloqueado: " + n.nombre;
         }
         ImGui::PopID();

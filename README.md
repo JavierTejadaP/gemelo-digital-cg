@@ -41,5 +41,32 @@ verticales (contrahuellas de la escalera) la textura sale estirada en franjas.
   actual hay dos: `Escalera01_325` (la única escalera interior del plano, junto al vestíbulo) y
   `EscaleraExterior_CONFIRMAR` (desde la terraza lateral, por confirmar en campo).
 
+## Evacuación con agentes (Bloque 3, paso 2)
+
+`src/simulacion/` y `src/metricas/`. Teclas: **I** alarma, **Espacio** pausa/play, **1/2/4** velocidad.
+
+- **Paso fijo:** la simulación avanza en pasos de 1/60 s con un acumulador de tiempo
+  (`actualizarSimulacion`); el render solo dibuja el estado. x2/x4 = más pasos por segundo real,
+  nunca pasos más largos. Todo lo aleatorio (sala, posición, velocidad, tiempo de reacción) sale de
+  un `mt19937` con la semilla del panel: misma semilla = mismos resultados, a cualquier FPS o velocidad.
+- **Cola de comandos** (`simulacion/comandos.h`): teclado y paneles encolan `IniciarEvacuacion`,
+  `Reiniciar`, `Pausar`, `Reanudar`, `CambiarVelocidad`, `BloquearAbertura`; la simulación los
+  aplica al inicio de cada paso (en pausa, una vez por cuadro). La cola tiene mutex para la voz.
+- **Estados:** Normal → (alarma) Alerta → (tiempo de reacción ~U(1, 5) s) Evacuando ⇄ Esperando →
+  Evacuado. Esperando = la próxima puerta está llena (o no hay ninguna salida libre).
+- **Movimiento:** v = v_deseada · dirección al objetivo + K · Σ max(0, (D − d)/D) · (p_i − p_j)/d,
+  limitada a la rapidez deseada (~U(1.1, 1.5) m/s); D = 1 m, K = 1 m/s. Luego p = p + v·dt, sin
+  cruzar tramos sólidos de muro; si dos círculos (r = 0.25 m) se pisan, se separan lo que se pisan;
+  si un centro queda a menos de r + 7.5 cm de un muro, se empuja afuera.
+- **Simplificaciones declaradas:** capacidad de una puerta = ancho / 0.7 m (mínimo 1); quien la
+  está cruzando tiene prioridad y el resto espera en orden de cercanía; para cruzar, el agente va a
+  un punto 0.6 m al otro lado, perpendicular al muro; si pierde de vista su objetivo (lo empujaron
+  detrás de un muro) recalcula su ruta con A*. Agentes repartidos por área en los ambientes cuyo
+  nombre empieza con Aula, Laboratorio, Of, Cubiculo, Sala o Direccion. Llegar al inicio de la
+  escalera = evacuado (no se simula la bajada). Sin obstáculos, columnas ni hojas de puerta.
+- **Métricas** (panel y `pruebas/evacuacion_n<N>_s<semilla>_{resumen,agentes}.csv`): tiempo total,
+  evacuados por salida, tiempo medio y máximo por agente, contactos (pares que empiezan a tocarse) y
+  congestión por puerta (cola máxima y espera acumulada en agente·s).
+
 ![Planta (borrador)](docs/vista_planta.png)
 ![Vista 3D (borrador)](docs/vista_3d.png)

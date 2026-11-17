@@ -21,6 +21,14 @@ struct NodoNav {
     glm::vec3 pos;           // en el sistema del piso
     TipoNodoNav tipo;
     bool bloqueado = false;  // solo puertas, pasos y escaleras (tecla B)
+    float ancho = 0.0f;      // solo puertas: ancho del vano en metros (cuántos pasan a la vez)
+    glm::vec2 normal{ 0.0f };// solo puertas: perpendicular unitaria a su muro, en el plano XZ
+};
+
+// Tramo SÓLIDO de un muro o baranda en el plano XZ del piso (sin las puertas/vanos/rejas
+// que llegan al suelo). Los agentes no pueden cruzarlo.
+struct SegmentoMuro {
+    glm::vec2 a, b;  // (x, z) de los extremos, en el sistema del piso
 };
 
 struct AristaNav {
@@ -38,6 +46,7 @@ struct GrafoNav {
     std::vector<NodoNav> nodos;
     std::vector<std::vector<AristaNav>> vecinos;  // lista de adyacencia: vecinos[n] = aristas de n
     std::vector<AmbienteNav> ambientes;
+    std::vector<SegmentoMuro> muros;  // para que los agentes no atraviesen paredes
     float elevacion = 0.0f;
     int nAristas = 0;
 };

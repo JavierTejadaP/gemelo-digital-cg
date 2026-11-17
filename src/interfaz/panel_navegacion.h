@@ -3,6 +3,7 @@
 #pragma once
 #include <string>
 #include "navegacion/grafo_nav.h"
+#include "simulacion/comandos.h"
 
 // Qué hace el clic izquierdo en la escena.
 enum class ModoClic {
@@ -31,7 +32,8 @@ void calcularRutas(EstadoNav& e, const GrafoNav& g);
 // Fija el origen en p (sistema del piso) si p está sobre el suelo de un ambiente.
 void fijarOrigen(EstadoNav& e, const GrafoNav& g, const glm::vec3& p);
 
-// Bloquea/desbloquea la puerta, paso o escalera más cercana a p (a menos de 2.5 m).
-void alternarBloqueo(EstadoNav& e, GrafoNav& g, const glm::vec3& p);
+// Pide bloquear/desbloquear la puerta, paso o escalera más cercana a p (a menos de 2.5 m):
+// ENCOLA un comando BloquearAbertura; la simulación lo aplica al inicio de su próximo paso.
+void alternarBloqueo(EstadoNav& e, const GrafoNav& g, ColaComandos& cola, const glm::vec3& p);
 
-void dibujarPanelNavegacion(EstadoNav& e, GrafoNav& g);
+void dibujarPanelNavegacion(EstadoNav& e, const GrafoNav& g, ColaComandos& cola);

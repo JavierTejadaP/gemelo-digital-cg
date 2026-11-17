@@ -108,20 +108,38 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
         glm::vec2 u = glm::normalize(b - a);  // dirección del muro
         glm::vec2 n(-u.y, u.x);              // perpendicular al muro, en el plano XZ
         int k = 0;
+        std::vector<glm::vec2> huecos;  // [inicio, fin] de cada abertura transitable, a lo largo del muro
         for (const json& ab : m["aberturas"]) {
             std::string tipo = ab["tipo"].get<std::string>();
             bool alSuelo = ab["y0"].get<float>() < 0.05f;
             if (!alSuelo || (tipo != "puerta" && tipo != "vano" && tipo != "reja")) continue;
-            glm::vec2 c = a + u * (ab["pos"].get<float>() + ab["ancho"].get<float>() / 2.0f);
+            float pos = ab["pos"].get<float>(), ancho = ab["ancho"].get<float>();
+            huecos.push_back({ pos, pos + ancho });
+            glm::vec2 c = a + u * (pos + ancho / 2.0f);
             int id = agregarNodo(g, m["nombre"].get<std::string>() + "/" + tipo + std::to_string(++k),
                                  { c.x, 0.0f, c.y }, TipoNodoNav::Puerta);
+            g.nodos[id].ancho = ancho;
+            g.nodos[id].normal = n;
             // Ambientes a cada lado: 0.4 m hacia un lado del muro y 0.4 m hacia el otro.
             for (float lado : { 0.4f, -0.4f }) {
                 glm::vec2 q = c + lado * n;
                 meterEnAmbiente(g, ambienteEn(g, q.x, q.y), id);
             }
         }
+        // Tramos sólidos = el muro menos sus huecos. En el JSON las aberturas no vienen
+        // ordenadas por 'pos': se ordenan y se recorre el muro de 'a' (0) a 'b' (largo).
+        std::sort(huecos.begin(), huecos.end(), [](const glm::vec2& p, const glm::vec2& q) { return p.x < q.x; });
+        float largo = glm::length(b - a), desde = 0.0f;
+        for (const glm::vec2& h : huecos) {
+            if (h.x > desde) g.muros.push_back({ a + u * desde, a + u * h.x });
+            desde = std::max(desde, h.y);
+        }
+        if (largo > desde) g.muros.push_back({ a + u * desde, b });
     }
+    // Las barandas (terraza) también son sólidas para los agentes.
+    for (const json& m : d["barandas"])
+        g.muros.push_back({ { m["desde"][0].get<float>(), m["desde"][1].get<float>() },
+                            { m["hasta"][0].get<float>(), m["hasta"][1].get<float>() } });
 
     // 3) Pasos abiertos: dos ambientes que comparten un borde de más de 0.6 m sin muro en medio.
     for (int i = 0; i < (int)g.ambientes.size(); i++) {

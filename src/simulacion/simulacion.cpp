@@ -1,0 +1,421 @@
+#include "simulacion.h"
+
+#include <algorithm>
+#include <cmath>
+
+// ---- Parámetros (valores de demostración; declarados en el README) ----
+static const float VEL_MIN = 1.1f, VEL_MAX = 1.5f;           // velocidad deseada ~ U(1.1, 1.5) m/s (media 1.3)
+static const float REACCION_MIN = 1.0f, REACCION_MAX = 5.0f; // tiempo de reacción ~ U(1, 5) s
+static const float D_SEPARACION = 1.0f;   // D: a esta distancia (centro a centro) empieza a apartarse
+static const float K_SEPARACION = 1.0f;   // m/s: rapidez con que se aparta si están encima
+static const float DIST_MURO = RADIO_AGENTE + 0.075f;  // radio + medio espesor del muro (0.15 m)
+static const float RADIO_PUERTA = 0.6f;  // un agente "ocupa" la puerta si su centro está a menos de esto
+static const float ANCHO_POR_PERSONA = 0.7f;  // capacidad de una puerta = ancho / 0.7 (mínimo 1)
+static const float DIST_COLA = 1.2f;      // a menos de esto de una puerta llena, se detiene a esperar
+static const int MAX_PASOS_CUADRO = 20;   // si el render se atrasa mucho, no se intenta alcanzar todo
+
+static bool seMueve(EstadoAgente e) { return e == EstadoAgente::Evacuando || e == EstadoAgente::Esperando; }
+static bool presente(EstadoAgente e) { return e != EstadoAgente::Evacuado; }
+
+const char* nombreEstado(EstadoAgente e)
+{
+    switch (e) {
+    case EstadoAgente::Normal:    return "Normal";
+    case EstadoAgente::Alerta:    return "Alerta";
+    case EstadoAgente::Evacuando: return "Evacuando";
+    case EstadoAgente::Esperando: return "Esperando";
+    default:                      return "Evacuado";
+    }
+}
+
+// Número al azar en [a, b). Se arma a mano desde mt19937 (cuyo resultado SÍ fija el estándar
+// de C++) para que la misma semilla dé los mismos números con cualquier compilador.
+static float azar(std::mt19937& rng, float a, float b)
+{
+    return a + (b - a) * (float)(rng() / 4294967296.0);
+}
+
+// ---- Geometría 2D en el plano XZ del piso ----
+
+// Producto cruz 2D: > 0 si o→a→b gira a la izquierda, < 0 si a la derecha.
+static float cruz(glm::vec2 o, glm::vec2 a, glm::vec2 b)
+{
+    return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+}
+
+// ¿Se cortan los segmentos pq y ab? Sí, si p y q quedan a lados distintos de la recta ab
+// Y a y b quedan a lados distintos de la recta pq.
+static bool seCortan(glm::vec2 p, glm::vec2 q, glm::vec2 a, glm::vec2 b)
+{
+    return ((cruz(a, b, p) > 0) != (cruz(a, b, q) > 0)) && ((cruz(p, q, a) > 0) != (cruz(p, q, b) > 0));
+}
+
+static bool cruzaMuro(const GrafoNav& g, glm::vec2 p, glm::vec2 q)
+{
+    for (const SegmentoMuro& m : g.muros)
+        if (seCortan(p, q, m.a, m.b)) return true;
+    return false;
+}
+
+// Mueve p en 'delta' sin atravesar muros. Si el tramo directo cruza uno, intenta deslizar solo
+// en X o solo en Z (los muros son paralelos a X o a Z); si tampoco puede, no se mueve.
+static void mover(const GrafoNav& g, glm::vec2& p, glm::vec2 delta)
+{
+    const glm::vec2 opciones[3] = { delta, { delta.x, 0.0f }, { 0.0f, delta.y } };
+    for (const glm::vec2& d : opciones) {
+        if (d.x == 0.0f && d.y == 0.0f) continue;
+        if (!cruzaMuro(g, p, p + d)) {
+            p += d;
+            return;
+        }
+    }
+}
+
+// Punto del segmento ab más cercano a p.
+static glm::vec2 puntoCercano(glm::vec2 p, glm::vec2 a, glm::vec2 b)
+{
+    glm::vec2 ab = b - a;
+    float largo2 = glm::dot(ab, ab);
+    if (largo2 < 1e-8f) return a;
+    return a + glm::clamp(glm::dot(p - a, ab) / largo2, 0.0f, 1.0f) * ab;
+}
+
+// Ambiente que contiene p; si quedó justo fuera (por centímetros), el más cercano a < 0.5 m.
+static int ambienteCercano(const GrafoNav& g, glm::vec2 p)
+{
+    int amb = ambienteEn(g, p.x, p.y);
+    float mejor = 0.5f;
+    for (int i = 0; amb < 0 && i < (int)g.ambientes.size(); i++) {
+        const AmbienteNav& a = g.ambientes[i];
+        float dx = std::max({ a.x0 - p.x, 0.0f, p.x - a.x1 });
+        float dz = std::max({ a.z0 - p.y, 0.0f, p.y - a.z1 });
+        if (std::sqrt(dx * dx + dz * dz) < mejor) amb = i;
+    }
+    return amb;
+}
+
+// Ruta A* desde la posición actual del agente hasta la salida más cercana no bloqueada.
+static void calcularRuta(Agente& a, const GrafoNav& g)
+{
+    a.ruta.clear();
+    a.siguiente = 0;
+    a.cruzando = false;
+    ResultadoRuta r = buscarRuta(g, glm::vec3(a.pos.x, 0.0f, a.pos.y), ambienteCercano(g, a.pos), true);
+    a.sinRuta = !r.hay;
+    if (r.hay) a.ruta = r.nodos;
+}
+
+static glm::vec2 posNodo(const GrafoNav& g, int nodo) { return { g.nodos[nodo].pos.x, g.nodos[nodo].pos.z }; }
+
+// Hacia dónde camina ahora: el punto de cruce de la puerta, o el nodo actual de su ruta.
+static glm::vec2 objetivo(const Agente& a, const GrafoNav& g)
+{
+    return a.cruzando ? a.cruce : posNodo(g, a.ruta[a.siguiente]);
+}
+
+static bool puertaLlena(const Simulacion& s, const GrafoNav& g, int i, int nodo, float di);
+
+// Llegó cerca del nodo actual: pasa al siguiente. Si el nodo es una puerta, antes de seguir
+// cruza hasta un punto 0.6 m al otro lado, perpendicular al muro (así atraviesa el hueco de
+// frente y no roza el marco); empieza a cruzar solo si la puerta no está llena.
+// Solo avanza si VE el nuevo objetivo (la recta no cruza muros).
+static void avanzar(Simulacion& s, const GrafoNav& g, int i)
+{
+    Agente& a = s.agentes[i];
+    int nodo = a.ruta[a.siguiente];
+    const NodoNav& n = g.nodos[nodo];
+    glm::vec2 sig = posNodo(g, a.ruta[a.siguiente + 1]);
+    if (n.tipo != TipoNodoNav::Puerta) {
+        if (cruzaMuro(g, a.pos, sig)) return;
+        a.siguiente++;
+        return;
+    }
+    // Lado de destino = el del nodo siguiente; si este está sobre el mismo muro, el contrario al agente.
+    glm::vec2 c = posNodo(g, nodo);
+    float lado = glm::dot(n.normal, sig - c);
+    if (std::fabs(lado) < 0.1f) lado = -glm::dot(n.normal, a.pos - c);
+    glm::vec2 cruce = c + n.normal * (lado >= 0.0f ? 0.6f : -0.6f);
+    if (cruzaMuro(g, a.pos, cruce) || puertaLlena(s, g, i, nodo, glm::length(c - a.pos))) return;
+    a.siguiente++;
+    a.cruzando = true;
+    a.cruce = cruce;
+}
+
+// ¿Está llena la puerta 'nodo' para el agente i (que está a di de su centro)? Ocupan la puerta:
+// los que la están cruzando ahora (tienen prioridad) y los que van a ella, a menos de
+// RADIO_PUERTA y más cerca que i (orden de llegada). Llena = ocupan >= capacidad.
+static bool puertaLlena(const Simulacion& s, const GrafoNav& g, int i, int nodo, float di)
+{
+    int capacidad = std::max(1, (int)(g.nodos[nodo].ancho / ANCHO_POR_PERSONA));
+    glm::vec2 c = posNodo(g, nodo);
+    int ocupan = 0;
+    for (int j = 0; j < (int)s.agentes.size(); j++) {
+        const Agente& b = s.agentes[j];
+        if (j == i || !seMueve(b.estado) || b.sinRuta) continue;
+        if (b.cruzando) {
+            if (b.ruta[b.siguiente - 1] == nodo) ocupan++;  // la puerta que está cruzando
+        } else if (b.ruta[b.siguiente] == nodo) {
+            float dj = glm::length(b.pos - c);
+            if (dj < RADIO_PUERTA && dj < di) ocupan++;
+        }
+    }
+    return ocupan >= capacidad;
+}
+
+// Aulas, laboratorios y oficinas (por el prefijo del nombre en el JSON).
+static bool esOcupable(const std::string& nombre)
+{
+    for (const char* prefijo : { "Aula", "Laboratorio", "Of", "Cubiculo", "Sala", "Direccion" })
+        if (nombre.rfind(prefijo, 0) == 0) return true;
+    return false;
+}
+
+void reiniciarSimulacion(Simulacion& s, const GrafoNav& g, int n, unsigned semilla)
+{
+    s.nAgentes = n;
+    s.semilla = semilla;
+    s.rng.seed(semilla);
+    s.acumulador = 0.0;
+    s.pasos = 0;
+    s.tiempo = 0.0;
+    s.alarma = false;
+    s.tAlarma = 0.0;
+    s.contactos = 0;
+    s.agentes.clear();
+    s.enContacto.assign(n, std::vector<char>(n, 0));
+    s.congestion.assign(g.nodos.size(), CongestionPuerta());
+
+    std::vector<int> salas;
+    float areaTotal = 0.0f;
+    for (int i = 0; i < (int)g.ambientes.size(); i++) {
+        if (!esOcupable(g.ambientes[i].nombre)) continue;
+        salas.push_back(i);
+        areaTotal += (g.ambientes[i].x1 - g.ambientes[i].x0) * (g.ambientes[i].z1 - g.ambientes[i].z0);
+    }
+    if (salas.empty()) return;
+
+    for (int k = 0; k < n; k++) {
+        Agente a;
+        // Sala al azar con probabilidad proporcional a su área (más área, más gente).
+        float r = azar(s.rng, 0.0f, areaTotal);
+        int sala = salas.back();
+        for (int i : salas) {
+            const AmbienteNav& amb = g.ambientes[i];
+            float area = (amb.x1 - amb.x0) * (amb.z1 - amb.z0);
+            if (r < area) { sala = i; break; }
+            r -= area;
+        }
+        // Punto al azar dentro de la sala, a 0.4 m de los muros y sin pisar a otro agente.
+        const AmbienteNav& amb = g.ambientes[sala];
+        const float m = 0.4f;
+        for (int intento = 0; intento < 30; intento++) {
+            a.pos = { azar(s.rng, amb.x0 + m, amb.x1 - m), azar(s.rng, amb.z0 + m, amb.z1 - m) };
+            bool libre = true;
+            for (const Agente& b : s.agentes)
+                if (glm::length(b.pos - a.pos) < 2.0f * RADIO_AGENTE + 0.1f) { libre = false; break; }
+            if (libre) break;
+        }
+        a.ambienteInicial = sala;
+        a.velocidadDeseada = azar(s.rng, VEL_MIN, VEL_MAX);
+        a.tiempoReaccion = azar(s.rng, REACCION_MIN, REACCION_MAX);
+        s.agentes.push_back(a);
+    }
+}
+
+void aplicarComando(Simulacion& s, GrafoNav& g, const Comando& c)
+{
+    switch (c.tipo) {
+    case TipoComando::IniciarEvacuacion:
+        if (s.alarma) break;  // la alarma suena una sola vez
+        s.alarma = true;
+        s.tAlarma = s.tiempo;
+        for (Agente& a : s.agentes)
+            if (a.estado == EstadoAgente::Normal) a.estado = EstadoAgente::Alerta;
+        break;
+    case TipoComando::Reiniciar:
+        reiniciarSimulacion(s, g, std::clamp(c.entero, 1, 200), c.semilla);
+        break;
+    case TipoComando::Pausar:
+        s.pausa = true;
+        break;
+    case TipoComando::Reanudar:
+        s.pausa = false;
+        break;
+    case TipoComando::CambiarVelocidad:
+        s.velocidad = std::clamp(c.real, 0.25f, 8.0f);
+        break;
+    case TipoComando::BloquearAbertura: {
+        // Validación: solo puertas, pasos y escaleras se pueden bloquear.
+        int n = c.entero;
+        if (n < 0 || n >= (int)g.nodos.size()) break;
+        TipoNodoNav t = g.nodos[n].tipo;
+        if (t != TipoNodoNav::Puerta && t != TipoNodoNav::Paso && t != TipoNodoNav::Escalera) break;
+        g.nodos[n].bloqueado = c.bandera;
+        s.cambioBloqueos = true;
+        // Recalculan los que tienen un nodo bloqueado en lo que les falta de ruta, y los que no
+        // tenían ruta (quizá ahora sí la hay).
+        for (Agente& a : s.agentes) {
+            if (!seMueve(a.estado)) continue;
+            bool afectada = a.sinRuta;
+            for (size_t k = a.siguiente; k < a.ruta.size() && !afectada; k++)
+                afectada = g.nodos[a.ruta[k]].bloqueado;
+            if (afectada) calcularRuta(a, g);
+        }
+        break;
+    }
+    }
+}
+
+void actualizarSimulacion(Simulacion& s, GrafoNav& g, ColaComandos& cola, float dtReal)
+{
+    auto procesarComandos = [&]() {
+        for (const Comando& c : cola.sacarTodos()) aplicarComando(s, g, c);
+    };
+    if (s.pausa) {  // en pausa el tiempo simulado no avanza, pero los comandos se atienden
+        procesarComandos();
+        return;
+    }
+    // Acumulador: el tiempo real de este cuadro (por el factor x1/x2/x4) se guarda y se gasta
+    // en pasos IGUALES de DT_SIM. Lo que sobra (menos de un paso) queda para el cuadro siguiente.
+    s.acumulador += std::min(dtReal, 0.25f) * s.velocidad;
+    int n = 0;
+    while (s.acumulador >= DT_SIM) {
+        procesarComandos();       // al inicio de cada paso
+        if (s.pausa) return;      // un Pausar detiene los pasos que faltaban
+        if (n == MAX_PASOS_CUADRO) { s.acumulador = 0.0; break; }
+        pasoSimulacion(s, g, DT_SIM);
+        s.acumulador -= DT_SIM;
+        n++;
+    }
+}
+
+void pasoSimulacion(Simulacion& s, const GrafoNav& g, float dt)
+{
+    s.pasos++;
+    s.tiempo += dt;
+    const int N = (int)s.agentes.size();
+
+    // 1) Alerta -> Evacuando cuando pasa su tiempo de reacción (o Esperando si no hay salida).
+    for (Agente& a : s.agentes) {
+        if (a.estado != EstadoAgente::Alerta || s.tiempo - s.tAlarma < a.tiempoReaccion) continue;
+        calcularRuta(a, g);
+        a.estado = a.sinRuta ? EstadoAgente::Esperando : EstadoAgente::Evacuando;
+    }
+
+    // 2) Velocidad deseada: hacia el siguiente nodo de la ruta a su rapidez, o 0 si espera.
+    //    Aquí se decide Evacuando <-> Esperando.
+    std::vector<glm::vec2> vel(N, glm::vec2(0.0f));
+    std::vector<int> esperan(g.nodos.size(), 0);  // cuántos esperan cada puerta en este paso
+    for (int i = 0; i < N; i++) {
+        Agente& a = s.agentes[i];
+        if (!seMueve(a.estado)) continue;
+        // Si los empujones lo dejaron detrás de un muro (ya no ve su objetivo), recalcula
+        // su ruta con A* desde donde está.
+        if (!a.sinRuta && cruzaMuro(g, a.pos, objetivo(a, g))) calcularRuta(a, g);
+        if (a.sinRuta) { a.estado = EstadoAgente::Esperando; continue; }
+        int nodo = a.ruta[a.siguiente];
+        glm::vec2 hacia = objetivo(a, g) - a.pos;
+        float d = glm::length(hacia);
+        bool esperar = !a.cruzando && g.nodos[nodo].tipo == TipoNodoNav::Puerta && d < DIST_COLA &&
+                       puertaLlena(s, g, i, nodo, d);
+        if (esperar) {
+            a.estado = EstadoAgente::Esperando;
+            esperan[nodo]++;
+            s.congestion[nodo].esperaTotal += dt;
+        } else {
+            a.estado = EstadoAgente::Evacuando;
+            if (d > 1e-4f) vel[i] = a.velocidadDeseada * hacia / d;
+        }
+    }
+    for (size_t n = 0; n < esperan.size(); n++)
+        s.congestion[n].colaMax = std::max(s.congestion[n].colaMax, esperan[n]);
+
+    // 3) Separación: v_i = v_deseada_i + K · Σ_j max(0, (D − d_ij)/D) · (p_i − p_j)/d_ij,
+    //    limitada a la rapidez deseada del agente.
+    for (int i = 0; i < N; i++) {
+        Agente& a = s.agentes[i];
+        if (!seMueve(a.estado)) continue;
+        glm::vec2 sep(0.0f);
+        for (int j = 0; j < N; j++) {
+            if (j == i || !presente(s.agentes[j].estado)) continue;
+            glm::vec2 dif = a.pos - s.agentes[j].pos;
+            float d = glm::length(dif);
+            if (d < D_SEPARACION && d > 1e-6f) sep += (D_SEPARACION - d) / D_SEPARACION * (dif / d);
+        }
+        glm::vec2 v = vel[i] + K_SEPARACION * sep;
+        float rapidez = glm::length(v);
+        if (rapidez > a.velocidadDeseada) v *= a.velocidadDeseada / rapidez;
+        vel[i] = v;
+    }
+
+    // 4) Integración (Euler): p = p + v·dt, sin cruzar muros.
+    for (int i = 0; i < N; i++)
+        if (seMueve(s.agentes[i].estado)) mover(g, s.agentes[i].pos, vel[i] * dt);
+
+    // 5) Contactos y solapes: si dos círculos se pisan (d < 2r), se separan lo que se pisan
+    //    (mitad cada uno; todo el que se mueve si el otro está quieto). Contacto = el paso en
+    //    que empiezan a tocarse; deja de contar cuando se alejan 5 cm.
+    for (int i = 0; i < N; i++) {
+        Agente& a = s.agentes[i];
+        if (!presente(a.estado)) continue;
+        for (int j = i + 1; j < N; j++) {
+            Agente& b = s.agentes[j];
+            if (!presente(b.estado) || (!seMueve(a.estado) && !seMueve(b.estado))) continue;
+            glm::vec2 dif = a.pos - b.pos;
+            float d = glm::length(dif);
+            if (d >= 2.0f * RADIO_AGENTE) {
+                if (d > 2.0f * RADIO_AGENTE + 0.05f) s.enContacto[i][j] = 0;
+                continue;
+            }
+            if (!s.enContacto[i][j]) {
+                s.enContacto[i][j] = 1;
+                s.contactos++;
+                a.contactos++;
+                b.contactos++;
+            }
+            glm::vec2 n = d > 1e-6f ? dif / d : glm::vec2(1.0f, 0.0f);
+            float pisan = 2.0f * RADIO_AGENTE - d;
+            if (seMueve(a.estado) && seMueve(b.estado)) {
+                mover(g, a.pos, n * (pisan / 2.0f));
+                mover(g, b.pos, -n * (pisan / 2.0f));
+            } else if (seMueve(a.estado)) {
+                mover(g, a.pos, n * pisan);
+            } else {
+                mover(g, b.pos, -n * pisan);
+            }
+        }
+    }
+
+    // 6) Muros: si el centro quedó a menos de DIST_MURO de un tramo sólido, se empuja hacia afuera.
+    for (Agente& a : s.agentes) {
+        if (!seMueve(a.estado)) continue;
+        for (const SegmentoMuro& m : g.muros) {
+            glm::vec2 dif = a.pos - puntoCercano(a.pos, m.a, m.b);
+            float d = glm::length(dif);
+            if (d < DIST_MURO && d > 1e-6f) mover(g, a.pos, dif / d * (DIST_MURO - d));
+        }
+    }
+
+    // 7) Llegada: al punto de cruce (termina de cruzar la puerta) o al nodo actual (pasa al
+    //    siguiente de la ruta). Si el nodo era la escalera, sale del piso. Basta estar a 0.6 m
+    //    de una puerta: si varios se agolpan, nadie lograría pisar su centro.
+    for (int i = 0; i < N; i++) {
+        Agente& a = s.agentes[i];
+        if (!seMueve(a.estado) || a.sinRuta) continue;
+        if (a.cruzando) {
+            if (glm::length(a.cruce - a.pos) < 0.3f) a.cruzando = false;
+            continue;
+        }
+        int nodo = a.ruta[a.siguiente];
+        TipoNodoNav t = g.nodos[nodo].tipo;
+        float umbral = (t == TipoNodoNav::Ambiente) ? 0.5f : 0.6f;
+        if (glm::length(posNodo(g, nodo) - a.pos) >= umbral) continue;
+        if (t == TipoNodoNav::Escalera || a.siguiente + 1 >= (int)a.ruta.size()) {
+            a.estado = EstadoAgente::Evacuado;
+            a.salida = nodo;
+            a.tiempoEvacuacion = (float)(s.tiempo - s.tAlarma);
+        } else {
+            avanzar(s, g, i);
+        }
+    }
+}

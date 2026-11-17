@@ -31,6 +31,10 @@
 #include "escena/bvh.h"
 #include "navegacion/grafo_nav.h"
 #include "interfaz/panel_navegacion.h"
+#include "simulacion/simulacion.h"
+#include "simulacion/comandos.h"
+#include "interfaz/panel_simulacion.h"
+#include "render/cilindro.h"
 
 // Lee un archivo de texto completo (el código GLSL) a un string.
 static std::string leerArchivo(const std::string& ruta)
@@ -153,6 +157,9 @@ static bool cambioCamara = true;  // para actualizar el título solo cuando camb
 static ModoGizmo modoGizmo = ModoGizmo::Trasladar;
 static bool clicIzqPendiente = false;  // lo pone el callback; el bucle lo consume una vez
 static bool teclaBPendiente = false;   // tecla B: bloquear/desbloquear la puerta o escalera del clic
+// Simulación y su cola de comandos: el teclado (aquí), los paneles y luego la voz solo ENCOLAN.
+static Simulacion sim;
+static ColaComandos colaComandos;
 
 // Se llama en cada evento del mouse. Leer el botón una vez por cuadro no basta: un clic
 // rápido (presionar y soltar entre dos cuadros) se perdería. El evento PRESS no se pierde.
@@ -185,6 +192,12 @@ static void alPulsarTecla(GLFWwindow* ventana, int tecla, int, int accion, int)
         cambioCamara = true;
     } else if (tecla == GLFW_KEY_B) {  // bloquear/desbloquear (lo procesa el bucle)
         teclaBPendiente = true;
+    } else if (tecla == GLFW_KEY_SPACE) {  // simulación: pausa / play
+        colaComandos.encolar(sim.pausa ? cmdReanudar() : cmdPausar());
+    } else if (tecla == GLFW_KEY_I) {      // simulación: suena la alarma
+        colaComandos.encolar(cmdIniciarEvacuacion());
+    } else if (tecla == GLFW_KEY_1 || tecla == GLFW_KEY_2 || tecla == GLFW_KEY_4) {  // x1, x2, x4
+        colaComandos.encolar(cmdCambiarVelocidad((float)(tecla - GLFW_KEY_0)));
     }
 }
 
@@ -192,7 +205,8 @@ static void actualizarTitulo(GLFWwindow* ventana)
 {
     std::string texto = std::string("Gemelo digital - Camara: ") + nombreCamara(camara.tipo) +
                         " | Proyeccion: " + (camara.perspectiva ? "Perspectiva" : "Ortografica") +
-                        " | [C] camara  [P] proyeccion  [T/R/E] gizmo  [H] enderezar  [B] bloquear  [clic der.] mirar (libre)";
+                        " | [C] camara  [P] proyeccion  [T/R/E] gizmo  [H] enderezar  [B] bloquear  [clic der.] mirar (libre)"
+                        "  [I] evacuar  [Espacio] pausa  [1/2/4] velocidad";
     glfwSetWindowTitle(ventana, texto.c_str());
     std::cout << texto << "\n";
 }
@@ -399,6 +413,12 @@ int main()
     GrafoNav grafoNav;
     cargarGrafoNav(std::string(RUTA_ASSETS) + "edificio/edificio_borrador.json", grafoNav);
     EstadoNav nav;
+
+    // Simulación de evacuación: agentes iniciales (50, semilla 1) en estado Normal.
+    reiniciarSimulacion(sim, grafoNav, 50, 1);
+    EstadoPanelSim panelSim;
+    GLsizei nVerticesCilindro = 0;
+    GLuint vaoCilindro = crearCilindro(16, nVerticesCilindro);
 
     // Vértice resaltado: UN punto blanco que pasa por el mismo shader (mismas M, V, P).
     // Su posición local se actualiza cada cuadro con el vértice elegido en el inspector.
@@ -615,7 +635,7 @@ int main()
                 nav.hayPunto = true;
                 nav.ultimoPunto = mundoAPiso(grafoNav, toque.punto);
                 if (nav.modoClic == ModoClic::Origen) fijarOrigen(nav, grafoNav, nav.ultimoPunto);
-                else alternarBloqueo(nav, grafoNav, nav.ultimoPunto);
+                else alternarBloqueo(nav, grafoNav, colaComandos, nav.ultimoPunto);
             }
         } else if (clicEscena) {
             if (ejeResaltado >= 0) {
@@ -666,8 +686,16 @@ int main()
         // Tecla B o botón: bloquear/desbloquear lo más cercano al último punto tocado (cualquier modo).
         if (teclaBPendiente || nav.pedirBloqueo) {
             teclaBPendiente = nav.pedirBloqueo = false;
-            if (nav.hayPunto) alternarBloqueo(nav, grafoNav, nav.ultimoPunto);
+            if (nav.hayPunto) alternarBloqueo(nav, grafoNav, colaComandos, nav.ultimoPunto);
             else nav.mensaje = "Primero haz clic cerca de una puerta, paso o escalera.";
+        }
+        // ---- Simulación: paso fijo de 1/60 s, independiente de los FPS del render ----
+        // Recibe el tiempo real de este cuadro; aplica los comandos encolados y avanza 0, 1 o
+        // varios pasos según lo acumulado. El render de abajo solo DIBUJA el estado resultante.
+        actualizarSimulacion(sim, grafoNav, colaComandos, dt);
+        if (sim.cambioBloqueos) {  // se aplicó un bloqueo: la ruta del panel también cambia
+            nav.recalcular = true;
+            sim.cambioBloqueos = false;
         }
         if (nav.recalcular) {
             calcularRutas(nav, grafoNav);
@@ -704,7 +732,8 @@ int main()
             nombreMat = nombresCubos[sel];
         }
         dibujarPanelLuces(iluminacion, opcionesTex, matSel, nombreMat.c_str());
-        dibujarPanelNavegacion(nav, grafoNav);
+        dibujarPanelNavegacion(nav, grafoNav, colaComandos);
+        dibujarPanelSimulacion(panelSim, sim, grafoNav, colaComandos);
         // Wrap y filtrado son estado de la textura en la GPU: se cambian solo si el panel los cambió.
         if (opcionesTex.repetir != opcionesTexAplicadas.repetir || opcionesTex.lineal != opcionesTexAplicadas.lineal ||
             opcionesTex.mipmaps != opcionesTexAplicadas.mipmaps) {
@@ -764,6 +793,24 @@ int main()
             if (edificio.mallas[edificio.instancias[i].malla].material.alfa < 0.999f) transparentes.push_back(i);
             else dibujarInstancia(edificio.instancias[i]);
         }
+        // Agentes (opacos, antes de los transparentes): cilindro de radio 0.25 m y 1.7 m de alto.
+        // M = T(p_mundo) · S(r, alto, r): local -> mundo; p_mundo = M_piso · (x, 0, z) del piso.
+        glUniform1i(locUsarTextura, 0);
+        glUniform1i(locMapeoPlanar, 0);
+        glBindVertexArray(vaoCilindro);
+        for (const Agente& ag : sim.agentes) {
+            if (ag.estado == EstadoAgente::Evacuado) continue;  // ya salió del piso
+            static const glm::vec3 COLOR[4] = { {0.30f, 0.80f, 0.30f}, {0.95f, 0.85f, 0.20f},
+                                                {0.30f, 0.55f, 1.00f}, {1.00f, 0.45f, 0.10f} };
+            glm::vec3 pMundo = pisoAMundo(grafoNav, glm::vec3(ag.pos.x, 0.0f, ag.pos.y));
+            glm::mat4 M = glm::scale(glm::translate(glm::mat4(1.0f), pMundo),
+                                     glm::vec3(RADIO_AGENTE, ALTO_AGENTE, RADIO_AGENTE));
+            glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(M));
+            glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(M)));
+            enviarMaterial(programaLuz, materialDeColor(COLOR[(int)ag.estado], 0.3f, 16.0f));
+            glDrawArrays(GL_TRIANGLES, 0, nVerticesCilindro);
+        }
+
         std::sort(transparentes.begin(), transparentes.end(), [&](int a, int b) {
             return glm::length(edificio.instancias[a].cajaMundo.centro() - ocu.ojo) >
                    glm::length(edificio.instancias[b].cajaMundo.centro() - ocu.ojo);

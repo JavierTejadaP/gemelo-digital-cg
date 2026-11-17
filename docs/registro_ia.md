@@ -387,3 +387,41 @@ ventana: el piso del pasillo muestra el terrazo continuo entre ambientes y suavi
 p_mundo = (10.45, 6.0, −0.72) -> uv = (34.833, −2.4) -> con GL_REPEAT (0.833, 0.6) -> texel
 (426, 307) de 512x512. En una pared (z constante) todo un segmento vertical tiene el mismo (x, z):
 (10.45, 6.0, 1.83) y (10.45, 8.5, 1.83) dan el mismo texel (426, 51) -> franjas verticales.
+
+## 2026-11-17 — Claude Code (Claude Opus 5.5) — Bloque 3, paso 2 (agentes y evacuación)
+
+**Qué se pidió:** simulación de paso fijo (1/60 s, acumulador) separada del render, con Pausa/Play,
+x2/x4 y semilla reproducible; cola de comandos (teclado y panel encolan, la simulación aplica al
+inicio de cada paso); N agentes (30–100) en aulas, laboratorios y oficinas, dibujados como
+cilindros con color por estado; máquina de estados Normal → Alerta → Evacuando ⇄ Esperando →
+Evacuado con recálculo si se bloquea la ruta; movimiento a ~1.3 m/s con separación (r = 0.25 m) y
+sin atravesar muros; métricas en el panel y CSV en `pruebas/`.
+
+**Qué se usó (sin dependencias nuevas, solo la biblioteca estándar):**
+- `src/simulacion/comandos.h`: `Comando`, `ColaComandos` (deque + mutex).
+- `src/simulacion/simulacion.h/.cpp`: agentes, estados, `actualizarSimulacion` (acumulador),
+  `pasoSimulacion` (estados, velocidad deseada, separación, Euler, solapes y contactos, muros,
+  llegada a nodos), `aplicarComando` (valida que solo se bloqueen aberturas). Azar con `mt19937`
+  y conversión propia a [a, b) para que la semilla dé lo mismo con cualquier compilador.
+- `src/navegacion/grafo_nav`: además, tramos sólidos de muro (aberturas ordenadas por `pos`, que en
+  el JSON vienen desordenadas) y barandas; ancho y normal de cada puerta.
+- `src/metricas/metricas.h/.cpp`: resumen y `exportarCSV`.
+- `src/interfaz/panel_simulacion`, `src/render/cilindro`; `panel_navegacion` ahora encola
+  `BloquearAbertura` en vez de cambiar el grafo; `main.cpp`: teclas I, Espacio, 1/2/4.
+
+**Verificación:** compila sin advertencias. Programa de prueba aparte (no incluido), sin ventana:
+- Durante el desarrollo detectó atascos y se corrigieron: agentes que daban la puerta por cruzada
+  desde el lado del aula y quedaban deslizando contra el muro (ahora solo avanzan si ven el nodo
+  siguiente, cruzan por un punto 0.6 m al otro lado y recalculan con A* si lo pierden de vista) y dos
+  agentes que entraban a la vez por una puerta de 0.8 m (ahora quien cruza tiene prioridad).
+- N = 50, semilla 1: con cuadros de 1/60 s a x1, 1/30 s a x4 y 1/144 s a x2 los resultados son
+  idénticos bit a bit (posiciones, tiempos, contactos): 50 evacuados, total 46.917 s, medio
+  26.815 s, 44 contactos.
+- 20 semillas × {30, 100} agentes: las 40 corridas terminan (peor total 55.45 s); ningún agente
+  queda fuera de un ambiente (no atraviesa muros).
+- Bloqueando `Escalera01_325` en el paso 600 todos salen por `EscaleraExterior_CONFIRMAR`; con las
+  dos bloqueadas los 60 quedan "sin ruta" (Esperando) y al desbloquear la exterior salen todos.
+En la ventana (cámara cenital ortográfica): estados con sus colores, colas en las puertas; con la
+semilla 1 el panel da los mismos 46.92 s / 26.82 s / 44 contactos aunque la alarma se dio en otro
+instante y se pasó a x4 a mitad; CSV exportado a `pruebas/evacuacion_n50_s1_*.csv`; bloqueo de la
+escalera con el modo Bloquear -> 50 por la escalera exterior (53.25 s).
