@@ -2,7 +2,9 @@
   "_nota": "Copiar como config_local.json (ignorado por git) y poner rutas reales. Los modelos van en una carpeta PRIVADA fuera del repo.",
   "avatares": {
     "charlie": {
-      "entrada": "C:/ruta/a/avatares_PRIVADO/Charlie/charlie_limpio.glb"
+      "entrada": "C:/ruta/a/avatares_PRIVADO/Charlie/charlie_limpio.glb",
+      "rig": "C:/ruta/a/avatares_PRIVADO/Charlie/charlie_rig.glb"
     }
-  }
+  },
+  "avatar_motor": "charlie"
 }

@@ -187,8 +187,10 @@ def agacharse(arm):
         p.update({"columna1": inclinar(15 * t), "columna2": inclinar(15 * t), "pecho": inclinar(10 * t),
                   "cuello": inclinar(10 * t), "cabeza": inclinar(15 * t)})
         for s in LADOS:
-            p[f"brazo_{s}"] = elevar(s, -30 * t) + flexion(115 * t)
-            p[f"antebrazo_{s}"] = flexion(125 * t)
+            # El torso ya se inclina 40° adelante: con 75° de brazo los codos quedan a la altura de
+            # la cabeza (no encima) y el antebrazo doblado 140° lleva la mano a la nuca.
+            p[f"brazo_{s}"] = elevar(s, -25 * t) + flexion(75 * t)
+            p[f"antebrazo_{s}"] = flexion(140 * t)
             p[f"mano_{s}"] = flexion(20 * t)
         return p
 

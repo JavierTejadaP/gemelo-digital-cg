@@ -16,5 +16,8 @@ struct OpcionesTextura {
 // Si falla, devuelve una textura blanca de 1x1 (así Kd · 1 = Kd y la escena sigue funcionando).
 GLuint cargarTextura(const std::string& ruta);
 
+// Igual, pero desde una imagen comprimida (PNG/JPG) que ya está en memoria (p. ej. embebida en un .glb).
+GLuint cargarTexturaMemoria(const unsigned char* datos, int bytes, const std::string& nombre);
+
 // Aplica wrap y filtrado a la textura (glTexParameteri). Se llama cuando cambian las opciones.
 void aplicarOpciones(GLuint textura, const OpcionesTextura& op);

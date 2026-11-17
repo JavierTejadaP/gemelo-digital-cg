@@ -117,7 +117,9 @@ blender -b --factory-startup -P assets/avatares/animaciones_avatar.py -- --avata
    clavícula, brazo, antebrazo, mano ×2; muslo, pierna, pie, punta ×2). Articulaciones por
    proporciones de la altura y extremos de la malla, guardadas en `articulaciones_<avatar>.json`
    (sistema del curso; si el archivo existe se LEE, así se pueden corregir a mano; `--recalcular`
-   lo regenera). Pesos automáticos de Blender, luego máximo 4 huesos por vértice y normalización.
+   lo regenera). Pesos automáticos de Blender; en brazos y piernas se quitan los huesos a más de
+   6 cm del más cercano (filtraciones del torso), el pie depende casi solo del hueso `pie`
+   (`punta` conserva 1/4), y luego máximo 4 huesos por vértice y normalización.
 3. `animaciones_avatar.py`: Idle (2 s), Caminar (1 s en el sitio), GirarIzq/GirarDer (90°, 1 s),
    Reaccionar (1 s), Agacharse (1.5 s), keyframes a 30 fps → `<avatar>_rig.glb` (malla + piel +
    esqueleto + 6 animaciones). Lo relee y renderiza una pose de cada animación desde el archivo.
@@ -125,6 +127,25 @@ blender -b --factory-startup -P assets/avatares/animaciones_avatar.py -- --avata
 Vistas de control: `<avatar>_vista_previa.png`, `<avatar>_vista_esqueleto.png`,
 `<avatar>_vista_animaciones.png`. `comun_avatar.py` tiene lo compartido (rutas, conversión
 Blender ↔ curso, render).
+
+## Skinning en el motor (Bloque 4, paso 3)
+
+`src/animacion/avatar.h/.cpp`, `shaders/piel.vert`, `src/interfaz/panel_avatar.*`. El rig se carga con
+Assimp desde la ruta `avatares.<avatar_motor>.rig` de `config_local.json`; si no existe, la app sigue
+sin avatar (todos los agentes como cápsulas).
+
+- **GPU:** atributos `ivec4` de huesos (`glVertexAttribIPointer`) y `vec4` de pesos;
+  `uniform mat4 uHuesos[22]`, con P_i = M_pose_i · B_i^-1; en el shader p' = Σ w_i · P_i · p.
+- **CPU:** pose local de cada nodo interpolando keyframes (lerp para posición y escala, slerp
+  escrito a mano para rotaciones), recorrido recursivo M_global = M_padre · M_local y P_i.
+- **Transición:** al cambiar de animación se mezclan la pose anterior y la nueva durante 0.2 s
+  (lerp/slerp por nodo con f = t/0.2).
+- **Estados → animación:** Normal, Alerta y Esperando → Idle; Evacuando → Caminar;
+  Protegiendose → Agacharse; al entrar en Alerta, Reaccionar una vez. Las animaciones siguen el
+  tiempo simulado (se congelan en pausa). El rumbo sale de hacia dónde se movió el agente.
+- **Panel "Avatar":** 1 de cada N agentes usa el avatar; avatar de prueba en el pasillo con la
+  animación elegida a mano; esqueleto como líneas; M_global y P de un hueso, y los dos keyframes de
+  rotación que se están interpolando (u y resultado del slerp).
 
 ![Planta (borrador)](docs/vista_planta.png)
 ![Vista 3D (borrador)](docs/vista_3d.png)

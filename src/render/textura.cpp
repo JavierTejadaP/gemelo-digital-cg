@@ -34,6 +34,29 @@ GLuint cargarTextura(const std::string& ruta)
     return id;
 }
 
+GLuint cargarTexturaMemoria(const unsigned char* datos, int bytes, const std::string& nombre)
+{
+    stbi_set_flip_vertically_on_load(true);  // igual que cargarTextura: (0,0) abajo a la izquierda
+    int ancho = 0, alto = 0, canales = 0;
+    unsigned char* pixeles = stbi_load_from_memory(datos, bytes, &ancho, &alto, &canales, 4);
+    GLuint id = 0;
+    glGenTextures(1, &id);
+    glBindTexture(GL_TEXTURE_2D, id);
+    if (pixeles) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, ancho, alto, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixeles);
+        glGenerateMipmap(GL_TEXTURE_2D);
+        std::cout << "Textura embebida de " << nombre << ": " << ancho << "x" << alto << " px\n";
+        stbi_image_free(pixeles);
+    } else {
+        std::cerr << "No se pudo leer la textura embebida de " << nombre << "\n";
+        const unsigned char blanco[4] = { 255, 255, 255, 255 };
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, blanco);
+        glGenerateMipmap(GL_TEXTURE_2D);
+    }
+    aplicarOpciones(id, OpcionesTextura());
+    return id;
+}
+
 void aplicarOpciones(GLuint textura, const OpcionesTextura& op)
 {
     glBindTexture(GL_TEXTURE_2D, textura);

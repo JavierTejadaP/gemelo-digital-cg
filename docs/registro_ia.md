@@ -541,3 +541,34 @@ antes de importar. Revisión visual de las poses (renderizadas desde el glb rele
 abría los brazos hasta postura T y Agacharse levantaba los brazos en V; se corrigieron (menos
 abertura; brazos cerrados hacia el centro y antebrazos sobre la nuca, comprobado de perfil).
 Pendiente: leve deformación del zapato al caminar (pesos de pie/punta).
+
+## 2026-11-17 — Claude Code (Claude Opus 5.5) — Bloque 4: correcciones del avatar y skinning en el motor
+
+**Qué se pidió:** (1) bajar 6 cm las caderas en articulaciones_charlie.json y regenerar pesos;
+(2) Agacharse sin codos sobre la cabeza y revisar pesos de hombro/codo; (3) zapato casi solo del
+hueso pie; reexportar. Luego: cargar charlie_rig.glb con Assimp (ruta en config_local.json),
+skinning en el vertex shader (ivec4/vec4, uHuesos[22] = M_pose · B^-1), pose en CPU por recorrido
+recursivo con lerp/slerp, transición de 0.2 s, animaciones según el estado de los agentes, algunos
+agentes con avatar y el resto cápsulas; panel con animación manual, esqueleto y matriz de un hueso.
+
+**Qué se usó:**
+- Avatar: cadera_izq/der y 0.901 -> 0.841 en el JSON (curso). `esqueleto_avatar.py`: matriz de
+  pesos W (vértices x huesos) con numpy; en vértices de extremidades se quitan huesos a más de
+  (más cercano + 6 cm); pie += 0.75·punta, punta *= 0.25; 4 mayores y normalización.
+  `animaciones_avatar.py`: Agacharse con brazo 75° y antebrazo 140°.
+- Motor: `src/animacion/avatar.h/.cpp` (Assimp con Triangulate y LimitBoneWeights; textura
+  embebida con `stbi_load_from_memory` en `textura.cpp`; nodos con TRS de reposo; huesos con
+  `mOffsetMatrix` = B^-1; tiempos de ticks a segundos; `miSlerp`; `mezclarPoses`; `posesGlobales`
+  recursivo; `Animador` con mezcla de 0.2 s); `shaders/piel.vert`; `panel_avatar`; `main.cpp`
+  (estado visual por agente, rumbo, Reaccionar al entrar en Alerta); `RUTA_CONFIG` en CMake.
+
+**Verificación:** diagnóstico de pesos en Blender: antes, 235 de 396 vértices del antebrazo izq.
+tenían peso del torso (hasta 0.35); después 0. Una primera versión de la limpieza también quitaba
+el torso a vértices del costado del pecho (brazo_izq pasaba de 1450 a 1940 vértices dominantes); se
+restringió a extremidades y volvió a 1450. Punta del pie: peso medio 0.17 -> 0.05. Vistas: Agacharse
+con manos en la nuca (perfil); al caminar el zapato ya es rígido; quedan "faldas" del piso del
+escaneo pegadas a la suela (limpieza de malla pendiente). Motor: compila sin advertencias; carga
+"22 huesos, 40000 triangulos, 6 animaciones" y la textura embebida 2048x2048. En la ventana: avatar
+de prueba en Idle y Agacharse; al evacuar, 1 de cada 3 agentes camina con el avatar mirando hacia
+donde avanza, con las líneas del esqueleto; el resto, cápsulas. Sin config o sin archivo, el
+mensaje lo dice y la app sigue con cápsulas (rama de código; no se probó borrando el archivo).

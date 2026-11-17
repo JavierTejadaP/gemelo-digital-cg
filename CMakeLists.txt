@@ -32,6 +32,8 @@ add_executable(gemelo
     src/simulacion/escenarios.cpp
     src/metricas/metricas.cpp
     src/interfaz/panel_simulacion.cpp
+    src/animacion/avatar.cpp
+    src/interfaz/panel_avatar.cpp
 )
 
 target_link_libraries(gemelo PRIVATE glfw glad::glad glm::glm imgui::imgui assimp::assimp
@@ -43,4 +45,5 @@ target_include_directories(gemelo PRIVATE ${CMAKE_SOURCE_DIR}/src ${Stb_INCLUDE_
 # Ruta absoluta a shaders/ para que el .exe los encuentre desde cualquier carpeta
 target_compile_definitions(gemelo PRIVATE RUTA_SHADERS="${CMAKE_SOURCE_DIR}/shaders/"
                                          RUTA_ASSETS="${CMAKE_SOURCE_DIR}/assets/"
-                                         RUTA_PRUEBAS="${CMAKE_SOURCE_DIR}/pruebas/")
+                                         RUTA_PRUEBAS="${CMAKE_SOURCE_DIR}/pruebas/"
+                                         RUTA_CONFIG="${CMAKE_SOURCE_DIR}/config_local.json")

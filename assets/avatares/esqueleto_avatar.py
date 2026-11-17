@@ -16,7 +16,8 @@ Entrada: <avatar>_preparado.blend (de preparar_avatar.py). Salidas en la carpeta
    centro de la sección de cada pierna; columna y cuello en el centro de la sección del torso.
 2) Huesos: cada hueso va de una articulación (cabeza) a otra (cola) y tiene un padre.
 3) Piel: pesos automáticos ("Armature Deform with Automatic Weights", difusión de calor desde
-   cada hueso), luego máximo 4 huesos por vértice y pesos normalizados (suman 1).
+   cada hueso); luego se quitan huesos lejanos (filtraciones), la zona del pie pasa casi entera
+   al hueso 'pie', máximo 4 huesos por vértice y pesos normalizados (suman 1).
 """
 import json
 import math
@@ -32,6 +33,9 @@ import comun_avatar as comun  # noqa: E402
 
 LADOS = {"izq": 1.0, "der": -1.0}  # el avatar mira a -Y en Blender: su izquierda es +X
 MAX_HUESOS = 4
+MARGEN = 0.06       # m: ver limpiar_limitar_y_normalizar, regla b)
+PESO_PUNTA = 0.25   # la punta del pie conserva 1/4 de su peso automático
+EXTREMIDADES = {"brazo", "antebrazo", "mano", "muslo", "pierna", "pie", "punta"}
 
 # (hueso, articulación cabeza, articulación cola, padre, conectado al padre)
 HUESOS = [
@@ -183,44 +187,62 @@ def emparentar_con_pesos(malla, arm):
     bpy.ops.object.parent_set(type="ARMATURE_AUTO")
 
 
-def limitar_y_normalizar(malla, arm):
-    """Para cada vértice: deja solo sus MAX_HUESOS pesos mayores y los escala para que sumen 1.
-    Si el cálculo automático dejó un vértice sin ningún peso, se lo da entero al hueso más cercano."""
+def limpiar_limitar_y_normalizar(malla, arm):
+    """Corrige los pesos automáticos. W es la matriz de pesos: una fila por vértice, una columna
+    por hueso. Se aplican, en orden:
+      a) vértice sin ningún peso -> peso 1 al hueso más cercano;
+      b) en los vértices de brazos y piernas, un hueso solo puede moverlos si está a menos de
+         (distancia al hueso más cercano + MARGEN). Quita las "filtraciones" del calor: en postura
+         A el brazo queda cerca del costado y recibía peso del torso; al subir el brazo, esos
+         vértices se quedaban atrás y la piel se estiraba;
+      c) zona del pie: el hueso 'pie' manda y 'punta' conserva solo PESO_PUNTA de lo que tenía
+         (así el zapato no se deforma al doblar la punta);
+      d) quedan los MAX_HUESOS pesos mayores y se normalizan: w_i <- w_i / Σ w."""
     huesos = [b.name for b in arm.data.bones]
-    grupos = {g.index: g.name for g in malla.vertex_groups if g.name in huesos}
-    V = vertices_mundo(malla)
-    sin_peso = 0
-    recortados = 0
-    pesos_nuevos = []                          # (vértice, [(grupo, peso)])
+    col = {n: k for k, n in enumerate(huesos)}
+    grupo_a_col = {g.index: col[g.name] for g in malla.vertex_groups if g.name in col}
+    n = len(malla.data.vertices)
+    W = np.zeros((n, len(huesos)))
     for v in malla.data.vertices:
-        ps = [(g.group, g.weight) for g in v.groups if g.group in grupos and g.weight > 1e-6]
-        if len(ps) > MAX_HUESOS:
-            recortados += 1
-        ps = sorted(ps, key=lambda p: -p[1])[:MAX_HUESOS]
-        pesos_nuevos.append((v.index, ps))
-    huerfanos = [i for i, ps in pesos_nuevos if not ps]
-    if huerfanos:
-        sin_peso = len(huerfanos)
-        P = V[huerfanos]
-        dist = np.stack([distancia_a_segmento(P, np.array(arm.matrix_world @ b.head_local),
-                                              np.array(arm.matrix_world @ b.tail_local)) for b in arm.data.bones], axis=1)
-        nombre_a_grupo = {n: i for i, n in grupos.items()}
-        cercano = dist.argmin(axis=1)
-        for k, i in enumerate(huerfanos):
-            nombre = arm.data.bones[int(cercano[k])].name
-            if nombre not in nombre_a_grupo:
-                g = malla.vertex_groups.new(name=nombre)
-                grupos[g.index] = nombre
-                nombre_a_grupo[nombre] = g.index
-            pesos_nuevos[i] = (i, [(nombre_a_grupo[nombre], 1.0)])
-    # Reescribir: quitar todo y poner los pesos recortados y normalizados (w_i / Σ w).
-    for g in malla.vertex_groups:
-        g.remove(list(range(len(malla.data.vertices))))
-    for i, ps in pesos_nuevos:
-        total = sum(w for _, w in ps)
-        for grupo, w in ps:
-            malla.vertex_groups[grupo].add([i], w / total, "REPLACE")
-    return sin_peso, recortados
+        for g in v.groups:
+            if g.group in grupo_a_col:
+                W[v.index, grupo_a_col[g.group]] = g.weight
+    V = vertices_mundo(malla)
+    D = np.stack([distancia_a_segmento(V, np.array(arm.matrix_world @ b.head_local),
+                                       np.array(arm.matrix_world @ b.tail_local)) for b in arm.data.bones], axis=1)
+    cercano = D.argmin(axis=1)
+    filas = np.arange(n)
+
+    vacios = W.sum(axis=1) < 1e-6                                    # a)
+    W[filas[vacios], cercano[vacios]] = 1.0
+    sin_peso = int(vacios.sum())
+
+    # b) solo en vértices de las EXTREMIDADES (su hueso dominante automático es del brazo o de la
+    #    pierna): al torso no se le quitan pesos, para que el costado del pecho no siga al brazo.
+    extremidad = np.isin(W.argmax(axis=1), [col[h] for h in huesos if h.split("_")[0] in EXTREMIDADES])
+    lejos = (D > D.min(axis=1, keepdims=True) + MARGEN) & extremidad[:, None]
+    quitados = int(((W > 1e-6) & lejos).any(axis=1).sum())
+    W[lejos] = 0.0
+    vacios = W.sum(axis=1) < 1e-6
+    W[filas[vacios], cercano[vacios]] = 1.0
+
+    for s in LADOS:                                                  # c)
+        pie, punta = col[f"pie_{s}"], col[f"punta_{s}"]
+        W[:, pie] += (1.0 - PESO_PUNTA) * W[:, punta]
+        W[:, punta] *= PESO_PUNTA
+
+    recortados = int(((W > 1e-6).sum(axis=1) > MAX_HUESOS).sum())   # d)
+    orden = np.argsort(-W, axis=1)
+    W[filas[:, None], orden[:, MAX_HUESOS:]] = 0.0
+    W /= W.sum(axis=1, keepdims=True)
+
+    for g in list(malla.vertex_groups):                              # reescribir los grupos
+        malla.vertex_groups.remove(g)
+    grupos = [malla.vertex_groups.new(name=nombre) for nombre in huesos]
+    for k, g in enumerate(grupos):
+        for i in np.nonzero(W[:, k] > 1e-6)[0]:
+            g.add([int(i)], float(W[i, k]), "REPLACE")
+    return sin_peso, quitados, recortados
 
 
 def revisar_pesos(malla, arm):
@@ -302,7 +324,7 @@ def main():
 
     arm = crear_esqueleto(J)
     emparentar_con_pesos(malla, arm)
-    sin_peso, recortados = limitar_y_normalizar(malla, arm)
+    sin_peso, quitados, recortados = limpiar_limitar_y_normalizar(malla, arm)
     max_inf, max_err, por_hueso = revisar_pesos(malla, arm)
     vista_esqueleto(malla, arm, J, h, r["vista_esqueleto"])
     bpy.ops.wm.save_as_mainfile(filepath=r["esqueleto"])
@@ -310,6 +332,7 @@ def main():
     print("\n===== esqueleto_avatar =====")
     print(f"articulaciones: {len(J)} ({origen}); huesos: {len(arm.data.bones)}")
     print(f"vértices sin peso automático (asignados al hueso más cercano): {sin_peso}")
+    print(f"vértices a los que se les quitó un hueso lejano (> más cercano + {MARGEN} m): {quitados}")
     print(f"vértices que tenían más de {MAX_HUESOS} huesos (recortados): {recortados}")
     print(f"máximo de huesos por vértice: {max_inf}; error máximo de |Σ pesos − 1|: {max_err:.2e}")
     print("vértices por hueso dominante:", dict(sorted(por_hueso.items())))
