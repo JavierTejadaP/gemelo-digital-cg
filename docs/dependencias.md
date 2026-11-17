@@ -23,13 +23,14 @@ del piso, anotarlo aquí; si viene de un banco de texturas, poner el sitio y su 
 
 Ninguna de estas librerías implementa los módulos evaluados (pipeline, iluminación, simulación, etc.).
 
-## Herramientas de preparación de avatares (Bloque 4) — no son dependencias del ejecutable
+## Herramienta de preparación de avatares (Bloque 4) — no es dependencia del ejecutable
 
-| Herramienta | Qué es | Por qué la usamos | Licencia / condiciones |
+| Herramienta | Qué es | Por qué la usamos | Licencia |
 |---|---|---|---|
-| Blender 5.3 (`bpy`, modo background) | Suite 3D libre; su API de Python permite automatizar operaciones de modelado | `assets/avatares/preparar_avatar.py` importa el escaneo (.glb), lo reduce con Decimate, lo escala, centra y orienta, reduce la textura y exporta el FBX que pide Mixamo, más un render de control. Se usa solo para PREPARAR el archivo; el programa nunca llama a Blender. El rig, el skinning y la animación en el motor los hará nuestro código | GPL-3.0 (el programa). Lo que uno crea o exporta con Blender es del autor, no queda bajo GPL |
-| Mixamo (servicio web de Adobe) | Auto-rig: coloca un esqueleto estándar en una malla humanoide y calcula los pesos; biblioteca de animaciones | Para obtener el esqueleto y animaciones base del avatar sin hacerlos a mano. El esqueleto y los clips se usarán como DATOS; la reproducción, interpolación y skinning en GPU serán nuestros | Gratis con cuenta de Adobe; los personajes y animaciones se pueden usar en proyectos propios según sus términos. Subir el escaneo de una persona real requiere su consentimiento |
+| Blender 5.3 (`bpy`, modo background) | Suite 3D libre; su API de Python permite automatizar modelado, rigging y keyframes | Los scripts de `assets/avatares/` (nuestros) preparan la malla escaneada (Decimate, escala, orientación, textura), crean NUESTRO esqueleto de 22 huesos con articulaciones calculadas por nosotros, calculan los pesos de piel (pesos automáticos de Blender, luego nuestro recorte a 4 huesos y normalización), escriben NUESTRAS animaciones con keyframes y exportan un .glb. Blender solo se usa para PREPARAR el archivo; el programa nunca lo llama. La reproducción de las animaciones, la interpolación y el skinning en el motor serán nuestro código | GPL-3.0 (el programa). Lo que uno crea o exporta con Blender es del autor, no queda bajo GPL |
 
+**No se usa Mixamo** (el profesor no lo permite): el esqueleto y las animaciones son propios.
 Los modelos de avatares (escaneos de personas reales) **no van al repo**: viven en una carpeta
 `avatares_PRIVADO/` fuera de él (también ignorada en `.gitignore`), y su ruta se lee de
-`config_local.json` (ignorado; ver `config_local.ejemplo.json`).
+`config_local.json` (ignorado; ver `config_local.ejemplo.json`). Las articulaciones
+(`articulaciones_<avatar>.json`, medidas del cuerpo de una persona) también quedan en esa carpeta.

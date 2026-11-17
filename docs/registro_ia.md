@@ -512,3 +512,32 @@ ancho/alto = 0.45 (postura A), textura 4096 -> 2048. El FBX releído en una esce
 40 000 triángulos, 1.70 m, pies en 0, centrado, UVMap, textura 2048x2048; los bytes del PNG están
 dentro del FBX (6.3 MB). Vista previa: frente y perfil limpios, mirando a -Y en Blender (+Z en el
 FBX). No se subió a Mixamo (lo hace el usuario con su cuenta).
+
+## 2026-11-17 — Claude Code (Claude Opus 5.5) — Bloque 4, paso 1 (esqueleto y animaciones propias, sin Mixamo)
+
+**Qué se pidió:** el profesor no permite Mixamo. Scripts de Blender (bpy, background) en
+`assets/avatares/`: (1) preparar la malla; (2) esqueleto propio de 22 huesos con articulaciones
+por proporciones y extremos de la malla, guardadas en `articulaciones_charlie.json` para
+corregirlas a mano, pesos automáticos, máximo 4 huesos por vértice y normalización; (3) Idle,
+Caminar, GirarIzq, GirarDer, Reaccionar y Agacharse con keyframes propios a 30 fps; exportar
+`charlie_rig.glb` y una vista del esqueleto sobre la malla. Sin modelos en el repo.
+
+**Qué se usó:** Blender 5.3 (`bpy`); `comun_avatar.py` (rutas desde config_local.json, Blender ↔
+curso con (x, y, z) -> (x, z, -y), render Workbench); `preparar_avatar.py` sin el FBX de Mixamo
+(guarda `_preparado.blend`); `esqueleto_avatar.py` (secciones del torso y de cada pierna con
+numpy, proporciones de Drillis y Contini, `edit_bones`, `parent_set(ARMATURE_AUTO)`, recorte a 4 y
+normalización escritos a mano, hueso más cercano para vértices sin peso); `animaciones_avatar.py`
+(poses en ejes del cuerpo pasadas al sistema local de cada hueso: q = giro(R_reposo^-1 · eje, θ);
+cinemática directa de la pierna para que la cadera baje sin mover los pies; export glTF con
+`export_animation_mode='ACTIONS'`, 4 influencias, Y arriba). Mixamo retirado de dependencias.md.
+
+**Verificación:** 40 000 triángulos, 1.70 m; 27 articulaciones calculadas, 22 huesos; pesos
+automáticos sin vértices huérfanos; 5023 vértices tenían más de 4 huesos y se recortaron; máximo
+4 huesos por vértice y |Σw − 1| ≤ 4.5e-8. El .glb (11.5 MB) releído en una escena vacía: 22 huesos,
+40 000 triángulos, modificador Armature, máximo 4 influencias, |Σw − 1| ≤ 1.5e-7, 6 animaciones
+con Idle 0-60, Caminar/Girar/Reaccionar 0-30 y Agacharse 0-45 frames a 30 fps. La relectura detectó
+que el importador convierte los segundos del glb a los fps de la escena (24 por defecto): se fija 30
+antes de importar. Revisión visual de las poses (renderizadas desde el glb releído): Reaccionar
+abría los brazos hasta postura T y Agacharse levantaba los brazos en V; se corrigieron (menos
+abertura; brazos cerrados hacia el centro y antebrazos sobre la nuca, comprobado de perfil).
+Pendiente: leve deformación del zapato al caminar (pesos de pie/punta).

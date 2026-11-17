@@ -29,3 +29,7 @@ avatares_PRIVADO/
 *.fbx
 *.blend
 *.blend1
+
+# Python
+__pycache__/
+*.pyc

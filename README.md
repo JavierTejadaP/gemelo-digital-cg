@@ -99,19 +99,32 @@ depende del momento en que se inicia. Código: `src/simulacion/escenarios.h/.cpp
   escenario, bloqueos, atrapados y, en incendio, ambientes en llamas, primer bloqueo y exposición al
   humo (∫H dt por agente).
 
-## Avatar para Mixamo (Bloque 4, paso 1)
+## Avatar con esqueleto y animaciones propias (Bloque 4, paso 1)
 
-`assets/avatares/preparar_avatar.py` (Blender en modo background; el script va al repo, los
-modelos NO). La ruta del .glb se lee de `config_local.json` (copiar `config_local.ejemplo.json`):
+Tres scripts de Blender en modo background (`assets/avatares/`; los scripts van al repo, los
+modelos NO). La ruta del .glb escaneado se lee de `config_local.json` (copiar
+`config_local.ejemplo.json`); todo lo generado queda en esa carpeta privada. Sin Mixamo.
 
 ```
-blender -b --factory-startup -P assets/avatares/preparar_avatar.py -- --avatar charlie --altura 1.70
+blender -b --factory-startup -P assets/avatares/preparar_avatar.py    -- --avatar charlie --altura 1.70
+blender -b --factory-startup -P assets/avatares/esqueleto_avatar.py   -- --avatar charlie
+blender -b --factory-startup -P assets/avatares/animaciones_avatar.py -- --avatar charlie
 ```
 
-Opciones: `--triangulos 40000`, `--textura 2048`, `--girar 0` (grados, si la vista previa no mira al
-frente). Deja en la carpeta privada del avatar `<avatar>_mixamo.fbx` (textura embebida),
-`<avatar>_textura_2048.png` y `<avatar>_vista_previa.png` (frente | perfil), y al final relee el FBX
-para verificar triángulos, altura, pies en 0, centrado, UV y textura.
+1. `preparar_avatar.py`: una malla, Decimate a ~40 000 triángulos (UV conservadas), estatura,
+   pies en 0, centrada, mirando a +Z (en el glb), textura 2048 → `<avatar>_preparado.blend`.
+2. `esqueleto_avatar.py`: 22 huesos propios (cadera raíz, columna1-2, pecho, cuello, cabeza;
+   clavícula, brazo, antebrazo, mano ×2; muslo, pierna, pie, punta ×2). Articulaciones por
+   proporciones de la altura y extremos de la malla, guardadas en `articulaciones_<avatar>.json`
+   (sistema del curso; si el archivo existe se LEE, así se pueden corregir a mano; `--recalcular`
+   lo regenera). Pesos automáticos de Blender, luego máximo 4 huesos por vértice y normalización.
+3. `animaciones_avatar.py`: Idle (2 s), Caminar (1 s en el sitio), GirarIzq/GirarDer (90°, 1 s),
+   Reaccionar (1 s), Agacharse (1.5 s), keyframes a 30 fps → `<avatar>_rig.glb` (malla + piel +
+   esqueleto + 6 animaciones). Lo relee y renderiza una pose de cada animación desde el archivo.
+
+Vistas de control: `<avatar>_vista_previa.png`, `<avatar>_vista_esqueleto.png`,
+`<avatar>_vista_animaciones.png`. `comun_avatar.py` tiene lo compartido (rutas, conversión
+Blender ↔ curso, render).
 
 ![Planta (borrador)](docs/vista_planta.png)
 ![Vista 3D (borrador)](docs/vista_3d.png)
