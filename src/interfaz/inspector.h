@@ -41,8 +41,8 @@ struct EstadoInspector {
 
     int seleccionado = -1;  // cubo elegido con el picking (-1 = ninguno); a él se le pone el gizmo
 
-    // Edificio: lo elegido con el picking. El gizmo mueve el ELEMENTO (p. ej. "MuroPasilloSur"),
-    // que es el padre de la malla tocada (p. ej. "MuroPasilloSur_madera").
+    // Edificio: lo elegido con el picking. El gizmo mueve el ELEMENTO (p. ej. "MuroPasilloDer"),
+    // que es el padre de la malla tocada (p. ej. "MuroPasilloDer_madera").
     int nodoSel = -1;        // elemento seleccionado (-1 = ninguno)
     int instanciaSel = -1;   // malla tocada (índice de GrafoEscena::instancias)
     int trianguloSel = 0;    // triángulo tocado dentro de esa malla

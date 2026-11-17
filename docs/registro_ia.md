@@ -337,3 +337,30 @@ tocado en cualquier modo.
 **Verificación:** compila sin advertencias. En la ventana: modo Origen + clic en el piso del
 pasillo -> origen (8.95, 0), 17.88 m, sin selección; modo Bloquear + clic junto al paso
 Vestíbulo-Pasillo -> bloqueado, ruta a la Escalera B (49.03 m, A* 26 vs Dijkstra 29).
+
+## 2026-11-17 — Claude Code (Claude Opus 5.5) — Bloque 3: edificio desde el plano de evacuación
+
+**Qué se pidió:** copiar desde Sync el borrador nuevo (basado en el plano oficial de evacuación
+del 3er piso) a `assets/edificio/` y `docs/`; verificar que el grafo de navegación se arme bien
+(salidas, pasos abiertos, puertas) y que A* encuentre ruta desde varios ambientes; actualizar
+README, `dependencias.md` y este registro.
+
+**Qué se hizo:**
+- Copiados `armar_json.py`, `edificio_borrador.json`, `vista_previa.py` y, a `docs/`,
+  `plano_evacuacion_piso3_2018.jpg`, `vista_planta.png`, `vista_3d.png`.
+- El `.glb` de Sync era el modelo anterior (todavía con Vitrina, EscaleraB y FondoPasillo; sin
+  Escalera01_325 ni MuroEFIN). Se regeneró con `generar_edificio.py` desde el JSON nuevo (trimesh
+  5.2.1 y numpy 2.5.5 en un entorno temporal, fuera del repo): 219 nodos, 122 mallas, 3768
+  triángulos, todos los nombres del JSON presentes.
+- El código no depende de nombres de elementos (la navegación lee todo del JSON); solo se
+  corrigieron comentarios (`inspector.h`, `main.cpp`).
+
+**Verificación:** compila sin advertencias; el programa carga el modelo, arma la BVH y la
+navegación (52 nodos, 207 aristas, 2 salidas). Programa de prueba aparte (no incluido) con
+`grafo_nav.cpp`: 23 ambientes, 23 puertas/vanos/rejas, 2 pasos (Vestíbulo-Pasillo y
+TerrazaIngreso-TerrazaLateral), salidas `Escalera01_325` y `EscaleraExterior_CONFIRMAR`; toda
+puerta de pasillo une el pasillo con un ambiente. Desde el centro de los 23 ambientes hay ruta y A*
+y Dijkstra dan la misma longitud. Ejemplo A*: Pasillo (25, 0) -> Paso Vestíbulo-Pasillo >
+CajaEscalera01_Pasillo/vano1 > Escalera01_325 > salida, 30.209 m, A* 19 vs Dijkstra 49 nodos
+expandidos (Pasillo (10, 0): 15.209 m, 11 vs 30). Bloqueando `Escalera01_325` la ruta sale por la
+mampara y la terraza a `EscaleraExterior_CONFIRMAR` (37.961 m); con las dos bloqueadas no hay ruta.

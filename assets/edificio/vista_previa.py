@@ -35,9 +35,9 @@ for o in datos["obstaculos"]:
 for c in datos["columnas"]:
     (cx, cz), l = c["centro"], c["lado"]
     ax.add_patch(Rectangle((cx-l/2, cz-l/2), l, l, fc="gray"))
-ax.set_aspect("equal"); ax.set_xlim(-7, 58); ax.set_ylim(-9.5, 14.5); ax.invert_yaxis()
+ax.set_aspect("equal"); ax.set_xlim(-6, 54); ax.set_ylim(-11, 11); ax.invert_yaxis()
 ax.set_xlabel("X (m) - a lo largo del pasillo"); ax.set_ylabel("Z (m)")
-ax.set_title("BORRADOR v6 - Planta piso 3 (medidas ESTIMADAS desde fotos)"); ax.grid(alpha=0.2)
+ax.set_title("BORRADOR v7 (plano oficial) - Planta piso 3 - escala PROVISIONAL 21 px/m, calibrar con wincha"); ax.grid(alpha=0.2)
 plt.tight_layout(); plt.savefig("vista_planta.png", dpi=110)
 
 # --- 3D (sin techo)
@@ -49,8 +49,8 @@ for nombre, g in esc.geometry.items():
     v = trimesh.transform_points(g.vertices, T)
     tris = v[g.faces][:, :, [0, 2, 1]]   # (x, z, y) para que Y sea "arriba" en matplotlib
     pc = Poly3DCollection(tris, facecolor=c, edgecolor=(0, 0, 0, 0.08), linewidths=0.2); ax.add_collection3d(pc)
-ax.set_xlim(-7, 58); ax.set_ylim(-10, 15); ax.set_zlim(0, 10)
-ax.set_box_aspect((65, 25, 10)); ax.view_init(elev=38, azim=-62); ax.set_axis_off()
-ax.set_title("BORRADOR v6 3D - Escuela de Informática UNT, piso 3 (sin techo)")
+ax.set_xlim(-6, 54); ax.set_ylim(-11, 11); ax.set_zlim(0, 10)
+ax.set_box_aspect((60, 22, 10)); ax.view_init(elev=38, azim=-62); ax.set_axis_off()
+ax.set_title("BORRADOR v7 (plano oficial) 3D - Escuela de Informática UNT, piso 3 (sin techo)")
 plt.tight_layout(); plt.savefig("vista_3d.png", dpi=110)
 print("ok")

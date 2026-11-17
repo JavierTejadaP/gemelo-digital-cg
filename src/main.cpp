@@ -385,7 +385,7 @@ int main()
     glUniform1i(glGetUniformLocation(programaLuz, "uTextura"), 0);  // sampler -> unidad 0
     GLint locUsarTextura = glGetUniformLocation(programaLuz, "uUsarTextura");
 
-    // Edificio (BORRADOR, medidas estimadas desde fotos): grafo de escena + BVH para el picking.
+    // Edificio (BORRADOR desde el plano de evacuación, escala provisional): grafo de escena + BVH para el picking.
     GrafoEscena edificio;
     cargarModelo(std::string(RUTA_ASSETS) + "edificio/edificio_borrador.glb", edificio);
     BVH bvh;
