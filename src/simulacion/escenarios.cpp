@@ -4,81 +4,137 @@
 #include <cmath>
 
 // ---- Parámetros del humo (valores de demostración; declarados en el README) ----
-static const float K_PRODUCCION = 0.05f;   // 1/s: un ambiente ardiendo al 100 % se llena de humo en 20 s
-static const float K_DIFUSION = 0.02f;     // 1/s por cada conexión: el humo pasa al vecino más limpio
+static const float K_PRODUCCION = 0.05f;   // 1/s: una celda ardiendo al 100 % se llena de humo en 20 s
+static const float K_DIFUSION = 0.02f;     // 1/s por cada conexión: el humo pasa a la vecina más limpia
 static const float K_VENTILACION = 0.2f;   // 1/s: en las terrazas (aire libre) el humo se va
 
 // ======================= INCENDIO =======================
 //
-// Celdas = ambientes del JSON. Vecinos = ambientes que comparten una puerta, vano, reja o paso.
+// Celdas: cada habitación del JSON es una celda; el Pasillo (43 m) se parte en tramos de ~5 m a
+// lo largo de X. Vecinos = dos celdas que comparten una puerta, vano, reja o paso (una habitación
+// es vecina del TRAMO donde está su puerta) y dos tramos contiguos del pasillo.
 //
-// Fuego: un ambiente que se enciende en t_ign arde con intensidad
+// Fuego: una celda que se enciende en t_ign arde con intensidad
 //     I(t) = min(1, (t − t_ign) / T_prop)
-// y cuando llega a 1 (en t_ign + T_prop) enciende a todos sus vecinos en ese instante exacto.
-// Así el frente avanza un ambiente cada T_prop segundos: t_ign = T_prop · (saltos desde el foco).
+// y cuando llega a 1 (en t_ign + T_prop) enciende a todas sus vecinas en ese instante exacto.
+// Así el frente avanza una celda cada T_prop segundos: t_ign = T_prop · (saltos desde el foco).
 //
-// Humo (Euler explícito, mismo dt de la simulación), para cada ambiente i:
-//     H_i ← H_i + dt · ( K_PRODUCCION·I_i + K_DIFUSION·Σ_vecinos (H_j − H_i) − K_VENTILACION·H_i·[terraza] )
-// y se recorta a [0, 1]. Se calcula con los H del paso anterior para todos (no depende del orden).
+// Humo (Euler explícito, mismo dt de la simulación), para cada celda i:
+//     H_i ← H_i + dt · ( K_PRODUCCION·I_i + K_DIFUSION·Σ_vecinas (H_j − H_i) − K_VENTILACION·H_i·[terraza] )
+// y se recorta a [0, 1]. Se calcula con los H del paso anterior para todas (no depende del orden).
 //
-// Bloqueo: si I_i ≥ umbral, todas las puertas, pasos y escaleras de ese ambiente se bloquean.
+// Bloqueo: si I_i ≥ umbral, se bloquean las puertas, pasos y escaleras DE ESA CELDA (en un tramo
+// del pasillo, solo las puertas de ese tramo).
+
+static const float LARGO_TRAMO = 5.0f;  // m: largo aproximado de cada tramo del pasillo
+
+static bool esAbertura(TipoNodoNav t)
+{
+    return t == TipoNodoNav::Puerta || t == TipoNodoNav::Paso || t == TipoNodoNav::Escalera;
+}
+
+// Arma las celdas de fuego a partir de los ambientes del JSON.
+static std::vector<CeldaFuego> construirCeldas(const GrafoNav& g)
+{
+    std::vector<CeldaFuego> celdas;
+    for (int a = 0; a < (int)g.ambientes.size(); a++) {
+        const AmbienteNav& amb = g.ambientes[a];
+        bool partir = amb.nombre == "Pasillo";
+        int n = partir ? std::max(1, (int)std::lround((amb.x1 - amb.x0) / LARGO_TRAMO)) : 1;
+        float largo = (amb.x1 - amb.x0) / n;
+        for (int k = 0; k < n; k++) {
+            CeldaFuego c;
+            c.nombre = partir ? amb.nombre + "[" + std::to_string(k) + "]" : amb.nombre;
+            c.ambiente = a;
+            c.x0 = amb.x0 + k * largo;
+            c.x1 = (k == n - 1) ? amb.x1 : amb.x0 + (k + 1) * largo;
+            c.z0 = amb.z0;
+            c.z1 = amb.z1;
+            // Aberturas del ambiente que caen en este tramo (por su x; la última toma el borde final).
+            for (int nodo : amb.nodos) {
+                if (!esAbertura(g.nodos[nodo].tipo)) continue;
+                float x = g.nodos[nodo].pos.x;
+                if (!partir || (x >= c.x0 - 1e-3f && (x < c.x1 - 1e-3f || k == n - 1))) c.aberturas.push_back(nodo);
+            }
+            celdas.push_back(c);
+        }
+    }
+    return celdas;
+}
+
+static int celdaEn(const Incendio& f, glm::vec2 p)
+{
+    for (int i = 0; i < (int)f.celdas.size(); i++) {
+        const CeldaFuego& c = f.celdas[i];
+        if (p.x >= c.x0 && p.x <= c.x1 && p.y >= c.z0 && p.y <= c.z1) return i;
+    }
+    return -1;
+}
 
 void iniciarIncendio(Simulacion& s, const GrafoNav& g, int foco, float tPropagacion, float umbral)
 {
-    const int A = (int)g.ambientes.size();
     Incendio& f = s.incendio;
     f = Incendio();
     f.activo = true;
     f.tPropagacion = std::clamp(tPropagacion, 5.0f, 600.0f);
     f.umbral = std::clamp(umbral, 0.05f, 1.0f);
-    f.encendido.assign(A, 0);
-    f.tIgnicion.assign(A, 0.0);
-    f.intensidad.assign(A, 0.0f);
-    f.humo.assign(A, 0.0f);
-    f.exterior.assign(A, 0);
-    f.vecinos.assign(A, {});
-    for (int a = 0; a < A; a++) {
-        f.exterior[a] = g.ambientes[a].nombre.rfind("Terraza", 0) == 0;
-        for (int b = a + 1; b < A; b++) {
-            bool comparten = false;
-            for (int n : g.ambientes[a].nodos) {
-                TipoNodoNav t = g.nodos[n].tipo;
-                if (t != TipoNodoNav::Puerta && t != TipoNodoNav::Paso) continue;
-                const std::vector<int>& nb = g.ambientes[b].nodos;
-                if (std::find(nb.begin(), nb.end(), n) != nb.end()) { comparten = true; break; }
+    f.celdas = construirCeldas(g);
+    const int C = (int)f.celdas.size();
+    f.encendido.assign(C, 0);
+    f.tIgnicion.assign(C, 0.0);
+    f.intensidad.assign(C, 0.0f);
+    f.humo.assign(C, 0.0f);
+    f.exterior.assign(C, 0);
+    f.vecinos.assign(C, {});
+    for (int i = 0; i < C; i++) {
+        const CeldaFuego& ci = f.celdas[i];
+        f.exterior[i] = g.ambientes[ci.ambiente].nombre.rfind("Terraza", 0) == 0;
+        for (int j = i + 1; j < C; j++) {
+            const CeldaFuego& cj = f.celdas[j];
+            // Tramos contiguos del mismo ambiente partido (comparten el borde x1 = x0).
+            bool vecinas = ci.ambiente == cj.ambiente && std::fabs(ci.x1 - cj.x0) < 1e-3f;
+            // O comparten una puerta, vano, reja o paso (las escaleras no comunican celdas).
+            for (int n : ci.aberturas) {
+                if (vecinas) break;
+                if (g.nodos[n].tipo == TipoNodoNav::Escalera) continue;
+                vecinas = std::find(cj.aberturas.begin(), cj.aberturas.end(), n) != cj.aberturas.end();
             }
-            if (comparten) {
-                f.vecinos[a].push_back(b);
-                f.vecinos[b].push_back(a);
+            if (vecinas) {
+                f.vecinos[i].push_back(j);
+                f.vecinos[j].push_back(i);
             }
         }
     }
-    // Foco al azar (con la semilla del escenario) entre aulas, laboratorios y oficinas.
-    if (foco < 0 || foco >= A) {
+    // Foco: el ambiente elegido (si es el pasillo, su tramo del medio) o una sala al azar con la
+    // semilla del escenario.
+    if (foco < 0 || foco >= (int)g.ambientes.size()) {
         std::vector<int> salas;
-        for (int a = 0; a < A; a++)
+        for (int a = 0; a < (int)g.ambientes.size(); a++)
             if (esOcupable(g.ambientes[a].nombre)) salas.push_back(a);
         if (salas.empty()) { f.activo = false; return; }
         int k = std::min((int)azar(s.rngEscenario, 0.0f, (float)salas.size()), (int)salas.size() - 1);
         foco = salas[k];
     }
-    f.foco = foco;
-    f.encendido[foco] = 1;
-    f.tIgnicion[foco] = s.tiempo;
+    std::vector<int> delAmbiente;
+    for (int i = 0; i < C; i++)
+        if (f.celdas[i].ambiente == foco) delAmbiente.push_back(i);
+    f.foco = delAmbiente[delAmbiente.size() / 2];
+    f.encendido[f.foco] = 1;
+    f.tIgnicion[f.foco] = s.tiempo;
 }
 
 void actualizarIncendio(Simulacion& s, GrafoNav& g, float dt)
 {
     Incendio& f = s.incendio;
     if (!f.activo) return;
-    const int A = (int)g.ambientes.size();
+    const int C = (int)f.celdas.size();
 
-    // 1) Contagio: un ambiente que ya ardió T_prop enciende a sus vecinos en t_ign + T_prop.
+    // 1) Contagio: una celda que ya ardió T_prop enciende a sus vecinas en t_ign + T_prop.
     //    Se repite por si en un mismo paso caben dos saltos (T_prop muy chico).
     bool cambio = true;
     while (cambio) {
         cambio = false;
-        for (int a = 0; a < A; a++) {
+        for (int a = 0; a < C; a++) {
             if (!f.encendido[a] || s.tiempo - f.tIgnicion[a] < f.tPropagacion) continue;
             for (int b : f.vecinos[a]) {
                 if (f.encendido[b]) continue;
@@ -89,12 +145,12 @@ void actualizarIncendio(Simulacion& s, GrafoNav& g, float dt)
         }
     }
     // 2) Intensidad: I = min(1, (t − t_ign) / T_prop).
-    for (int a = 0; a < A; a++)
+    for (int a = 0; a < C; a++)
         f.intensidad[a] = f.encendido[a] ? (float)std::min(1.0, (s.tiempo - f.tIgnicion[a]) / f.tPropagacion) : 0.0f;
 
-    // 3) Humo: producción + difusión entre vecinos − ventilación en terrazas.
-    std::vector<float> nuevo(A);
-    for (int i = 0; i < A; i++) {
+    // 3) Humo: producción + difusión entre vecinas − ventilación en terrazas.
+    std::vector<float> nuevo(C);
+    for (int i = 0; i < C; i++) {
         float cambioH = K_PRODUCCION * f.intensidad[i];
         for (int j : f.vecinos[i]) cambioH += K_DIFUSION * (f.humo[j] - f.humo[i]);
         if (f.exterior[i]) cambioH -= K_VENTILACION * f.humo[i];
@@ -102,13 +158,11 @@ void actualizarIncendio(Simulacion& s, GrafoNav& g, float dt)
     }
     f.humo = nuevo;
 
-    // 4) Bloqueo de las aberturas de los ambientes que pasan el umbral.
-    for (int a = 0; a < A; a++) {
+    // 4) Bloqueo de las aberturas de las celdas que pasan el umbral.
+    for (int a = 0; a < C; a++) {
         if (f.intensidad[a] < f.umbral) continue;
-        for (int n : g.ambientes[a].nodos) {
-            TipoNodoNav t = g.nodos[n].tipo;
-            if (g.nodos[n].bloqueado || (t != TipoNodoNav::Puerta && t != TipoNodoNav::Paso && t != TipoNodoNav::Escalera))
-                continue;
+        for (int n : f.celdas[a].aberturas) {
+            if (g.nodos[n].bloqueado) continue;
             aplicarBloqueo(s, g, n, true);
             if (std::find(s.bloqueosEscenario.begin(), s.bloqueosEscenario.end(), n) == s.bloqueosEscenario.end())
                 s.bloqueosEscenario.push_back(n);
@@ -117,11 +171,11 @@ void actualizarIncendio(Simulacion& s, GrafoNav& g, float dt)
     }
 }
 
-float humoEn(const Simulacion& s, const GrafoNav& g, glm::vec2 p)
+float humoEn(const Simulacion& s, const GrafoNav&, glm::vec2 p)
 {
     if (!s.incendio.activo) return 0.0f;
-    int a = ambienteEn(g, p.x, p.y);
-    return a >= 0 ? s.incendio.humo[a] : 0.0f;
+    int c = celdaEn(s.incendio, p);
+    return c >= 0 ? s.incendio.humo[c] : 0.0f;
 }
 
 // ======================= SISMO =======================

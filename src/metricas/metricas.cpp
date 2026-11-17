@@ -39,8 +39,9 @@ ResumenMetricas calcularMetricas(const Simulacion& s, const GrafoNav& g)
 
     const Incendio& f = s.incendio;
     if (f.activo) {
-        r.foco = g.ambientes[f.foco].nombre;
-        for (char e : f.encendido) r.ambientesEnLlamas += e ? 1 : 0;
+        r.foco = f.celdas[f.foco].nombre;
+        r.celdas = (int)f.celdas.size();
+        for (char e : f.encendido) r.celdasEnLlamas += e ? 1 : 0;
         r.tPrimerBloqueo = f.tPrimerBloqueo;
     }
     r.escombros = (int)s.sismo.escombros.size();
@@ -82,7 +83,7 @@ bool exportarCSV(const Simulacion& s, const GrafoNav& g, const std::string& base
     res << "resumen,tiempo_max_s," << r.tiempoMax << ",\n";
     res << "resumen,contactos," << r.contactos << ",\n";
     if (s.incendio.activo) {
-        res << "resumen,ambientes_en_llamas," << r.ambientesEnLlamas << ",\n";
+        res << "resumen,celdas_en_llamas," << r.celdasEnLlamas << "," << r.celdas << "\n";
         res << "resumen,primer_bloqueo_s," << r.tPrimerBloqueo << ",\n";
         res << "resumen,exposicion_humo_media_s," << r.exposicionMedia << ",\n";
         res << "resumen,exposicion_humo_max_s," << r.exposicionMax << ",\n";

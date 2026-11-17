@@ -854,28 +854,47 @@ int main()
         glUniformMatrix4fv(locP, 1, GL_FALSE, glm::value_ptr(P));
         glUniform1f(locAlfa, 1.0f);  // todo opaco salvo los planos de depuración
 
-        // Incendio: un rectángulo translúcido sobre el suelo de cada ambiente con fuego o humo.
-        // Fuego: de amarillo (I ≈ 0) a rojo (I = 1). Solo humo: gris, más oscuro cuanto más humo.
+        // Incendio, por CELDA (habitaciones y tramos del pasillo), sobre el suelo del piso:
+        //  - fuego: rectángulo de color según I (amarillo si recién encendida, rojo con I = 1);
+        //  - humo: encima, un gris oscuro cuya opacidad es 0.7·H (sin humo no tapa nada);
+        //  - borde de cada celda: líneas finas, para ver dónde empieza y termina cada tramo.
         if (sim.incendio.activo) {
-            std::vector<float> capa;
-            for (int a = 0; a < (int)grafoNav.ambientes.size(); a++) {
-                float I = sim.incendio.intensidad[a], H = sim.incendio.humo[a];
-                if (!sim.incendio.encendido[a] && H < 0.02f) continue;
-                glm::vec3 color = sim.incendio.encendido[a] ? glm::mix(glm::vec3(1.0f, 0.85f, 0.2f), glm::vec3(0.9f, 0.05f, 0.0f), I)
-                                                            : glm::mix(glm::vec3(0.75f), glm::vec3(0.12f), H);
-                const AmbienteNav& r = grafoNav.ambientes[a];
-                const float y = 0.03f;  // 3 cm sobre el suelo del piso, para no pelear con él en el z-buffer
-                glm::vec3 p00 = pisoAMundo(grafoNav, {r.x0, y, r.z0}), p10 = pisoAMundo(grafoNav, {r.x1, y, r.z0});
-                glm::vec3 p11 = pisoAMundo(grafoNav, {r.x1, y, r.z1}), p01 = pisoAMundo(grafoNav, {r.x0, y, r.z1});
-                for (const glm::vec3& p : { p00, p10, p11, p11, p01, p00 }) agregarVertice(capa, p, color);
-            }
+            const Incendio& f = sim.incendio;
+            auto esquinas = [&](const CeldaFuego& c, float y, glm::vec3 p[4]) {
+                p[0] = pisoAMundo(grafoNav, {c.x0, y, c.z0}); p[1] = pisoAMundo(grafoNav, {c.x1, y, c.z0});
+                p[2] = pisoAMundo(grafoNav, {c.x1, y, c.z1}); p[3] = pisoAMundo(grafoNav, {c.x0, y, c.z1});
+            };
             glm::mat4 identidad(1.0f);
             glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(identidad));
             glEnable(GL_BLEND);
             glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
             glDepthMask(GL_FALSE);
-            glUniform1f(locAlfa, 0.55f);
-            dibujarDepuracion(vaoDepuracion, vboDepuracion, capa, GL_TRIANGLES);
+            std::vector<float> fuego, bordes;
+            for (int c = 0; c < (int)f.celdas.size(); c++) {
+                glm::vec3 p[4];
+                esquinas(f.celdas[c], 0.03f, p);  // 3 cm sobre el suelo, para no pelear en el z-buffer
+                for (int k = 0; k < 4; k++) {
+                    agregarVertice(bordes, p[k], {0.15f, 0.15f, 0.15f});
+                    agregarVertice(bordes, p[(k + 1) % 4], {0.15f, 0.15f, 0.15f});
+                }
+                if (!f.encendido[c]) continue;
+                glm::vec3 color = glm::mix(glm::vec3(1.0f, 0.85f, 0.2f), glm::vec3(0.9f, 0.05f, 0.0f), f.intensidad[c]);
+                for (int k : { 0, 1, 2, 2, 3, 0 }) agregarVertice(fuego, p[k], color);
+            }
+            glUniform1f(locAlfa, 0.6f);
+            dibujarDepuracion(vaoDepuracion, vboDepuracion, fuego, GL_TRIANGLES);
+            // Humo: una celda por llamada, porque la opacidad (uAlfa) es una sola por dibujo.
+            for (int c = 0; c < (int)f.celdas.size(); c++) {
+                if (f.humo[c] < 0.01f) continue;
+                glm::vec3 p[4];
+                esquinas(f.celdas[c], 0.05f, p);
+                std::vector<float> humo;
+                for (int k : { 0, 1, 2, 2, 3, 0 }) agregarVertice(humo, p[k], {0.08f, 0.08f, 0.1f});
+                glUniform1f(locAlfa, 0.7f * f.humo[c]);
+                dibujarDepuracion(vaoDepuracion, vboDepuracion, humo, GL_TRIANGLES);
+            }
+            glUniform1f(locAlfa, 0.8f);
+            dibujarDepuracion(vaoDepuracion, vboDepuracion, bordes, GL_LINES);
             glUniform1f(locAlfa, 1.0f);
             glDepthMask(GL_TRUE);
             glDisable(GL_BLEND);

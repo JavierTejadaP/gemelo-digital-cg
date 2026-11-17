@@ -458,3 +458,32 @@ bloqueo 22.5 s; con T_prop = 21 s el pasillo bloquea sus puertas a 31.5 s y qued
 sismo semilla 1 → agentes violeta durante 15 s, 4 escombros, 43 evacuados y 7 atrapados en 62.10 s
 (igual que sin ventana). CSV en `pruebas/` (evacuación e incendio regenerados con el mismo
 `exportarCSV` por un programa aparte, sismo exportado desde la ventana).
+
+## 2026-11-17 — Claude Code (Claude Opus 5.5) — Bloque 3: fuego por tramos del pasillo
+
+**Qué se pidió:** el Pasillo como una sola celda encendía de golpe a sus 18 vecinos. Partirlo en
+tramos de ~5 m (solo para fuego/humo, sin tocar la navegación), con cada habitación vecina del
+tramo de su puerta y tramos contiguos vecinos; bloquear solo las puertas del tramo encendido;
+mostrar intensidad y humo por celda; rehacer el ejemplo numérico; volver a correr el barrido;
+revisar el botón Exportar CSV con un clic real.
+
+**Qué se usó:** `CeldaFuego` en `simulacion.h` (nombre, ambiente, rectángulo, aberturas);
+`construirCeldas` en `escenarios.cpp` (31 celdas: 22 ambientes + 9 tramos del Pasillo; cada
+abertura va al tramo que contiene su x); vecinas por abertura compartida o borde de tramo; el
+bloqueo usa las aberturas de la celda. `main.cpp`: bordes de celda, fuego por I y velo de humo con
+opacidad 0.7·H. Métricas: "celdas en llamas" en el panel y el CSV. El mensaje de exportación
+muestra el t simulado del guardado.
+
+**Verificación:** compila sin advertencias. Programa de prueba aparte (no incluido):
+- Foco Aula3 (T_prop = 45 s): Aula3 solo es vecina de Pasillo[3] (x 17.90–22.68, su puerta en
+  x = 22.26). Ignición: Aula3 0 s, Pasillo[3] 45 s, Pasillo[2] y [4] 90 s, Pasillo[1], [5],
+  Aula2 y SalaProfesores_315 135 s, Pasillo[0], [6], Aula5, LabA, OfLab, LabC, OfSec317 180 s,
+  Pasillo[7], Vestíbulo... 225 s. El Paso Vestíbulo-Pasillo se bloquea a 202.5 s (antes: 67.5 s).
+- Evacuación, incendio y sismo idénticos a 1/60 x1, 1/30 x4 y 1/144 x2.
+- Barrido 15 semillas × {30, 100}: incendio (T_prop 45 s) y sismo, las 60 terminan; incendio
+  T_prop = 10 s, las 30 terminan (a lo más 13 aberturas bloqueadas; hay atrapados cuando el fuego
+  alcanza Pasillo[0]). Ningún agente fuera de un ambiente ni dentro de un escombro.
+En la ventana: foco al azar (LaboratorioA_314) se ve avanzar tramo a tramo; 50/50 en 46.98 s,
+igual que sin ventana. Exportar CSV con un clic real (mover, presionar 0.12 s, soltar): escribe
+`pruebas/incendio_n50_s1_*.csv` (hora del archivo = hora del clic) y muestra "Guardado (t = …)".
+Un intento anterior no exportó porque el clic cayó en la tabla de puertas, no en el botón.

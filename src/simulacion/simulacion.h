@@ -48,17 +48,27 @@ struct CongestionPuerta {
     float esperaTotal = 0.0f;  // suma de lo que esperaron todos (agente·segundo)
 };
 
-// Incendio: cada AMBIENTE es una celda. Ver escenarios.cpp para el modelo.
+// Celda de fuego/humo: un rectángulo del piso. Cada habitación es una celda; el Pasillo se parte
+// en tramos de ~5 m a lo largo de X (SOLO para el fuego: el grafo de navegación no cambia).
+struct CeldaFuego {
+    std::string nombre;          // "Aula3", "Pasillo[0]", "Pasillo[1]", ...
+    int ambiente;                // ambiente del JSON al que pertenece
+    float x0, z0, x1, z1;        // rectángulo en el plano XZ del piso
+    std::vector<int> aberturas;  // puertas, pasos y escaleras del grafo que están en esta celda
+};
+
+// Incendio por celdas. Ver escenarios.cpp para el modelo.
 struct Incendio {
     bool activo = false;
-    int foco = -1;                   // ambiente donde empieza
-    float tPropagacion = 45.0f;      // s: lo que tarda un ambiente en arder del todo y contagiar
+    int foco = -1;                   // CELDA donde empieza
+    float tPropagacion = 45.0f;      // s: lo que tarda una celda en arder del todo y contagiar
     float umbral = 0.5f;             // intensidad desde la que se bloquean sus aberturas
-    std::vector<std::vector<int>> vecinos;  // ambientes unidos por una puerta, vano, reja o paso
+    std::vector<CeldaFuego> celdas;
+    std::vector<std::vector<int>> vecinos;  // celdas que comparten una abertura, o tramos contiguos
     std::vector<char> encendido, exterior;  // exterior = terraza (el humo se ventila)
-    std::vector<double> tIgnicion;   // instante en que se encendió cada ambiente
-    std::vector<float> intensidad;   // 0..1
-    std::vector<float> humo;         // 0..1
+    std::vector<double> tIgnicion;   // instante en que se encendió cada celda
+    std::vector<float> intensidad;   // 0..1, por celda
+    std::vector<float> humo;         // 0..1, por celda
     float tPrimerBloqueo = -1.0f;    // s desde la alarma hasta la primera abertura bloqueada
 };
 

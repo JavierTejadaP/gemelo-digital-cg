@@ -75,20 +75,25 @@ encolan `IniciarEvacuacion`, `IniciarIncendio` o `IniciarSismo` (uno por Reinici
 escenario (foco, bloqueos, escombros) sale de un segundo `mt19937` derivado de la semilla, así no
 depende del momento en que se inicia. Código: `src/simulacion/escenarios.h/.cpp`.
 
-- **Incendio** (celdas = ambientes del JSON; vecinos = comparten puerta, vano, reja o paso). Foco con
-  clic (modo "Foco de incendio" del panel de navegación) o al azar. Un ambiente encendido en t_ign
-  arde con I = min(1, (t − t_ign)/T_prop) y al llegar a 1 enciende a sus vecinos. Humo por ambiente:
-  H += dt·(0.05·I + 0.02·Σ(H_vecino − H) − 0.2·H solo en terrazas), en [0, 1]. Con humo H la rapidez
-  es v·(1 − 0.6·H). Si I ≥ umbral (0.5 por defecto) se bloquean las puertas, pasos y escaleras de ese
-  ambiente y los agentes afectados recalculan con A*. Se dibuja como un rectángulo translúcido sobre
-  el suelo (amarillo → rojo con el fuego; gris con el humo).
+- **Incendio** (por celdas, solo para el fuego y el humo; el grafo de navegación no cambia). Cada
+  habitación es una celda y el Pasillo (43 m) se parte en 9 tramos de ~4.8 m a lo largo de X
+  (`Pasillo[0]` junto al vestíbulo ... `Pasillo[8]` junto a EFIN). Vecinas = comparten puerta, vano,
+  reja o paso (una habitación es vecina del TRAMO donde está su puerta) o son tramos contiguos.
+  Foco con clic (modo "Foco de incendio"; si se elige el pasillo, su tramo del medio) o al azar.
+  Una celda encendida en t_ign arde con I = min(1, (t − t_ign)/T_prop) y al llegar a 1 enciende a
+  sus vecinas: el frente avanza un tramo cada T_prop. Humo por celda:
+  H += dt·(0.05·I + 0.02·Σ(H_vecina − H) − 0.2·H solo en terrazas), en [0, 1]. Con humo H la rapidez
+  es v·(1 − 0.6·H). Si I ≥ umbral (0.5 por defecto) se bloquean solo las puertas, pasos y escaleras
+  de ESA celda (en un tramo, solo sus puertas) y los agentes afectados recalculan con A*. En la
+  escena: borde de cada celda, color del fuego según I (amarillo → rojo) y encima un velo oscuro
+  con opacidad 0.7·H.
 - **Sismo:** durante la duración todos pasan a Protegiendose (quietos); al terminar, Alerta (el tiempo
   de reacción corre desde ahí). Al empezar se bloquean N puertas al azar y una escalera, y caen
   escombros (círculos de 0.35–0.6 m) contra un muro del pasillo, lejos de las puertas. Los agentes se
   separan de ellos como de otro agente y, si hay uno adelante a menos de 2.5 m en su camino, se
   corren hacia el lado libre: + 1 m/s · (1 − distancia/2.5) · libre.
 - **Simplificaciones:** el fuego no distingue puertas abiertas o cerradas ni materiales; el humo es
-  uniforme dentro de cada ambiente; A* no evita el humo (solo la distancia); los atrapados ("sin
+  uniforme dentro de cada celda; A* no evita el humo (solo la distancia); los atrapados ("sin
   ruta") esperan quietos.
 - **CSV:** `pruebas/<escenario>_n<N>_s<semilla>_{resumen,agentes}.csv` con los parámetros del
   escenario, bloqueos, atrapados y, en incendio, ambientes en llamas, primer bloqueo y exposición al

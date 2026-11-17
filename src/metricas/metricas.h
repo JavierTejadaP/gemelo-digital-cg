@@ -26,8 +26,8 @@ struct ResumenMetricas {
     std::vector<FilaPuerta> puertas;  // solo las que tuvieron espera, de mayor a menor
     std::vector<std::string> bloqueos;  // aberturas que bloqueó el escenario (fuego o sismo)
     // Incendio
-    std::string foco;
-    int ambientesEnLlamas = 0;
+    std::string foco;           // celda del foco
+    int celdasEnLlamas = 0, celdas = 0;
     float tPrimerBloqueo = -1.0f;
     float exposicionMedia = 0.0f, exposicionMax = 0.0f;  // ∫ humo dt por agente
     // Sismo

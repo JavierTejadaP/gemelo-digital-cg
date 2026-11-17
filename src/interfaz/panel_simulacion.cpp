@@ -91,7 +91,7 @@ void dibujarPanelSimulacion(EstadoPanelSim& e, const Simulacion& s, const GrafoN
             ImGui::Text("Tiempo por agente: medio %.2f s, maximo %.2f s", r.tiempoMedio, r.tiempoMax);
             ImGui::Text("Contactos entre agentes: %d", r.contactos);
             if (s.incendio.activo) {
-                ImGui::Text("Foco: %s   ambientes en llamas: %d", r.foco.c_str(), r.ambientesEnLlamas);
+                ImGui::Text("Foco: %s   celdas en llamas: %d / %d", r.foco.c_str(), r.celdasEnLlamas, r.celdas);
                 if (r.tPrimerBloqueo >= 0.0f) ImGui::Text("Primer bloqueo por fuego: %.2f s", r.tPrimerBloqueo);
                 ImGui::Text("Exposicion al humo: media %.2f s, maxima %.2f s", r.exposicionMedia, r.exposicionMax);
             }
@@ -121,7 +121,9 @@ void dibujarPanelSimulacion(EstadoPanelSim& e, const Simulacion& s, const GrafoN
         if (ImGui::Button("Exportar CSV a pruebas/")) {
             std::filesystem::create_directories(RUTA_PRUEBAS);
             std::string base = nombreBaseCSV(s, RUTA_PRUEBAS);
-            e.mensaje = exportarCSV(s, g, base) ? "Guardado: " + base + "_resumen.csv y _agentes.csv"
+            char t[32];
+            snprintf(t, sizeof(t), "%.2f", s.tiempo);
+            e.mensaje = exportarCSV(s, g, base) ? "Guardado (t = " + std::string(t) + " s): " + base + "_resumen.csv y _agentes.csv"
                                                  : "No se pudo escribir en " + std::string(RUTA_PRUEBAS);
         }
         if (!e.mensaje.empty()) ImGui::TextWrapped("%s", e.mensaje.c_str());
