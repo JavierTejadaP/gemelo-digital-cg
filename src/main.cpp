@@ -380,10 +380,13 @@ int main()
     // Texturas: caja para los cubos, baldosa para el piso (unidad de textura 0).
     GLuint texCaja = cargarTextura(std::string(RUTA_ASSETS) + "texturas/caja.png");
     GLuint texBaldosa = cargarTextura(std::string(RUTA_ASSETS) + "texturas/baldosa.png");
+    GLuint texTerrazo = cargarTextura(std::string(RUTA_ASSETS) + "texturas/terrazo.png");  // granito del edificio
     OpcionesTextura opcionesTex, opcionesTexAplicadas;
     glUseProgram(programaLuz);
     glUniform1i(glGetUniformLocation(programaLuz, "uTextura"), 0);  // sampler -> unidad 0
     GLint locUsarTextura = glGetUniformLocation(programaLuz, "uUsarTextura");
+    GLint locMapeoPlanar = glGetUniformLocation(programaLuz, "uMapeoPlanar");
+    GLint locTamBaldosa = glGetUniformLocation(programaLuz, "uTamBaldosa");
 
     // Edificio (BORRADOR desde el plano de evacuación, escala provisional): grafo de escena + BVH para el picking.
     GrafoEscena edificio;
@@ -707,6 +710,7 @@ int main()
             opcionesTex.mipmaps != opcionesTexAplicadas.mipmaps) {
             aplicarOpciones(texCaja, opcionesTex);
             aplicarOpciones(texBaldosa, opcionesTex);
+            aplicarOpciones(texTerrazo, opcionesTex);
             opcionesTexAplicadas = opcionesTex;
         }
 
@@ -719,6 +723,8 @@ int main()
         glUniformMatrix4fv(locLuzP, 1, GL_FALSE, glm::value_ptr(P));
         enviarLuces(programaLuz, iluminacion, ocu.ojo, (float)t);
         glUniform1i(locUsarTextura, opcionesTex.usar ? 1 : 0);
+        glUniform1i(locMapeoPlanar, 0);  // cubos y piso de prueba: (u, v) del modelo
+        glUniform1f(locTamBaldosa, opcionesTex.tamBaldosa);
         glActiveTexture(GL_TEXTURE0);
         if (inspector.verCubos) {  // escena de prueba: cubos con textura de caja y piso de baldosas
             glBindVertexArray(vao);
@@ -739,10 +745,14 @@ int main()
         // Edificio: cada malla con la M_mundo de su nodo (grafo de escena) y su material.
         // Primero las opacas; luego las transparentes (vidrio, reja) de la más lejana a la más
         // cercana, con blending y sin escribir profundidad (si escribieran, taparían lo de atrás).
-        glUniform1i(locUsarTextura, 0);
+        // Solo el granito (pisos y escaleras) lleva textura: terrazo con mapeo planar en mundo.
+        glBindTexture(GL_TEXTURE_2D, texTerrazo);
         auto dibujarInstancia = [&](const Instancia& ins) {
             const Malla& m = edificio.mallas[ins.malla];
             const glm::mat4& M = edificio.nodos[ins.nodo].Mmundo;
+            bool granito = (m.nombreMaterial == "granito");
+            glUniform1i(locUsarTextura, granito && opcionesTex.usar ? 1 : 0);
+            glUniform1i(locMapeoPlanar, granito ? 1 : 0);
             glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(M));
             glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(M)));
             enviarMaterial(programaLuz, m.material);
@@ -976,6 +986,7 @@ int main()
     liberarModelo(edificio);
     glDeleteTextures(1, &texCaja);
     glDeleteTextures(1, &texBaldosa);
+    glDeleteTextures(1, &texTerrazo);
     glDeleteProgram(programaLuz);
     glDeleteProgram(programa);
     glfwDestroyWindow(ventana);

@@ -25,6 +25,12 @@ out vec4 FragColor;
 
 uniform sampler2D uTextura;  // unidad de textura 0
 uniform bool uUsarTextura;
+// Mapeo PLANAR (pisos y escaleras de granito): (u, v) sale de la posición en MUNDO proyectada
+// sobre el plano XZ (el del suelo): uv = p_mundo.xz / uTamBaldosa. Una baldosa = una copia de
+// la imagen = uTamBaldosa metros de lado; con GL_REPEAT la imagen se repite en todo el piso.
+// Así no hacen falta (u, v) en el modelo y el tamaño de la baldosa es el real en metros.
+uniform bool uMapeoPlanar;
+uniform float uTamBaldosa;   // metros por baldosa (provisional: 0.30 m)
 vec3 Kd;                     // Kd efectivo = Kd del material · color de la textura (se calcula en main())
 
 struct Material { vec3 Ka; vec3 Kd; vec3 Ks; float brillo; float alfa; };  // alfa = opacidad
@@ -69,7 +75,8 @@ void main()
 {
     // Kd sale de la textura multiplicada por el material. texture() lee el texel en (u, v),
     // aplicando el wrap (u, v fuera de [0,1]) y el filtrado/mipmap elegidos en la CPU.
-    Kd = uMaterial.Kd * (uUsarTextura ? texture(uTextura, vUV).rgb : vec3(1.0));
+    vec2 uv = uMapeoPlanar ? vPosMundo.xz / uTamBaldosa : vUV;
+    Kd = uMaterial.Kd * (uUsarTextura ? texture(uTextura, uv).rgb : vec3(1.0));
 
     vec3 N = normalize(vNormalMundo);
     // Materiales de dos caras (muros delgados, vidrio): si vemos la cara de atrás del

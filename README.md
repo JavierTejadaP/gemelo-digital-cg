@@ -22,6 +22,11 @@ La terraza de ingreso y la escalera exterior no figuran en el plano (salen de fo
 - Jerarquía: Edificio > Piso3 (traslación +6 en Y) > Ambientes/Muros/Barandas/Escaleras/
   Columnas/Obstaculos > elemento > una malla por material.
 
+**Textura del piso:** las mallas de material `granito` (pisos y escaleras) usan `terrazo.png` con
+mapeo planar en mundo, `uv = p_mundo.xz / TAM_BALDOSA` (0.30 m, provisional; se cambia en el panel
+Iluminación > Texturas), con GL_REPEAT y mipmaps; color = Kd · textura. Limitación: en las caras
+verticales (contrahuellas de la escalera) la textura sale estirada en franjas.
+
 ## Navegación (Bloque 3): simplificaciones declaradas
 
 `src/navegacion/grafo_nav.cpp` arma el grafo desde `edificio_borrador.json`:

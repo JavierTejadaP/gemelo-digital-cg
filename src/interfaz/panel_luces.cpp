@@ -56,6 +56,9 @@ void dibujarPanelLuces(Iluminacion& il, OpcionesTextura& tex, Material* material
         ImGui::RadioButton("GL_LINEAR", &filtro, 1);
         tex.lineal = (filtro == 1);
         ImGui::Checkbox("Mipmaps", &tex.mipmaps);
+        // Piso y escaleras (granito): uv = p_mundo.xz / tamBaldosa (mapeo planar).
+        ImGui::SliderFloat("Baldosa del piso (m)", &tex.tamBaldosa, 0.05f, 2.0f, "%.2f");
+        ImGui::TextDisabled("uv = p_mundo.xz / %.2f (medida provisional)", tex.tamBaldosa);
     }
 
     // ---- Material del cubo seleccionado ----

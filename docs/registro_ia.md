@@ -364,3 +364,26 @@ y Dijkstra dan la misma longitud. Ejemplo A*: Pasillo (25, 0) -> Paso Vestíbulo
 CajaEscalera01_Pasillo/vano1 > Escalera01_325 > salida, 30.209 m, A* 19 vs Dijkstra 49 nodos
 expandidos (Pasillo (10, 0): 15.209 m, 11 vs 30). Bloqueando `Escalera01_325` la ruta sale por la
 mampara y la terraza a `EscaleraExterior_CONFIRMAR` (37.961 m); con las dos bloqueadas no hay ruta.
+
+## 2026-11-17 — Claude Code (Claude Opus 5.5) — Textura del piso (mapeo planar)
+
+**Qué se pidió:** copiar `terrazo.png` a `assets/texturas/` (Git LFS) y, en el shader de
+iluminación, texturizar las mallas de material "granito" con mapeo planar desde la posición en
+mundo: uv = p_mundo.xz / TAM_BALDOSA (0.30 m, configurable, provisional), GL_REPEAT y mipmaps;
+color = Kd · textura. Explicar por qué funciona en el piso y qué pasaría en una pared.
+
+**Qué se usó:**
+- `shaders/iluminacion.frag`: `uMapeoPlanar` y `uTamBaldosa`; uv = vPosMundo.xz / uTamBaldosa en
+  lugar de vUV cuando el mapeo planar está activo. El resto (Kd = Kd_material · textura) no cambia.
+- `src/render/textura.h`: `tamBaldosa` en `OpcionesTextura`; slider en el panel Iluminación.
+- `src/main.cpp`: carga `terrazo.png`; al dibujar el edificio, solo las mallas con
+  `nombreMaterial == "granito"` activan textura y mapeo planar; wrap/filtro/mipmaps del panel
+  también se aplican al terrazo.
+- `terrazo.png`: origen y licencia por confirmar (anotado en `dependencias.md`).
+
+**Verificación:** compila sin advertencias; el programa carga terrazo.png (512x512). En la
+ventana: el piso del pasillo muestra el terrazo continuo entre ambientes y suavizado a lo lejos
+(mipmaps); el slider cambia el tamaño (0.30 m -> 1.50 m agranda el patrón 5 veces). Ejemplo:
+p_mundo = (10.45, 6.0, −0.72) -> uv = (34.833, −2.4) -> con GL_REPEAT (0.833, 0.6) -> texel
+(426, 307) de 512x512. En una pared (z constante) todo un segmento vertical tiene el mismo (x, z):
+(10.45, 6.0, 1.83) y (10.45, 8.5, 1.83) dan el mismo texel (426, 51) -> franjas verticales.
