@@ -99,5 +99,19 @@ depende del momento en que se inicia. Código: `src/simulacion/escenarios.h/.cpp
   escenario, bloqueos, atrapados y, en incendio, ambientes en llamas, primer bloqueo y exposición al
   humo (∫H dt por agente).
 
+## Avatar para Mixamo (Bloque 4, paso 1)
+
+`assets/avatares/preparar_avatar.py` (Blender en modo background; el script va al repo, los
+modelos NO). La ruta del .glb se lee de `config_local.json` (copiar `config_local.ejemplo.json`):
+
+```
+blender -b --factory-startup -P assets/avatares/preparar_avatar.py -- --avatar charlie --altura 1.70
+```
+
+Opciones: `--triangulos 40000`, `--textura 2048`, `--girar 0` (grados, si la vista previa no mira al
+frente). Deja en la carpeta privada del avatar `<avatar>_mixamo.fbx` (textura embebida),
+`<avatar>_textura_2048.png` y `<avatar>_vista_previa.png` (frente | perfil), y al final relee el FBX
+para verificar triángulos, altura, pies en 0, centrado, UV y textura.
+
 ![Planta (borrador)](docs/vista_planta.png)
 ![Vista 3D (borrador)](docs/vista_3d.png)

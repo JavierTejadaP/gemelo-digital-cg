@@ -487,3 +487,28 @@ En la ventana: foco al azar (LaboratorioA_314) se ve avanzar tramo a tramo; 50/5
 igual que sin ventana. Exportar CSV con un clic real (mover, presionar 0.12 s, soltar): escribe
 `pruebas/incendio_n50_s1_*.csv` (hora del archivo = hora del clic) y muestra "Guardado (t = …)".
 Un intento anterior no exportó porque el clic cayó en la tabla de puertas, no en el botón.
+
+## 2026-11-17 — Claude Code (Claude Opus 5.5) — Bloque 4, paso 1 (avatar para Mixamo)
+
+**Qué se pidió:** script de Blender (bpy, background) en `assets/avatares/preparar_avatar.py` que
+importe el .glb del avatar (ruta en config_local.json), lo reduzca con Decimate a ~40 000
+triángulos conservando UV, lo escale a 1.70 m con pies en y = 0, centrado y mirando a +Z, aplique
+transformaciones, reduzca la textura a 2048x2048 y exporte FBX con textura embebida y un render
+de frente y perfil. Modelos fuera del repo; .gitignore con avatares_PRIVADO y datos_privados.
+
+**Qué se usó:** Blender 5.3 (`bpy`): import glTF con `merge_vertices`, unión en una malla,
+`transform_apply`, modificador DECIMATE (COLLAPSE), `Image.scale` + PNG, export FBX
+(`axis_forward='-Z'`, `axis_up='Y'`, `FBX_SCALE_ALL`, `path_mode='COPY'`, `embed_textures`),
+render Workbench ortográfico y numpy (incluido en Blender) para unir las dos vistas.
+`config_local.json` (ignorado) y `config_local.ejemplo.json`; Blender y Mixamo en `dependencias.md`.
+
+**Verificación:** el .glb trae 1 malla, 66 048 triángulos, textura 4096 empaquetada, sin armadura,
+1.70 m. Primera corrida: la vista previa salió con un salpicado blanco. Se comparó contra un render
+del original (limpio): el importador glTF deja la malla cortada en cada costura UV (99 254 vértices;
+en el escaneo el 99.8 % de los vértices está en una costura), y el Decimate abría grietas. Proteger
+las costuras no servía (no dejaría reducir); importar con `merge_vertices=True` (33 094 vértices)
+lo resolvió. Resultado: 66 048 -> 40 000 triángulos, 1.70 m, caja x ±0.385, y ±0.181, z [0, 1.70],
+ancho/alto = 0.45 (postura A), textura 4096 -> 2048. El FBX releído en una escena vacía: 1 malla,
+40 000 triángulos, 1.70 m, pies en 0, centrado, UVMap, textura 2048x2048; los bytes del PNG están
+dentro del FBX (6.3 MB). Vista previa: frente y perfil limpios, mirando a -Y en Blender (+Z en el
+FBX). No se subió a Mixamo (lo hace el usuario con su cuenta).

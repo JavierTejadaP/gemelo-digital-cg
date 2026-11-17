@@ -22,3 +22,14 @@ del piso, anotarlo aquí; si viene de un banco de texturas, poner el sitio y su 
 **Modelo del edificio (`assets/edificio/`): BORRADOR**, no medidas de campo. **Fuente:** plano oficial de evacuación del 3er piso (UNT, Dirección de Calidad Universitaria, plano SE-FM-1.2.11-c, esc. 1/100, agosto 2018; foto en `docs/plano_evacuacion_piso3_2018.jpg`), usado como referencia para la distribución; se digitalizó a mano en píxeles y se convirtió a metros con una **escala PROVISIONAL de 21 px/m** (a calibrar midiendo el ancho real del pasillo). Terraza de ingreso y escalera exterior salen de fotos 360 (marcadas `_CONFIRMAR`); alturas estimadas desde fotos. Lo generan nuestros scripts (`armar_json.py` -> `edificio_borrador.json` -> `generar_edificio.py` -> `edificio_borrador.glb`). Esos scripts usan, solo para preparar el archivo y fuera del programa, trimesh (MIT), numpy (BSD-3) y, para las vistas previas, matplotlib (licencia PSF/BSD); no son dependencias del ejecutable.
 
 Ninguna de estas librerías implementa los módulos evaluados (pipeline, iluminación, simulación, etc.).
+
+## Herramientas de preparación de avatares (Bloque 4) — no son dependencias del ejecutable
+
+| Herramienta | Qué es | Por qué la usamos | Licencia / condiciones |
+|---|---|---|---|
+| Blender 5.3 (`bpy`, modo background) | Suite 3D libre; su API de Python permite automatizar operaciones de modelado | `assets/avatares/preparar_avatar.py` importa el escaneo (.glb), lo reduce con Decimate, lo escala, centra y orienta, reduce la textura y exporta el FBX que pide Mixamo, más un render de control. Se usa solo para PREPARAR el archivo; el programa nunca llama a Blender. El rig, el skinning y la animación en el motor los hará nuestro código | GPL-3.0 (el programa). Lo que uno crea o exporta con Blender es del autor, no queda bajo GPL |
+| Mixamo (servicio web de Adobe) | Auto-rig: coloca un esqueleto estándar en una malla humanoide y calcula los pesos; biblioteca de animaciones | Para obtener el esqueleto y animaciones base del avatar sin hacerlos a mano. El esqueleto y los clips se usarán como DATOS; la reproducción, interpolación y skinning en GPU serán nuestros | Gratis con cuenta de Adobe; los personajes y animaciones se pueden usar en proyectos propios según sus términos. Subir el escaneo de una persona real requiere su consentimiento |
+
+Los modelos de avatares (escaneos de personas reales) **no van al repo**: viven en una carpeta
+`avatares_PRIVADO/` fuera de él (también ignorada en `.gitignore`), y su ruta se lee de
+`config_local.json` (ignorado; ver `config_local.ejemplo.json`).

@@ -1,4 +1,4 @@
-﻿# Compilación
+# Compilación
 build/
 out/
 .vs/
@@ -22,3 +22,10 @@ modelos_ia/
 *.gguf
 *.bin
 *.onnx
+
+# Avatares (escaneos de personas reales): NUNCA al repo; solo el script que los prepara
+avatares_PRIVADO/
+**/avatares_PRIVADO/
+*.fbx
+*.blend
+*.blend1
