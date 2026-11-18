@@ -120,7 +120,7 @@ ambientes = [
     rect("CajaEscalera01", XV, YPI, X_MAMPARA, YI),
     # fila derecha (+Z)
     rect("LaboratorioComputo", XFIN, YD, 1020, YPD),
-    rect("Aula5", 1020, YD, X_DIV_35, YPD),
+    rect("Aula5_Info5", 1020, YD, X_DIV_35, YPD),
     rect("Aula3_Info3", X_DIV_35, YD, X_DIV_32, YPD),
     rect("Aula2_Info2", X_DIV_32, YD, X_DIV_DIR, YPD),
     rect("Cubiculo", 1545, YD, 1617, 815),
@@ -186,6 +186,51 @@ obstaculos = [
     {"nombre": "MaceteroTerraza2", "centro": [-0.6, Z(YPD) - 1.2], "tam": [0.5, 0.75, 0.5], "material": "barro"},
 ]
 
+# ----------------------------------------------------------------------------------------------
+# Tarima y mobiliario de Info2, Info3 e Info5 (fotos y wincha 2026-11-18).
+# La pared de la pizarra es la del lado del ingreso (X menor); los alumnos miran hacia -X.
+# Tarima (solo Info2 e Info5): 17.5 cm de alto, 7.21 m de ancho, 1.105 m de fondo. Va pegada a la
+# pizarra y llega hasta la fachada; en la esquina del lado de la puerta tiene un chaflán. Su borde
+# frontal empieza a 0.97 m del muro del pasillo.
+TAR_ALTO, TAR_ANCHO, TAR_FONDO, TAR_DESDE_PASILLO = 0.175, 7.21, 1.105, 0.97
+FONDO_REAL = 7.747                                     # Info2: muro del pasillo -> fachada (wincha)
+TAR_CHAFLAN = TAR_DESDE_PASILLO - (FONDO_REAL - TAR_ANCHO)   # catetos del chaflán (≈ 0.43 m)
+FILAS, COLUMNAS = 6, 7                                 # carpetas por aula (fotos)
+PASO_FILA, PASO_COL = 0.95, 1.0                        # separación entre carpetas (m)
+
+def interior(x_frente_px, x_fondo_px):
+    """Caras interiores del aula en el modelo: (x pizarra, x fondo, z pasillo, z fachada)."""
+    return (X(x_frente_px) + T / 2, X(x_fondo_px) - T / 2, Z(YPD) + T / 2, Z(YD) - T / 2)
+
+tarimas, mobiliario = [], []
+
+def amoblar(nombre, x_frente_px, x_fondo_px, con_tarima):
+    xp, xf, zp, zf = interior(x_frente_px, x_fondo_px)
+    y_prof = 0.0
+    if con_tarima:
+        z0 = zp + FONDO_REAL - TAR_ANCHO               # lado del pasillo de la tarima
+        z1 = min(z0 + TAR_ANCHO, zf)                   # hasta la fachada
+        xb, c = xp + TAR_FONDO, TAR_CHAFLAN            # borde frontal y chaflán
+        tarimas.append({"nombre": f"Tarima_{nombre}", "alto": TAR_ALTO, "poligono": [
+            [round(v, 3) for v in q] for q in ([xp, z0], [xb - c, z0], [xb, z0 + c], [xb, z1], [xp, z1])]})
+        y_prof = TAR_ALTO
+    # Escritorio del profesor en el extremo de la tarima junto a la fachada (fotos): el frente
+    # cerrado mira hacia la puerta (-Z) y la silla queda entre el escritorio y la ventana.
+    mobiliario.append({"nombre": f"EscritorioProfesor_{nombre}", "tipo": "escritorio_profesor",
+                       "pos": [round(xp + TAR_FONDO / 2, 3), round(zf - 0.95, 3)], "y": y_prof, "rumbo": 0})
+    # Carpetas en filas y columnas, centradas a lo ancho; la primera fila deja 1.2 m libres
+    x0 = xp + (TAR_FONDO if con_tarima else 0.3) + 1.2
+    zc = (zp + zf) / 2
+    for f in range(FILAS):
+        for k in range(COLUMNAS):
+            z = zc + (k - (COLUMNAS - 1) / 2) * PASO_COL
+            mobiliario.append({"nombre": f"Carpeta_{nombre}_{f + 1}_{k + 1}", "tipo": "carpeta",
+                               "pos": [round(x0 + f * PASO_FILA, 3), round(z, 3)], "y": 0.0, "rumbo": 90})
+
+amoblar("Info2", X_DIV_DIR, X_DIV_32, True)
+amoblar("Info3", X_DIV_32, X_DIV_35, False)
+amoblar("Info5", X_DIV_35, 1020, True)
+
 datos = {
     "_aviso": "BORRADOR basado en el plano oficial de evacuación del 3er piso (UNT, SE-FM-1.2.11-c, esc. 1/100, "
               "ago. 2018). Distribución del plano; medidas convertidas con una escala PROVISIONAL "
@@ -201,6 +246,7 @@ datos = {
     "alto_piso": H, "espesor_muro": T, "alto_zocalo": ZOC,
     "ambientes": ambientes, "muros": muros, "barandas": barandas,
     "escaleras": escaleras, "columnas": columnas, "obstaculos": obstaculos,
+    "tarimas": tarimas, "mobiliario": mobiliario,
 }
 json.dump(datos, open("edificio_borrador.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 print(len(muros), "muros,", len(ambientes), "ambientes; pasillo",

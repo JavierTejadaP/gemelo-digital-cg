@@ -32,6 +32,10 @@ for e in datos["escaleras"]:
 for o in datos["obstaculos"]:
     (cx, cz), (sx, _, sz) = o["centro"], o["tam"]
     ax.add_patch(Rectangle((cx-sx/2, cz-sz/2), sx, sz, fc="orange", ec="k", lw=0.5))
+for t in datos.get("tarimas", []):
+    ax.add_patch(plt.Polygon(t["poligono"], fc="#bbb", ec="k", lw=0.5))
+for m in datos.get("mobiliario", []):
+    ax.plot(*m["pos"], "s" if m["tipo"] == "carpeta" else "D", ms=2 if m["tipo"] == "carpeta" else 4, color="#963")
 for c in datos["columnas"]:
     (cx, cz), l = c["centro"], c["lado"]
     ax.add_patch(Rectangle((cx-l/2, cz-l/2), l, l, fc="gray"))
@@ -42,15 +46,34 @@ plt.tight_layout(); plt.savefig("vista_planta.png", dpi=110)
 
 # --- 3D (sin techo)
 fig = plt.figure(figsize=(14, 8)); ax = fig.add_subplot(111, projection="3d")
-for nombre, g in esc.geometry.items():
-    try: c = np.array(g.visual.material.baseColorFactor)/255.0 if np.max(g.visual.material.baseColorFactor) > 1 else np.array(g.visual.material.baseColorFactor)
-    except Exception: c = np.array([.7, .7, .7, 1])
-    T = esc.graph.get(esc.graph.nodes_geometry[[*esc.graph.nodes_geometry].index(nombre)] if nombre in esc.graph.nodes_geometry else nombre)[0]
-    v = trimesh.transform_points(g.vertices, T)
-    tris = v[g.faces][:, :, [0, 2, 1]]   # (x, z, y) para que Y sea "arriba" en matplotlib
-    pc = Poly3DCollection(tris, facecolor=c, edgecolor=(0, 0, 0, 0.08), linewidths=0.2); ax.add_collection3d(pc)
+def dibujar_3d(ax, solo=None):
+    """Dibuja cada NODO con malla (no cada malla): así salen todas las instancias del mobiliario."""
+    todos, colores = [], []
+    for nodo in esc.graph.nodes_geometry:
+        T, nombre = esc.graph[nodo]
+        g = esc.geometry[nombre]
+        try: c = np.array(g.visual.material.baseColorFactor)/255.0 if np.max(g.visual.material.baseColorFactor) > 1 else np.array(g.visual.material.baseColorFactor)
+        except Exception: c = np.array([.7, .7, .7, 1])
+        v = trimesh.transform_points(g.vertices, T)
+        if solo and not nodo.endswith(solo): continue
+        tris = v[g.faces][:, :, [0, 2, 1]]   # (x, z, y) para que Y sea "arriba" en matplotlib
+        todos.extend(tris); colores.extend([c] * len(tris))
+    # Una sola colección: matplotlib ordena todos los triángulos juntos por profundidad.
+    ax.add_collection3d(Poly3DCollection(todos, facecolors=colores, edgecolor=(0, 0, 0, 0.08), linewidths=0.2))
+dibujar_3d(ax)
 ax.set_xlim(-6, 54); ax.set_ylim(-11, 11); ax.set_zlim(0, 10)
 ax.set_box_aspect((60, 22, 10)); ax.view_init(elev=38, azim=-62); ax.set_axis_off()
 ax.set_title("BORRADOR v8 3D - Escuela de Informática UNT, piso 3 (sin techo)")
 plt.tight_layout(); plt.savefig("vista_3d.png", dpi=110)
+
+# --- 3D de cerca: Info2 (desde el fondo del aula hacia la pizarra)
+fig = plt.figure(figsize=(12, 8)); ax = fig.add_subplot(111, projection="3d")
+# Solo el piso del aula, la tarima y el mobiliario de Info2 (los muros taparían la vista)
+dibujar_3d(ax, solo=tuple(f"{n}_{m}" for n in ["Tarima_Info2"] for m in ["granito"]) +
+           tuple(f"_Info2{r}_{m}" for r in [""] + [f"_{f}_{k}" for f in range(1, 7) for k in range(1, 8)]
+                 for m in ["crema", "metal", "reja", "madera", "negro"]))
+ax.set_xlim(14, 22.7); ax.set_ylim(1.9, 9.6); ax.set_zlim(5.9, 7.4)
+ax.set_box_aspect((8.7, 7.7, 1.5)); ax.view_init(elev=28, azim=-125); ax.set_axis_off()
+ax.set_title("Info2: tarima, escritorio del profesor y carpetas")
+plt.tight_layout(); plt.savefig("vista_aula.png", dpi=110)
 print("ok")

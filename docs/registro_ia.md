@@ -592,3 +592,36 @@ de cada aula. `edificio_borrador.json`, `.glb` y vistas de `docs/` regenerados.
 igual a las otras (antes 10.55): la lectura anterior de los muros divisorios estaba corrida.
 Pendiente medir: Aula5, alto del techo y zócalo; tarima (17.5 cm de alto, 7.21 x 1.105 m), vigas y
 ventanas altas del muro del pasillo aún no modeladas.
+
+## 2026-11-18 — Claude (Claude Opus 5.5) — Bloque 3: tarima y mobiliario de Info2, Info3 e Info5
+
+**Qué se pidió:** modelar las carpetas (iguales en Info2, Info3 e Info5), el escritorio del profesor
+y la tarima ("subida"), que está en Info2 e Info5 pero no en Info3, con las fotos de
+`InformaticaPabellon`.
+
+**Qué se usó:** `armar_json.py` agrega al JSON `tarimas` (polígono + alto) y `mobiliario` (tipo,
+posición, altura y rumbo). Tarima: 17.5 cm de alto, 7.21 m de ancho y 1.105 m de fondo, pegada a la
+pizarra hasta la fachada, con chaflán del lado de la puerta para que el borde frontal empiece a
+0.97 m del muro del pasillo (catetos ≈ 0.43 m, coincide con la foto). 7 x 6 carpetas por aula
+(paso 1.0 x 0.95 m) mirando a la pizarra (-X) y un escritorio del profesor junto a la fachada,
+sobre la tarima donde existe. `Aula5` pasa a `Aula5_Info5`. `generar_edificio.py`: `prisma()`
+(base poligonal convexa, sin scipy), `modelo_carpeta()` y `modelo_escritorio_profesor()` en
+coordenadas locales (el usuario del mueble mira a -Z local) y `matriz_mueble()` = T(x, y, z)·R_y(θ)
+de local al piso. Cada tipo de mueble es UNA malla y cada mueble un nodo que la reutiliza
+(instancias en el grafo de escena). `vista_previa.py` dibuja por nodo y genera `docs/vista_aula.png`.
+
+**Verificación:** el .glb queda con 128 mallas y 509 nodos con malla (antes 120); la carpeta
+Info2_1_1 cae en x 16.26–17.10 (tablero hacia la pizarra, silla detrás) y el escritorio del
+profesor sobre la tarima (y = 0.175). Medidas estimadas por foto (no wincha): alto del tablero
+0.75, asiento 0.45, respaldar, escritorio 1.00 x 0.55 x 0.75. Falta: cantidad exacta de carpetas
+por aula y que la navegación las trate como obstáculos.
+
+**Corrección (misma sesión):** Javier pidió revisar las 26 fotos de la carpeta (`InformaticaPabellon/CARPETA`).
+`modelo_carpeta()` se rehízo con `tubo()` (cilindros de 8 lados entre dos puntos) y
+`rect_redondeado()`: tablero de esquinas redondeadas con canto negro de 1 cm, cara crema y ranura
+del lápiz; cruceta de platinas bajo el tablero; un solo poste que baja, corre por el piso en U y sube
+al asiento; 2 patas abiertas adelante (tablero) y 2 atrás (silla) con regatones; canasta de alambre
+abierta colgada del poste; respaldar sobre un tubo en U invertida. Escritorio del profesor de
+1.00 x 0.60 x 0.75, cerrado a los costados y al frente, en el extremo de la tarima junto a la ventana
+con el frente hacia la puerta (como en las fotos); monitor, teclado, mouse rojo, CPU y silla negra de
+4 patas. Vistas de la carpeta (3/4 adelante, costado, 3/4 atrás) comparadas con las fotos 1 y 2.
