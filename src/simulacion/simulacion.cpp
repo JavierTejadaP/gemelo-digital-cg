@@ -50,35 +50,16 @@ float azar(std::mt19937& rng, float a, float b)
 }
 
 // ---- Geometría 2D en el plano XZ del piso ----
+// (cruzaObstaculo y salirDeHuella están en grafo_nav: muros, bordes de tarimas y muebles)
 
-// Producto cruz 2D: > 0 si o→a→b gira a la izquierda, < 0 si a la derecha.
-static float cruz(glm::vec2 o, glm::vec2 a, glm::vec2 b)
-{
-    return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
-}
-
-// ¿Se cortan los segmentos pq y ab? Sí, si p y q quedan a lados distintos de la recta ab
-// Y a y b quedan a lados distintos de la recta pq.
-static bool seCortan(glm::vec2 p, glm::vec2 q, glm::vec2 a, glm::vec2 b)
-{
-    return ((cruz(a, b, p) > 0) != (cruz(a, b, q) > 0)) && ((cruz(p, q, a) > 0) != (cruz(p, q, b) > 0));
-}
-
-static bool cruzaMuro(const GrafoNav& g, glm::vec2 p, glm::vec2 q)
-{
-    for (const SegmentoMuro& m : g.muros)
-        if (seCortan(p, q, m.a, m.b)) return true;
-    return false;
-}
-
-// Mueve p en 'delta' sin atravesar muros. Si el tramo directo cruza uno, intenta deslizar solo
-// en X o solo en Z (los muros son paralelos a X o a Z); si tampoco puede, no se mueve.
+// Mueve p en 'delta' sin atravesar muros ni muebles. Si el tramo directo cruza uno, intenta
+// deslizar solo en X o solo en Z (muros y muebles son paralelos a X o a Z); si no, no se mueve.
 static void mover(const GrafoNav& g, glm::vec2& p, glm::vec2 delta)
 {
     const glm::vec2 opciones[3] = { delta, { delta.x, 0.0f }, { 0.0f, delta.y } };
     for (const glm::vec2& d : opciones) {
         if (d.x == 0.0f && d.y == 0.0f) continue;
-        if (!cruzaMuro(g, p, p + d)) {
+        if (!cruzaObstaculo(g, p, p + d)) {
             p += d;
             return;
         }
@@ -140,7 +121,7 @@ static void avanzar(Simulacion& s, const GrafoNav& g, int i)
     const NodoNav& n = g.nodos[nodo];
     glm::vec2 sig = posNodo(g, a.ruta[a.siguiente + 1]);
     if (n.tipo != TipoNodoNav::Puerta) {
-        if (cruzaMuro(g, a.pos, sig)) return;
+        if (cruzaObstaculo(g, a.pos, sig)) return;
         a.siguiente++;
         return;
     }
@@ -149,7 +130,7 @@ static void avanzar(Simulacion& s, const GrafoNav& g, int i)
     float lado = glm::dot(n.normal, sig - c);
     if (std::fabs(lado) < 0.1f) lado = -glm::dot(n.normal, a.pos - c);
     glm::vec2 cruce = c + n.normal * (lado >= 0.0f ? 0.6f : -0.6f);
-    if (cruzaMuro(g, a.pos, cruce) || puertaLlena(s, g, i, nodo, glm::length(c - a.pos))) return;
+    if (cruzaObstaculo(g, a.pos, cruce) || puertaLlena(s, g, i, nodo, glm::length(c - a.pos))) return;
     a.siguiente++;
     a.cruzando = true;
     a.cruce = cruce;
@@ -238,6 +219,22 @@ void reiniciarSimulacion(Simulacion& s, GrafoNav& g, int n, unsigned semilla)
             for (const Agente& b : s.agentes)
                 if (glm::length(b.pos - a.pos) < 2.0f * RADIO_AGENTE + 0.1f) { libre = false; break; }
             if (libre) break;
+        }
+        // En un aula amoblada el punto sorteado se lleva al PUESTO libre más cercano (al costado
+        // de un asiento, en el pasillo): así nadie nace dentro de un mueble. No se sortea nada
+        // extra, por eso la misma semilla sigue dando el mismo resultado.
+        if (amb.amueblado) {
+            float mejor = 1e9f;
+            glm::vec2 elegido = a.pos;
+            for (const PuestoNav& p : g.puestos) {
+                if (p.ambiente != sala) continue;
+                bool ocupado = false;
+                for (const Agente& b : s.agentes)
+                    if (glm::length(b.pos - p.pos) < 2.0f * RADIO_AGENTE + 0.1f) { ocupado = true; break; }
+                float d = glm::length(p.pos - a.pos);
+                if (!ocupado && d < mejor) { mejor = d; elegido = p.pos; }
+            }
+            a.pos = elegido;
         }
         a.ambienteInicial = sala;
         a.velocidadDeseada = azar(s.rng, VEL_MIN, VEL_MAX);
@@ -372,7 +369,7 @@ void pasoSimulacion(Simulacion& s, GrafoNav& g, float dt)
         if (!seMueve(a.estado)) continue;
         // Si los empujones lo dejaron detrás de un muro (ya no ve su objetivo), recalcula
         // su ruta con A* desde donde está.
-        if (!a.sinRuta && cruzaMuro(g, a.pos, objetivo(a, g))) calcularRuta(a, g);
+        if (!a.sinRuta && cruzaObstaculo(g, a.pos, objetivo(a, g))) calcularRuta(a, g);
         rapidez[i] = a.velocidadDeseada * (1.0f - FRENO_HUMO * humoEn(s, g, a.pos));
         if (a.sinRuta) { a.estado = EstadoAgente::Esperando; continue; }
         int nodo = a.ruta[a.siguiente];
@@ -462,7 +459,8 @@ void pasoSimulacion(Simulacion& s, GrafoNav& g, float dt)
         }
     }
 
-    // 6) Muros: si el centro quedó a menos de DIST_MURO de un tramo sólido, se empuja hacia afuera.
+    // 6) Muros (y bordes de tarimas): si el centro quedó a menos de DIST_MURO de un tramo sólido,
+    //    se empuja hacia afuera.
     //    Escombros: si el círculo del agente pisa el del escombro, sale lo que pisa.
     for (Agente& a : s.agentes) {
         if (!seMueve(a.estado)) continue;
@@ -475,6 +473,11 @@ void pasoSimulacion(Simulacion& s, GrafoNav& g, float dt)
             glm::vec2 dif = a.pos - puntoCercano(a.pos, m.a, m.b);
             float d = glm::length(dif);
             if (d < DIST_MURO && d > 1e-6f) mover(g, a.pos, dif / d * (DIST_MURO - d));
+        }
+        // Muebles: si el círculo del agente pisa una huella, sale lo que pisa.
+        for (const Huella& h : g.huellas) {
+            glm::vec2 e = salirDeHuella(h, a.pos, RADIO_AGENTE);
+            if (e != glm::vec2(0.0f)) mover(g, a.pos, e);
         }
     }
 

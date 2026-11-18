@@ -625,3 +625,36 @@ abierta colgada del poste; respaldar sobre un tubo en U invertida. Escritorio de
 1.00 x 0.60 x 0.75, cerrado a los costados y al frente, en el extremo de la tarima junto a la ventana
 con el frente hacia la puerta (como en las fotos); monitor, teclado, mouse rojo, CPU y silla negra de
 4 patas. Vistas de la carpeta (3/4 adelante, costado, 3/4 atrás) comparadas con las fotos 1 y 2.
+
+## 2026-11-18 — Claude (Claude Opus 5.5) — Bloque 3: los agentes respetan el mobiliario y la tarima
+
+**Qué se pidió:** que la navegación y la simulación dejen de ignorar `mobiliario` y `tarimas` del
+JSON: huellas con constantes con nombre, aparición en pasillos o junto al asiento (reproducible con
+la semilla), que nadie atraviese muebles ni tarima, y paso libre entre la primera fila y la puerta
+en Info2, Info3 e Info5.
+
+**Decisión de Javier:** con huella de carpeta de 0.55 m de ancho, entre columnas (paso 1.0 m)
+quedaban 0.45 m y un agente mide 0.50: el aula quedaba trabada. Se usa 0.45 m (ancho del asiento con
+sus patas, 0.46). Cambiar la distribución de carpetas queda para el bloque de modelado.
+
+**Qué se usó (código):**
+- `grafo_nav.h`: constantes `CARPETA_*` (0.45 x 1.05, centro 0.275 m detrás del poste),
+  `ESCRITORIO_*` (1.00 x 1.18 con silla), `MARGEN_LIBRE`, `MARGEN_FILA`, `HOLGURA`; structs `Huella`
+  (rectángulo orientado: centro y ejes u = R_y·(1,0), v = R_y·(0,1)) y `PuestoNav`.
+- `grafo_nav.cpp`: `cruz`/`seCortan` pasan aquí desde `simulacion.cpp`; `cruzaObstaculo` (muros,
+  bordes de tarima y huellas) y `salirDeHuella` (piso -> local con R^T, recorte al rectángulo,
+  local -> piso con R). Bordes de tarimas como tramos sólidos en `g.muros`. Por carpeta, dos puestos
+  al costado del asiento. Nodos de pasillo delante de la 1.ª fila y detrás de la última. En aulas
+  amobladas, las aristas internas y las del origen en A* solo se crean si los puntos se ven.
+- `simulacion.cpp`: usa `cruzaObstaculo`; al aparecer en un aula amoblada el punto sorteado se lleva
+  al puesto libre más cercano (sin sortear nada extra); en el paso 6 se sale de las huellas.
+
+**Verificación:** arnés temporal fuera del repo (mismas fuentes, sin ventana), validado: con el
+código anterior reproduce la referencia de `pruebas/` (46.25 s, 26.78 s, 44 contactos). Con el
+cambio: 82 nodos, 328 aristas, 129 muebles, 252 puestos; los 252 puestos tienen ruta (Info2 e Info5:
+la puerta ve los 8 nodos de pasillo; Info3: ve 3 y el resto se alcanza por la franja libre). Ningún
+agente nace sobre un mueble ni lo pisa durante la evacuación. Evacuación general n50 s1: total
+46.25 s (igual), medio 27.24 s (antes 26.78), 48 contactos (antes 44); los de Info2/3/5 tardan
++1.1 a +2.1 s en promedio. Primer intento: con el puesto justo a 0.25 m del mueble el redondeo
+descartaba casi todos (36 de 252) y 12 puestos de Info3 quedaban sin ruta; se corrigió con
+`HOLGURA` = 2 cm. No se probó la vista en la app (Javier detuvo el manejo de la pantalla).

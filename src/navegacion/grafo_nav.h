@@ -8,8 +8,20 @@
 #include <vector>
 #include <glm/glm.hpp>
 
+// Huella de cada mueble en el piso (planta XZ), en el sistema LOCAL del mueble: quien lo usa
+// mira hacia -Z local. 'CENTRO_Z' = cuánto queda el centro de la huella detrás de 'pos' del JSON
+// (pos = poste del tablero en la carpeta, centro del tablero en el escritorio). Medidas de
+// generar_edificio.py; el ancho de la carpeta es el del asiento con sus patas (0.46 m), no el del
+// tablero (0.55 m), para que entre columnas quede un pasillo de 0.55 m por donde pasa un agente.
+const float CARPETA_ANCHO = 0.45f, CARPETA_FONDO = 1.05f, CARPETA_CENTRO_Z = 0.275f;
+const float CARPETA_ASIENTO_Z = 0.47f;  // centro del asiento, detrás de pos
+const float ESCRITORIO_ANCHO = 1.00f, ESCRITORIO_FONDO = 1.18f, ESCRITORIO_CENTRO_Z = 0.29f;  // con su silla
+const float MARGEN_LIBRE = 0.25f;       // = radio de un agente: holgura que pide un punto libre
+const float HOLGURA = 0.02f;            // 2 cm extra al ubicar puestos (si no, el redondeo los deja "tocando")
+const float MARGEN_FILA = 0.35f;        // nodos de pasillo: a esto delante de la 1.ª fila / detrás de la última
+
 enum class TipoNodoNav {
-    Ambiente,  // centro del rectángulo de un ambiente
+    Ambiente,  // centro del rectángulo de un ambiente, o punto libre en un pasillo entre carpetas
     Puerta,    // centro de una puerta, vano o reja que llega al suelo
     Paso,      // borde compartido por dos ambientes sin muro (p. ej. vestíbulo-pasillo)
     Escalera,  // donde empieza a bajar una escalera de salida
@@ -39,14 +51,33 @@ struct AristaNav {
 struct AmbienteNav {
     std::string nombre;
     float x0, z0, x1, z1;    // rectángulo en el plano XZ del piso
-    std::vector<int> nodos;  // nodos en su interior o en su borde (todos unidos entre sí)
+    std::vector<int> nodos;  // nodos en su interior o en su borde (unidos entre sí si se ven)
+    bool amueblado = false;  // tiene huellas: ya no es un rectángulo vacío (convexo libre)
+};
+
+// Huella de un mueble: rectángulo orientado en el plano XZ del piso. Sale de M = T(pos)·R_y(rumbo):
+// u = R·(1, 0) es el eje X local (ancho) y v = R·(0, 1) el eje Z local (fondo), ya en el piso.
+struct Huella {
+    std::string nombre;
+    glm::vec2 centro;               // (x, z) en el sistema del piso
+    glm::vec2 u, v;                 // ejes del mueble en el piso (unitarios)
+    float medioAncho, medioFondo;   // m
+    bool esCarpeta;
+};
+
+// Lugar donde puede aparecer un agente en un aula amoblada: al costado del asiento, en el pasillo.
+struct PuestoNav {
+    glm::vec2 pos;  // (x, z) en el sistema del piso
+    int ambiente;
 };
 
 struct GrafoNav {
     std::vector<NodoNav> nodos;
     std::vector<std::vector<AristaNav>> vecinos;  // lista de adyacencia: vecinos[n] = aristas de n
     std::vector<AmbienteNav> ambientes;
-    std::vector<SegmentoMuro> muros;  // para que los agentes no atraviesen paredes
+    std::vector<SegmentoMuro> muros;  // para que los agentes no atraviesen paredes (y bordes de tarimas)
+    std::vector<Huella> huellas;      // muebles: tampoco se atraviesan
+    std::vector<PuestoNav> puestos;
     float elevacion = 0.0f;
     int nAristas = 0;
 };
@@ -62,6 +93,12 @@ bool cargarGrafoNav(const std::string& rutaJson, GrafoNav& g);
 
 // Índice del ambiente que contiene (x, z) del piso, o -1.
 int ambienteEn(const GrafoNav& g, float x, float z);
+
+// ¿El segmento pq (plano XZ del piso) cruza un muro, el borde de una tarima o una huella?
+bool cruzaObstaculo(const GrafoNav& g, glm::vec2 p, glm::vec2 q);
+
+// Desplazamiento mínimo para que p quede a 'margen' o más de la huella h (0 si ya lo está).
+glm::vec2 salirDeHuella(const Huella& h, glm::vec2 p, float margen);
 
 // Puerta, paso o escalera más cercana a p (sistema del piso), a menos de radioMax; o -1.
 int nodoBloqueableCercano(const GrafoNav& g, const glm::vec3& p, float radioMax);

@@ -26,6 +26,78 @@ int ambienteEn(const GrafoNav& g, float x, float z)
     return -1;
 }
 
+// ---- Geometría 2D en el plano XZ del piso ----
+
+// Producto cruz 2D: > 0 si o→a→b gira a la izquierda, < 0 si a la derecha.
+static float cruz(glm::vec2 o, glm::vec2 a, glm::vec2 b)
+{
+    return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+}
+
+// ¿Se cortan los segmentos pq y ab? Sí, si p y q quedan a lados distintos de la recta ab
+// Y a y b quedan a lados distintos de la recta pq.
+static bool seCortan(glm::vec2 p, glm::vec2 q, glm::vec2 a, glm::vec2 b)
+{
+    return ((cruz(a, b, p) > 0) != (cruz(a, b, q) > 0)) && ((cruz(p, q, a) > 0) != (cruz(p, q, b) > 0));
+}
+
+// Esquina de la huella: centro ± medioAncho·u ± medioFondo·v (de local del mueble al piso).
+static glm::vec2 esquina(const Huella& h, float sx, float sz)
+{
+    return h.centro + sx * h.medioAncho * h.u + sz * h.medioFondo * h.v;
+}
+
+// ¿El segmento pq cruza alguno de los 4 lados de la huella? Antes, descarte rápido: si la caja
+// del segmento queda lejos del círculo que envuelve a la huella, no puede tocarla.
+static bool cruzaHuella(const Huella& h, glm::vec2 p, glm::vec2 q)
+{
+    float r = h.medioAncho + h.medioFondo;
+    if (std::max(p.x, q.x) < h.centro.x - r || std::min(p.x, q.x) > h.centro.x + r ||
+        std::max(p.y, q.y) < h.centro.y - r || std::min(p.y, q.y) > h.centro.y + r) return false;
+    glm::vec2 e[4] = { esquina(h, -1, -1), esquina(h, 1, -1), esquina(h, 1, 1), esquina(h, -1, 1) };
+    for (int i = 0; i < 4; i++)
+        if (seCortan(p, q, e[i], e[(i + 1) % 4])) return true;
+    return false;
+}
+
+bool cruzaObstaculo(const GrafoNav& g, glm::vec2 p, glm::vec2 q)
+{
+    for (const SegmentoMuro& m : g.muros)
+        if (seCortan(p, q, m.a, m.b)) return true;
+    for (const Huella& h : g.huellas)
+        if (cruzaHuella(h, p, q)) return true;
+    return false;
+}
+
+// Se trabaja en el sistema LOCAL del mueble, donde la huella es un rectángulo alineado:
+// q = R^T·(p − c) (piso -> local; R^-1 = R^T por ser rotación). Se recorta q al rectángulo para
+// hallar su punto más cercano; lo que falta para llegar a 'margen' se devuelve al piso con R.
+glm::vec2 salirDeHuella(const Huella& h, glm::vec2 p, float margen)
+{
+    glm::vec2 d = p - h.centro;
+    glm::vec2 q(glm::dot(d, h.u), glm::dot(d, h.v));               // piso -> local
+    glm::vec2 medio(h.medioAncho, h.medioFondo);
+    glm::vec2 dif = q - glm::clamp(q, -medio, medio);              // desde el punto más cercano
+    float dist = glm::length(dif);
+    if (dist >= margen) return glm::vec2(0.0f);
+    glm::vec2 salida;
+    if (dist > 1e-6f) {
+        salida = dif / dist * (margen - dist);
+    } else {  // el centro quedó dentro: sale por la cara más cercana
+        float ex = medio.x - std::fabs(q.x), ez = medio.y - std::fabs(q.y);
+        salida = ex < ez ? glm::vec2((q.x < 0 ? -1.0f : 1.0f) * (ex + margen), 0.0f)
+                         : glm::vec2(0.0f, (q.y < 0 ? -1.0f : 1.0f) * (ez + margen));
+    }
+    return salida.x * h.u + salida.y * h.v;                        // local -> piso
+}
+
+static bool puntoLibre(const GrafoNav& g, glm::vec2 p, float margen)
+{
+    for (const Huella& h : g.huellas)
+        if (salirDeHuella(h, p, margen) != glm::vec2(0.0f)) return false;
+    return true;
+}
+
 static int agregarNodo(GrafoNav& g, const std::string& nombre, const glm::vec3& pos, TipoNodoNav tipo)
 {
     NodoNav n;
@@ -98,6 +170,80 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
         int id = agregarNodo(g, amb.nombre, { (amb.x0 + amb.x1) / 2, 0.0f, (amb.z0 + amb.z1) / 2 },
                              TipoNodoNav::Ambiente);
         g.ambientes.back().nodos.push_back(id);
+    }
+
+    // 1b) Tarimas: sus bordes se vuelven tramos sólidos (no se sube el escalón).
+    for (const json& t : d.value("tarimas", json::array())) {
+        const json& pol = t["poligono"];
+        for (size_t i = 0; i < pol.size(); i++) {
+            const json& a = pol[i];
+            const json& b = pol[(i + 1) % pol.size()];
+            g.muros.push_back({ { a[0].get<float>(), a[1].get<float>() }, { b[0].get<float>(), b[1].get<float>() } });
+        }
+    }
+    // 1c) Muebles: una huella por mueble, con M = T(pos)·R_y(rumbo) como en generar_edificio.py.
+    //     Cada carpeta deja dos puestos, uno a cada costado del asiento (en el pasillo).
+    for (const json& m : d.value("mobiliario", json::array())) {
+        std::string tipo = m["tipo"].get<std::string>();
+        bool esCarpeta = tipo == "carpeta";
+        if (!esCarpeta && tipo != "escritorio_profesor") {
+            std::cerr << "Mueble de tipo desconocido (sin huella): " << tipo << "\n";
+            continue;
+        }
+        float t = glm::radians(m["rumbo"].get<float>());
+        Huella h;
+        h.nombre = m["nombre"].get<std::string>();
+        h.u = { std::cos(t), -std::sin(t) };  // R_y·(1, 0, 0), en (x, z)
+        h.v = { std::sin(t), std::cos(t) };   // R_y·(0, 0, 1), en (x, z)
+        glm::vec2 pos(m["pos"][0].get<float>(), m["pos"][1].get<float>());
+        h.medioAncho = (esCarpeta ? CARPETA_ANCHO : ESCRITORIO_ANCHO) / 2.0f;
+        h.medioFondo = (esCarpeta ? CARPETA_FONDO : ESCRITORIO_FONDO) / 2.0f;
+        h.centro = pos + (esCarpeta ? CARPETA_CENTRO_Z : ESCRITORIO_CENTRO_Z) * h.v;
+        h.esCarpeta = esCarpeta;
+        g.huellas.push_back(h);
+        int amb = ambienteEn(g, h.centro.x, h.centro.y);
+        if (amb < 0) continue;
+        g.ambientes[amb].amueblado = true;
+        if (!esCarpeta) continue;
+        glm::vec2 asiento = pos + CARPETA_ASIENTO_Z * h.v;
+        for (float lado : { -1.0f, 1.0f })
+            g.puestos.push_back({ asiento + lado * (h.medioAncho + MARGEN_LIBRE + HOLGURA) * h.u, amb });
+    }
+    // Se descartan los puestos que pisan otro mueble.
+    std::vector<PuestoNav> libres;
+    for (const PuestoNav& p : g.puestos)
+        if (puntoLibre(g, p.pos, MARGEN_LIBRE)) libres.push_back(p);
+    g.puestos = libres;
+    // 1d) Nodos de pasillo: por cada puesto, uno delante de la primera fila y otro detrás de la
+    //     última, sobre la recta del pasillo (eje v de las carpetas). Se omiten si caen sobre un
+    //     mueble, fuera del aula (a menos de 0.3 m de sus muros) o a menos de 0.2 m de otro.
+    for (int a = 0; a < (int)g.ambientes.size(); a++) {
+        float vMin = 1e9f, vMax = -1e9f;  // extremos de las carpetas a lo largo de v
+        glm::vec2 v(0.0f);
+        for (const Huella& h : g.huellas) {
+            if (!h.esCarpeta || ambienteEn(g, h.centro.x, h.centro.y) != a) continue;
+            v = h.v;
+            vMin = std::min(vMin, glm::dot(h.centro, v) - h.medioFondo);
+            vMax = std::max(vMax, glm::dot(h.centro, v) + h.medioFondo);
+        }
+        if (vMin > vMax) continue;  // aula sin carpetas
+        AmbienteNav& amb = g.ambientes[a];
+        int k = 0;
+        for (const PuestoNav& p : g.puestos) {
+            if (p.ambiente != a) continue;
+            float s = glm::dot(p.pos, v);
+            for (float destino : { vMin - MARGEN_FILA, vMax + MARGEN_FILA }) {
+                glm::vec2 q = p.pos + (destino - s) * v;
+                bool dentroAula = q.x > amb.x0 + 0.3f && q.x < amb.x1 - 0.3f && q.y > amb.z0 + 0.3f && q.y < amb.z1 - 0.3f;
+                bool repetido = false;
+                for (int n : amb.nodos)
+                    if (glm::length(glm::vec2(g.nodos[n].pos.x, g.nodos[n].pos.z) - q) < 0.2f) repetido = true;
+                if (!dentroAula || repetido || !puntoLibre(g, q, MARGEN_LIBRE)) continue;
+                int id = agregarNodo(g, amb.nombre + " pasillo " + std::to_string(++k), { q.x, 0.0f, q.y },
+                                     TipoNodoNav::Ambiente);
+                amb.nodos.push_back(id);
+            }
+        }
     }
 
     // 2) Un nodo en el centro de cada puerta, vano o reja que llega al suelo (y0 = 0).
@@ -188,14 +334,19 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
 
     // 5) Dentro de cada ambiente se unen todos sus nodos entre sí. Vale porque cada ambiente es
     //    un rectángulo (convexo): el segmento entre dos puntos suyos no sale de él ni cruza muros.
+    //    En un aula amoblada ya no es así: solo se unen dos nodos si se VEN (nada en medio).
     for (const AmbienteNav& amb : g.ambientes)
         for (size_t i = 0; i < amb.nodos.size(); i++)
-            for (size_t j = i + 1; j < amb.nodos.size(); j++) unir(g, amb.nodos[i], amb.nodos[j]);
+            for (size_t j = i + 1; j < amb.nodos.size(); j++) {
+                glm::vec3 a = g.nodos[amb.nodos[i]].pos, b = g.nodos[amb.nodos[j]].pos;
+                if (amb.amueblado && cruzaObstaculo(g, { a.x, a.z }, { b.x, b.z })) continue;
+                unir(g, amb.nodos[i], amb.nodos[j]);
+            }
 
     int salidas = 0;
     for (const NodoNav& n : g.nodos) salidas += n.tipo == TipoNodoNav::Salida;
     std::cout << "Navegacion: " << g.nodos.size() << " nodos, " << g.nAristas << " aristas, "
-              << salidas << " salidas\n";
+              << salidas << " salidas, " << g.huellas.size() << " muebles, " << g.puestos.size() << " puestos\n";
     return true;
 }
 
@@ -237,9 +388,13 @@ ResultadoRuta buscarRuta(const GrafoNav& g, const glm::vec3& origen, int ambient
     std::priority_queue<Par, std::vector<Par>, std::greater<Par>> abiertos;  // saca el f más chico
 
     // El origen no es un nodo del grafo: actúa como un nodo extra unido a todos los nodos de su
-    // ambiente (en línea recta, porque el ambiente es convexo).
-    for (int n : g.ambientes[ambiente].nodos) {
+    // ambiente (en línea recta, porque el ambiente es convexo). En un aula amoblada, solo a los
+    // nodos que ve desde donde está.
+    const AmbienteNav& amb = g.ambientes[ambiente];
+    for (int n : amb.nodos) {
         if (g.nodos[n].bloqueado) continue;
+        if (amb.amueblado && cruzaObstaculo(g, { origen.x, origen.z }, { g.nodos[n].pos.x, g.nodos[n].pos.z }))
+            continue;
         float d = glm::length(g.nodos[n].pos - origen);
         if (d < costo[n]) {
             costo[n] = d;
