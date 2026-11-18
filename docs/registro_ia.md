@@ -572,3 +572,23 @@ escaneo pegadas a la suela (limpieza de malla pendiente). Motor: compila sin adv
 de prueba en Idle y Agacharse; al evacuar, 1 de cada 3 agentes camina con el avatar mirando hacia
 donde avanza, con las líneas del esqueleto; el resto, cápsulas. Sin config o sin archivo, el
 mensaje lo dice y la app sigue con cápsulas (rama de código; no se probó borrando el archivo).
+
+## 2026-11-18 — Claude (Claude Opus 5.5) — Bloque 3: edificio calibrado con wincha (Info2 e Info3)
+
+**Qué se pidió:** usar las fotos y medidas tomadas en el pabellón (carpeta `InformaticaPabellon` de
+Sync) para corregir el modelo del 3er piso.
+
+**Qué se usó:** medidas de Javier: pasillo 3.75 m; Info2 (= Aula2 del plano) 838.2 de largo y
+774.7 de fondo; Info3 (= Aula3) 785 de largo; muro 18 cm; puerta 2.13 m de alto con marco de
+168.5; pared del pasillo de Info2: marco -> pilar 210, pilar -> fondo 364; ventanas a 1.30 m del
+piso, 1.91 de ancho y 1.46 de alto. Cambios en `armar_json.py`: escala 80 px / 3.75 m = 21.33 px/m
+(antes 21 provisional); T = 0.18; puertas 2.13; ventanas de 1.30 a 2.76; muros entre Info2, Info3 y
+Aula5 calculados desde el muro de Dirección con las medidas; puertas de esas aulas pegadas a la
+pared de la pizarra (a ~0.69 m de la esquina); pilares de 0.27 en los muros divisorios y uno dentro
+de cada aula. `edificio_borrador.json`, `.glb` y vistas de `docs/` regenerados.
+
+**Verificación:** el fondo de las aulas según el plano con la nueva escala es 7.73 m y la wincha da
+7.747: el plano queda validado. Con las dos aulas medidas, Aula5 queda en 8.02 m (eje a eje), casi
+igual a las otras (antes 10.55): la lectura anterior de los muros divisorios estaba corrida.
+Pendiente medir: Aula5, alto del techo y zócalo; tarima (17.5 cm de alto, 7.21 x 1.105 m), vigas y
+ventanas altas del muro del pasillo aún no modeladas.

@@ -7,11 +7,11 @@
 # el ancho del pasillo (en el plano mide 80 px), usa S_PX_M = 80 / ancho_medido y vuelve a ejecutar.
 import json
 
-S_PX_M = 21.0        # px/m (PROVISIONAL)
+S_PX_M = 80 / 3.75   # px/m: el pasillo mide 80 px en el plano y 3.75 m con wincha (2026-11-18)
 X_MAMPARA = 1845     # x (px) de la mampara de ingreso en la foto del plano
 Y_EJE = 908          # y (px) del eje del pasillo
 H = 3.0              # alto de piso a techo (estimado)
-T = 0.15             # espesor de muro (estimado)
+T = 0.18             # espesor de muro (wincha, Info2)
 ZOC = 1.20           # alto del zócalo (fotos)
 
 # Sistema del modelo (convención del curso, mano derecha, Y arriba):
@@ -32,7 +32,7 @@ def muro_h(nombre, yp, xa, xb, aberturas=(), material="pared"):
     ab = []
     for o in aberturas:
         x1, x2, tipo = o[0], o[1], o[2]
-        y0, y1 = (o[3], o[4]) if len(o) > 3 else ((0.0, 2.1) if tipo in ("puerta", "vano") else (1.0, 2.6))
+        y0, y1 = (o[3], o[4]) if len(o) > 3 else ((0.0, 2.13) if tipo in ("puerta", "vano") else (1.30, 2.76))
         ab.append(_ab(X(max(x1, x2)) - a, abs(x2 - x1) / S_PX_M, tipo, y0, y1))
     muros.append({"nombre": nombre, "padre": "Piso3", "desde": [a, Z(yp)], "hasta": [b, Z(yp)],
                   "alto": H, "espesor": T, "material": material, "aberturas": ab})
@@ -43,7 +43,7 @@ def muro_v(nombre, xp, ya, yb, aberturas=(), material="pared"):
     ab = []
     for o in aberturas:
         p1, p2, tipo = o[0], o[1], o[2]
-        y0, y1 = (o[3], o[4]) if len(o) > 3 else ((0.0, 2.1) if tipo in ("puerta", "vano") else (1.0, 2.6))
+        y0, y1 = (o[3], o[4]) if len(o) > 3 else ((0.0, 2.13) if tipo in ("puerta", "vano") else (1.30, 2.76))
         ab.append(_ab(Z(max(p1, p2)) - a, abs(p2 - p1) / S_PX_M, tipo, y0, y1))
     muros.append({"nombre": nombre, "padre": "Piso3", "desde": [X(xp), a], "hasta": [X(xp), b],
                   "alto": H, "espesor": T, "material": material, "aberturas": ab})
@@ -57,10 +57,27 @@ def rect(nombre, x1, y1, x2, y2):
 YD, YPD, YPI, YI = 703, 868, 948, 1113
 XFIN, XV = 792, 1770           # extremo del fondo (EFIN) y línea donde empieza el vestíbulo
 
+# --- Medidas con wincha (2026-11-18) de Info2 (= Aula2 del plano) e Info3 (= Aula3), en metros.
+# Pared del pasillo vista desde dentro del aula, desde la pared de la pizarra hacia el fondo:
+#   pizarra | ESQ | marco de puerta | PUERTA_PILAR | pilar | PILAR_FONDO | pared del fondo
+L_INFO2, L_INFO3 = 8.382, 7.85     # largo interior (pared de la pizarra -> pared del fondo)
+MARCO, PUERTA_PILAR, PILAR_FONDO, PILAR = 1.685, 2.10, 3.64, 0.27
+ESQ = L_INFO2 - MARCO - PUERTA_PILAR - PILAR - PILAR_FONDO   # tramo pizarra -> marco (≈ 0.69 m)
+def px(m): return m * S_PX_M          # metros -> px del plano
+# Las aulas se miden desde el muro de Dirección (x = 1545 px) hacia el fondo (x_px decrece).
+X_DIV_DIR = 1545
+X_DIV_32 = X_DIV_DIR - px(L_INFO2 + T)     # muro entre Info2 e Info3
+X_DIV_35 = X_DIV_32 - px(L_INFO3 + T)      # muro entre Info3 y Aula5 (Aula5: falta medir)
+def puerta_aula(x_div):                    # (x1, x2) de la puerta, pegada a la pared de la pizarra
+    x1 = x_div - px(T / 2 + ESQ)
+    return (x1, x1 - px(MARCO), "puerta")
+def pilar_aula(x_div):                     # centro del pilar intermedio del aula
+    return x_div - px(T / 2 + ESQ + MARCO + PUERTA_PILAR + PILAR / 2)
+
 # --- Muros del pasillo
 muro_h("MuroPasilloDer", YPD, XFIN, XV + 75, [
-    (982, 1015, "puerta"), (1175, 1202, "puerta"), (1363, 1392, "puerta"),
-    (1513, 1542, "puerta"), (1668, 1695, "puerta")])
+    (982, 1015, "puerta"), puerta_aula(X_DIV_35), puerta_aula(X_DIV_32),
+    puerta_aula(X_DIV_DIR), (1668, 1695, "puerta")])
 muro_h("MuroPasilloIzq", YPI, XFIN, XV, [
     (922, 938, "puerta"), (997, 1013, "puerta"), (1025, 1042, "puerta"), (1100, 1117, "puerta"),
     (1153, 1170, "vano"), (1175, 1192, "puerta"), (1250, 1267, "puerta"), (1523, 1540, "puerta"),
@@ -74,8 +91,8 @@ muro_v("CajaEscalera01_Reja", X_MAMPARA, YPI, YI, [(952, 985, "reja", 0.0, 2.4),
        material="ladrillo")
 muro_v("CajaEscalera01_LabC", XV, YPI, YI)
 # --- Divisiones fila derecha (aulas y dirección)
-for nombre, xp in (("DivLabComputo_Aula5", 1020), ("DivAula5_Aula3", 1245),
-                   ("DivAula3_Aula2", 1393), ("DivAula2_Direccion", 1545)):
+for nombre, xp in (("DivLabComputo_Aula5", 1020), ("DivAula5_Aula3", X_DIV_35),
+                   ("DivAula3_Aula2", X_DIV_32), ("DivAula2_Direccion", 1545)):
     muro_v(nombre, xp, YD, YPD)
 muro_v("DivCubiculo_Direccion", 1617, YD, 815)
 muro_h("PasajeDireccion", 815, 1545, 1695, [(1598, 1615, "puerta"), (1620, 1637, "puerta")])
@@ -103,9 +120,9 @@ ambientes = [
     rect("CajaEscalera01", XV, YPI, X_MAMPARA, YI),
     # fila derecha (+Z)
     rect("LaboratorioComputo", XFIN, YD, 1020, YPD),
-    rect("Aula5", 1020, YD, 1245, YPD),
-    rect("Aula3", 1245, YD, 1393, YPD),
-    rect("Aula2", 1393, YD, 1545, YPD),
+    rect("Aula5", 1020, YD, X_DIV_35, YPD),
+    rect("Aula3_Info3", X_DIV_35, YD, X_DIV_32, YPD),
+    rect("Aula2_Info2", X_DIV_32, YD, X_DIV_DIR, YPD),
     rect("Cubiculo", 1545, YD, 1617, 815),
     rect("DireccionInformatica", 1617, YD, 1695, 815),
     rect("Pasaje322_Hall321", 1545, 815, 1695, YPD),
@@ -144,11 +161,13 @@ escaleras = [
 ]
 
 # Columnas del plano (líneas de ejes) junto a los muros del pasillo
-EJES_X = [867, 942, 1020, 1097, 1172, 1245, 1320, 1395, 1468, 1545, 1620, 1695]
+# Entre Aula5 y Dirección los ejes salen de la wincha (pilares en los muros divisorios y uno dentro de cada aula).
+EJES_X = [867, 942, 1020, 1097, X_DIV_35, pilar_aula(X_DIV_32), X_DIV_32, pilar_aula(X_DIV_DIR), X_DIV_DIR,
+          1620, 1695]
 columnas = []
 for i, xp in enumerate(EJES_X):
-    columnas.append({"nombre": f"Pilastra_Der_{i}", "centro": [X(xp), Z(YPD) - 0.15], "lado": 0.3, "alto": H})
-    columnas.append({"nombre": f"Pilastra_Izq_{i}", "centro": [X(xp), Z(YPI) + 0.15], "lado": 0.3, "alto": H})
+    columnas.append({"nombre": f"Pilastra_Der_{i}", "centro": [X(xp), Z(YPD) - 0.15], "lado": PILAR, "alto": H})
+    columnas.append({"nombre": f"Pilastra_Izq_{i}", "centro": [X(xp), Z(YPI) + 0.15], "lado": PILAR, "alto": H})
 
 def obst(nombre, xp, yp, tam, material, dz=0.0):
     return {"nombre": nombre, "centro": [X(xp), round(Z(yp) + dz, 3)], "tam": tam, "material": material}
