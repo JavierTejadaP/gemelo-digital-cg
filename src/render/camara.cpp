@@ -28,8 +28,15 @@ void rotarLibre(Camara& c, float angGiro, float angInclinacion)
     c.fLibre = rotarAlrededor(c.fLibre, c.uLibre, angGiro);
 
     // Inclinar arriba/abajo: eje = r de la cámara. Giran f y u juntos; r se queda igual.
-    c.fLibre = rotarAlrededor(c.fLibre, r, angInclinacion);
-    c.uLibre = rotarAlrededor(c.uLibre, r, angInclinacion);
+    // Límite: si f pasaría de ±limiteInclinacion respecto al horizonte y se está alejando
+    // más de él, no se inclina (así la cámara nunca queda de cabeza).
+    glm::vec3 fNueva = rotarAlrededor(c.fLibre, r, angInclinacion);
+    float limite = std::sin(c.limiteInclinacion);
+    bool seAleja = std::fabs(fNueva.y) > std::fabs(c.fLibre.y);
+    if (!(std::fabs(fNueva.y) > limite && seAleja)) {
+        c.fLibre = fNueva;
+        c.uLibre = rotarAlrededor(c.uLibre, r, angInclinacion);
+    }
 
     ortonormalizar(c);
 }
@@ -45,6 +52,23 @@ void enderezarHorizonte(Camara& c)
     }
     r = glm::normalize(r);           // r horizontal (sin componente en Y)
     c.uLibre = glm::cross(r, c.fLibre);  // u ⟂ f y lo más parecido posible a +Y
+}
+
+void enderezarSuave(Camara& c, float dt)
+{
+    // u objetivo: el de enderezarHorizonte (u ⟂ f y lo más parecido posible a +Y).
+    Camara nivelada = c;
+    enderezarHorizonte(nivelada);
+
+    // Peso según hacia dónde se mira: f.y = 0 (al frente) -> 1; |f.y| = 1 (vertical) -> 0.
+    // Al cuadrado, para que al mirar hacia abajo casi no actúe (lo que pidió el profesor).
+    float peso = 1.0f - std::fabs(c.fLibre.y);
+    peso *= peso;
+
+    // Igual que en el seguimiento: alfa = 1 - e^(-k·dt), no depende de los FPS.
+    float alfa = 1.0f - std::exp(-c.enderezado * peso * dt);
+    c.uLibre = glm::mix(c.uLibre, nivelada.uLibre, alfa);  // sigue ⟂ f: mezcla de dos vectores ⟂ f
+    ortonormalizar(c);
 }
 
 void actualizarSeguimiento(Camara& c, const glm::vec3& posObjeto, const glm::vec3& dirAvance, float dt)

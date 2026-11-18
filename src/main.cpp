@@ -225,10 +225,13 @@ static void moverCamara(GLFWwindow* ventana, float dt, bool mirando, double dxMo
     if (camara.tipo == TipoCamara::Libre) {
         // Mouse a la derecha (dx > 0) = girar a la derecha = ángulo negativo alrededor de u.
         // Mouse arriba (dy < 0) = mirar arriba = ángulo positivo alrededor de r.
-        // Sin límite de ±89°: la base r, u, f nunca se degenera.
+        // Inclinación limitada a ±85° (camara.limiteInclinacion) para no quedar de cabeza.
         const float sensibilidad = 0.0025f;  // radianes por píxel
         if (mirando)
             rotarLibre(camara, -(float)dxMouse * sensibilidad, -(float)dyMouse * sensibilidad);
+        // Girar con la base propia acumula inclinación lateral (el horizonte se ladea).
+        // Cada cuadro se endereza un poco: fuerte mirando al frente, nada mirando hacia abajo.
+        enderezarSuave(camara, dt);
 
         glm::vec3 f = camara.fLibre;
         glm::vec3 r = glm::cross(camara.fLibre, camara.uLibre);  // ya unitario

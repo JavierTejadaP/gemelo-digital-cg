@@ -658,3 +658,28 @@ agente nace sobre un mueble ni lo pisa durante la evacuación. Evacuación gener
 +1.1 a +2.1 s en promedio. Primer intento: con el puesto justo a 0.25 m del mueble el redondeo
 descartaba casi todos (36 de 252) y 12 puestos de Info3 quedaban sin ruta; se corrigió con
 `HOLGURA` = 2 cm. No se probó la vista en la app (Javier detuvo el manejo de la pantalla).
+
+## 2026-11-18 — Claude (Claude Opus 5.5) — Bloque 1: la cámara libre ya no se ladea
+
+**Qué se pidió:** la cámara libre se inclinaba demasiado (el horizonte quedaba ladeado).
+
+**Causa:** girar con la base propia (u para los lados, r para arriba/abajo, como pidió el
+profesor) acumula inclinación lateral: mirar 60° hacia abajo, girar 90° y volver a mirar al frente
+dejaba el horizonte ladeado 60°, para siempre (hasta presionar H). Además, sin límite de
+inclinación la cámara podía pasar "por encima de la cabeza" y quedar de cabeza.
+
+**Qué se usó:**
+- `enderezarSuave` (camara.cpp): cada cuadro mezcla u con el u enderezado (el de
+  `enderezarHorizonte`) con alfa = 1 - e^(-k·peso·dt), la misma idea del suavizado de la cámara de
+  seguimiento. peso = (1 - |f.y|)^2: 1 mirando al frente, 0 mirando vertical. Así, mirando hacia
+  abajo los giros siguen desplazando la vista (pedido del profesor) y al volver a mirar al frente
+  el horizonte se endereza solo. La mezcla de dos vectores perpendiculares a f sigue siendo
+  perpendicular a f; luego Gram-Schmidt.
+- `rotarLibre`: límite de ±85° (`limiteInclinacion`): si f pasaría del límite alejándose del
+  horizonte, no se inclina.
+- `main.cpp`: llama a `enderezarSuave` cada cuadro en la cámara libre. La tecla H sigue igual.
+
+**Verificación:** simulación numérica de la base (fuera del repo), 60 cuadros por paso: bajar 60°,
+girar 90°, subir 60°. Antes: ladeo final 60.0°. Ahora: 0.3° al volver al frente y 0.2° medio
+segundo después. Bajando sin parar, la inclinación se detiene en 84°. Falta compilar y probar con
+el mouse en la ventana.

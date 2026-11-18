@@ -19,6 +19,11 @@ struct Camara {
     glm::vec3 posLibre{2.0f, 7.6f, 0.0f};
     glm::vec3 fLibre{1.0f, 0.0f, 0.0f};
     glm::vec3 uLibre{0.0f, 1.0f, 0.0f};
+    // Enderezado automático del horizonte (1/s): fuerte mirando al frente y nulo mirando
+    // vertical, para que al mirar hacia abajo los giros sigan desplazando la vista.
+    float enderezado = 8.0f;
+    // Máximo ángulo de f sobre/bajo el horizonte: no se pasa "por encima de la cabeza".
+    float limiteInclinacion = 1.48f;  // radianes (≈ 85°)
 
     // Orbital: coordenadas esféricas alrededor de un centro.
     glm::vec3 centroOrbital{0.0f, 0.0f, 0.0f};
@@ -53,6 +58,9 @@ void rotarLibre(Camara& c, float angGiro, float angInclinacion);
 
 // Cámara libre: endereza el horizonte (deja u lo más cerca posible de +Y sin cambiar f).
 void enderezarHorizonte(Camara& c);
+
+// Cámara libre: endereza el horizonte poco a poco, cada cuadro. dt en segundos.
+void enderezarSuave(Camara& c, float dt);
 
 // Seguimiento: calcula el ojo y centro "ideales" a partir del objeto y acerca
 // los suavizados hacia ellos. posObjeto y dirAvance están en MUNDO; dirAvance unitario.
