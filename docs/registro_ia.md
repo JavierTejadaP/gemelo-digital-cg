@@ -736,3 +736,43 @@ muestra texto, validador (3 órdenes ejecutadas), latencia 17.7 ms (12.1 ms de i
 la respuesta. Se corrigió: el panel "Ordenes" no tenía posición ni tamaño propios (quedaba diminuto
 sobre el Inspector; ahora abajo a la izquierda, 560×320) y el avatar principal nacía en el mismo punto
 que el avatar de prueba (ahora en x = 8). Se regeneró `pruebas/ordenes.csv` (Info3 queda a 17.9 m).
+
+## 2026-11-25 — Claude (Claude Opus 5.5) — Bloque 5, paso 2: STT (whisper.cpp) y TTS (Piper)
+
+**Qué se pidió:** STT local con whisper.cpp y captura con miniaudio (pulsar para hablar, inicio y
+fin de turno por energía con 0.8 s de silencio, cancelar, confianza y pedir repetir); el texto sigue
+por intérprete → validador → cola. TTS local con Piper que lee la respuesta del motor, con cancelar y
+repetir. Si falta algo, la app sigue por texto. Latencia fin de habla → acción en el CSV.
+
+**Qué se usó:**
+- `src/audio/audio.cpp`: micrófono 16 kHz mono; `procesarBloque` = detector de turno: calibra el
+  ruido 0.3 s, umbral = max(0.01, 3·ruido) sobre el RMS de cada bloque; Hablando termina con 0.8 s
+  bajo el umbral; sin voz en 5 s = silencio; menos de 0.3 s de voz = ruido. Guarda 0.3 s previos para
+  no cortar la primera sílaba. Reproducción con `ma_engine` (cancelable).
+- `src/stt/stt.cpp` (ISTT: whisper y prueba): español, una frase, prompt con el vocabulario del
+  edificio, `suppress_nst`, confianza = promedio de p(token) de texto; se quitan "[Música]" y similares.
+- `src/tts/tts.cpp` (ITTS: Piper y prueba): `piper.exe` como proceso aparte, texto por archivo, WAV.
+- `src/voz/voz.cpp`: une todo; whisper y Piper corren en OTROS hilos (`std::async`) y el bucle solo
+  revisa sus resultados sin esperar. Pulsar para hablar también calla al avatar (interrupción).
+  `motivoRechazoStt`: error, sin habla, o confianza < 0.8 → "repite", sin pasar al intérprete.
+- `ordenes`: `OrigenOrden` (voz, fin de habla, confianza, ms de whisper); CSV con origen,
+  confianza_stt, ms_stt, ms_validar, ms_fin_a_accion y ms_total; rechazos del STT también se anotan.
+- Intérprete: "luces" sin verbo claro (ni apaga ni enciende/activa) ya no se toma como "encender"
+  (con voz, "Apara las luces" encendía): confianza 0.4 y el validador pide repetir.
+- Tecla V y botones en el panel Ordenes; `gemelo.exe --probar-voz`.
+
+**Verificación:**
+- whisper en Debug tardaba ~14 s por orden (DLL de debug sin optimizar): se copian las DLL release
+  → ~2 s. Piper: 1.5–8 s según el largo de la respuesta (en su hilo; el render no se detiene).
+- `--probar-voz` (Piper dice las 6 frases → mismo detector de turno → whisper): en la última corrida
+  3 se ejecutan (conf 0.90–0.93), 1 queda en confianza baja (0.72), 2 se rechazan con motivo
+  ("Dígete", "Apara las luces"); el silencio y el ruido de fondo los corta el detector de turno.
+  Piper varía cada audio, así que el resultado cambia entre corridas. Es voz SINTÉTICA: falta la
+  prueba con 3 voluntarios y ruido (9.2).
+- Micrófono REAL (Piper sonando por los parlantes de la laptop hacia su micrófono): "dirigete a
+  Info3 y busca una ruta alternativa", confianza 0.88, 2 órdenes ejecutadas, fin de habla → acción
+  2881 ms (0.8 s de silencio + 2047 ms de whisper). V empieza y cancela el turno. Piper escribió el WAV
+  de la respuesta; no se escuchó (no hay oído en la prueba).
+- Sin modelos (rutas inexistentes en el config): la app abre, el botón avisa "STT no disponible" y la
+  orden escrita se ejecuta (Enter → acción 5.7 ms).
+- Umbral de confianza 0.8 elegido con 13 transcripciones sintéticas: a recalibrar con voluntarios.

@@ -6,5 +6,10 @@
       "rig": "C:/ruta/a/avatares_PRIVADO/Charlie/charlie_rig.glb"
     }
   },
-  "avatar_motor": "charlie"
+  "avatar_motor": "charlie",
+  "voz": {
+    "whisper_modelo": "modelos_ia/ggml-base.bin",
+    "piper_exe": "modelos_ia/piper/piper.exe",
+    "piper_voz": "modelos_ia/es_MX-ald-medium.onnx"
+  }
 }

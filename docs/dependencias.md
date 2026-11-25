@@ -41,3 +41,21 @@ Los modelos de avatares (escaneos de personas reales) **no van al repo**: viven 
 - El pronóstico de "¿cuántos no pueden evacuar?" corre en otro hilo con `std::async`/`std::future`
   (biblioteca estándar de C++17, no es una dependencia).
 - El intérprete de prueba es nuestro (palabras clave); todavía no hay STT, IA ni TTS.
+
+## Bloque 5, paso 2: voz (STT y TTS) — local, gratis, sin credenciales y sin internet
+
+El profesor (teoría 11/11): STT y TTS "no son del curso, existen, yo solo los utilizo". Se eligió
+todo LOCAL: no hay claves de API ni costos, funciona sin internet y la voz no sale de la PC.
+Los modelos y Piper NO van al repo: van en `modelos_ia/` (ignorada por git) y sus rutas en
+`config_local.json` → `"voz"` (ver `config_local.ejemplo.json`). Si faltan, la app sigue por texto.
+
+| Librería / programa | Qué es | Por qué la usamos | Licencia |
+|---|---|---|---|
+| miniaudio 0.11.23 (vcpkg, una sola cabecera) | Acceso a la tarjeta de sonido (micrófono y parlantes) y decodificador de WAV | Para capturar el micrófono a 16 kHz mono y reproducir la respuesta, con cancelación. Solo entrega y recibe muestras: la detección de inicio y fin de turno por energía (RMS, calibración del ruido, 0.8 s de silencio) y los estados son nuestros (`src/audio/audio.cpp`) | Dominio público o MIT-0 (a elección) |
+| whisper.cpp 1.8.2 + ggml 0.9.4 (vcpkg) | Implementación en C/C++ del modelo Whisper de reconocimiento de voz | STT local en CPU. Solo convierte audio en texto y da la probabilidad de cada palabra: el idioma, el vocabulario del edificio (prompt), la confianza (promedio de p) y la decisión de pedir repetir son nuestros (`src/stt/stt.cpp`, `src/voz/voz.cpp`). En Debug se copian sus DLL optimizadas (CMakeLists) | MIT |
+| Modelo `ggml-base.bin` (~148 MB) | Pesos de Whisper "base", multilingüe, de huggingface.co/ggerganov/whisper.cpp | Base y no small: transcribe en ~2 s en esta laptop (small sería ~3 veces más lento) | MIT (pesos de OpenAI Whisper) |
+| Piper 2023.11.14-2 (`piper.exe`, github.com/rhasspy/piper) | Programa de texto a voz neuronal (usa onnxruntime y espeak-ng) | TTS local en español. Se llama como PROCESO aparte (no se enlaza): recibe el texto de la respuesta (armado con datos del motor) y escribe un WAV, que reproduce miniaudio | MIT (Piper); trae onnxruntime (MIT) y espeak-ng (GPL-3.0), que solo se ejecutan como programa aparte, no se enlazan con el nuestro |
+| Voz `es_MX-ald-medium` (~63 MB, huggingface.co/rhasspy/piper-voices) | Modelo de voz en español de México, 22 050 Hz | Acento cercano al nuestro. Su JSON trae 5 fonemas de 2 caracteres que solo entiende Piper 1.5; se hizo una copia sin esas 5 entradas (el original queda como `.orig` en `modelos_ia/`) | Datos: Unlicense; modelo base: CC0 |
+
+Privacidad: el audio del micrófono solo vive en memoria (nunca se guarda). En `datos_privados/`
+(ignorada) quedan solo el último WAV de respuesta y su texto; el botón "Borrar datos de voz" los borra.

@@ -1,5 +1,6 @@
 #include "interfaz/panel_ordenes.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <imgui.h>
 
@@ -12,16 +13,44 @@ static const char* EJEMPLOS[] = {
     "Detente, cancela la orden anterior y dime tu posicion actual",
 };
 
-void dibujarPanelOrdenes(EstadoOrdenes& e, const Simulacion& s, const GrafoNav& g, const Iluminacion& il,
+// Sección de voz: hablar/cancelar, nivel del micrófono, transcripción y confianza, lectura en voz alta.
+static void seccionVoz(EstadoVoz& v, const EstadoOrdenes& e)
+{
+    ImGui::TextDisabled("STT: %s", v.estadoStt.c_str());
+    ImGui::TextDisabled("TTS: %s", v.estadoTts.c_str());
+    EstadoMicro em = v.mic.estado;
+    bool escuchando = em == EstadoMicro::Calibrando || em == EstadoMicro::EsperandoVoz || em == EstadoMicro::Hablando;
+    if (ImGui::Button(escuchando || v.transcribiendo ? "Cancelar turno [V]" : "Pulsar para hablar [V]")) pulsarParaHablar(v);
+    ImGui::SameLine();
+    // Barra de nivel: RMS del micrófono (x 10 para que se vea); la marca es el umbral de voz.
+    ImGui::ProgressBar(std::min(1.0f, 10.0f * v.mic.nivel.load()), ImVec2(120.0f, 0.0f), "");
+    ImGui::SameLine();
+    ImGui::Text("%s", v.transcribiendo ? "Transcribiendo..." : nombreEstadoMicro(em));
+    if (escuchando) ImGui::TextDisabled("umbral de voz (RMS) = %.3f", v.mic.umbral);
+    if (!v.mensaje.empty()) ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.3f, 1.0f), "%s", v.mensaje.c_str());
+    if (v.ultimo.ok) ImGui::Text("Transcripcion: \"%s\"  confianza %.2f  (%.0f ms)", v.ultimo.texto.c_str(), v.ultimo.confianza, v.ultimo.ms);
+    ImGui::Checkbox("Leer respuestas en voz alta", &v.leerRespuestas);
+    ImGui::SameLine();
+    if (ImGui::Button("Repetir ultima respuesta")) repetirUltima(v, e);
+    ImGui::SameLine();
+    if (ImGui::Button("Cancelar audio")) callar(v);
+    if (ImGui::Button("Borrar datos de voz")) borrarDatosVoz(v);
+    ImGui::SameLine();
+    ImGui::TextDisabled("(el audio del microfono solo vive en memoria)");
+}
+
+void dibujarPanelOrdenes(EstadoOrdenes& e, EstadoVoz& v, const Simulacion& s, const GrafoNav& g, const Iluminacion& il,
                          ColaComandos& cola, float t)
 {
     static char caja[256] = "";
     // Abajo a la izquierda (el de navegación está abajo a la derecha), con espacio para la respuesta.
     ImGuiIO& io = ImGui::GetIO();
-    ImGui::SetNextWindowPos(ImVec2(10.0f, io.DisplaySize.y - 330.0f), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(560.0f, 320.0f), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowPos(ImVec2(10.0f, io.DisplaySize.y - 430.0f), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(600.0f, 420.0f), ImGuiCond_FirstUseEver);
     ImGui::Begin("Ordenes");
-    ImGui::TextDisabled("Modo de prueba: interprete local por palabras clave (sin voz ni IA)");
+    seccionVoz(v, e);
+    ImGui::Separator();
+    ImGui::TextDisabled("O escribe la orden (interprete local por palabras clave, sin IA):");
     ImGui::SetNextItemWidth(-70.0f);  // la caja ocupa el ancho, menos el botón
     bool enviar = ImGui::InputText("##orden", caja, sizeof(caja), ImGuiInputTextFlags_EnterReturnsTrue);
     ImGui::SameLine();
@@ -62,7 +91,11 @@ void dibujarPanelOrdenes(EstadoOrdenes& e, const Simulacion& s, const GrafoNav& 
     if (e.esperando) {
         ImGui::Text("Esperando al motor...");
     } else {
-        ImGui::Text("Latencia: %.1f ms (interpretar + validar: %.1f ms)", e.msTotal, e.msValidar);
+        if (e.origen.voz)
+            ImGui::Text("Latencia fin de habla -> accion: %.0f ms (whisper %.0f ms, interpretar + validar %.1f ms)",
+                        e.msAccion, e.origen.msStt, e.msValidar);
+        else
+            ImGui::Text("Latencia Enter -> accion: %.1f ms (interpretar + validar: %.1f ms)", e.msAccion, e.msValidar);
         ImGui::Separator();
         ImGui::TextWrapped("Respuesta: %s", e.respuesta.c_str());
     }

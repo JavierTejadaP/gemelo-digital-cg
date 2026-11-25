@@ -12,6 +12,14 @@
 #include "render/luces.h"
 #include "voz/respuesta.h"
 
+// De dónde vino el texto. Si vino de la voz, la latencia se mide desde el FIN DEL HABLA.
+struct OrigenOrden {
+    bool voz = false;
+    std::chrono::steady_clock::time_point finHabla;
+    float confianzaStt = -1.0f;   // -1 = escrita
+    double msStt = 0.0;           // lo que tardó whisper
+};
+
 struct EstadoOrdenes {
     int siguienteId = 1;
     bool esperando = false;            // hay una orden encolada que el motor todavía no aplicó
@@ -23,7 +31,10 @@ struct EstadoOrdenes {
     std::string respuesta;
     std::string ultimaRespuesta;       // para "repite"
     double msValidar = 0.0;            // interpretar + validar
-    double msTotal = 0.0;              // desde que se envió hasta tener la respuesta (latencia)
+    double msAccion = 0.0;             // latencia: desde el fin del habla (o el Enter) hasta que el motor ejecutó
+    double msTotal = 0.0;              // ... hasta tener la respuesta en texto
+    OrigenOrden origen;
+    int nRespuestas = 0;               // sube cada vez que hay una respuesta nueva (la voz la lee)
     std::string aviso;                 // lo que el motor hizo solo (el avatar llegó, etc.)
     // Interno
     std::vector<int> ids;
@@ -39,7 +50,11 @@ struct EstadoOrdenes {
 
 // Interpreta, valida y (si pasa) encola. Si se rechaza, la respuesta queda lista de inmediato.
 void enviarOrden(EstadoOrdenes& e, const std::string& texto, const Simulacion& s, const GrafoNav& g,
-                 const Iluminacion& il, ColaComandos& cola, float t);
+                 const Iluminacion& il, ColaComandos& cola, float t, const OrigenOrden& origen = {});
+
+// El STT no entendió (silencio, ruido o confianza baja): no pasa al intérprete; se pide repetir
+// y queda una fila en el CSV (sirve para la tabla de errores de reconocimiento).
+void registrarRechazoVoz(EstadoOrdenes& e, const std::string& texto, const std::string& motivo, const OrigenOrden& origen);
 
 // Cada cuadro, después de actualizarSimulacion: recoge lo ejecutado y, cuando está todo, responde.
 void atenderOrdenes(EstadoOrdenes& e, Simulacion& s, const GrafoNav& g, const Iluminacion& il, float t);

@@ -8,6 +8,8 @@
     "stb",
     "assimp",
     "nlohmann-json",
+    "miniaudio",
+    "whisper-cpp",
     {
       "name": "imgui",
       "features": [

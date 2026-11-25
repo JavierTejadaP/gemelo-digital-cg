@@ -9,8 +9,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <random>
 #include <sstream>
 #include <string>
 #include <thread>
@@ -40,6 +42,7 @@
 #include "interfaz/panel_avatar.h"
 #include "voz/ordenes.h"
 #include "interfaz/panel_ordenes.h"
+#include "voz/voz.h"
 
 // Lee un archivo de texto completo (el código GLSL) a un string.
 static std::string leerArchivo(const std::string& ruta)
@@ -162,6 +165,7 @@ static bool cambioCamara = true;  // para actualizar el título solo cuando camb
 static ModoGizmo modoGizmo = ModoGizmo::Trasladar;
 static bool clicIzqPendiente = false;  // lo pone el callback; el bucle lo consume una vez
 static bool teclaBPendiente = false;   // tecla B: bloquear/desbloquear la puerta o escalera del clic
+static bool teclaVPendiente = false;   // tecla V: pulsar para hablar (o cancelar el turno)
 // Simulación y su cola de comandos: el teclado (aquí), los paneles y luego la voz solo ENCOLAN.
 static Simulacion sim;
 static ColaComandos colaComandos;
@@ -198,6 +202,8 @@ static void alPulsarTecla(GLFWwindow* ventana, int tecla, int, int accion, int)
         cambioCamara = true;
     } else if (tecla == GLFW_KEY_B) {  // bloquear/desbloquear (lo procesa el bucle)
         teclaBPendiente = true;
+    } else if (tecla == GLFW_KEY_V) {  // voz: pulsar para hablar (lo procesa el bucle)
+        teclaVPendiente = true;
     } else if (tecla == GLFW_KEY_SPACE) {  // simulación: pausa / play
         colaComandos.encolar(sim.pausa ? cmdReanudar() : cmdPausar());
     } else if (tecla == GLFW_KEY_I) {      // simulación: inicia el escenario elegido en el panel
@@ -331,9 +337,102 @@ static int probarOrdenes()
     return 0;
 }
 
+// Prueba de voz sin ventana ni micrófono: gemelo.exe --probar-voz
+// Piper DICE cada orden a un WAV (voz sintética), miniaudio lo lee a 16 kHz, whisper lo transcribe
+// y el texto sigue el camino de siempre. Más 2 s de silencio y 2 s de ruido, que deben rechazarse.
+// La latencia se mide desde que "terminó de hablar" (el WAV ya está listo), sin los 0.8 s del
+// detector de silencio, que solo existen con micrófono.
+static int probarVoz()
+{
+    ConfigVoz c = leerConfigVoz(RUTA_CONFIG);
+    STTWhisper stt;
+    std::string error;
+    if (!stt.cargar(c.modeloWhisper, error)) { std::cout << error << "\n"; return 1; }
+    TTSPiper tts(c.piperExe, c.piperVoz, RUTA_PRIVADOS);
+    std::filesystem::create_directories(RUTA_PRIVADOS);
+    GrafoNav g;
+    if (!cargarGrafoNav(std::string(RUTA_ASSETS) + "edificio/edificio_borrador.json", g)) return 1;
+    Simulacion s;
+    reiniciarSimulacion(s, g, 50, 1);
+    ColaComandos cola;
+    Iluminacion il;
+    EstadoOrdenes e;
+    e.rutaCSV = std::string(RUTA_PRUEBAS) + "ordenes.csv";
+    const char* frases[] = {  // con tildes y eñes: así las pronuncia bien Piper
+        "Dirígete a Info3 y busca una ruta alternativa.",
+        "Dirígete al laboratorio, verifica si la salida está bloqueada y busca una ruta alternativa.",
+        "Simula un incendio cerca de la escalera y dime cuántos agentes no pueden evacuar.",
+        "Acompaña al avatar más alejado de la salida y explica por qué elegiste esa ruta.",
+        "Apaga las luces principales, activa las de emergencia y compara la visibilidad.",
+        "Detente, cancela la orden anterior y dime tu posición actual.",
+        "",       // 2 s de silencio
+        "ruido",  // 2 s de ruido blanco
+    };
+    std::string wav = std::string(RUTA_PRIVADOS) + "prueba_voz.wav";
+    std::mt19937 rng(7);
+    float t = 0.0f;
+    for (const char* frase : frases) {
+        std::vector<float> audio;
+        if (frase[0] == '\0') {
+            audio.assign(2 * FRECUENCIA_MIC, 0.0f);
+        } else if (std::string(frase) == "ruido") {
+            for (int i = 0; i < 2 * FRECUENCIA_MIC; i++) audio.push_back(azar(rng, -0.3f, 0.3f));
+        } else if (!tts.sintetizar(frase, wav, error) || !leerWav16k(wav, audio, error)) {
+            std::cout << error << "\n";
+            return 1;
+        }
+        // Por el MISMO detector de turno que el micrófono, en bloques de 10 ms: 0.5 s antes (calibra
+        // con silencio; con "ruido", el ruido sigue de fondo) y 1 s después para cerrar el turno.
+        bool fondo = std::string(frase) == "ruido";
+        std::vector<float> antes(FRECUENCIA_MIC / 2, 0.0f), despues(FRECUENCIA_MIC, 0.0f);
+        if (fondo) for (float& x : antes) x = azar(rng, -0.3f, 0.3f);
+        if (fondo) for (float& x : despues) x = azar(rng, -0.3f, 0.3f);
+        std::vector<float> todo = antes;
+        todo.insert(todo.end(), audio.begin(), audio.end());
+        todo.insert(todo.end(), despues.begin(), despues.end());
+        Microfono mic;
+        escuchar(mic);
+        for (size_t i = 0; i + 160 <= todo.size(); i += 160) procesarBloque(mic, &todo[i], 160);
+        OrigenOrden o;
+        o.voz = true;
+        o.finHabla = std::chrono::steady_clock::now();  // sin los 0.8 s de espera (aquí no hay reloj real)
+        if (mic.estado != EstadoMicro::Terminado) {
+            const char* motivo = mic.estado == EstadoMicro::Ruido ? "solo ruido" : "silencio";
+            std::cout << "> dicho: \"" << frase << "\"\n  detector de turno: " << motivo
+                      << " (umbral " << mic.umbral << ") -> no pasa a whisper\n";
+            registrarRechazoVoz(e, "", motivo, o);
+            continue;
+        }
+        audio = tomarAudio(mic);
+        ResultadoSTT r = stt.transcribir(audio);
+        o.confianzaStt = r.confianza;
+        o.msStt = r.ms;
+        std::cout << "> dicho: \"" << frase << "\"\n  whisper: \"" << r.texto << "\"  conf " << r.confianza
+                  << "  no_habla " << r.noHabla << "  (" << r.ms << " ms)\n";
+        std::string motivo = motivoRechazoStt(r);
+        if (!motivo.empty()) registrarRechazoVoz(e, r.texto, motivo, o);
+        else enviarOrden(e, r.texto, s, g, il, cola, t, o);
+        for (int k = 0; e.esperando; k++) {
+            if (k < 600) actualizarSimulacion(s, g, cola, DT_SIM);
+            else std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            sincronizarLuces(s, il);
+            atenderOrdenes(e, s, g, il, t += DT_SIM);
+        }
+        auto t0 = std::chrono::steady_clock::now();
+        bool hablo = tts.sintetizar(e.respuesta, std::string(RUTA_PRIVADOS) + "respuesta.wav", error);
+        double msTts = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+        std::cout << "  fin de habla -> accion: " << e.msAccion << " ms | Piper: " << (hablo ? "" : "FALLO ")
+                  << msTts << " ms\n  " << e.respuesta.substr(0, 160) << "\n";
+        for (int k = 0; k < 4 * 60; k++) actualizarSimulacion(s, g, cola, DT_SIM);
+    }
+    std::filesystem::remove(wav);
+    return 0;
+}
+
 int main(int argc, char** argv)
 {
     if (argc > 1 && std::string(argv[1]) == "--probar-ordenes") return probarOrdenes();
+    if (argc > 1 && std::string(argv[1]) == "--probar-voz") return probarVoz();
     if (!glfwInit()) {
         std::cerr << "No se pudo iniciar GLFW\n";
         return -1;
@@ -482,7 +581,11 @@ int main(int argc, char** argv)
     // Órdenes escritas (modo de prueba): mismo camino que tendrá la voz.
     EstadoOrdenes ordenes;
     ordenes.rutaCSV = std::string(RUTA_PRUEBAS) + "ordenes.csv";
-    Animador animPrincipal;              // avatar principal (el que recibe las órdenes)
+    // Voz: micrófono + whisper (STT) + Piper (TTS). Sin modelos o sin micrófono, sigue por texto.
+    EstadoVoz voz;
+    iniciarVoz(voz, leerConfigVoz(RUTA_CONFIG), RUTA_PRIVADOS);
+    std::cout << "Voz: STT " << voz.estadoStt << " | TTS " << voz.estadoTts << std::endl;
+    Animador animPrincipal;             // avatar principal (el que recibe las órdenes)
     float rumboPrincipal = 0.0f;
     glm::vec2 posPrincipalPrevia(0.0f);
 
@@ -812,6 +915,11 @@ int main(int argc, char** argv)
         actualizarSimulacion(sim, grafoNav, colaComandos, dt);
         sincronizarLuces(sim, iluminacion);                            // luces pedidas por orden
         atenderOrdenes(ordenes, sim, grafoNav, iluminacion, (float)t);  // respuesta tras ejecutar
+        if (teclaVPendiente) {
+            teclaVPendiente = false;
+            pulsarParaHablar(voz);
+        }
+        atenderVoz(voz, ordenes, sim, grafoNav, iluminacion, colaComandos, (float)t);  // no espera a nadie
 
         // ---- Animación de los avatares (sigue al tiempo SIMULADO: se congela en pausa, va x4 a x4) ----
         avataresCuadro.clear();
@@ -930,7 +1038,7 @@ int main(int argc, char** argv)
         dibujarPanelNavegacion(nav, grafoNav, colaComandos);
         dibujarPanelSimulacion(panelSim, sim, grafoNav, colaComandos);
         dibujarPanelAvatar(panelAvatar, avatar, animPrueba, globalPrueba, pielPrueba);
-        dibujarPanelOrdenes(ordenes, sim, grafoNav, iluminacion, colaComandos, (float)t);
+        dibujarPanelOrdenes(ordenes, voz, sim, grafoNav, iluminacion, colaComandos, (float)t);
         // Wrap y filtrado son estado de la textura en la GPU: se cambian solo si el panel los cambió.
         if (opcionesTex.repetir != opcionesTexAplicadas.repetir || opcionesTex.lineal != opcionesTexAplicadas.lineal ||
             opcionesTex.mipmaps != opcionesTexAplicadas.mipmaps) {
@@ -1351,6 +1459,7 @@ int main(int argc, char** argv)
     glDeleteTextures(1, &texBaldosa);
     glDeleteTextures(1, &texTerrazo);
     liberarAvatar(avatar);
+    cerrarVoz(voz);
     glDeleteProgram(programaLuz);
     glDeleteProgram(programa);
     glfwDestroyWindow(ventana);

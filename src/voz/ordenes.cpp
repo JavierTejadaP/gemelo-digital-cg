@@ -2,6 +2,7 @@
 #include "voz/interprete_prueba.h"
 #include "voz/validador.h"
 
+#include <cstdio>
 #include <ctime>
 #include <fstream>
 
@@ -18,14 +19,17 @@ static std::string campo(const std::string& s)
     return r + "\"";
 }
 
-// Una fila por orden: fecha, transcripción, intenciones, parámetros, confianza, resultado, ms, respuesta.
+// Una fila por orden: fecha, origen, transcripción, confianza del STT, intenciones, parámetros,
+// resultado, tiempos (ms) y respuesta.
 static void registrarCSV(const EstadoOrdenes& e)
 {
     if (e.rutaCSV.empty()) return;
     bool nuevo = !std::ifstream(e.rutaCSV).good();
     std::ofstream f(e.rutaCSV, std::ios::app);
     if (!f) return;
-    if (nuevo) f << "fecha,transcripcion,intenciones,parametros,resultado,ms_validar,ms_total,respuesta\n";
+    if (nuevo)
+        f << "fecha,origen,transcripcion,confianza_stt,intenciones,parametros,resultado,ms_stt,ms_validar,"
+             "ms_fin_a_accion,ms_total,respuesta\n";
     char fecha[32];
     std::time_t ahora = std::time(nullptr);
     std::strftime(fecha, sizeof(fecha), "%Y-%m-%d %H:%M:%S", std::localtime(&ahora));
@@ -36,21 +40,28 @@ static void registrarCSV(const EstadoOrdenes& e)
     }
     if (!e.validacion.ok) parametros = e.json;  // rechazada: se guarda el JSON tal cual llegó
     std::string resultado = !e.validacion.ok ? "rechazada: " + e.validacion.motivo : "ejecutada";
+    if (e.validacion.motivo.rfind("stt:", 0) == 0) resultado = e.validacion.motivo;  // no llegó al intérprete
     for (const Ejecucion& x : e.ejecuciones)
         if (!x.ok) resultado = "el motor no pudo: " + x.nota;
-    f << fecha << "," << campo(e.texto) << "," << campo(intenciones) << "," << campo(parametros) << ","
-      << campo(resultado) << "," << (int)(e.msValidar + 0.5) << "," << (int)(e.msTotal + 0.5) << ","
+    char conf[16] = "";
+    if (e.origen.confianzaStt >= 0.0f) std::snprintf(conf, sizeof(conf), "%.2f", e.origen.confianzaStt);
+    f << fecha << "," << (e.origen.voz ? "voz" : "texto") << "," << campo(e.texto) << "," << conf << ","
+      << campo(intenciones) << "," << campo(parametros) << "," << campo(resultado) << "," << (int)(e.origen.msStt + 0.5)
+      << "," << (int)(e.msValidar + 0.5) << "," << (int)(e.msAccion + 0.5) << "," << (int)(e.msTotal + 0.5) << ","
       << campo(e.respuesta) << "\n";
 }
 
 void enviarOrden(EstadoOrdenes& e, const std::string& texto, const Simulacion& s, const GrafoNav& g,
-                 const Iluminacion& il, ColaComandos& cola, float t)
+                 const Iluminacion& il, ColaComandos& cola, float t, const OrigenOrden& origen)
 {
     if (e.esperando) {
         e.aviso = "Espera: la orden anterior todavia no termina.";
         return;
     }
-    e.t0 = std::chrono::steady_clock::now();
+    auto inicio = std::chrono::steady_clock::now();
+    e.origen = origen;
+    e.t0 = origen.voz ? origen.finHabla : inicio;  // voz: el reloj corre desde que dejó de hablar
+    e.msAccion = 0.0;
     e.texto = texto;
     e.ejecuciones.clear();
     e.ids.clear();
@@ -61,10 +72,11 @@ void enviarOrden(EstadoOrdenes& e, const std::string& texto, const Simulacion& s
 
     e.json = interpretarPrueba(texto);  // mañana: la IA (misma salida). El validador no distingue.
     e.validacion = validarOrdenes(e.json, s, g, !e.ultimaRespuesta.empty());
-    e.msValidar = msDesde(e.t0);
+    e.msValidar = msDesde(inicio);
     if (!e.validacion.ok) {  // no se ejecuta NADA
         e.respuesta = "No ejecute nada: " + e.validacion.motivo + ".";
         e.msTotal = msDesde(e.t0);
+        e.nRespuestas++;
         registrarCSV(e);
         return;
     }
@@ -97,6 +109,7 @@ void atenderOrdenes(EstadoOrdenes& e, Simulacion& s, const GrafoNav& g, const Il
         }
     }
     if (e.ejecuciones.size() < e.ids.size()) return;  // el motor todavía no llega a todos
+    if (e.msAccion == 0.0) e.msAccion = msDesde(e.t0);  // latencia hasta la ACCIÓN (antes de responder)
     // 2) Pronóstico de atrapados: se lanza en otro hilo con copias y se espera sin bloquear.
     bool necesita = false;
     for (const OrdenValidada& o : e.validacion.ordenes)
@@ -122,6 +135,23 @@ void atenderOrdenes(EstadoOrdenes& e, Simulacion& s, const GrafoNav& g, const Il
     if (!soloRepetir) e.ultimaRespuesta = e.respuesta;  // "repite" no reemplaza lo que se repite
     e.msTotal = msDesde(e.t0);
     e.esperando = false;
+    e.nRespuestas++;
+    registrarCSV(e);
+}
+
+void registrarRechazoVoz(EstadoOrdenes& e, const std::string& texto, const std::string& motivo, const OrigenOrden& origen)
+{
+    if (e.esperando) return;
+    e.origen = origen;
+    e.texto = texto;
+    e.json.clear();
+    e.ejecuciones.clear();
+    e.validacion = ResultadoValidacion();
+    e.validacion.motivo = "stt: " + motivo;
+    e.respuesta = "No te entendi bien (" + motivo + "). Repite la orden, por favor.";
+    e.msValidar = e.msAccion = 0.0;
+    e.msTotal = msDesde(origen.finHabla);
+    e.nRespuestas++;
     registrarCSV(e);
 }
 
