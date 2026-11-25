@@ -9,7 +9,7 @@ Autor principal: Javier Tejada (grupo: Javier, Pesantes, Kytzia).
 - Al terminar cada cambio: explicar qué hace cada parte nueva, en español y en simple.
 - Prohibido Unity, Unreal, Godot o cualquier motor que haga solo lo evaluado.
 - Toda dependencia nueva se justifica en docs/dependencias.md (qué es, por qué, licencia).
-- Shaders GLSL propios en shaders/. OpenGL 3.3 Core o superior.
+- Shaders GLSL propios en shaders/. OpenGL 4.x Core (se pide 4.6 y se baja hasta 4.1; shaders `#version 410 core`). El profesor pidió 4.0 en adelante (lab 17/11).
 - Commits pequeños en español, uno por avance funcional.
 
 ## Compilar (Windows, PowerShell; comandos verificados 2026-11-13)

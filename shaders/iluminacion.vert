@@ -1,4 +1,4 @@
-#version 330 core
+#version 410 core
 
 layout(location = 0) in vec3 aPos;     // posición LOCAL
 layout(location = 2) in vec3 aNormal;  // normal LOCAL (unitaria, hacia afuera)

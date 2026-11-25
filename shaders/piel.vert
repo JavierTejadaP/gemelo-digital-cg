@@ -1,4 +1,4 @@
-#version 330 core
+#version 410 core
 // Skinning (piel): cada vértice se mueve con hasta 4 huesos según sus pesos.
 //
 //   p' = Σ_i w_i · uHuesos[h_i] · p        con  uHuesos[j] = M_pose_j · B_j^-1

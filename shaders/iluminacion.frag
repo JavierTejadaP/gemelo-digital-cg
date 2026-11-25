@@ -1,4 +1,4 @@
-#version 330 core
+#version 410 core
 // Modelo de iluminación del curso (Blinn-Phong por fragmento), en coordenadas de MUNDO.
 //
 // Por cada luz:

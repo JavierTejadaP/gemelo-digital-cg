@@ -17,7 +17,7 @@
 
 #include <imgui.h>
 #include <imgui_impl_glfw.h>     // ImGui lee teclado/mouse desde GLFW
-#include <imgui_impl_opengl3.h>  // ImGui dibuja sus paneles con OpenGL 3
+#include <imgui_impl_opengl3.h>  // ImGui dibuja sus paneles con OpenGL (el mismo contexto 4.x)
 
 #include "interfaz/inspector.h"
 #include "render/camara.h"
@@ -292,14 +292,19 @@ int main()
         std::cerr << "No se pudo iniciar GLFW\n";
         return -1;
     }
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+    // Contexto OpenGL 4.x Core (el profesor pide 4.0 en adelante): se pide el más nuevo y, si la
+    // GPU/driver no lo da, se baja de a uno hasta 4.1 (los shaders son #version 410 core).
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_DEPTH_BITS, 24);
-
-    GLFWwindow* ventana = glfwCreateWindow(1280, 720, "Gemelo digital", nullptr, nullptr);
+    GLFWwindow* ventana = nullptr;
+    for (int menor : { 6, 5, 4, 3, 2, 1 }) {
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, menor);
+        ventana = glfwCreateWindow(1280, 720, "Gemelo digital", nullptr, nullptr);
+        if (ventana) break;
+    }
     if (!ventana) {
-        std::cerr << "No se pudo crear la ventana\n";
+        std::cerr << "No se pudo crear la ventana con OpenGL 4.1 o superior\n";
         glfwTerminate();
         return -1;
     }
@@ -311,7 +316,8 @@ int main()
         std::cerr << "No se pudo cargar OpenGL con GLAD\n";
         return -1;
     }
-    std::cout << "OpenGL " << glGetString(GL_VERSION) << "\n";
+    std::cout << "OpenGL " << glGetString(GL_VERSION) << " | GLSL " << glGetString(GL_SHADING_LANGUAGE_VERSION)
+              << " | " << glGetString(GL_RENDERER) << std::endl;
 
     // Dear ImGui: se instala DESPUÉS de nuestro callback de teclado; ImGui lo encadena
     // (primero procesa la tecla él y luego llama a alPulsarTecla).
@@ -320,7 +326,7 @@ int main()
     ImGui::GetIO().IniFilename = nullptr;  // no guardar imgui.ini
     ImGui::StyleColorsDark();
     ImGui_ImplGlfw_InitForOpenGL(ventana, true);
-    ImGui_ImplOpenGL3_Init("#version 330");
+    ImGui_ImplOpenGL3_Init("#version 410 core");  // shaders de ImGui con la misma versión que los nuestros
 
     GLuint programa = crearPrograma(std::string(RUTA_SHADERS) + "cubo.vert",
                                     std::string(RUTA_SHADERS) + "cubo.frag");

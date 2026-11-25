@@ -1,4 +1,4 @@
-#version 330 core
+#version 410 core
 
 layout(location = 0) in vec3 aPos;    // p_local: posición en coordenadas LOCALES (objeto)
 layout(location = 1) in vec3 aColor;  // color de la cara
