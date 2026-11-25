@@ -89,7 +89,12 @@ static json interpretarClausula(const std::string& c, const std::string& previa)
     } else if (tiene(c, { "luz", "luces", "ilumina" }) || (tiene(c, { "emergencia" }) && previa == "activar_luces")) {
         es("activar_luces");
         p["grupo"] = tiene(c, { "emergencia" }) ? "emergencia" : "principales";
-        p["encender"] = !tiene(c, { "apaga", "desactiva", "quita" });
+        // El verbo tiene que estar claro: si no se oye ni "apaga" ni "enciende/activa", no se adivina
+        // (con voz, "apara" no debe volverse "encender"): confianza baja y el validador pide repetir.
+        bool apagar = tiene(c, { "apaga", "desactiva", "quita" });
+        bool encender = tiene(c, { "enciende", "prende", "activa", "pon " });
+        p["encender"] = !apagar;
+        if (apagar == encender) o["confianza"] = 0.4;
     } else if (tiene(c, { "verifica", "revisa", "inspecciona", "comprueba", "mira si", "esta bloquead" })) {
         es("inspeccionar");
         p["objeto"] = tiene(c, { "salida" }) ? "salida"
