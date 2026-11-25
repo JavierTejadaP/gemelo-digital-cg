@@ -92,7 +92,8 @@ const float VEL_AVATAR = 1.3f;  // m/s
 enum class ModoAvatar { Quieto, Yendo, Siguiendo };
 
 struct AvatarPrincipal {
-    glm::vec2 pos{ 5.0f, 0.0f };      // (x, z) en el sistema del piso: empieza en el pasillo
+    glm::vec2 pos{ 8.0f, 0.0f };      // (x, z) en el sistema del piso: en el pasillo, 3 m más allá
+                                      // del avatar de prueba (que está en x = 5)
     ModoAvatar modo = ModoAvatar::Quieto;
     std::vector<glm::vec2> puntos;    // ruta: nodos del grafo y, al final, el destino exacto
     std::vector<int> nodosRuta;       // los mismos nodos (para saber si un bloqueo la corta)

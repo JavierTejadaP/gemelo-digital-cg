@@ -16,8 +16,13 @@ void dibujarPanelOrdenes(EstadoOrdenes& e, const Simulacion& s, const GrafoNav& 
                          ColaComandos& cola, float t)
 {
     static char caja[256] = "";
+    // Abajo a la izquierda (el de navegación está abajo a la derecha), con espacio para la respuesta.
+    ImGuiIO& io = ImGui::GetIO();
+    ImGui::SetNextWindowPos(ImVec2(10.0f, io.DisplaySize.y - 330.0f), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(560.0f, 320.0f), ImGuiCond_FirstUseEver);
     ImGui::Begin("Ordenes");
     ImGui::TextDisabled("Modo de prueba: interprete local por palabras clave (sin voz ni IA)");
+    ImGui::SetNextItemWidth(-70.0f);  // la caja ocupa el ancho, menos el botón
     bool enviar = ImGui::InputText("##orden", caja, sizeof(caja), ImGuiInputTextFlags_EnterReturnsTrue);
     ImGui::SameLine();
     enviar = ImGui::Button("Enviar") || enviar;

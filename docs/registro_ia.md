@@ -729,3 +729,10 @@ salida A* 31.1 m (32 expandidos) vs Dijkstra 31.1 m (76); alternativa por la esc
 (3.8 s de cálculo en Debug, en otro hilo). Luces: visibilidad 0.828 → 0.066 (−92 %). Las latencias
 del CSV en este modo no esperan al reloj real (los pasos corren seguidos); en la ventana se suma
 hasta un paso de 16.7 ms. **No se revisó a ojo** el panel ni el avatar principal en la ventana.
+
+**Revisión en la ventana (mismo día):** con computer-use se envió "Dirígete a Info3..." y el comando 1
+de 9.4 desde el panel: el avatar camina con la ruta cian, llega ("Aviso: Llegué a destino") y el panel
+muestra texto, validador (3 órdenes ejecutadas), latencia 17.7 ms (12.1 ms de interpretar + validar) y
+la respuesta. Se corrigió: el panel "Ordenes" no tenía posición ni tamaño propios (quedaba diminuto
+sobre el Inspector; ahora abajo a la izquierda, 560×320) y el avatar principal nacía en el mismo punto
+que el avatar de prueba (ahora en x = 8). Se regeneró `pruebas/ordenes.csv` (Info3 queda a 17.9 m).
