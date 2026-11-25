@@ -34,3 +34,10 @@ Los modelos de avatares (escaneos de personas reales) **no van al repo**: viven 
 `avatares_PRIVADO/` fuera de él (también ignorada en `.gitignore`), y su ruta se lee de
 `config_local.json` (ignorado; ver `config_local.ejemplo.json`). Las articulaciones
 (`articulaciones_<avatar>.json`, medidas del cuerpo de una persona) también quedan en esa carpeta.
+
+## Bloque 5, paso 1 (órdenes escritas, modo de prueba) — sin librerías nuevas
+
+- El JSON de las órdenes (`docs/esquema_comandos.json`) se lee y se escribe con **nlohmann-json**, que ya estaba.
+- El pronóstico de "¿cuántos no pueden evacuar?" corre en otro hilo con `std::async`/`std::future`
+  (biblioteca estándar de C++17, no es una dependencia).
+- El intérprete de prueba es nuestro (palabras clave); todavía no hay STT, IA ni TTS.

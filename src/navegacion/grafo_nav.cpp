@@ -363,17 +363,19 @@ int nodoBloqueableCercano(const GrafoNav& g, const glm::vec3& p, float radioMax)
     return mejor;
 }
 
-ResultadoRuta buscarRuta(const GrafoNav& g, const glm::vec3& origen, int ambiente, bool aEstrella)
+// Núcleo de A*/Dijkstra. Objetivo: el nodo 'destino', o (destino < 0) la salida más cercana.
+static ResultadoRuta buscarHacia(const GrafoNav& g, const glm::vec3& origen, int ambiente, int destino, bool aEstrella)
 {
     ResultadoRuta r;
     if (ambiente < 0) return r;
     const int N = (int)g.nodos.size();
     const float INF = std::numeric_limits<float>::infinity();
 
-    // h(n) = distancia en línea recta de n a la salida más cercana (A*). En Dijkstra h = 0.
+    // h(n) = distancia en línea recta de n al objetivo (A*); con varias salidas, a la más cercana.
+    // En Dijkstra h = 0.
     std::vector<int> salidas;
     for (int i = 0; i < N; i++)
-        if (g.nodos[i].tipo == TipoNodoNav::Salida) salidas.push_back(i);
+        if (destino >= 0 ? i == destino : g.nodos[i].tipo == TipoNodoNav::Salida) salidas.push_back(i);
     auto h = [&](int n) {
         if (!aEstrella) return 0.0f;
         float minimo = INF;
@@ -409,7 +411,8 @@ ResultadoRuta buscarRuta(const GrafoNav& g, const glm::vec3& origen, int ambient
         cerrado[n] = true;
         r.expandidos++;
 
-        if (g.nodos[n].tipo == TipoNodoNav::Salida) {  // la primera salida que sale es la mejor
+        bool llego = destino >= 0 ? n == destino : g.nodos[n].tipo == TipoNodoNav::Salida;
+        if (llego) {  // el primer objetivo que sale de la lista abierta es el mejor
             r.hay = true;
             r.longitud = costo[n];
             for (int k = n; k >= 0; k = padre[k]) r.nodos.insert(r.nodos.begin(), k);
@@ -427,4 +430,22 @@ ResultadoRuta buscarRuta(const GrafoNav& g, const glm::vec3& origen, int ambient
         }
     }
     return r;  // ninguna salida alcanzable (todas bloqueadas o aisladas)
+}
+
+ResultadoRuta buscarRuta(const GrafoNav& g, const glm::vec3& origen, int ambiente, bool aEstrella)
+{
+    return buscarHacia(g, origen, ambiente, -1, aEstrella);
+}
+
+ResultadoRuta buscarRutaANodo(const GrafoNav& g, const glm::vec3& origen, int ambiente, int destino, bool aEstrella)
+{
+    return buscarHacia(g, origen, ambiente, destino, aEstrella);
+}
+
+int nodoRepresentativo(const GrafoNav& g, int ambiente)
+{
+    if (ambiente < 0 || ambiente >= (int)g.ambientes.size()) return -1;
+    for (int n : g.ambientes[ambiente].nodos)  // el centro (el primero), si está unido a algo
+        if (g.nodos[n].tipo == TipoNodoNav::Ambiente && !g.vecinos[n].empty()) return n;
+    return -1;
 }

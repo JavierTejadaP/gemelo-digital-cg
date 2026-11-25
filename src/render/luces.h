@@ -3,6 +3,7 @@
 //   Ka·La + [ Kd·Ld·max(N·L,0) + Ks·Ls·max(N·H,0)^brillo ] · atenuación · factor_foco
 #pragma once
 #include <glad/glad.h>
+#include <vector>
 #include <glm/glm.hpp>
 
 // Material de un objeto: cuánto refleja de cada componente de la luz (RGB, de 0 a 1).
@@ -67,3 +68,7 @@ void enviarLuces(GLuint programa, const Iluminacion& il, const glm::vec3& ojo, f
 
 // Envía el material del objeto que se va a dibujar.
 void enviarMaterial(GLuint programa, const Material& m);
+
+// "Visibilidad" para las órdenes: luminancia media que llega al suelo en los puntos dados (MUNDO),
+// con la parte ambiental + difusa del mismo modelo del shader (normal +Y, material blanco).
+float iluminanciaPiso(const Iluminacion& il, const std::vector<glm::vec3>& puntos, float t);

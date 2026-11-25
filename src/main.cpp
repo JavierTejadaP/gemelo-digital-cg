@@ -13,6 +13,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include <imgui.h>
@@ -37,6 +38,8 @@
 #include "render/cilindro.h"
 #include "animacion/avatar.h"
 #include "interfaz/panel_avatar.h"
+#include "voz/ordenes.h"
+#include "interfaz/panel_ordenes.h"
 
 // Lee un archivo de texto completo (el código GLSL) a un string.
 static std::string leerArchivo(const std::string& ruta)
@@ -286,8 +289,51 @@ static void posicionEnRecorrido(float t, glm::vec3& pos, glm::vec3& dir)
     }
 }
 
-int main()
+// Modo de prueba sin ventana: gemelo.exe --probar-ordenes
+// Corre los 5 comandos de 9.4 (y el ejemplo de la documentación) por el mismo camino que el
+// panel: intérprete -> validador -> cola -> simulación de paso fijo -> respuesta -> ordenes.csv.
+static int probarOrdenes()
 {
+    GrafoNav g;
+    if (!cargarGrafoNav(std::string(RUTA_ASSETS) + "edificio/edificio_borrador.json", g)) return 1;
+    Simulacion s;
+    reiniciarSimulacion(s, g, 50, 1);
+    ColaComandos cola;
+    Iluminacion il;
+    EstadoOrdenes e;
+    e.rutaCSV = std::string(RUTA_PRUEBAS) + "ordenes.csv";
+    const char* ordenes[] = {
+        "Dirigete a Info3 y busca una ruta alternativa",
+        "Dirigete al laboratorio, verifica si la salida esta bloqueada y busca una ruta alternativa",
+        "Simula un incendio cerca de la escalera y dime cuantos agentes no pueden evacuar",
+        "Acompana al avatar mas alejado de la salida y explica por que elegiste esa ruta",
+        "Apaga las luces principales, activa las de emergencia y compara la visibilidad",
+        "Detente, cancela la orden anterior y dime tu posicion actual",
+        "Bloquea la escalera",   // ambigua: debe rechazarse
+        "Vuela hasta la luna",   // sin intención: debe rechazarse
+        "repite",
+    };
+    float t = 0.0f;
+    for (const char* texto : ordenes) {
+        enviarOrden(e, texto, s, g, il, cola, t);
+        // Como el bucle principal: simulación, luces, órdenes. Si solo falta el pronóstico (otro
+        // hilo), se espera sin avanzar la simulación.
+        for (int k = 0; e.esperando; k++) {
+            if (k < 600) actualizarSimulacion(s, g, cola, DT_SIM);
+            else std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            sincronizarLuces(s, il);
+            atenderOrdenes(e, s, g, il, t += DT_SIM);
+        }
+        std::cout << "> " << texto << "\n  JSON: " << e.json << "\n  " << (e.validacion.ok ? "aceptada" : "RECHAZADA")
+                  << " (" << e.msTotal << " ms)\n  " << e.respuesta << "\n";
+        for (int k = 0; k < 4 * 60; k++) actualizarSimulacion(s, g, cola, DT_SIM);  // 4 s entre órdenes
+    }
+    return 0;
+}
+
+int main(int argc, char** argv)
+{
+    if (argc > 1 && std::string(argv[1]) == "--probar-ordenes") return probarOrdenes();
     if (!glfwInit()) {
         std::cerr << "No se pudo iniciar GLFW\n";
         return -1;
@@ -433,6 +479,12 @@ int main()
     GrafoNav grafoNav;
     cargarGrafoNav(std::string(RUTA_ASSETS) + "edificio/edificio_borrador.json", grafoNav);
     EstadoNav nav;
+    // Órdenes escritas (modo de prueba): mismo camino que tendrá la voz.
+    EstadoOrdenes ordenes;
+    ordenes.rutaCSV = std::string(RUTA_PRUEBAS) + "ordenes.csv";
+    Animador animPrincipal;              // avatar principal (el que recibe las órdenes)
+    float rumboPrincipal = 0.0f;
+    glm::vec2 posPrincipalPrevia(0.0f);
 
     // Simulación de evacuación: agentes iniciales (50, semilla 1) en estado Normal.
     reiniciarSimulacion(sim, grafoNav, 50, 1);
@@ -758,6 +810,8 @@ int main()
         // Recibe el tiempo real de este cuadro; aplica los comandos encolados y avanza 0, 1 o
         // varios pasos según lo acumulado. El render de abajo solo DIBUJA el estado resultante.
         actualizarSimulacion(sim, grafoNav, colaComandos, dt);
+        sincronizarLuces(sim, iluminacion);                            // luces pedidas por orden
+        atenderOrdenes(ordenes, sim, grafoNav, iluminacion, (float)t);  // respuesta tras ejecutar
 
         // ---- Animación de los avatares (sigue al tiempo SIMULADO: se congela en pausa, va x4 a x4) ----
         avataresCuadro.clear();
@@ -798,6 +852,24 @@ int main()
                 ad.M = glm::rotate(glm::translate(glm::mat4(1.0f), pisoAMundo(grafoNav, glm::vec3(ag.pos.x, 0.0f, ag.pos.y))),
                                    va.rumbo, glm::vec3(0.0f, 1.0f, 0.0f));   // M = T(p_mundo) · R_y(rumbo)
                 posesGlobales(avatar, va.anim.pose(avatar), ad.global);
+                matricesPiel(avatar, ad.global, ad.piel);
+                avataresCuadro.push_back(std::move(ad));
+            }
+            // Avatar principal: camina (Caminar) o espera (Idle); mira hacia donde se movió.
+            {
+                const AvatarPrincipal& av = sim.avatar;
+                glm::vec2 d = av.pos - posPrincipalPrevia;
+                posPrincipalPrevia = av.pos;
+                animPrincipal.reproducir(glm::length(d) > 1e-4f ? CLIP_CAMINAR : CLIP_IDLE, true);
+                animPrincipal.avanzar((float)dtSim);
+                if (glm::length(d) > 1e-3f) {
+                    float dif = std::remainder(std::atan2(d.x, d.y) - rumboPrincipal, 6.2831853f);
+                    rumboPrincipal += dif * std::min(1.0f, 10.0f * (float)dtSim);
+                }
+                AvatarDibujado ad;
+                ad.M = glm::rotate(glm::translate(glm::mat4(1.0f), pisoAMundo(grafoNav, glm::vec3(av.pos.x, 0.0f, av.pos.y))),
+                                   rumboPrincipal, glm::vec3(0.0f, 1.0f, 0.0f));  // M = T(p_mundo) · R_y(rumbo)
+                posesGlobales(avatar, animPrincipal.pose(avatar), ad.global);
                 matricesPiel(avatar, ad.global, ad.piel);
                 avataresCuadro.push_back(std::move(ad));
             }
@@ -858,6 +930,7 @@ int main()
         dibujarPanelNavegacion(nav, grafoNav, colaComandos);
         dibujarPanelSimulacion(panelSim, sim, grafoNav, colaComandos);
         dibujarPanelAvatar(panelAvatar, avatar, animPrueba, globalPrueba, pielPrueba);
+        dibujarPanelOrdenes(ordenes, sim, grafoNav, iluminacion, colaComandos, (float)t);
         // Wrap y filtrado son estado de la textura en la GPU: se cambian solo si el panel los cambió.
         if (opcionesTex.repetir != opcionesTexAplicadas.repetir || opcionesTex.lineal != opcionesTexAplicadas.lineal ||
             opcionesTex.mipmaps != opcionesTexAplicadas.mipmaps) {
@@ -935,6 +1008,15 @@ int main()
             glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(M));
             glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(M)));
             enviarMaterial(programaLuz, materialDeColor(COLOR[(int)ag.estado], 0.3f, 16.0f));
+            glDrawArrays(GL_TRIANGLES, 0, nVerticesCilindro);
+        }
+        // Avatar principal sin modelo con piel: cilindro blanco, más alto que los agentes.
+        if (!avatar.cargado) {
+            glm::vec3 pMundo = pisoAMundo(grafoNav, glm::vec3(sim.avatar.pos.x, 0.0f, sim.avatar.pos.y));
+            glm::mat4 M = glm::scale(glm::translate(glm::mat4(1.0f), pMundo), glm::vec3(RADIO_AGENTE, 1.9f, RADIO_AGENTE));
+            glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(M));
+            glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(M)));
+            enviarMaterial(programaLuz, materialDeColor({0.95f, 0.95f, 0.95f}, 0.3f, 16.0f));
             glDrawArrays(GL_TRIANGLES, 0, nVerticesCilindro);
         }
         // Avatares con piel: el vertex shader mezcla hasta 4 matrices de hueso por vértice.
@@ -1197,6 +1279,17 @@ int main()
                     glm::vec3 p = pisoAMundo(grafoNav, grafoNav.nodos[n].pos) + 2.0f * alzar;
                     agregarVertice(lineasNav, anterior, {0.1f, 1.0f, 0.3f});
                     agregarVertice(lineasNav, p, {0.1f, 1.0f, 0.3f});
+                    anterior = p;
+                }
+            }
+            // Ruta del avatar principal (cian): de donde está a los puntos que le faltan.
+            const AvatarPrincipal& av = sim.avatar;
+            if (av.modo != ModoAvatar::Quieto) {
+                glm::vec3 anterior = pisoAMundo(grafoNav, glm::vec3(av.pos.x, 0.0f, av.pos.y)) + 3.0f * alzar;
+                for (size_t k = av.siguiente; k < av.puntos.size(); k++) {
+                    glm::vec3 p = pisoAMundo(grafoNav, glm::vec3(av.puntos[k].x, 0.0f, av.puntos[k].y)) + 3.0f * alzar;
+                    agregarVertice(lineasNav, anterior, {0.1f, 0.9f, 1.0f});
+                    agregarVertice(lineasNav, p, {0.1f, 0.9f, 1.0f});
                     anterior = p;
                 }
             }

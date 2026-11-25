@@ -683,3 +683,49 @@ inclinación la cámara podía pasar "por encima de la cabeza" y quedar de cabez
 girar 90°, subir 60°. Antes: ladeo final 60.0°. Ahora: 0.3° al volver al frente y 0.2° medio
 segundo después. Bajando sin parar, la inclinación se detiene en 84°. Falta compilar y probar con
 el mouse en la ventana.
+
+## 2026-11-25 — Claude (Claude Opus 5.5) — OpenGL 4.x y Bloque 5, paso 1: órdenes escritas (modo de prueba)
+
+**Qué se pidió:** subir el contexto a OpenGL 4.x (lab 17/11: "OpenGL 4.0 en adelante"); ampliar
+`TipoComando` con las 10 intenciones de 9.2 más Cancelar y RepetirUltimaRespuesta; respuesta
+estructurada JSON {intencion, parametros, confianza} con su esquema; validador; intérprete local de
+prueba; respuesta armada con datos del motor; panel "Ordenes" con registro CSV; probar los 5
+comandos de 9.4.
+
+**Qué se usó:**
+- `main.cpp`: se pide OpenGL 4.6 Core y se baja hasta 4.1 si el driver no lo da. Shaders e ImGui a
+  `#version 410 core` (compilan en cualquier contexto 4.1+). En esta PC abre **4.6.0 NVIDIA 610.74,
+  GLSL 4.60, RTX 5050 Laptop**; los 5 shaders compilan sin errores y la app corre.
+- `comandos.h`: 12 tipos nuevos (Moverse ... RepetirUltimaRespuesta) y `id` en el Comando.
+- `simulacion`: `AvatarPrincipal` (el que recibe órdenes; camina el grafo a 1.3 m/s sin cruzar muros,
+  sigue a un agente recalculando cada 1 s, se detiene, cancela). `rutaAPunto` = A* hasta el nodo que ve
+  el destino + tramo recto. Cada orden aplicada deja una `Ejecucion` {id, ok, nota}. Las luces pedidas
+  quedan en `lucesPendientes` y el render las aplica (la simulación no dibuja).
+- `grafo_nav`: `buscarRutaANodo` (el mismo A*/Dijkstra, con objetivo un nodo) y `nodoRepresentativo`.
+- `src/voz/`: `interprete_prueba` (cláusulas por comas e "y"; 2–4 sinónimos por intención),
+  `validador` (esquema, confianza ≥ 0.6, nombres en el grafo, ambigüedad, ruta, precondiciones,
+  peligro; si una orden falla no se ejecuta ninguna), `respuesta` (frases con datos leídos del motor
+  después de ejecutar; si el motor no pudo, lo dice) y `ordenes` (une todo, latencia, CSV).
+  Pronóstico de atrapados: copia de la simulación adelantada en otro hilo (`std::async`).
+  Visibilidad: `iluminanciaPiso` (luces.cpp), parte ambiental + difusa del Phong del shader en el
+  centro de cada ambiente.
+- `panel_ordenes`: caja de texto, los 5 ejemplos de 9.4, texto reconocido, JSON, intención y
+  parámetros, resultado del validador, latencia y respuesta.
+- `gemelo.exe --probar-ordenes`: corre los comandos sin ventana por el mismo camino y escribe
+  `pruebas/ordenes.csv`.
+
+**Decisiones a defender:**
+- Palabra genérica con varias opciones ("el laboratorio", "la salida"): se toma la más cercana en
+  línea recta y la respuesta lo dice. Nombre parcial ambiguo ("info") se rechaza. En `bloquear_ruta`
+  nunca se adivina: "bloquea la escalera" se rechaza por ambigua.
+- Bloquear la última salida libre por voz se rechaza como peligroso (el panel de navegación sí puede).
+- "Evacuar" inicia el escenario y además el avatar sale por la salida más cercana.
+
+**Verificación (`--probar-ordenes`, n50 s1, Debug):** los 5 comandos de 9.4 y el ejemplo
+"dirígete a Info3 y busca una ruta alternativa" se aceptan y ejecutan; "Bloquea la escalera" y
+"Vuela hasta la luna" se rechazan con motivo; "repite" devuelve la última respuesta. Ejemplos: Info3 →
+salida A* 31.1 m (32 expandidos) vs Dijkstra 31.1 m (76); alternativa por la escalera exterior
+38.7 m (+7.6 m). Incendio en CajaEscalera01: pronóstico 0 atrapados, 50 evacuados a los 53 s
+(3.8 s de cálculo en Debug, en otro hilo). Luces: visibilidad 0.828 → 0.066 (−92 %). Las latencias
+del CSV en este modo no esperan al reloj real (los pasos corren seguidos); en la ventana se suma
+hasta un paso de 16.7 ms. **No se revisó a ojo** el panel ni el avatar principal en la ventana.

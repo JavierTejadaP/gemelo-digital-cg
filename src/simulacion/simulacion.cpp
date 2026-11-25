@@ -76,7 +76,7 @@ static glm::vec2 puntoCercano(glm::vec2 p, glm::vec2 a, glm::vec2 b)
 }
 
 // Ambiente que contiene p; si quedó justo fuera (por centímetros), el más cercano a < 0.5 m.
-static int ambienteCercano(const GrafoNav& g, glm::vec2 p)
+int ambienteCercano(const GrafoNav& g, glm::vec2 p)
 {
     int amb = ambienteEn(g, p.x, p.y);
     float mejor = 0.5f;
@@ -157,6 +157,99 @@ static bool puertaLlena(const Simulacion& s, const GrafoNav& g, int i, int nodo,
     return ocupan >= capacidad;
 }
 
+// ---- Avatar principal ----
+
+bool rutaAPunto(const GrafoNav& g, glm::vec2 desde, glm::vec2 hasta, std::vector<glm::vec2>& puntos,
+                std::vector<int>& nodos, float& longitud)
+{
+    puntos.clear();
+    nodos.clear();
+    if (!cruzaObstaculo(g, desde, hasta)) {  // se ven: va recto
+        puntos.push_back(hasta);
+        longitud = glm::length(hasta - desde);
+        return true;
+    }
+    int ambDesde = ambienteCercano(g, desde), ambHasta = ambienteCercano(g, hasta);
+    if (ambDesde < 0 || ambHasta < 0) return false;
+    // Candidatos: los nodos libres del ambiente de llegada que ven el punto 'hasta'.
+    float mejor = 1e9f;
+    ResultadoRuta elegida;
+    for (int n : g.ambientes[ambHasta].nodos) {
+        glm::vec2 pn(g.nodos[n].pos.x, g.nodos[n].pos.z);
+        if (g.nodos[n].bloqueado || cruzaObstaculo(g, pn, hasta)) continue;
+        ResultadoRuta r = buscarRutaANodo(g, glm::vec3(desde.x, 0.0f, desde.y), ambDesde, n, true);
+        float total = r.longitud + glm::length(hasta - pn);
+        if (r.hay && total < mejor) { mejor = total; elegida = r; }
+    }
+    if (!elegida.hay) return false;
+    for (int n : elegida.nodos) puntos.push_back(posNodo(g, n));
+    puntos.push_back(hasta);
+    nodos = elegida.nodos;
+    longitud = mejor;
+    return true;
+}
+
+// Calcula la ruta del avatar hasta 'hasta' y lo pone en 'modo'. false = no hay ruta (no se mueve).
+static bool planificarAvatar(AvatarPrincipal& av, const GrafoNav& g, glm::vec2 hasta, ModoAvatar modo)
+{
+    std::vector<glm::vec2> puntos;
+    std::vector<int> nodos;
+    float largo = 0.0f;
+    if (!rutaAPunto(g, av.pos, hasta, puntos, nodos, largo)) return false;
+    av.puntos = puntos;
+    av.nodosRuta = nodos;
+    av.siguiente = 0;
+    av.longitudRuta = largo;
+    av.modo = modo;
+    return true;
+}
+
+// Deja al avatar quieto y sin orden de movimiento.
+static void anularOrdenAvatar(AvatarPrincipal& av)
+{
+    av.modo = ModoAvatar::Quieto;
+    av.puntos.clear();
+    av.nodosRuta.clear();
+    av.agenteSeguido = -1;
+    av.orden.clear();
+}
+
+// Un paso del avatar: camina hacia el punto actual de su ruta a VEL_AVATAR (sin cruzar muros).
+// Al seguir, recalcula la ruta al agente cada 1 s y se queda a 1.5 m de él.
+static void pasoAvatar(Simulacion& s, const GrafoNav& g, float dt)
+{
+    AvatarPrincipal& av = s.avatar;
+    if (av.modo == ModoAvatar::Siguiendo) {
+        const Agente& a = s.agentes[av.agenteSeguido];
+        if (a.estado == EstadoAgente::Evacuado) {
+            av.aviso = "El agente " + std::to_string(av.agenteSeguido) + " ya salio del piso; deje de seguirlo.";
+            anularOrdenAvatar(av);
+            return;
+        }
+        av.tReplanificar -= dt;
+        if (av.tReplanificar <= 0.0f) {
+            av.tReplanificar = 1.0f;
+            planificarAvatar(av, g, a.pos, ModoAvatar::Siguiendo);
+        }
+        if (glm::length(a.pos - av.pos) < 1.5f) return;  // ya está a su lado
+    }
+    if (av.modo == ModoAvatar::Quieto || av.siguiente >= (int)av.puntos.size()) return;
+    glm::vec2 hacia = av.puntos[av.siguiente] - av.pos;
+    float d = glm::length(hacia), paso = VEL_AVATAR * dt;
+    glm::vec2 antes = av.pos;
+    if (d <= paso) {
+        mover(g, av.pos, hacia);
+        av.siguiente++;
+    } else {
+        mover(g, av.pos, hacia / d * paso);
+    }
+    av.recorrido += glm::length(av.pos - antes);
+    if (av.modo == ModoAvatar::Yendo && av.siguiente >= (int)av.puntos.size()) {
+        av.aviso = "Llegue a destino (" + av.orden + ").";
+        anularOrdenAvatar(av);
+    }
+}
+
 // Aulas, laboratorios y oficinas (por el prefijo del nombre en el JSON).
 bool esOcupable(const std::string& nombre)
 {
@@ -174,6 +267,8 @@ void reiniciarSimulacion(Simulacion& s, GrafoNav& g, int n, unsigned semilla)
     s.escenario = Escenario::Evacuacion;
     s.incendio = Incendio();
     s.sismo = Sismo();
+
+    if (s.avatar.modo == ModoAvatar::Siguiendo) anularOrdenAvatar(s.avatar);  // los agentes cambian
 
     s.nAgentes = n;
     s.semilla = semilla;
@@ -269,8 +364,108 @@ static void empezarEscenario(Simulacion& s, Escenario e, EstadoAgente estado)
         if (a.estado == EstadoAgente::Normal) a.estado = estado;
 }
 
+// Órdenes al avatar (vienen del validador, con índices ya revisados). Devuelve si se pudo y qué hizo.
+static bool aplicarOrden(Simulacion& s, GrafoNav& g, const Comando& c, std::string& nota)
+{
+    AvatarPrincipal& av = s.avatar;
+    switch (c.tipo) {
+    case TipoComando::Moverse: {
+        const NodoNav& n = g.nodos[c.entero];
+        if (!planificarAvatar(av, g, { n.pos.x, n.pos.z }, ModoAvatar::Yendo)) {
+            nota = "no hay ruta hasta " + n.nombre;
+            return false;
+        }
+        av.orden = "ir a " + n.nombre;
+        av.recorrido = 0.0f;
+        nota = av.orden;
+        return true;
+    }
+    case TipoComando::Detenerse:
+        nota = av.modo == ModoAvatar::Quieto ? "ya estaba quieto" : "detenido (" + av.orden + ")";
+        av.modo = ModoAvatar::Quieto;  // la orden sigue anotada: Cancelar la anula
+        return true;
+    case TipoComando::Seguir:
+        if (s.agentes[c.entero].estado == EstadoAgente::Evacuado) {
+            nota = "el agente ya salio del piso";
+            return false;
+        }
+        av.agenteSeguido = c.entero;
+        if (!planificarAvatar(av, g, s.agentes[c.entero].pos, ModoAvatar::Siguiendo)) {
+            nota = "no hay ruta hasta el agente";
+            av.agenteSeguido = -1;
+            return false;
+        }
+        av.tReplanificar = 1.0f;
+        av.orden = "seguir al agente " + std::to_string(c.entero);
+        av.recorrido = 0.0f;
+        nota = av.orden;
+        return true;
+    case TipoComando::Evacuar: {
+        if (s.alarma) {
+            nota = std::string("ya hay un escenario en curso (") + nombreEscenario(s.escenario) + ")";
+            return false;
+        }
+        if (c.entero == 1) aplicarComando(s, g, cmdIniciarIncendio(c.entero2, 45.0f, 0.5f));
+        else if (c.entero == 2) aplicarComando(s, g, cmdIniciarSismo(15.0f, 3, 4));
+        else aplicarComando(s, g, cmdIniciarEvacuacion());
+        nota = std::string("escenario ") + nombreEscenario(s.escenario) + " iniciado";
+        // El avatar también sale, por la salida más cercana.
+        ResultadoRuta r = buscarRuta(g, glm::vec3(av.pos.x, 0.0f, av.pos.y), ambienteCercano(g, av.pos), true);
+        if (r.hay) {  // camina la ruta de A* hasta el inicio de la escalera (ahí sale del piso)
+            av.puntos.clear();
+            av.nodosRuta.clear();
+            for (int n : r.nodos)
+                if (g.nodos[n].tipo != TipoNodoNav::Salida) { av.puntos.push_back(posNodo(g, n)); av.nodosRuta.push_back(n); }
+            av.siguiente = 0;
+            av.longitudRuta = r.longitud;
+            av.modo = ModoAvatar::Yendo;
+            av.orden = "evacuar por " + g.nodos[r.nodos.back()].nombre;
+            av.recorrido = 0.0f;
+            nota += "; " + av.orden;
+        } else {
+            nota += "; el avatar no tiene salida disponible";
+        }
+        return true;
+    }
+    case TipoComando::BloquearRuta: {
+        aplicarBloqueo(s, g, c.entero, c.bandera);
+        nota = std::string(c.bandera ? "bloqueado " : "desbloqueado ") + g.nodos[c.entero].nombre;
+        // Si la ruta del avatar pasaba por ahí, la recalcula hasta el mismo destino.
+        bool corta = false;
+        for (int n : av.nodosRuta) corta = corta || g.nodos[n].bloqueado;
+        if (corta && av.modo == ModoAvatar::Yendo) {
+            if (planificarAvatar(av, g, av.puntos.back(), ModoAvatar::Yendo)) {
+                nota += "; recalcule mi ruta";
+            } else {
+                nota += "; me quede sin ruta y me detuve";
+                anularOrdenAvatar(av);
+            }
+        }
+        return true;
+    }
+    case TipoComando::ActivarLuces:
+        s.lucesPendientes.push_back({ c.entero, c.bandera });
+        nota = std::string(c.entero == 0 ? "luces principales " : "luces de emergencia ") +
+               (c.bandera ? "encendidas" : "apagadas");
+        return true;
+    case TipoComando::Cancelar:
+        nota = av.orden.empty() ? "no habia orden de movimiento en curso" : "anulada la orden: " + av.orden;
+        anularOrdenAvatar(av);
+        return true;
+    default:  // Inspeccionar, Localizar, ConsultarEstado, CompararRutas, Repetir: solo leen
+        nota = "consulta";
+        return true;
+    }
+}
+
 void aplicarComando(Simulacion& s, GrafoNav& g, const Comando& c)
 {
+    if (c.tipo >= TipoComando::Moverse) {  // órdenes al avatar: se anota el resultado
+        Ejecucion e{ c.id, c.tipo, false, "" };
+        e.ok = aplicarOrden(s, g, c, e.nota);
+        if (c.id > 0) s.ejecutados.push_back(e);
+        return;
+    }
     switch (c.tipo) {
     case TipoComando::IniciarEvacuacion:
         if (s.alarma) break;  // un escenario por Reiniciar
@@ -310,6 +505,8 @@ void aplicarComando(Simulacion& s, GrafoNav& g, const Comando& c)
         aplicarBloqueo(s, g, n, c.bandera);
         break;
     }
+    default:
+        break;
     }
 }
 
@@ -344,6 +541,7 @@ void pasoSimulacion(Simulacion& s, GrafoNav& g, float dt)
 
     // 0) Escenario: el incendio avanza (fuego, humo y bloqueos) antes de mover a nadie.
     actualizarIncendio(s, g, dt);
+    pasoAvatar(s, g, dt);  // el avatar principal camina su ruta (órdenes de voz/texto)
 
     // 1) Protegiendose -> Alerta cuando deja de temblar; Alerta -> Evacuando cuando pasa su
     //    tiempo de reacción, contado desde tInicioReaccion (o Esperando si no hay salida).

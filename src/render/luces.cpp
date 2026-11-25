@@ -1,5 +1,6 @@
 #include "luces.h"
 
+#include <algorithm>
 #include <cmath>
 #include <string>
 #include <glm/gtc/type_ptr.hpp>
@@ -126,4 +127,45 @@ void enviarMaterial(GLuint p, const Material& m)
     uni(p, "uMaterial.Ks", m.Ks);
     uni(p, "uMaterial.brillo", m.brillo);
     uni(p, "uMaterial.alfa", m.alfa);
+}
+
+// Luz que llega a un punto del suelo (normal N = +Y, material blanco Kd = Ka = 1, sin especular):
+// lo mismo que calcula el shader, pero solo la parte ambiental y difusa. Se devuelve la luminancia
+// (0.2126 R + 0.7152 G + 0.0722 B) promediada en los puntos y en dos instantes medio segundo
+// aparte (así el parpadeo de emergencia cuenta las dos mitades del ciclo).
+float iluminanciaPiso(const Iluminacion& il, const std::vector<glm::vec3>& puntos, float t)
+{
+    if (puntos.empty()) return 0.0f;
+    const glm::vec3 N(0.0f, 1.0f, 0.0f);
+    auto difusa = [&](const glm::vec3& p, const glm::vec3& pos, const glm::vec3& La, const glm::vec3& Ld, float at) {
+        glm::vec3 L = glm::normalize(pos - p);
+        return La + Ld * std::max(glm::dot(N, L), 0.0f) * at;
+    };
+    float suma = 0.0f;
+    for (float instante : { t, t + 0.5f }) {
+        for (const glm::vec3& p : puntos) {
+            glm::vec3 E = il.LaEscena;
+            const LuzDireccional& d = il.direccional;
+            if (d.encendida) E += d.La + d.Ld * std::max(glm::dot(N, -glm::normalize(d.direccion)), 0.0f);
+            std::vector<LuzPuntual> puntuales(il.puntuales, il.puntuales + 2);
+            if (il.emergencia)
+                for (int i = 0; i < N_EMERGENCIA; i++) puntuales.push_back(luzEmergencia(i, instante));
+            for (const LuzPuntual& l : puntuales) {
+                if (!l.encendida) continue;
+                float dist = glm::length(l.posicion - p);
+                E += difusa(p, l.posicion, l.La, l.Ld, atenuacion(l.kc, l.kl, l.kq, dist));
+            }
+            const LuzFocal& f = il.focal;
+            if (f.encendida) {
+                glm::vec3 L = glm::normalize(f.posicion - p);
+                float cosTheta = glm::dot(-L, glm::normalize(f.direccion));
+                float cosI = std::cos(glm::radians(f.anguloInterno)), cosE = std::cos(glm::radians(f.anguloExterno));
+                float foco = std::clamp((cosTheta - cosE) / (cosI - cosE), 0.0f, 1.0f);
+                float dist = glm::length(f.posicion - p);
+                E += difusa(p, f.posicion, f.La, f.Ld, atenuacion(f.kc, f.kl, f.kq, dist) * foco);
+            }
+            suma += 0.2126f * E.r + 0.7152f * E.g + 0.0722f * E.b;
+        }
+    }
+    return suma / (2.0f * puntos.size());
 }

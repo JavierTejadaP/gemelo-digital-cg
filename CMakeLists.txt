@@ -34,6 +34,11 @@ add_executable(gemelo
     src/interfaz/panel_simulacion.cpp
     src/animacion/avatar.cpp
     src/interfaz/panel_avatar.cpp
+    src/voz/interprete_prueba.cpp
+    src/voz/validador.cpp
+    src/voz/respuesta.cpp
+    src/voz/ordenes.cpp
+    src/interfaz/panel_ordenes.cpp
 )
 
 target_link_libraries(gemelo PRIVATE glfw glad::glad glm::glm imgui::imgui assimp::assimp

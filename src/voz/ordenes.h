@@ -1,0 +1,48 @@
+// Camino completo de UNA orden escrita (luego hablada), sin bloquear el render:
+//   enviarOrden:    texto -> intérprete de prueba -> JSON -> validador -> Comandos con id -> cola
+//   atenderOrdenes: (cada cuadro, después de la simulación) cuando el motor ya ejecutó todos los
+//                   ids -> respuesta con datos del motor -> latencia -> fila en pruebas/ordenes.csv
+// Una orden a la vez: mientras una espera al motor, la siguiente se rechaza con un aviso.
+#pragma once
+#include <chrono>
+#include <future>
+#include <string>
+#include <vector>
+
+#include "render/luces.h"
+#include "voz/respuesta.h"
+
+struct EstadoOrdenes {
+    int siguienteId = 1;
+    bool esperando = false;            // hay una orden encolada que el motor todavía no aplicó
+    // Última orden (lo que muestra el panel)
+    std::string texto;                 // texto reconocido (hoy: el escrito)
+    std::string json;                  // salida del intérprete
+    ResultadoValidacion validacion;
+    std::vector<Ejecucion> ejecuciones;
+    std::string respuesta;
+    std::string ultimaRespuesta;       // para "repite"
+    double msValidar = 0.0;            // interpretar + validar
+    double msTotal = 0.0;              // desde que se envió hasta tener la respuesta (latencia)
+    std::string aviso;                 // lo que el motor hizo solo (el avatar llegó, etc.)
+    // Interno
+    std::vector<int> ids;
+    std::chrono::steady_clock::time_point t0;
+    float visibilidadAntes = -1.0f;
+    bool pidePronostico = false;
+    std::future<Pronostico> pronostico;  // se calcula en otro hilo con COPIAS del estado
+    Pronostico pronosticoListo;
+    Simulacion simEjecutada;             // foto del estado al terminar de ejecutar (si hay pronóstico,
+    GrafoNav grafoEjecutado;             // la respuesta se arma con esto y no con el estado de después)
+    std::string rutaCSV;               // pruebas/ordenes.csv
+};
+
+// Interpreta, valida y (si pasa) encola. Si se rechaza, la respuesta queda lista de inmediato.
+void enviarOrden(EstadoOrdenes& e, const std::string& texto, const Simulacion& s, const GrafoNav& g,
+                 const Iluminacion& il, ColaComandos& cola, float t);
+
+// Cada cuadro, después de actualizarSimulacion: recoge lo ejecutado y, cuando está todo, responde.
+void atenderOrdenes(EstadoOrdenes& e, Simulacion& s, const GrafoNav& g, const Iluminacion& il, float t);
+
+// Aplica a la Iluminacion del render las luces que pidieron las órdenes (Simulacion::lucesPendientes).
+void sincronizarLuces(Simulacion& s, Iluminacion& il);

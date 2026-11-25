@@ -85,6 +85,34 @@ struct Sismo {
     std::vector<Escombro> escombros;
 };
 
+// Avatar principal: el que recibe las órdenes de voz/texto. No es un agente de la evacuación
+// (no tiene tiempo de reacción ni empuja a otros: simplificación declarada). Camina por el grafo
+// de navegación a VEL_AVATAR sin atravesar muros ni muebles.
+const float VEL_AVATAR = 1.3f;  // m/s
+enum class ModoAvatar { Quieto, Yendo, Siguiendo };
+
+struct AvatarPrincipal {
+    glm::vec2 pos{ 5.0f, 0.0f };      // (x, z) en el sistema del piso: empieza en el pasillo
+    ModoAvatar modo = ModoAvatar::Quieto;
+    std::vector<glm::vec2> puntos;    // ruta: nodos del grafo y, al final, el destino exacto
+    std::vector<int> nodosRuta;       // los mismos nodos (para saber si un bloqueo la corta)
+    int siguiente = 0;                // índice (en puntos) del punto al que va ahora
+    int agenteSeguido = -1;
+    float tReplanificar = 0.0f;       // al seguir: s que faltan para recalcular la ruta al agente
+    float longitudRuta = 0.0f;        // m de la última ruta calculada
+    float recorrido = 0.0f;           // m caminados desde la última orden de movimiento
+    std::string orden;                // orden de movimiento en curso ("" = ninguna)
+    std::string aviso;                // algo que pasó solo (llegó, el seguido salió)
+};
+
+// Resultado de aplicar un comando con id > 0 (órdenes de voz/texto): lo lee la respuesta.
+struct Ejecucion {
+    int id;
+    TipoComando tipo;
+    bool ok;            // false = el motor no pudo hacerlo (p. ej. ya no hay ruta)
+    std::string nota;   // qué hizo o por qué no
+};
+
 struct Simulacion {
     // Configuración del último Reiniciar
     int nAgentes = 50;
@@ -112,6 +140,12 @@ struct Simulacion {
     std::vector<std::vector<char>> enContacto;  // [i][j]: ¿se están tocando ahora?
     std::vector<CongestionPuerta> congestion;   // indexada por nodo del grafo
     bool cambioBloqueos = false;   // se aplicó un bloqueo: el panel de navegación debe recalcular
+
+    AvatarPrincipal avatar;
+    std::vector<Ejecucion> ejecutados;  // órdenes ya aplicadas (las saca el módulo de órdenes)
+    // Luces pedidas por orden (grupo 0 = principales, 1 = emergencia; encender): el render (main)
+    // las aplica a su Iluminacion y vacía la lista. La simulación no sabe dibujar luces.
+    std::vector<std::pair<int, bool>> lucesPendientes;
 };
 
 // Crea N agentes repartidos en aulas, laboratorios y oficinas (estado Normal). Libera los
@@ -137,6 +171,15 @@ float azar(std::mt19937& rng, float a, float b);
 
 // ¿Es un aula, laboratorio u oficina? (por el prefijo del nombre en el JSON)
 bool esOcupable(const std::string& nombreAmbiente);
+
+// Ruta del avatar desde 'desde' hasta el punto 'hasta' (sistema del piso): A* hasta el nodo del
+// ambiente de 'hasta' que lo ve y deja el camino más corto, y luego recto hasta 'hasta'.
+// Devuelve false si no hay ruta. Sirve también para planificar sin mover a nadie.
+bool rutaAPunto(const GrafoNav& g, glm::vec2 desde, glm::vec2 hasta, std::vector<glm::vec2>& puntos,
+                std::vector<int>& nodos, float& longitud);
+
+// Ambiente que contiene p; si quedó justo fuera (por centímetros), el más cercano a < 0.5 m.
+int ambienteCercano(const GrafoNav& g, glm::vec2 p);
 
 const char* nombreEstado(EstadoAgente e);
 const char* nombreEscenario(Escenario e);

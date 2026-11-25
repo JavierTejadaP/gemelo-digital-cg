@@ -14,7 +14,25 @@ enum class TipoComando {
     Pausar,
     Reanudar,
     CambiarVelocidad,   // real = factor de tiempo (1, 2 o 4)
-    BloquearAbertura    // entero = nodo del grafo; bandera = true bloquea, false desbloquea
+    BloquearAbertura,   // entero = nodo del grafo; bandera = true bloquea, false desbloquea
+
+    // ---- Órdenes al avatar principal (las 10 intenciones de 9.2 + Cancelar y Repetir) ----
+    // Solo las arma el VALIDADOR de órdenes (src/voz/validador.cpp), con nombres ya resueltos
+    // a índices del grafo. Las consultas no cambian nada: pasan por la cola para que se lean
+    // en orden, después de las acciones que las preceden.
+    Moverse,            // entero = nodo destino del grafo de navegación
+    Detenerse,          // el avatar se queda quieto (la orden en curso queda guardada)
+    Seguir,             // entero = agente a acompañar
+    Inspeccionar,       // entero = nodo (puerta/paso/escalera) o -1; entero2 = ambiente o -1
+    Localizar,          // entero = agente (-1 = el avatar); entero2 = ambiente o -1
+    Evacuar,            // entero = escenario (0 general, 1 incendio, 2 sismo); entero2 = foco (-1 = al azar)
+    BloquearRuta,       // como BloquearAbertura (entero = nodo, bandera = bloquear)
+    ActivarLuces,       // entero = grupo (0 principales, 1 emergencia); bandera = encender
+    ConsultarEstado,    // entero = dato (ver DatoEstado en src/voz/orden.h)
+    CompararRutas,      // entero = ambiente origen (-1 = donde está el avatar); entero2 = nodo destino
+                        // (-1 = salida más cercana); bandera = buscar también una alternativa
+    Cancelar,           // anula la orden de movimiento en curso (ir o seguir)
+    RepetirUltimaRespuesta
 };
 
 struct Comando {
@@ -25,6 +43,7 @@ struct Comando {
     float real = 1.0f;
     float real2 = 0.0f;
     bool bandera = true;
+    int id = 0;  // > 0 en las órdenes de voz/texto: así se sabe cuándo se ejecutó cada una
 };
 
 // Atajos para armar cada comando.

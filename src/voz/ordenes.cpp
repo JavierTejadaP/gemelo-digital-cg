@@ -1,0 +1,139 @@
+#include "voz/ordenes.h"
+#include "voz/interprete_prueba.h"
+#include "voz/validador.h"
+
+#include <ctime>
+#include <fstream>
+
+static double msDesde(std::chrono::steady_clock::time_point t0)
+{
+    return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+}
+
+// Campo CSV entre comillas (las comillas internas se duplican).
+static std::string campo(const std::string& s)
+{
+    std::string r = "\"";
+    for (char c : s) r += c == '"' ? std::string("\"\"") : std::string(1, c);
+    return r + "\"";
+}
+
+// Una fila por orden: fecha, transcripción, intenciones, parámetros, confianza, resultado, ms, respuesta.
+static void registrarCSV(const EstadoOrdenes& e)
+{
+    if (e.rutaCSV.empty()) return;
+    bool nuevo = !std::ifstream(e.rutaCSV).good();
+    std::ofstream f(e.rutaCSV, std::ios::app);
+    if (!f) return;
+    if (nuevo) f << "fecha,transcripcion,intenciones,parametros,resultado,ms_validar,ms_total,respuesta\n";
+    char fecha[32];
+    std::time_t ahora = std::time(nullptr);
+    std::strftime(fecha, sizeof(fecha), "%Y-%m-%d %H:%M:%S", std::localtime(&ahora));
+    std::string intenciones, parametros;
+    for (const OrdenValidada& o : e.validacion.ordenes) {
+        intenciones += (intenciones.empty() ? "" : " + ") + o.intencion;
+        parametros += (parametros.empty() ? "" : " | ") + o.parametros;
+    }
+    if (!e.validacion.ok) parametros = e.json;  // rechazada: se guarda el JSON tal cual llegó
+    std::string resultado = !e.validacion.ok ? "rechazada: " + e.validacion.motivo : "ejecutada";
+    for (const Ejecucion& x : e.ejecuciones)
+        if (!x.ok) resultado = "el motor no pudo: " + x.nota;
+    f << fecha << "," << campo(e.texto) << "," << campo(intenciones) << "," << campo(parametros) << ","
+      << campo(resultado) << "," << (int)(e.msValidar + 0.5) << "," << (int)(e.msTotal + 0.5) << ","
+      << campo(e.respuesta) << "\n";
+}
+
+void enviarOrden(EstadoOrdenes& e, const std::string& texto, const Simulacion& s, const GrafoNav& g,
+                 const Iluminacion& il, ColaComandos& cola, float t)
+{
+    if (e.esperando) {
+        e.aviso = "Espera: la orden anterior todavia no termina.";
+        return;
+    }
+    e.t0 = std::chrono::steady_clock::now();
+    e.texto = texto;
+    e.ejecuciones.clear();
+    e.ids.clear();
+    e.respuesta.clear();
+    e.aviso.clear();
+    e.pidePronostico = false;
+    e.visibilidadAntes = -1.0f;
+
+    e.json = interpretarPrueba(texto);  // mañana: la IA (misma salida). El validador no distingue.
+    e.validacion = validarOrdenes(e.json, s, g, !e.ultimaRespuesta.empty());
+    e.msValidar = msDesde(e.t0);
+    if (!e.validacion.ok) {  // no se ejecuta NADA
+        e.respuesta = "No ejecute nada: " + e.validacion.motivo + ".";
+        e.msTotal = msDesde(e.t0);
+        registrarCSV(e);
+        return;
+    }
+    for (OrdenValidada& o : e.validacion.ordenes) {
+        if (o.cmd.tipo == TipoComando::ActivarLuces && e.visibilidadAntes < 0.0f)
+            e.visibilidadAntes = iluminanciaPiso(il, puntosVisibilidad(g), t);  // antes de cambiarlas
+        o.cmd.id = e.siguienteId++;
+        e.ids.push_back(o.cmd.id);
+        cola.encolar(o.cmd);
+    }
+    e.esperando = true;
+}
+
+void atenderOrdenes(EstadoOrdenes& e, Simulacion& s, const GrafoNav& g, const Iluminacion& il, float t)
+{
+    if (!s.avatar.aviso.empty()) {  // el avatar llegó, o el agente que seguía salió
+        e.aviso = s.avatar.aviso;
+        s.avatar.aviso.clear();
+    }
+    if (!e.esperando) return;
+    // 1) Recoger lo que el motor ya aplicó (en el orden de los ids).
+    for (size_t k = 0; k < s.ejecutados.size();) {
+        bool mio = false;
+        for (int id : e.ids) mio = mio || s.ejecutados[k].id == id;
+        if (mio) {
+            e.ejecuciones.push_back(s.ejecutados[k]);
+            s.ejecutados.erase(s.ejecutados.begin() + k);
+        } else {
+            k++;
+        }
+    }
+    if (e.ejecuciones.size() < e.ids.size()) return;  // el motor todavía no llega a todos
+    // 2) Pronóstico de atrapados: se lanza en otro hilo con copias y se espera sin bloquear.
+    bool necesita = false;
+    for (const OrdenValidada& o : e.validacion.ordenes)
+        necesita = necesita || (o.cmd.tipo == TipoComando::ConsultarEstado && o.cmd.entero == (int)DatoEstado::Atrapados);
+    if (necesita && !e.pidePronostico) {
+        e.pidePronostico = true;
+        e.simEjecutada = s;  // foto: la respuesta habla del momento en que se ejecutó
+        e.grafoEjecutado = g;
+        e.pronostico = std::async(std::launch::async, pronosticar, s, g);  // s y g se COPIAN aquí
+        return;
+    }
+    if (necesita) {
+        if (e.pronostico.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+        e.pronosticoListo = e.pronostico.get();
+    }
+    // 3) Respuesta con el estado del motor ya actualizado.
+    DatosRespuesta d{ &e.validacion.ordenes, &e.ejecuciones, necesita ? &e.simEjecutada : &s,
+                      necesita ? &e.grafoEjecutado : &g, &il, t, e.visibilidadAntes,
+                      &e.pronosticoListo, e.ultimaRespuesta };
+    e.respuesta = armarRespuesta(d);
+    bool soloRepetir = e.validacion.ordenes.size() == 1 &&
+                       e.validacion.ordenes[0].cmd.tipo == TipoComando::RepetirUltimaRespuesta;
+    if (!soloRepetir) e.ultimaRespuesta = e.respuesta;  // "repite" no reemplaza lo que se repite
+    e.msTotal = msDesde(e.t0);
+    e.esperando = false;
+    registrarCSV(e);
+}
+
+void sincronizarLuces(Simulacion& s, Iluminacion& il)
+{
+    for (auto [grupo, encender] : s.lucesPendientes) {
+        if (grupo == 1) {
+            il.emergencia = encender;
+            continue;
+        }
+        il.direccional.encendida = il.puntuales[0].encendida = il.puntuales[1].encendida = il.focal.encendida = encender;
+        il.LaEscena = glm::vec3(encender ? 0.10f : 0.03f);  // apagadas: como el apagón, solo siluetas
+    }
+    s.lucesPendientes.clear();
+}

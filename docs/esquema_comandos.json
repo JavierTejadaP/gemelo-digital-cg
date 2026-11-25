@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gemelo-digital-cg/esquema_comandos.json",
+  "title": "Respuesta estructurada del interprete (prueba local o IA)",
+  "description": "Lo UNICO que el interprete puede devolver. Lo revisa src/voz/validador.cpp (mismo esquema escrito en C++ en la tabla ESQUEMA). La IA solo da nombres: posiciones, rutas, distancias y tiempos los calcula el motor. Si una orden no pasa, no se ejecuta ninguna. Ademas del esquema, el validador exige: confianza >= 0.6, que los nombres existan en el grafo y no sean ambiguos, que haya ruta, que no haya otro escenario en curso, y rechaza dejar el piso sin salidas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ordenes"],
+  "properties": {
+    "ordenes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "description": "Una frase puede traer varias ordenes; se ejecutan en este orden.",
+      "items": { "$ref": "#/$defs/orden" }
+    }
+  },
+  "$defs": {
+    "orden": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intencion", "parametros", "confianza"],
+      "properties": {
+        "intencion": {
+          "enum": ["moverse", "detenerse", "seguir", "inspeccionar", "localizar", "evacuar", "bloquear_ruta",
+                   "activar_luces", "consultar_estado", "comparar_rutas", "cancelar", "repetir_ultima_respuesta"]
+        },
+        "parametros": { "type": "object" },
+        "confianza": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "allOf": [
+        { "if": { "properties": { "intencion": { "const": "moverse" } } },
+          "then": { "properties": { "parametros": { "additionalProperties": false, "required": ["destino"],
+            "properties": { "destino": { "type": "string", "minLength": 1, "description": "ambiente o abertura: 'Info3', 'laboratorio', 'salida'" },
+                            "explicar": { "type": "boolean", "description": "explicar por que se eligio la ruta" } } } } } },
+        { "if": { "properties": { "intencion": { "enum": ["detenerse", "cancelar", "repetir_ultima_respuesta"] } } },
+          "then": { "properties": { "parametros": { "additionalProperties": false, "maxProperties": 0 } } } },
+        { "if": { "properties": { "intencion": { "const": "seguir" } } },
+          "then": { "properties": { "parametros": { "additionalProperties": false, "required": ["agente"],
+            "properties": { "agente": { "type": ["string", "integer"], "description": "numero de agente, 'mas_alejado' (de la salida, por ruta A*) o 'mas_cercano' (al avatar)" },
+                            "explicar": { "type": "boolean" } } } } } },
+        { "if": { "properties": { "intencion": { "const": "inspeccionar" } } },
+          "then": { "properties": { "parametros": { "additionalProperties": false, "required": ["objeto"],
+            "properties": { "objeto": { "type": "string", "minLength": 1, "description": "abertura (puerta, paso, escalera, 'salida') o ambiente" } } } } } },
+        { "if": { "properties": { "intencion": { "const": "localizar" } } },
+          "then": { "properties": { "parametros": { "additionalProperties": false, "required": ["objetivo"],
+            "properties": { "objetivo": { "type": "string", "minLength": 1, "description": "'avatar' (el mismo), 'agente N' o un ambiente" } } } } } },
+        { "if": { "properties": { "intencion": { "const": "evacuar" } } },
+          "then": { "properties": { "parametros": { "additionalProperties": false, "required": ["escenario"],
+            "properties": { "escenario": { "enum": ["general", "incendio", "sismo"] },
+                            "lugar": { "type": "string", "description": "solo incendio: donde empieza el fuego" } } } } } },
+        { "if": { "properties": { "intencion": { "const": "bloquear_ruta" } } },
+          "then": { "properties": { "parametros": { "additionalProperties": false, "required": ["nodo"],
+            "properties": { "nodo": { "type": "string", "minLength": 1, "description": "puerta, paso o escalera (nombre exacto o sin ambiguedad)" },
+                            "bloquear": { "type": "boolean", "default": true } } } } } },
+        { "if": { "properties": { "intencion": { "const": "activar_luces" } } },
+          "then": { "properties": { "parametros": { "additionalProperties": false, "required": ["grupo", "encender"],
+            "properties": { "grupo": { "enum": ["principales", "emergencia"] }, "encender": { "type": "boolean" } } } } } },
+        { "if": { "properties": { "intencion": { "const": "consultar_estado" } } },
+          "then": { "properties": { "parametros": { "additionalProperties": false,
+            "properties": { "dato": { "enum": ["general", "atrapados", "evacuados", "visibilidad"], "default": "general" } } } } } },
+        { "if": { "properties": { "intencion": { "const": "comparar_rutas" } } },
+          "then": { "properties": { "parametros": { "additionalProperties": false,
+            "properties": { "origen": { "type": "string", "description": "por defecto: donde estara el avatar" },
+                            "destino": { "type": "string", "description": "por defecto: la salida mas cercana" },
+                            "alternativa": { "type": "boolean", "default": false, "description": "buscar otra ruta sin la abertura que usa la mejor" } } } } } }
+      ]
+    }
+  },
+  "examples": [
+    { "ordenes": [
+      { "intencion": "moverse", "parametros": { "destino": "info3" }, "confianza": 0.9 },
+      { "intencion": "comparar_rutas", "parametros": { "alternativa": true }, "confianza": 0.9 } ] }
+  ]
+}

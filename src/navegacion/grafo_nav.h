@@ -108,6 +108,14 @@ int nodoBloqueableCercano(const GrafoNav& g, const glm::vec3& p, float radioMax)
 // aEstrella = false: Dijkstra (es A* con h = 0).
 ResultadoRuta buscarRuta(const GrafoNav& g, const glm::vec3& origen, int ambiente, bool aEstrella);
 
+// Ruta desde 'origen' (dentro de 'ambiente') hasta el nodo 'destino' (el mismo A*/Dijkstra,
+// con h = distancia en línea recta a ese nodo). La usan las órdenes "ve a X" y "compara rutas".
+ResultadoRuta buscarRutaANodo(const GrafoNav& g, const glm::vec3& origen, int ambiente, int destino, bool aEstrella);
+
+// Nodo al que se va cuando la orden es "ve al ambiente X": su centro, si está unido al grafo;
+// si no (aula amoblada: el centro cae entre carpetas), su primer nodo de pasillo. -1 si no hay.
+int nodoRepresentativo(const GrafoNav& g, int ambiente);
+
 // piso -> mundo y mundo -> piso: M_piso = T(0, elevacion, 0), M_piso^-1 = T(0, -elevacion, 0).
 glm::vec3 pisoAMundo(const GrafoNav& g, const glm::vec3& p);
 glm::vec3 mundoAPiso(const GrafoNav& g, const glm::vec3& p);
