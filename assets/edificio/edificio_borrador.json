@@ -276,6 +276,10 @@
           "y1": 2.13,
           "tipo": "puerta"
         }
+      ],
+      "franja_vidrio": [
+        2.2,
+        2.75
       ]
     },
     {
@@ -363,6 +367,10 @@
           "y1": 2.13,
           "tipo": "puerta"
         }
+      ],
+      "franja_vidrio": [
+        2.2,
+        2.75
       ]
     },
     {
@@ -426,7 +434,7 @@
       ],
       "alto": 3.0,
       "espesor": 0.18,
-      "material": "pared",
+      "material": "mayolica",
       "aberturas": [
         {
           "pos": 0.938,
@@ -481,7 +489,7 @@
       ],
       "alto": 3.0,
       "espesor": 0.18,
-      "material": "pared",
+      "material": "mayolica",
       "aberturas": []
     },
     {
@@ -1230,19 +1238,6 @@
   ],
   "obstaculos": [
     {
-      "nombre": "Extintor_1",
-      "centro": [
-        41.016,
-        1.675
-      ],
-      "tam": [
-        0.2,
-        0.6,
-        0.2
-      ],
-      "material": "rojo"
-    },
-    {
       "nombre": "GabineteIncendio",
       "centro": [
         27.328,
@@ -1252,32 +1247,6 @@
         0.8,
         1.2,
         0.25
-      ],
-      "material": "rojo"
-    },
-    {
-      "nombre": "Extintor_2",
-      "centro": [
-        36.422,
-        -1.675
-      ],
-      "tam": [
-        0.2,
-        0.6,
-        0.2
-      ],
-      "material": "rojo"
-    },
-    {
-      "nombre": "Extintor_3",
-      "centro": [
-        21.469,
-        -1.675
-      ],
-      "tam": [
-        0.2,
-        0.6,
-        0.2
       ],
       "material": "rojo"
     },
@@ -1293,58 +1262,6 @@
         3.75
       ],
       "material": "pared"
-    },
-    {
-      "nombre": "ExtintorVestibulo",
-      "centro": [
-        0.4,
-        -1.725
-      ],
-      "tam": [
-        0.2,
-        0.6,
-        0.2
-      ],
-      "material": "rojo"
-    },
-    {
-      "nombre": "TachoVestibulo",
-      "centro": [
-        0.3,
-        -1.375
-      ],
-      "tam": [
-        0.45,
-        0.8,
-        0.45
-      ],
-      "material": "verde"
-    },
-    {
-      "nombre": "MaceteroTerraza1",
-      "centro": [
-        -0.6,
-        1.275
-      ],
-      "tam": [
-        0.5,
-        0.75,
-        0.5
-      ],
-      "material": "barro"
-    },
-    {
-      "nombre": "MaceteroTerraza2",
-      "centro": [
-        -0.6,
-        0.675
-      ],
-      "tam": [
-        0.5,
-        0.75,
-        0.5
-      ],
-      "material": "barro"
     }
   ],
   "tarimas": [
@@ -2688,6 +2605,1121 @@
       "pos": [
         37.799,
         8.742
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    }
+  ],
+  "vigas": [
+    {
+      "nombre": "Viga_0",
+      "caja": [
+        45.719,
+        2.55,
+        -1.785,
+        45.969,
+        3.0,
+        1.785
+      ]
+    },
+    {
+      "nombre": "Viga_1",
+      "caja": [
+        42.203,
+        2.55,
+        -1.785,
+        42.453,
+        3.0,
+        1.785
+      ]
+    },
+    {
+      "nombre": "Viga_2",
+      "caja": [
+        38.547,
+        2.55,
+        -1.785,
+        38.797,
+        3.0,
+        1.785
+      ]
+    },
+    {
+      "nombre": "Viga_3",
+      "caja": [
+        34.937,
+        2.55,
+        -1.785,
+        35.187,
+        3.0,
+        1.785
+      ]
+    },
+    {
+      "nombre": "Viga_4",
+      "caja": [
+        30.529,
+        2.55,
+        -1.785,
+        30.779,
+        3.0,
+        1.785
+      ]
+    },
+    {
+      "nombre": "Viga_5",
+      "caja": [
+        27.196,
+        2.55,
+        -1.785,
+        27.446,
+        3.0,
+        1.785
+      ]
+    },
+    {
+      "nombre": "Viga_6",
+      "caja": [
+        22.499,
+        2.55,
+        -1.785,
+        22.749,
+        3.0,
+        1.785
+      ]
+    },
+    {
+      "nombre": "Viga_7",
+      "caja": [
+        18.634,
+        2.55,
+        -1.785,
+        18.884,
+        3.0,
+        1.785
+      ]
+    },
+    {
+      "nombre": "Viga_8",
+      "caja": [
+        13.937,
+        2.55,
+        -1.785,
+        14.187,
+        3.0,
+        1.785
+      ]
+    },
+    {
+      "nombre": "Viga_9",
+      "caja": [
+        10.422,
+        2.55,
+        -1.785,
+        10.672,
+        3.0,
+        1.785
+      ]
+    },
+    {
+      "nombre": "Viga_10",
+      "caja": [
+        6.906,
+        2.55,
+        -1.785,
+        7.156,
+        3.0,
+        1.785
+      ]
+    }
+  ],
+  "detalles": [
+    {
+      "nombre": "TableroElectrico",
+      "tipo": "tablero",
+      "pos": [
+        13.4,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Dispensador",
+      "tipo": "dispensador",
+      "pos": [
+        12.85,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "MallaCurricular",
+      "tipo": "malla",
+      "pos": [
+        11.64,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "ZonaSegura_0",
+      "tipo": "zona_segura",
+      "pos": [
+        10.547,
+        1.59
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "VitrinaEscuela",
+      "tipo": "vitrina_escuela",
+      "pos": [
+        9.76,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "PlanoEvacuacion",
+      "tipo": "plano_evacuacion",
+      "pos": [
+        8.75,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Maceta_1",
+      "tipo": "maceta",
+      "pos": [
+        9.0,
+        1.435
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Reloj",
+      "tipo": "reloj",
+      "pos": [
+        5.0,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Tacho_1",
+      "tipo": "tacho",
+      "pos": [
+        6.5,
+        1.535
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Silencio_1",
+      "tipo": "silencio",
+      "pos": [
+        22.0,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Placa_XXVII",
+      "tipo": "placa_4",
+      "pos": [
+        21.25,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Placa_XXVI_TBL",
+      "tipo": "placa_5",
+      "pos": [
+        20.4,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "ZonaSegura_1",
+      "tipo": "zona_segura",
+      "pos": [
+        18.45,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "ZonaSegura_2",
+      "tipo": "zona_segura",
+      "pos": [
+        33.6,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Silencio_Info5",
+      "tipo": "silencio",
+      "pos": [
+        35.8,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Extintor_1",
+      "tipo": "extintor",
+      "pos": [
+        41.016,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Salida_0",
+      "tipo": "cartel_salida",
+      "pos": [
+        13.05,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Salida_1",
+      "tipo": "cartel_salida",
+      "pos": [
+        19.35,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Salida_2",
+      "tipo": "cartel_salida",
+      "pos": [
+        37.0,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Salida_3",
+      "tipo": "cartel_salida",
+      "pos": [
+        45.0,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "LuzEmergencia_0",
+      "tipo": "luz_emergencia",
+      "pos": [
+        6.0,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "LuzEmergencia_1",
+      "tipo": "luz_emergencia",
+      "pos": [
+        27.8,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "LuzEmergencia_2",
+      "tipo": "luz_emergencia",
+      "pos": [
+        37.7,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "ExtintorVestibulo",
+      "tipo": "extintor",
+      "pos": [
+        0.4,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "TachoVestibulo",
+      "tipo": "tacho",
+      "pos": [
+        0.3,
+        -1.335
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Tacho_2",
+      "tipo": "tacho",
+      "pos": [
+        26.8,
+        -1.535
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "VitrinaBienestar",
+      "tipo": "vitrina_bienestar",
+      "pos": [
+        25.85,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Banca",
+      "tipo": "banca",
+      "pos": [
+        25.85,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Placa_XVIII",
+      "tipo": "placa_2",
+      "pos": [
+        23.4,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Placa_XIV",
+      "tipo": "placa_8",
+      "pos": [
+        23.95,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Placa_XXVI_Turing",
+      "tipo": "placa_3",
+      "pos": [
+        24.55,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "VitrinaInformatica",
+      "tipo": "vitrina_informatica",
+      "pos": [
+        20.6,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Extintor_3",
+      "tipo": "extintor",
+      "pos": [
+        11.85,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Placa_XVI",
+      "tipo": "placa_1",
+      "pos": [
+        12.4,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Placa_XVII",
+      "tipo": "placa_6",
+      "pos": [
+        12.95,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Placa_XXV",
+      "tipo": "placa_7",
+      "pos": [
+        13.45,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Maceta_2",
+      "tipo": "maceta",
+      "pos": [
+        13.0,
+        -1.435
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Maceta_3",
+      "tipo": "maceta",
+      "pos": [
+        33.0,
+        -1.435
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Extintor_2",
+      "tipo": "extintor",
+      "pos": [
+        36.422,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Fluorescente_Pasillo_0",
+      "tipo": "fluorescente",
+      "pos": [
+        1.8,
+        0.0
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Fluorescente_Pasillo_1",
+      "tipo": "fluorescente",
+      "pos": [
+        5.3,
+        0.0
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Fluorescente_Pasillo_2",
+      "tipo": "fluorescente",
+      "pos": [
+        8.8,
+        0.0
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Fluorescente_Pasillo_3",
+      "tipo": "fluorescente",
+      "pos": [
+        12.3,
+        0.0
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Fluorescente_Pasillo_4",
+      "tipo": "fluorescente",
+      "pos": [
+        15.8,
+        0.0
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Fluorescente_Pasillo_5",
+      "tipo": "fluorescente",
+      "pos": [
+        19.3,
+        0.0
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Fluorescente_Pasillo_6",
+      "tipo": "fluorescente",
+      "pos": [
+        22.8,
+        0.0
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Fluorescente_Pasillo_7",
+      "tipo": "fluorescente",
+      "pos": [
+        26.3,
+        0.0
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Fluorescente_Pasillo_8",
+      "tipo": "fluorescente",
+      "pos": [
+        29.8,
+        0.0
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Fluorescente_Pasillo_9",
+      "tipo": "fluorescente",
+      "pos": [
+        33.3,
+        0.0
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Fluorescente_Pasillo_10",
+      "tipo": "fluorescente",
+      "pos": [
+        36.8,
+        0.0
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Fluorescente_Pasillo_11",
+      "tipo": "fluorescente",
+      "pos": [
+        40.3,
+        0.0
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Fluorescente_Pasillo_12",
+      "tipo": "fluorescente",
+      "pos": [
+        43.8,
+        0.0
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Fluorescente_Pasillo_13",
+      "tipo": "fluorescente",
+      "pos": [
+        47.3,
+        0.0
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "MaceteroTerraza1",
+      "tipo": "maceta",
+      "pos": [
+        -0.6,
+        1.275
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "MaceteroTerraza2",
+      "tipo": "maceta",
+      "pos": [
+        -0.6,
+        0.675
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "MesaSalaProfesores",
+      "tipo": "mesa_reuniones",
+      "pos": [
+        15.82,
+        -5.8
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "MesitaSalaProfesores",
+      "tipo": "mesita",
+      "pos": [
+        16.938,
+        -9.009
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "CorchoSalaProfesores",
+      "tipo": "corcho",
+      "pos": [
+        14.152,
+        -4.0
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_SalaProf_0",
+      "tipo": "fluorescente",
+      "pos": [
+        15.82,
+        -4.0
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_SalaProf_1",
+      "tipo": "fluorescente",
+      "pos": [
+        15.82,
+        -7.5
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Pizarra_Info2",
+      "tipo": "pizarra",
+      "pos": [
+        14.152,
+        5.742
+      ],
+      "y": 0.175,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Proyector_Info2",
+      "tipo": "proyector",
+      "pos": [
+        17.352,
+        5.742
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Ventilador_Info2_0",
+      "tipo": "ventilador",
+      "pos": [
+        22.534,
+        3.542
+      ],
+      "y": 0.0,
+      "rumbo": -90
+    },
+    {
+      "nombre": "Ventilador_Info2_1",
+      "tipo": "ventilador",
+      "pos": [
+        22.534,
+        7.942
+      ],
+      "y": 0.0,
+      "rumbo": -90
+    },
+    {
+      "nombre": "Fluorescente_Info2_0_0",
+      "tipo": "fluorescente",
+      "pos": [
+        15.828,
+        3.342
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info2_0_1",
+      "tipo": "fluorescente",
+      "pos": [
+        15.828,
+        5.742
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info2_0_2",
+      "tipo": "fluorescente",
+      "pos": [
+        15.828,
+        8.142
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info2_1_0",
+      "tipo": "fluorescente",
+      "pos": [
+        18.343,
+        3.342
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info2_1_1",
+      "tipo": "fluorescente",
+      "pos": [
+        18.343,
+        5.742
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info2_1_2",
+      "tipo": "fluorescente",
+      "pos": [
+        18.343,
+        8.142
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info2_2_0",
+      "tipo": "fluorescente",
+      "pos": [
+        20.858,
+        3.342
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info2_2_1",
+      "tipo": "fluorescente",
+      "pos": [
+        20.858,
+        5.742
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info2_2_2",
+      "tipo": "fluorescente",
+      "pos": [
+        20.858,
+        8.142
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Pizarra_Info3",
+      "tipo": "pizarra",
+      "pos": [
+        22.714,
+        5.742
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Proyector_Info3",
+      "tipo": "proyector",
+      "pos": [
+        25.914,
+        5.742
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Ventilador_Info3_0",
+      "tipo": "ventilador",
+      "pos": [
+        30.564,
+        3.542
+      ],
+      "y": 0.0,
+      "rumbo": -90
+    },
+    {
+      "nombre": "Ventilador_Info3_1",
+      "tipo": "ventilador",
+      "pos": [
+        30.564,
+        7.942
+      ],
+      "y": 0.0,
+      "rumbo": -90
+    },
+    {
+      "nombre": "Fluorescente_Info3_0_0",
+      "tipo": "fluorescente",
+      "pos": [
+        24.284,
+        3.342
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info3_0_1",
+      "tipo": "fluorescente",
+      "pos": [
+        24.284,
+        5.742
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info3_0_2",
+      "tipo": "fluorescente",
+      "pos": [
+        24.284,
+        8.142
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info3_1_0",
+      "tipo": "fluorescente",
+      "pos": [
+        26.639,
+        3.342
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info3_1_1",
+      "tipo": "fluorescente",
+      "pos": [
+        26.639,
+        5.742
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info3_1_2",
+      "tipo": "fluorescente",
+      "pos": [
+        26.639,
+        8.142
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info3_2_0",
+      "tipo": "fluorescente",
+      "pos": [
+        28.994,
+        3.342
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info3_2_1",
+      "tipo": "fluorescente",
+      "pos": [
+        28.994,
+        5.742
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info3_2_2",
+      "tipo": "fluorescente",
+      "pos": [
+        28.994,
+        8.142
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Pizarra_Info5",
+      "tipo": "pizarra",
+      "pos": [
+        30.744,
+        5.742
+      ],
+      "y": 0.175,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Proyector_Info5",
+      "tipo": "proyector",
+      "pos": [
+        33.944,
+        5.742
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Ventilador_Info5_0",
+      "tipo": "ventilador",
+      "pos": [
+        38.582,
+        3.542
+      ],
+      "y": 0.0,
+      "rumbo": -90
+    },
+    {
+      "nombre": "Ventilador_Info5_1",
+      "tipo": "ventilador",
+      "pos": [
+        38.582,
+        7.942
+      ],
+      "y": 0.0,
+      "rumbo": -90
+    },
+    {
+      "nombre": "Fluorescente_Info5_0_0",
+      "tipo": "fluorescente",
+      "pos": [
+        32.312,
+        3.342
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info5_0_1",
+      "tipo": "fluorescente",
+      "pos": [
+        32.312,
+        5.742
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info5_0_2",
+      "tipo": "fluorescente",
+      "pos": [
+        32.312,
+        8.142
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info5_1_0",
+      "tipo": "fluorescente",
+      "pos": [
+        34.663,
+        3.342
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info5_1_1",
+      "tipo": "fluorescente",
+      "pos": [
+        34.663,
+        5.742
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info5_1_2",
+      "tipo": "fluorescente",
+      "pos": [
+        34.663,
+        8.142
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info5_2_0",
+      "tipo": "fluorescente",
+      "pos": [
+        37.014,
+        3.342
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info5_2_1",
+      "tipo": "fluorescente",
+      "pos": [
+        37.014,
+        5.742
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_Info5_2_2",
+      "tipo": "fluorescente",
+      "pos": [
+        37.014,
+        8.142
       ],
       "y": 0.0,
       "rumbo": 90

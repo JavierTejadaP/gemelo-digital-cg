@@ -6,6 +6,8 @@
 #include <assimp/scene.h>
 #include <glm/gtc/matrix_transform.hpp>
 
+#include "render/textura.h"
+
 // Assimp guarda las matrices por FILAS (m.a4 = traslación en x); glm por COLUMNAS (M[col][fila]).
 static glm::mat4 aGlm(const aiMatrix4x4& m)
 {
@@ -59,7 +61,13 @@ static Malla convertirMalla(const aiMesh* am, const aiScene* s)
             m.posiciones.push_back(v[k]);
             m.cajaLocal.agregar(v[k]);
             const glm::vec3& c = m.material.Kd;
-            datos.insert(datos.end(), { v[k].x, v[k].y, v[k].z, c.r, c.g, c.b, n.x, n.y, n.z, 0.0f, 0.0f });
+            // (u, v) del archivo si la malla los trae (texturas de las fotos); si no, 0.
+            glm::vec2 uv(0.0f);
+            if (am->HasTextureCoords(0)) {
+                const aiVector3D& t = am->mTextureCoords[0][cara.mIndices[k]];
+                uv = glm::vec2(t.x, t.y);
+            }
+            datos.insert(datos.end(), { v[k].x, v[k].y, v[k].z, c.r, c.g, c.b, n.x, n.y, n.z, uv.x, uv.y });
         }
     }
     m.nVertices = (int)m.posiciones.size();
@@ -116,8 +124,22 @@ bool cargarModelo(const std::string& ruta, GrafoEscena& g)
         std::cerr << "Assimp no pudo leer " << ruta << ": " << importador.GetErrorString() << "\n";
         return false;
     }
+    // Texturas: la del color base de cada material, embebida en el .glb ("*0", "*1", ...).
+    // Se sube UNA vez por material aunque muchas mallas la usen.
+    for (unsigned i = 0; i < s->mNumMaterials; i++) {
+        GLuint id = 0;
+        aiString tex;
+        if (s->mMaterials[i]->GetTexture(aiTextureType_BASE_COLOR, 0, &tex) == AI_SUCCESS ||
+            s->mMaterials[i]->GetTexture(aiTextureType_DIFFUSE, 0, &tex) == AI_SUCCESS) {
+            const aiTexture* emb = s->GetEmbeddedTexture(tex.C_Str());
+            if (emb && emb->mHeight == 0)  // comprimida (PNG/JPG): mWidth = cantidad de bytes
+                id = cargarTexturaMemoria((const unsigned char*)emb->pcData, (int)emb->mWidth, ruta);
+        }
+        g.texturas.push_back(id);
+    }
     for (unsigned i = 0; i < s->mNumMeshes; i++) {
         g.mallas.push_back(convertirMalla(s->mMeshes[i], s));
+        g.mallas.back().textura = g.texturas[s->mMeshes[i]->mMaterialIndex];
         g.totalTriangulos += g.mallas.back().nVertices / 3;
     }
     copiarNodo(s->mRootNode, -1, g);
@@ -180,5 +202,7 @@ void liberarModelo(GrafoEscena& g)
         glDeleteVertexArrays(1, &m.vao);
         glDeleteBuffers(1, &m.vbo);
     }
+    for (GLuint t : g.texturas)
+        if (t) glDeleteTextures(1, &t);
     g = GrafoEscena();
 }

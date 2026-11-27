@@ -1,0 +1,242 @@
+"""
+Objetos del 3er piso sacados de las FOTOS DE CAMPO (24-27/11/2026, carpeta TERCER PISO).
+
+Cada función devuelve {material: [mallas]} en coordenadas LOCALES del objeto. Convenciones:
+  - Origen en el piso (y = 0).
+  - Objetos de pared: la pared es el plano z = 0 y el objeto sale hacia +Z (su cara mira a +Z).
+    En armar_json.py el 'rumbo' gira +Z hacia el pasillo o el aula (M = T · R_y(rumbo)).
+  - Material "cartel:<nombre>" = foto recortada en assets/texturas/fotos/<nombre>.jpg.
+Las medidas salen de las fotos tomando como escala el zócalo (1.20 m), las puertas (2.13 m) y
+las carpetas (tablero de 55 cm); los carteles conservan la proporción de su recorte.
+"""
+from collections import defaultdict
+
+import numpy as np
+
+from geometria import caja, cilindro, cuadro, girada, tubo
+
+FRENTE = (0, 0, 1)   # normal de la cara visible de los objetos de pared
+
+
+def _cartel(p, nombre, ancho, alto, yc, z=0.006):
+    """Foto pegada a z (delante de la pared) con su centro a la altura yc."""
+    p["cartel:" + nombre].append(cuadro([0, yc, z], FRENTE, ancho, alto))
+
+
+def _con_placa(nombre, ancho, alto, yc, fondo="negro", grosor=0.01):
+    """Cartel sobre una placa delgada (acrílico, lámina) del mismo tamaño."""
+    def modelo():
+        p = defaultdict(list)
+        p[fondo].append(caja(-ancho / 2, yc - alto / 2, 0, ancho / 2, yc + alto / 2, grosor))
+        _cartel(p, nombre, ancho, alto, yc, grosor + 0.001)
+        return p
+    return modelo
+
+
+def _vitrina(nombre, ancho, alto, yc, marco="aluminio"):
+    """Vitrina de pared: caja de 8 cm de fondo; la foto ya trae el marco, el fondo y el vidrio."""
+    def modelo():
+        p = defaultdict(list)
+        p[marco].append(caja(-ancho / 2, yc - alto / 2, 0, ancho / 2, yc + alto / 2, 0.08))
+        _cartel(p, nombre, ancho, alto, yc, 0.081)
+        return p
+    return modelo
+
+
+def modelo_tablero():
+    """Tablero eléctrico gris empotrado-saliente (IMG_..._151720): 45 x 125 cm, 12 cm de fondo."""
+    p = defaultdict(list)
+    p["aluminio"].append(caja(-0.225, 0.85, 0, 0.225, 2.10, 0.12))
+    _cartel(p, "tablero", 0.45, 1.25, 1.475, 0.121)
+    return p
+
+
+def modelo_dispensador():
+    """Mesita de madera con repisa, bandeja naranja y dispensador de agua (IMG_..._151725/151729)."""
+    p = defaultdict(list)
+    zc = 0.26                                            # centro de la mesa (pegada a la pared)
+    p["madera_clara"] += [caja(-0.28, 0.72, zc - 0.22, 0.28, 0.75, zc + 0.22),   # tablero
+                    caja(-0.26, 0.20, zc - 0.20, 0.26, 0.22, zc + 0.20)]   # repisa de abajo
+    for sx in (-0.25, 0.25):
+        for sz in (zc - 0.19, zc + 0.19):
+            p["madera_clara"].append(caja(sx - 0.02, 0, sz - 0.02, sx + 0.02, 0.72, sz + 0.02))
+    p["naranja"].append(caja(-0.24, 0.75, zc - 0.19, 0.24, 0.77, zc + 0.19))   # bandeja
+    p["blanco"].append(caja(-0.15, 0.77, zc - 0.17, 0.15, 1.17, zc + 0.15))    # cuerpo
+    p["blanco"].append(cilindro(0, 1.17, zc - 0.01, 0.10, 0.04))               # boca de arriba
+    p["bidon"] += [cilindro(0, 1.21, zc - 0.01, 0.135, 0.40, 20),             # bidón azul de 20 L
+                   cilindro(0, 1.17, zc - 0.01, 0.05, 0.04, 12)]              # cuello (boca abajo)
+    p["cartel:dispensador"].append(cuadro([0, 0.97, zc + 0.151], FRENTE, 0.30, 0.37))
+    return p
+
+
+def modelo_maceta():
+    """Maceta de barro en soporte de fierro con planta (IMG_..._151442, 151841)."""
+    p = defaultdict(list)
+    for k in range(3):                                   # 3 patas abiertas
+        t = np.radians(90 + 120 * k)
+        p["negro"].append(tubo([0.13 * np.cos(t), 0.25, 0.13 * np.sin(t)],
+                               [0.20 * np.cos(t), 0.0, 0.20 * np.sin(t)], 0.006, 6))
+    p["negro"].append(tubo([0.13, 0.25, 0], [-0.13, 0.25, 0], 0.006, 6))
+    p["barro"] += [cilindro(0, 0.25, 0, 0.14, 0.06), cilindro(0, 0.31, 0, 0.17, 0.24)]
+    p["tierra"].append(cilindro(0, 0.54, 0, 0.155, 0.01))
+    hoja = caja(-0.035, -0.004, 0, 0.035, 0.004, 0.55)   # hoja larga y angosta
+    for k in range(11):                                  # hojas en abanico, inclinadas hacia afuera
+        p["hoja"].append(girada(hoja, grados_y=k * 360 / 11 + 7 * (k % 3), grados_x=-(30 + 12 * (k % 3)),
+                                mover=(0, 0.55, 0)))
+    return p
+
+
+def modelo_banca():
+    """Banca de madera (IMG_..._151040): 1.20 x 0.35 m, asiento a 45 cm."""
+    p = defaultdict(list)
+    p["madera"].append(caja(-0.60, 0.42, 0.02, 0.60, 0.46, 0.37))
+    for sx in (-0.52, 0.52):
+        p["madera"] += [caja(sx - 0.03, 0, 0.04, sx + 0.03, 0.42, 0.08),
+                        caja(sx - 0.03, 0, 0.31, sx + 0.03, 0.42, 0.35),
+                        caja(sx - 0.03, 0.12, 0.08, sx + 0.03, 0.16, 0.31)]
+    return p
+
+
+def modelo_tacho():
+    """Tacho verde con tapa vaivén (IMG_..._150650)."""
+    p = defaultdict(list)
+    p["verde"] += [cilindro(0, 0, 0, 0.19, 0.62), cilindro(0, 0.62, 0, 0.20, 0.06),
+                   cilindro(0, 0.68, 0, 0.13, 0.12, 4)]
+    p["negro"].append(cilindro(0, 0.40, 0, 0.195, 0.02))  # bolsa sujeta al borde
+    return p
+
+
+def modelo_extintor():
+    """Extintor PQS colgado de su gancho y su cartel encima (IMG_..._150409, 151427)."""
+    p = defaultdict(list)
+    p["aluminio"].append(caja(-0.03, 1.38, 0, 0.03, 1.45, 0.06))        # gancho
+    p["rojo"].append(cilindro(0, 0.92, 0.10, 0.08, 0.45))              # cilindro
+    p["negro"] += [cilindro(0, 1.37, 0.10, 0.03, 0.08),                # válvula
+                   tubo([0.03, 1.40, 0.10], [0.12, 1.25, 0.12], 0.012),  # manguera
+                   tubo([0.12, 1.25, 0.12], [0.12, 1.00, 0.14], 0.012)]
+    _cartel(p, "extintor", 0.22, 0.33, 1.85)
+    return p
+
+
+def modelo_luz_emergencia():
+    """Luz de emergencia blanca con dos focos (IMG_..._151251)."""
+    p = defaultdict(list)
+    p["blanco"].append(caja(-0.16, 2.06, 0, 0.16, 2.18, 0.09))
+    for sx in (-0.09, 0.09):
+        p["blanco"].append(tubo([sx, 2.12, 0.09], [sx, 2.12, 0.14], 0.035, 10))
+    p["rojo"].append(caja(-0.01, 2.07, 0.09, 0.01, 2.09, 0.095))       # piloto
+    return p
+
+
+def modelo_reloj():
+    """Reloj digital de números rojos (IMG_..._152110)."""
+    p = defaultdict(list)
+    p["negro"].append(caja(-0.18, 2.00, 0, 0.18, 2.13, 0.03))
+    p["rojo"].append(caja(-0.12, 2.05, 0.03, 0.12, 2.10, 0.032))
+    return p
+
+
+def modelo_pizarra():
+    """Pizarra acrílica con marco de aluminio (IMG_20261124_091256): 3.40 x 1.40 m."""
+    p = defaultdict(list)
+    p["aluminio"] += [caja(-1.73, 0.88, 0, 1.73, 2.32, 0.02),
+                      caja(-1.73, 0.86, 0, 1.73, 0.90, 0.10)]          # canaleta de plumones
+    _cartel(p, "pizarra", 3.40, 1.40, 1.60, 0.021)
+    p["blanco"].append(tubo([-1.6, 2.55, 0.10], [1.6, 2.55, 0.10], 0.045, 12))  # écran enrollado
+    return p
+
+
+def modelo_proyector():
+    """Proyector colgado del techo con su tubo (IMG_..._124305)."""
+    p = defaultdict(list)
+    p["blanco"].append(caja(-0.17, 2.50, -0.15, 0.17, 2.62, 0.15))
+    p["negro"] += [tubo([0, 2.62, 0], [0, 3.0, 0], 0.025), cilindro(-0.09, 2.53, -0.155, 0.04, 0.06)]
+    return p
+
+
+def modelo_ventilador():
+    """Ventilador de pared negro (IMG_..._124055, 124305)."""
+    p = defaultdict(list)
+    p["negro"] += [caja(-0.06, 2.20, 0, 0.06, 2.32, 0.06),
+                   tubo([0, 2.30, 0.06], [0, 2.30, 0.20], 0.06, 12),       # motor
+                   tubo([0, 2.30, 0.20], [0, 2.30, 0.24], 0.22, 20)]       # rejilla
+    return p
+
+
+def modelo_fluorescente():
+    """Equipo fluorescente de 1.20 m colgado bajo el techo (fotos del pasillo y aulas)."""
+    p = defaultdict(list)
+    p["blanco"].append(caja(-0.62, 2.95, -0.08, 0.62, 2.99, 0.08))
+    p["luz"].append(caja(-0.60, 2.93, -0.05, 0.60, 2.95, 0.05))
+    return p
+
+
+def modelo_mesa_reuniones():
+    """Mesa larga de la Sala de Profesores con mantel marrón y 8 sillas (IMG_..._151329)."""
+    p = defaultdict(list)
+    p["mantel"] += [caja(-0.55, 0.74, -1.65, 0.55, 0.77, 1.65),          # mantel encima
+                    caja(-0.56, 0.52, -1.66, 0.56, 0.77, 1.66)]          # faldón que cuelga
+    for sx in (-0.45, 0.45):
+        for sz in (-1.55, 1.55):
+            p["madera"].append(caja(sx - 0.03, 0, sz - 0.03, sx + 0.03, 0.52, sz + 0.03))
+    for lado in (-1, 1):                                 # 4 sillas por lado mirando a la mesa
+        for sz in (-1.2, -0.4, 0.4, 1.2):
+            x = lado * 0.80
+            p["madera"] += [caja(x - 0.21, 0.43, sz - 0.21, x + 0.21, 0.47, sz + 0.21),
+                            caja(x + lado * 0.19 - 0.02, 0.47, sz - 0.20, x + lado * 0.19 + 0.02, 0.95, sz + 0.20)]
+            for dx in (-0.18, 0.18):
+                for dz in (-0.18, 0.18):
+                    p["madera"].append(caja(x + dx - 0.015, 0, sz + dz - 0.015, x + dx + 0.015, 0.43, sz + dz + 0.015))
+    return p
+
+
+def modelo_mesita():
+    """Mesita con mantel junto a la ventana de la Sala de Profesores (IMG_..._151321)."""
+    p = defaultdict(list)
+    p["mantel"].append(caja(-0.40, 0.35, -0.40, 0.40, 0.75, 0.40))
+    p["blanco"].append(cilindro(0, 0.75, 0, 0.12, 0.45))               # bidón de agua
+    return p
+
+
+def modelo_corcho():
+    """Panel rojo con marco de madera de la Sala de Profesores (IMG_..._151334): 0.90 x 1.10 m."""
+    p = defaultdict(list)
+    p["madera"].append(caja(-0.45, 1.00, 0, 0.45, 2.10, 0.03))
+    p["rojo"].append(caja(-0.40, 1.05, 0, 0.40, 2.05, 0.035))
+    return p
+
+
+MODELOS = {
+    "tablero": modelo_tablero,
+    "dispensador": modelo_dispensador,
+    "maceta": modelo_maceta,
+    "banca": modelo_banca,
+    "tacho": modelo_tacho,
+    "extintor": modelo_extintor,
+    "luz_emergencia": modelo_luz_emergencia,
+    "reloj": modelo_reloj,
+    "pizarra": modelo_pizarra,
+    "proyector": modelo_proyector,
+    "ventilador": modelo_ventilador,
+    "fluorescente": modelo_fluorescente,
+    "mesa_reuniones": modelo_mesa_reuniones,
+    "mesita": modelo_mesita,
+    # carteles y vitrinas (ancho x alto en m, altura del centro); proporción = la del recorte
+    "cartel_salida": _con_placa("salida", 0.24, 0.36, 1.90, "blanco", 0.004),
+    "zona_segura": _con_placa("zona_segura", 0.20, 0.31, 1.60, "blanco", 0.004),
+    "silencio": _con_placa("silencio", 0.60, 0.26, 1.85, "blanco", 0.002),
+    "malla": _con_placa("malla", 1.90, 1.09, 1.55, "blanco", 0.015),
+    "plano_evacuacion": _con_placa("plano_evacuacion", 0.70, 0.50, 1.50, "blanco", 0.01),
+    "placa_1": _con_placa("placa_1", 0.45, 0.62, 1.55),
+    "placa_2": _con_placa("placa_2", 0.42, 0.62, 1.55),
+    "placa_3": _con_placa("placa_3", 0.45, 0.45, 1.55),
+    "placa_4": _con_placa("placa_4", 0.42, 0.59, 1.55),
+    "placa_5": _con_placa("placa_5", 0.95, 0.56, 1.55),
+    "placa_6": _con_placa("placa_6", 0.45, 0.61, 1.55),
+    "placa_7": _con_placa("placa_7", 0.40, 0.54, 1.55),
+    "placa_8": _con_placa("placa_8", 0.40, 0.64, 1.55),
+    "corcho": modelo_corcho,
+    "vitrina_escuela": _vitrina("vitrina_escuela", 1.30, 1.07, 1.50),
+    "vitrina_informatica": _vitrina("vitrina_informatica", 1.40, 0.96, 1.50),
+    "vitrina_bienestar": _vitrina("vitrina_bienestar", 1.20, 0.81, 1.50, "negro"),
+}

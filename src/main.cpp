@@ -1079,13 +1079,15 @@ int main(int argc, char** argv)
         // Edificio: cada malla con la M_mundo de su nodo (grafo de escena) y su material.
         // Primero las opacas; luego las transparentes (vidrio, reja) de la más lejana a la más
         // cercana, con blending y sin escribir profundidad (si escribieran, taparían lo de atrás).
-        // Solo el granito (pisos y escaleras) lleva textura: terrazo con mapeo planar en mundo.
-        glBindTexture(GL_TEXTURE_2D, texTerrazo);
+        // Texturas: si la malla trae la suya en el .glb (fotos del edificio) se usa con sus (u, v);
+        // si no, el granito (pisos y escaleras) usa el terrazo con mapeo planar en mundo.
         auto dibujarInstancia = [&](const Instancia& ins) {
             const Malla& m = edificio.mallas[ins.malla];
             const glm::mat4& M = edificio.nodos[ins.nodo].Mmundo;
-            bool granito = (m.nombreMaterial == "granito");
-            glUniform1i(locUsarTextura, granito && opcionesTex.usar ? 1 : 0);
+            bool propia = (m.textura != 0);
+            bool granito = !propia && (m.nombreMaterial == "granito");
+            glBindTexture(GL_TEXTURE_2D, propia ? m.textura : texTerrazo);
+            glUniform1i(locUsarTextura, (propia || granito) && opcionesTex.usar ? 1 : 0);
             glUniform1i(locMapeoPlanar, granito ? 1 : 0);
             glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(M));
             glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(M)));

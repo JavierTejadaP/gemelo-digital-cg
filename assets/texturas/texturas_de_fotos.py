@@ -1,0 +1,102 @@
+"""
+Recorta texturas de las FOTOS DE CAMPO del 3er piso (24-27/11/2026) y las guarda en fotos/.
+
+Uso:  python texturas_de_fotos.py "<carpeta InformaticaPabellon>"
+Requiere: pip install pillow numpy   (solo para preparar archivos; no es dependencia del programa)
+
+Dos clases de textura:
+  - MATERIALES (piso, pared, madera...): se repiten sobre la superficie. Al recorte se le quita su
+    color medio y se le pone el color del material (así la luz de la foto no cambia el color) y se
+    vuelve "sin costuras" (seamless) para que al repetirse no se noten los bordes.
+  - CARTELES (SALIDA, extintor, vitrinas...): una sola copia pegada en un rectángulo (u, v de 0 a 1).
+Las cajas de recorte están en FRACCIONES de la foto (0 = izquierda/arriba, 1 = derecha/abajo).
+Las fotos con personas o nombres legibles se reducen para que no se lean.
+"""
+import os
+import sys
+
+import numpy as np
+from PIL import Image, ImageFilter, ImageOps
+
+FOTOS = sys.argv[1] if len(sys.argv) > 1 else "."
+SALIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fotos")
+
+# nombre: (archivo en TERCER PISO / SEGUNDO PISO, caja (x0, y0, x1, y1), color medio RGB 0-255)
+MATERIALES = {
+    "terrazo":  ("TERCER PISO/IMG_20261127_152247.jpg", (0.10, 0.05, 0.90, 0.60), (196, 194, 188)),
+    "mayolica": ("TERCER PISO/IMG_20261127_154029.jpg", (0.00, 0.00, 0.75, 0.50), (232, 150, 40)),
+    "madera":   ("TERCER PISO/IMG_20261125_190117.jpg", (0.12, 0.70, 0.32, 0.98), (110, 48, 28)),
+    "ladrillo": ("SEGUNDO PISO/IMG_20261127_155859.jpg", (0.00, 0.38, 0.42, 0.55), (150, 58, 42)),
+    "zocalo":   ("TERCER PISO/IMG_20261127_151020.jpg", (0.05, 0.62, 0.40, 0.85), (198, 186, 150)),
+    "pared":    ("TERCER PISO/IMG_20261127_151142.jpg", (0.20, 0.20, 0.80, 0.80), (236, 229, 212)),
+}
+
+# nombre: (archivo, caja, alto máximo en px)
+CARTELES = {
+    "salida":         ("TERCER PISO/IMG_20261127_150514.jpg", (0.27, 0.04, 0.80, 0.63), 256),
+    "zona_segura":    ("TERCER PISO/IMG_20261127_150518.jpg", (0.27, 0.10, 0.72, 0.62), 256),
+    "extintor":       ("TERCER PISO/IMG_20261127_150409.jpg", (0.18, 0.08, 0.82, 0.80), 256),
+    "aforo":          ("TERCER PISO/IMG_20261127_150634.jpg", (0.14, 0.08, 0.80, 0.67), 128),
+    "silencio":       ("TERCER PISO/IMG_20261127_150949.jpg", (0.06, 0.25, 0.96, 0.76), 128),
+    "malla":          ("TERCER PISO/IMG_20261127_151825.jpg", (0.08, 0.17, 0.88, 0.78), 512),
+    "vitrina_escuela": ("TERCER PISO/IMG_20261127_152158.jpg", (0.12, 0.06, 0.93, 0.95), 512),
+    "vitrina_informatica": ("TERCER PISO/IMG_20261127_151150.jpg", (0.01, 0.10, 0.81, 0.83), 512),
+    "vitrina_bienestar": ("TERCER PISO/IMG_20261127_150704.jpg", (0.10, 0.11, 0.78, 0.72), 512),
+    "placa_1":        ("TERCER PISO/IMG_20261127_151425.jpg", (0.08, 0.03, 1.00, 0.99), 160),
+    "placa_2":        ("TERCER PISO/IMG_20261127_151113.jpg", (0.10, 0.06, 0.88, 0.92), 160),
+    "placa_3":        ("TERCER PISO/IMG_20261127_151125.jpg", (0.12, 0.03, 0.99, 0.68), 160),
+    "placa_4":        ("TERCER PISO/IMG_20261127_150956.jpg", (0.03, 0.00, 0.97, 0.99), 160),  # XXVII
+    "placa_5":        ("TERCER PISO/IMG_20261127_151010.jpg", (0.00, 0.04, 1.00, 0.83), 160),  # XXVI (doble)
+    "placa_6":        ("TERCER PISO/IMG_20261127_151434.jpg", (0.08, 0.04, 1.00, 0.97), 160),  # XVII
+    "placa_7":        ("TERCER PISO/IMG_20261127_151437.jpg", (0.18, 0.11, 0.84, 0.78), 160),  # XXV
+    "placa_8":        ("TERCER PISO/IMG_20261127_151121.jpg", (0.08, 0.03, 0.85, 0.95), 160),  # XIV
+    "plano_evacuacion": ("TERCER PISO/IMG_20261127_152231.jpg", (0.22, 0.14, 0.81, 0.70), 512),
+    "dispensador":    ("TERCER PISO/IMG_20261127_151729.jpg", (0.10, 0.24, 0.86, 0.94), 256),
+    "tablero":        ("TERCER PISO/IMG_20261127_151720.jpg", (0.29, 0.19, 0.62, 0.88), 256),
+    "pizarra":        ("TERCER PISO/IMG_20261124_091256.jpg", (0.00, 0.15, 1.00, 0.70), 512),
+    "puerta_aula":    ("TERCER PISO/IMG_20261125_190117.jpg", (0.10, 0.33, 0.89, 1.00), 512),
+    "puerta_simple":  ("TERCER PISO/IMG_20261127_150606.jpg", (0.00, 0.00, 0.62, 1.00), 512),
+}
+
+
+def abrir(rel, caja):
+    im = ImageOps.exif_transpose(Image.open(os.path.join(FOTOS, rel))).convert("RGB")
+    w, h = im.size
+    x0, y0, x1, y1 = caja
+    return im.crop((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h)))
+
+
+def sin_costuras(a):
+    """Mezcla la imagen con ella misma desplazada medio lado: en el centro manda la original y
+    en los bordes la desplazada, cuyos bordes son el CENTRO de la original (continuos)."""
+    n = a.shape[0]
+    t = np.abs(np.linspace(-1, 1, n))                       # 1 en los bordes, 0 al centro
+    peso = np.clip(np.maximum.outer(t, t) * 1.6 - 0.6, 0, 1)[..., None]
+    corrida = np.roll(a, (n // 2, n // 2), axis=(0, 1))
+    return a * (1 - peso) + corrida * peso
+
+
+def material(nombre, rel, caja, color):
+    im = abrir(rel, caja).resize((512, 512), Image.LANCZOS)
+    a = np.asarray(im, float)
+    # Se quita la variación LENTA (luz y sombra de la foto: la imagen muy borrosa) y queda solo el
+    # detalle fino (granos, juntas, vetas) alrededor del color del material.
+    lenta = np.asarray(im.filter(ImageFilter.GaussianBlur(48)), float)
+    a = a - lenta + np.array(color, float)
+    a = sin_costuras(a)
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(os.path.join(SALIDA, nombre + ".jpg"), quality=88)
+
+
+def cartel(nombre, rel, caja, alto):
+    im = abrir(rel, caja)
+    im.thumbnail((alto * 4, alto), Image.LANCZOS)
+    im.save(os.path.join(SALIDA, nombre + ".jpg"), quality=88)
+
+
+if __name__ == "__main__":
+    os.makedirs(SALIDA, exist_ok=True)
+    for n, (rel, caja, color) in MATERIALES.items():
+        material(n, rel, caja, color)
+    for n, (rel, caja, alto) in CARTELES.items():
+        cartel(n, rel, caja, alto)
+    print(len(MATERIALES), "materiales y", len(CARTELES), "carteles en", SALIDA)

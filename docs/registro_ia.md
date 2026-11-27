@@ -776,3 +776,26 @@ repetir. Si falta algo, la app sigue por texto. Latencia fin de habla → acció
 - Sin modelos (rutas inexistentes en el config): la app abre, el botón avisa "STT no disponible" y la
   orden escrita se ejecuta (Enter → acción 5.7 ms).
 - Umbral de confianza 0.8 elegido con 13 transcripciones sintéticas: a recalibrar con voluntarios.
+
+## 2026-11-27 — Claude Code (Claude Opus 5.5): modelo del 3er piso detallado con las fotos de campo
+
+**Pedido:** mejorar el modelo del escenario con las fotos nuevas (`InformaticaPabellon/`, que Javier
+ordenó en PRIMER / SEGUNDO / TERCER PISO), "hasta el mínimo detalle, con texturas".
+**Usado (solo TERCER PISO; la terraza grande de las fotos es del 2do piso y no se tocó):**
+- Texturas recortadas de las fotos (`assets/texturas/texturas_de_fotos.py` -> `fotos/`): 6 materiales
+  repetibles (terrazo, pared, zócalo, mayólica, madera, ladrillo; sin la luz de la foto y sin costuras)
+  y 23 carteles/objetos (SALIDA, zona segura, extintor, aforo, silencio, malla, vitrinas, 8 placas,
+  plano de evacuación, tablero, dispensador, pizarra, puertas). Placas en baja resolución (nombres).
+- Generador: `geometria.py` (piezas básicas), `detalles.py` (un modelo por objeto) y en
+  `generar_edificio.py` el mapeo de caja de (u, v), puertas con marco/hojas/foto/chapa (dos hojas si
+  el vano pasa de 1.20 m), ventanas con marco de aluminio y cortinas, franja de ventanas altas del
+  pasillo, contrazócalo, pilastras con zócalo y vigas. Datos nuevos en el JSON: `vigas`, `detalles`
+  y `franja_vidrio`; la navegación no los lee (los extintores/tacho/macetas pasaron de obstáculos a detalles).
+- Posiciones de los objetos: reconstruidas con la hora de las fotos (recorrido del fondo hacia la
+  escalera). Error corregido: mirando el muro derecho, la derecha de quien mira es -X (el grupo del
+  dispensador había quedado en espejo; Javier lo detectó con 2 fotos).
+- C++: `grafo.cpp` lee (u, v) y la textura embebida de cada material del .glb; `main.cpp` la usa al
+  dibujar (si la malla no trae textura, el granito sigue con el terrazo planar).
+**Verificación:** renders de Blender (pasillo, muros, Info2, Sala de Profesores) comparados con las
+fotos; script de choques contra puertas y pilastras; compila; la app abre con 286 mallas y 28
+texturas embebidas sin errores. Sin probar a fondo en la app (solo arranque).

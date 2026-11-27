@@ -82,14 +82,21 @@ muro_h("MuroPasilloIzq", YPI, XFIN, XV, [
     (922, 938, "puerta"), (997, 1013, "puerta"), (1025, 1042, "puerta"), (1100, 1117, "puerta"),
     (1153, 1170, "vano"), (1175, 1192, "puerta"), (1250, 1267, "puerta"), (1523, 1540, "puerta"),
     (1598, 1615, "puerta"), (1622, 1638, "puerta")])
+# Franja de ventanas altas sobre los muros del pasillo, también encima de las puertas
+# (fotos 27/11: IMG_..._150251, 151020-151034, 151307). Alturas estimadas tomando el zócalo (1.20 m) como escala.
+FRANJA_VIDRIO = [2.20, 2.75]
+for m in muros:
+    if m["nombre"] in ("MuroPasilloDer", "MuroPasilloIzq"):
+        m["franja_vidrio"] = FRANJA_VIDRIO
 muro_v("MuroEFIN", 867, YPD, YPI, [(928, 946, "puerta")])                 # cierra el fondo del pasillo
 # --- Ingreso
 muro_v("MamparaIngreso", X_MAMPARA, YPD, YPI, [(887, 926, "vano")], material="vidrio")
 # --- Caja de la Escalera 01 (325): vano desde el vestíbulo + reja hacia la terraza (fotos 360)
-muro_h("CajaEscalera01_Pasillo", YPI, XV, X_MAMPARA, [(1790, 1825, "vano")])
+# Muros interiores de la caja forrados de mayólica naranja (fotos 27/11: IMG_..._154029, 154043, 154116)
+muro_h("CajaEscalera01_Pasillo", YPI, XV, X_MAMPARA, [(1790, 1825, "vano")], material="mayolica")
 muro_v("CajaEscalera01_Reja", X_MAMPARA, YPI, YI, [(952, 985, "reja", 0.0, 2.4), (995, 1035, "reja")],
        material="ladrillo")
-muro_v("CajaEscalera01_LabC", XV, YPI, YI)
+muro_v("CajaEscalera01_LabC", XV, YPI, YI, material="mayolica")
 # --- Divisiones fila derecha (aulas y dirección)
 for nombre, xp in (("DivLabComputo_Aula5", 1020), ("DivAula5_Aula3", X_DIV_35),
                    ("DivAula3_Aula2", X_DIV_32), ("DivAula2_Direccion", 1545)):
@@ -173,18 +180,91 @@ def obst(nombre, xp, yp, tam, material, dz=0.0):
     return {"nombre": nombre, "centro": [X(xp), round(Z(yp) + dz, 3)], "tam": tam, "material": material}
 
 obstaculos = [
-    # equipos del plano (extintores y gabinete contra incendio junto al pasillo)
-    obst("Extintor_1", 970, YPD, [0.2, 0.6, 0.2], "rojo", -0.2),
+    # gabinete contra incendio del plano, junto al pasillo
     obst("GabineteIncendio", 1262, YPD, [0.8, 1.2, 0.25], "rojo", -0.2),
-    obst("Extintor_2", 1068, YPI, [0.2, 0.6, 0.2], "rojo", 0.2),
-    obst("Extintor_3", 1387, YPI, [0.2, 0.6, 0.2], "rojo", 0.2),
     obst("Ducto308", 893, 992, [53 / S_PX_M, H, 80 / S_PX_M], "pared"),       # recuadro dentro de 308
-    # de las fotos de la mampara (vestíbulo) y la terraza
-    {"nombre": "ExtintorVestibulo", "centro": [0.4, Z(YPI) + 0.15], "tam": [0.2, 0.6, 0.2], "material": "rojo"},
-    {"nombre": "TachoVestibulo", "centro": [0.3, Z(YPI) + 0.5], "tam": [0.45, 0.8, 0.45], "material": "verde"},
-    {"nombre": "MaceteroTerraza1", "centro": [-0.6, Z(YPD) - 0.6], "tam": [0.5, 0.75, 0.5], "material": "barro"},
-    {"nombre": "MaceteroTerraza2", "centro": [-0.6, Z(YPD) - 1.2], "tam": [0.5, 0.75, 0.5], "material": "barro"},
 ]
+
+# ----------------------------------------------------------------------------------------------
+# Vigas del techo (fotos del pasillo): una a lo ancho del pasillo sobre cada eje de pilastras,
+# de 25 cm de ancho y 45 cm de peralte (estimado), de cara a cara de los muros del pasillo.
+Z_DER, Z_IZQ = Z(YPD) - T / 2, Z(YPI) + T / 2      # caras de los muros del pasillo (lado pasillo)
+vigas = [{"nombre": f"Viga_{i}", "caja": [round(X(xp) - 0.125, 3), 2.55, Z_IZQ, round(X(xp) + 0.125, 3), H, Z_DER]}
+         for i, xp in enumerate(EJES_X)]
+
+# Detalles de las FOTOS DE CAMPO (27/11, carpeta TERCER PISO): posiciones ESTIMADAS con el orden en
+# que aparecen en las fotos al recorrer el pasillo; las medidas de cada objeto están en detalles.py.
+# Objetos de pared: rumbo 180 en el muro derecho (miran a -Z) y 0 en el izquierdo (miran a +Z).
+detalles_ = []
+def det(nombre, tipo, x, z, rumbo=0, y=0.0):
+    detalles_.append({"nombre": nombre, "tipo": tipo, "pos": [round(x, 3), round(z, 3)], "y": y, "rumbo": rumbo})
+def der(nombre, tipo, x): det(nombre, tipo, x, Z_DER, 180)     # en el muro derecho del pasillo
+def izq(nombre, tipo, x): det(nombre, tipo, x, Z_IZQ, 0)       # en el muro izquierdo del pasillo
+
+# Muro derecho, desde el ingreso: tablero, dispensador y malla curricular junto a Secretaría,
+# maceta, puerta de Dirección, vitrina de la Escuela y plano de evacuación, reloj...
+# OJO: mirando este muro, la DERECHA de quien mira es -X (hacia la escalera; así apuntan las flechas
+# de SALIDA). Fotos IMG_..._151725-151833 y las 2 de WhatsApp del 27/11, de izquierda a derecha:
+# puerta de Info2 | tablero eléctrico (SALIDA encima) | dispensador | malla curricular | "S" en la
+# pilastra; todo entre las pilastras de x = 14.06 y x = 10.55. Luego (IMG_..._152158-152239):
+# vitrina de la Escuela | plano de evacuación | puerta de Dirección (x = 7.03-8.30).
+der("TableroElectrico", "tablero", 13.40)
+der("Dispensador", "dispensador", 12.85)
+der("MallaCurricular", "malla", 11.64)
+det("ZonaSegura_0", "zona_segura", X(1620), Z(YPD) - 0.15 - PILAR / 2, 180)   # en la cara de la pilastra
+der("VitrinaEscuela", "vitrina_escuela", 9.76)
+der("PlanoEvacuacion", "plano_evacuacion", 8.75)
+det("Maceta_1", "maceta", 9.0, Z_DER - 0.35)
+der("Reloj", "reloj", 5.0)
+det("Tacho_1", "tacho", 6.5, Z_DER - 0.25)
+# Recorrido de las fotos (IMG_..._150409 a 151447): del fondo hacia la escalera (-X).
+# Muro derecho, tramo de Info2 entre las pilastras 22.62 y 18.76, saliendo de la puerta de Info3
+# (IMG_..._150940-151034): "Guardar silencio" | placa XXVII | placa XXVI | pilastra | SALIDA | "S".
+der("Silencio_1", "silencio", 22.0)
+der("Placa_XXVII", "placa_4", 21.25)
+der("Placa_XXVI_TBL", "placa_5", 20.40)
+der("ZonaSegura_1", "zona_segura", 18.45)
+der("ZonaSegura_2", "zona_segura", 33.6)
+der("Silencio_Info5", "silencio", 35.8)
+der("Extintor_1", "extintor", X(970))
+for i, x in enumerate((13.05, 19.35, 37.0, 45.0)):   # flechas hacia la escalera (la flecha apunta a -X)
+    der(f"Salida_{i}", "cartel_salida", x)
+for i, x in enumerate((6.0, 27.8, 37.7)):
+    der(f"LuzEmergencia_{i}", "luz_emergencia", x)
+# Muro izquierdo (mirándolo, la DERECHA es +X). Frente a Info3, en el muro del Lab A:
+# tacho junto a la puerta del Lab A | vitrina Bienestar con la banca debajo (IMG_..._150650-150748,
+# 151040) | placas XVIII, XIV y XXVI "Alan Turing" (IMG_..._151109-151125) | vitrina "Informática".
+izq("ExtintorVestibulo", "extintor", 0.4)
+det("TachoVestibulo", "tacho", 0.3, Z_IZQ + 0.45)
+det("Tacho_2", "tacho", 26.8, Z_IZQ + 0.25)
+izq("VitrinaBienestar", "vitrina_bienestar", 25.85)
+izq("Banca", "banca", 25.85)
+izq("Placa_XVIII", "placa_2", 23.40)
+izq("Placa_XIV", "placa_8", 23.95)
+izq("Placa_XXVI_Turing", "placa_3", 24.55)
+izq("VitrinaInformatica", "vitrina_informatica", 20.6)
+# Junto a la Sala de Profesores, a la IZQUIERDA de su puerta (IMG_..._151419-151447):
+# extintor 11 | placa XVI "Wozniak" | placa XVII | placa XXV | (pilastra) | puerta; maceta al pie.
+izq("Extintor_3", "extintor", 11.85)
+izq("Placa_XVI", "placa_1", 12.40)
+izq("Placa_XVII", "placa_6", 12.95)
+izq("Placa_XXV", "placa_7", 13.45)
+det("Maceta_2", "maceta", 13.0, Z_IZQ + 0.35)
+det("Maceta_3", "maceta", 33.0, Z_IZQ + 0.35)
+izq("Extintor_2", "extintor", X(1068))
+# Fluorescentes del pasillo, a lo largo del eje
+for i in range(14):                                  # cada 3.5 m desde x = 1.8 hasta 47.3
+    det(f"Fluorescente_Pasillo_{i}", "fluorescente", 1.8 + 3.5 * i, 0.0)
+# Terraza de ingreso: macetas (fotos 360)
+det("MaceteroTerraza1", "maceta", -0.6, Z(YPD) - 0.6)
+det("MaceteroTerraza2", "maceta", -0.6, Z(YPD) - 1.2)
+# Sala de Profesores (315): mesa larga con mantel y 8 sillas, mesita, panel rojo, 2 fluorescentes
+xs0, xs1 = X(1545) + T / 2, X(1470) - T / 2
+det("MesaSalaProfesores", "mesa_reuniones", (xs0 + xs1) / 2, -5.8)
+det("MesitaSalaProfesores", "mesita", xs1 - 0.55, Z(YI) + 0.6)
+det("CorchoSalaProfesores", "corcho", xs0, -4.0, 90)
+for i, z in enumerate((-4.0, -7.5)):
+    det(f"Fluorescente_SalaProf_{i}", "fluorescente", (xs0 + xs1) / 2, z, 90)
 
 # ----------------------------------------------------------------------------------------------
 # Tarima y mobiliario de Info2, Info3 e Info5 (fotos y wincha 2026-11-18).
@@ -221,6 +301,15 @@ def amoblar(nombre, x_frente_px, x_fondo_px, con_tarima):
     # Carpetas en filas y columnas, centradas a lo ancho; la primera fila deja 1.2 m libres
     x0 = xp + (TAR_FONDO if con_tarima else 0.3) + 1.2
     zc = (zp + zf) / 2
+    # Detalles de las fotos del aula: pizarra en la pared del frente (mira a +X), proyector colgado,
+    # 2 ventiladores en la pared del fondo (miran a -X) y 3 x 3 fluorescentes paralelos a la pizarra.
+    det(f"Pizarra_{nombre}", "pizarra", xp, zc, 90, y_prof)
+    det(f"Proyector_{nombre}", "proyector", xp + 3.2, zc)
+    for i, dz in enumerate((-2.2, 2.2)):
+        det(f"Ventilador_{nombre}_{i}", "ventilador", xf, zc + dz, -90)
+    for i, fx in enumerate((0.2, 0.5, 0.8)):
+        for k, dz in enumerate((-2.4, 0.0, 2.4)):
+            det(f"Fluorescente_{nombre}_{i}_{k}", "fluorescente", xp + fx * (xf - xp), zc + dz, 90)
     for f in range(FILAS):
         for k in range(COLUMNAS):
             z = zc + (k - (COLUMNAS - 1) / 2) * PASO_COL
@@ -246,7 +335,7 @@ datos = {
     "alto_piso": H, "espesor_muro": T, "alto_zocalo": ZOC,
     "ambientes": ambientes, "muros": muros, "barandas": barandas,
     "escaleras": escaleras, "columnas": columnas, "obstaculos": obstaculos,
-    "tarimas": tarimas, "mobiliario": mobiliario,
+    "tarimas": tarimas, "mobiliario": mobiliario, "vigas": vigas, "detalles": detalles_,
 }
 json.dump(datos, open("edificio_borrador.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 print(len(muros), "muros,", len(ambientes), "ambientes; pasillo",

@@ -21,6 +21,7 @@ struct Malla {
     Material material;                  // convertido del material glTF (ver grafo.cpp)
     std::string nombreMaterial;
     bool transparente = false;          // vidrio, reja: se dibujan al final con blending
+    GLuint textura = 0;                 // color base embebido en el .glb (0 = sin textura)
     AABB cajaLocal;
 };
 
@@ -47,6 +48,7 @@ struct GrafoEscena {
     std::vector<Nodo> nodos;  // nodos[0] = raíz
     std::vector<Malla> mallas;
     std::vector<Instancia> instancias;
+    std::vector<GLuint> texturas;  // una por material del archivo (0 = ese material no tiene)
     int totalTriangulos = 0;
 };
 

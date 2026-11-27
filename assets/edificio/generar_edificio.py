@@ -2,72 +2,123 @@
 Genera un modelo glTF (.glb) del edificio a partir de un JSON de medidas.
 
 Uso:  python generar_edificio.py edificio_borrador.json edificio_borrador.glb
-Requiere: pip install trimesh numpy
+Requiere: pip install trimesh numpy pillow
 
 Convenciones (las del curso): mano derecha, Y hacia arriba, metros.
 X = a lo largo del pasillo, Z = transversal. Cada elemento es un nodo del
 grafo de escena: Edificio -> Piso3 (trasladado en Y) -> {Muros, Ambientes, ...} -> elemento.
 Todo se arma con cajas (prismas) para que sea fácil de explicar y de corregir:
 si cambias una medida en el JSON, vuelves a ejecutar y el modelo se regenera.
+
+TEXTURAS (fotos de campo, ver assets/texturas/texturas_de_fotos.py):
+  - Materiales repetibles (pared, zócalo, piso, madera...): (u, v) por "mapeo de caja": cada cara
+    toma las dos coordenadas del plano al que más se parece (piso: x, z; muro a lo largo de X: x, y;
+    muro a lo largo de Z: z, y) divididas entre el tamaño en metros de una copia de la foto.
+  - Carteles ("cartel:<nombre>"): una sola foto en un rectángulo, (u, v) de 0 a 1.
 """
 import json
+import os
 import sys
 from collections import defaultdict
 
 import numpy as np
 import trimesh
+from PIL import Image
 from trimesh.visual.material import PBRMaterial
 
-MATERIALES = {  # baseColor RGBA (aprox. a las fotos), rugosidad
-    "pared":   ([0.93, 0.92, 0.88, 1.0], 0.9),
-    "zocalo":  ([0.78, 0.74, 0.60, 1.0], 0.8),
-    "ladrillo": ([0.68, 0.22, 0.15, 1.0], 0.95),
-    "granito": ([0.80, 0.80, 0.78, 1.0], 0.6),
-    "madera":  ([0.55, 0.25, 0.14, 1.0], 0.7),
-    "negro":   ([0.08, 0.08, 0.08, 1.0], 0.5),
-    "vidrio":  ([0.60, 0.75, 0.85, 0.35], 0.1),
-    "verde":   ([0.15, 0.50, 0.45, 1.0], 0.8),
-    "barro":   ([0.55, 0.35, 0.20, 1.0], 0.9),
-    "parapeto": ([0.82, 0.79, 0.68, 1.0], 0.9),
-    "reja":    ([0.10, 0.10, 0.10, 0.55], 0.5),
-    "rojo":    ([0.75, 0.08, 0.06, 1.0], 0.4),
-    "crema":   ([0.90, 0.85, 0.74, 1.0], 0.6),   # tablero y asiento de las carpetas (melamina)
-    "metal":   ([0.17, 0.09, 0.08, 1.0], 0.5),   # tubos de las carpetas (marrón oscuro)
+import detalles
+from geometria import caja, caja_en_muro, cuadro, prisma, rect_redondeado, tubo
+
+CARPETA_FOTOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "texturas", "fotos")
+
+# baseColor RGBA (aprox. a las fotos), rugosidad, textura (o None) y metros (u, v) de una copia
+MATERIALES = {
+    "pared":    ([0.93, 0.90, 0.82, 1.0], 0.9, "pared", (1.5, 1.5)),
+    "zocalo":   ([0.78, 0.74, 0.60, 1.0], 0.8, "zocalo", (1.5, 1.5)),
+    "mayolica": ([0.93, 0.58, 0.12, 1.0], 0.3, "mayolica", (0.9, 0.9)),   # caja de escalera
+    "ladrillo": ([0.68, 0.22, 0.15, 1.0], 0.95, "ladrillo", (1.2, 0.6)),
+    "granito":  ([0.80, 0.80, 0.78, 1.0], 0.6, "terrazo", (0.9, 0.9)),
+    "madera":   ([0.55, 0.25, 0.14, 1.0], 0.7, "madera", (0.43, 0.88)),
+    "negro":    ([0.08, 0.08, 0.08, 1.0], 0.5, None, None),
+    "vidrio":   ([0.78, 0.86, 0.90, 0.22], 0.1, None, None),
+    "verde":    ([0.10, 0.40, 0.30, 1.0], 0.6, None, None),
+    "barro":    ([0.50, 0.30, 0.18, 1.0], 0.9, None, None),
+    "parapeto": ([0.82, 0.79, 0.68, 1.0], 0.9, None, None),
+    "reja":     ([0.10, 0.10, 0.10, 0.55], 0.5, None, None),
+    "rojo":     ([0.75, 0.08, 0.06, 1.0], 0.4, None, None),
+    "crema":    ([0.90, 0.85, 0.74, 1.0], 0.6, None, None),   # tablero y asiento de las carpetas
+    "metal":    ([0.17, 0.09, 0.08, 1.0], 0.5, None, None),   # tubos de las carpetas
+    "aluminio": ([0.78, 0.78, 0.76, 1.0], 0.4, None, None),   # marcos de ventanas, vitrinas
+    "blanco":   ([0.93, 0.93, 0.92, 1.0], 0.5, None, None),
+    "naranja":  ([0.95, 0.40, 0.08, 1.0], 0.5, None, None),
+    "tierra":   ([0.25, 0.17, 0.10, 1.0], 1.0, None, None),
+    "hoja":     ([0.18, 0.42, 0.20, 1.0], 0.6, None, None),
+    "mantel":   ([0.42, 0.17, 0.12, 1.0], 0.9, None, None),
+    "luz":      ([1.00, 1.00, 0.97, 1.0], 0.2, None, None),
+    "laton":    ([0.78, 0.60, 0.25, 1.0], 0.3, None, None),   # chapas de las puertas
+    "cortina":  ([0.80, 0.68, 0.50, 1.0], 1.0, None, None),
+    "madera_clara": ([0.80, 0.58, 0.32, 1.0], 0.6, None, None),  # mesita del dispensador (pino)
+    "bidon":    ([0.40, 0.62, 0.85, 0.75], 0.2, None, None),  # plástico azul del bidón de agua
 }
+_hechos = {}
 
 
 def material(nombre):
-    color, rug = MATERIALES[nombre]
-    return PBRMaterial(name=nombre, baseColorFactor=color, roughnessFactor=rug,
-                       metallicFactor=0.0, alphaMode="BLEND" if color[3] < 1 else "OPAQUE",
-                       doubleSided=True)
+    """PBRMaterial de glTF. Con textura, el color base es blanco: el color lo pone la foto
+    (en el programa: Kd = Kd_material · color_textura). Se crea UNA vez por nombre."""
+    if nombre in _hechos:
+        return _hechos[nombre]
+    if nombre.startswith("cartel:"):
+        color, rug, tex = [1.0, 1.0, 1.0, 1.0], 0.6, nombre[len("cartel:"):]
+    else:
+        color, rug, tex, _ = MATERIALES[nombre]
+    img = Image.open(os.path.join(CARPETA_FOTOS, tex + ".jpg")) if tex else None
+    _hechos[nombre] = PBRMaterial(
+        name=nombre.replace(":", "_"), baseColorFactor=[1, 1, 1, color[3]] if img else color,
+        baseColorTexture=img, roughnessFactor=rug, metallicFactor=0.0,
+        alphaMode="BLEND" if color[3] < 1 else "OPAQUE", doubleSided=True)
+    return _hechos[nombre]
 
 
-def caja(xmin, ymin, zmin, xmax, ymax, zmax):
-    """Prisma alineado a los ejes entre dos esquinas (en mundo)."""
-    ext = [xmax - xmin, ymax - ymin, zmax - zmin]
-    if min(ext) <= 1e-6:
+def uv_caja(malla, tam):
+    """Mapeo de caja: cada triángulo usa el plano XZ, XY o ZY según el eje dominante de su normal."""
+    malla.unmerge_vertices()                         # 3 vértices propios por triángulo
+    v = malla.vertices[malla.faces]                  # (triángulos, 3, xyz)
+    eje = np.abs(malla.face_normals).argmax(axis=1)  # 0 = mira a X, 1 = a Y, 2 = a Z
+    uv = np.where((eje == 0)[:, None, None], v[:, :, [2, 1]],
+                  np.where((eje == 1)[:, None, None], v[:, :, [0, 2]], v[:, :, [0, 1]]))
+    return (uv / np.array(tam)).reshape(-1, 2)
+
+
+def malla_de(lista, mat):
+    """Junta las piezas de UN material en una malla con su material y sus (u, v)."""
+    lista = [p for p in lista if p is not None]
+    if not lista:
         return None
-    T = np.eye(4)
-    T[:3, 3] = [(xmin + xmax) / 2, (ymin + ymax) / 2, (zmin + zmax) / 2]
-    return trimesh.creation.box(extents=ext, transform=T)
+    if mat.startswith("cartel:"):                    # rectángulos con (u, v) propios
+        verts, caras, uv = [], [], []
+        for q in lista:
+            caras.append(q.faces + sum(len(x) for x in verts))
+            verts.append(q.vertices)
+            uv.append(q.metadata["uv"])
+        malla = trimesh.Trimesh(np.vstack(verts), np.vstack(caras), process=False)
+        malla.visual = trimesh.visual.TextureVisuals(uv=np.vstack(uv), material=material(mat))
+        return malla
+    malla = trimesh.util.concatenate(lista)
+    tam = MATERIALES[mat][3]
+    uv = uv_caja(malla, tam) if tam else None
+    malla.visual = trimesh.visual.TextureVisuals(uv=uv, material=material(mat))
+    return malla
 
 
-def caja_en_muro(a, b, s0, s1, y0, y1, espesor):
-    """Trozo de muro entre las distancias s0..s1 (medidas desde 'a') y alturas y0..y1."""
-    a, b = np.array(a, float), np.array(b, float)
-    d = b - a
-    largo = np.linalg.norm(d)
-    u = d / largo
-    p0, p1 = a + u * s0, a + u * s1
-    e = espesor / 2
-    if abs(u[0]) > abs(u[1]):   # muro a lo largo de X
-        return caja(min(p0[0], p1[0]), y0, p0[1] - e, max(p0[0], p1[0]), y1, p0[1] + e)
-    return caja(p0[0] - e, y0, min(p0[1], p1[1]), p0[0] + e, y1, max(p0[1], p1[1]))
+ZOCALO_GRANITO = 0.10   # contrazócalo de granito al pie de los muros (fotos del pasillo)
 
 
 def tramo_con_zocalo(piezas, mat, a, b, s0, s1, y0, y1, esp, zoc):
-    """Un trozo de muro; si es 'pared' se parte en zócalo (abajo) y pared (arriba)."""
+    """Un trozo de muro; si es 'pared' se parte en zócalo (abajo) y pared (arriba), y si llega al
+    piso lleva el contrazócalo de granito, 1.2 cm más grueso que el muro a cada lado."""
+    if mat == "pared" and y0 == 0.0:
+        piezas["granito"].append(caja_en_muro(a, b, s0, s1, 0.0, ZOCALO_GRANITO, esp + 0.024))
     if mat == "pared" and y0 < zoc < y1:
         piezas["zocalo"].append(caja_en_muro(a, b, s0, s1, y0, zoc, esp))
         piezas["pared"].append(caja_en_muro(a, b, s0, s1, zoc, y1, esp))
@@ -76,11 +127,77 @@ def tramo_con_zocalo(piezas, mat, a, b, s0, s1, y0, y1, esp, zoc):
             caja_en_muro(a, b, s0, s1, y0, y1, esp))
 
 
+def marco_ventana(piezas, a, b, s0, s1, y0, y1, paso, travesano=None):
+    """Marco de aluminio (5 cm) alrededor del vidrio, parantes cada ~'paso' m y un travesaño."""
+    e, g = 0.05, 0.08
+    piezas["aluminio"] += [caja_en_muro(a, b, s0, s1, y0, y0 + e, g), caja_en_muro(a, b, s0, s1, y1 - e, y1, g),
+                           caja_en_muro(a, b, s0, s0 + e, y0, y1, g), caja_en_muro(a, b, s1 - e, s1, y0, y1, g)]
+    n = max(1, round((s1 - s0) / paso))
+    for i in range(1, n):
+        s = s0 + i * (s1 - s0) / n
+        piezas["aluminio"].append(caja_en_muro(a, b, s - e / 2, s + e / 2, y0, y1, g))
+    if travesano:
+        piezas["aluminio"].append(caja_en_muro(a, b, s0, s1, travesano - e / 2, travesano + e / 2, g))
+    piezas["vidrio"].append(caja_en_muro(a, b, s0, s1, y0, y1, 0.01))
+
+
+def lado_interior(a, b):
+    """+1 o -1: hacia dónde queda el centro del piso (z = 0 o x hacia adentro) desde el muro."""
+    if abs(b[0] - a[0]) > abs(b[1] - a[1]):          # muro a lo largo de X: mira su z
+        return -1.0 if a[1] > 0 else 1.0
+    return -1.0 if a[0] > 20 else 1.0                # muros a lo largo de Z: el fondo está en x ≈ 49
+
+
+def puerta(piezas, a, b, ab, esp):
+    """Marco de madera, hoja(s) abiertas 90° hacia la habitación con la foto de la puerta, y chapa.
+    Si el vano mide más de 1.20 m es de dos hojas (aulas, Lab C), cada una con su mitad de la foto."""
+    a2, b2 = np.array(a, float), np.array(b, float)
+    u = (b2 - a2) / np.linalg.norm(b2 - a2)          # a lo largo del muro, en (x, z)
+    a_lo_largo_de_x = abs(u[0]) > abs(u[1])
+    n = np.array([0.0, 1.0]) if a_lo_largo_de_x else np.array([1.0, 0.0])   # perpendicular
+    s0, s1, y1 = ab["pos"], ab["pos"] + ab["ancho"], ab["y1"]
+    base = a2 + u * s0
+    hacia = 1.0 if (base[1] if a_lo_largo_de_x else base[0]) >= 0 else -1.0  # lejos del pasillo
+    m = 0.06                                         # ancho del marco
+    piezas["madera"] += [caja_en_muro(a, b, s0 - m, s0, 0, y1 + m, esp + 0.04),
+                         caja_en_muro(a, b, s1, s1 + m, 0, y1 + m, esp + 0.04),
+                         caja_en_muro(a, b, s0 - m, s1 + m, y1, y1 + m, esp + 0.04)]
+    hojas = 2 if ab["ancho"] > 1.2 else 1
+    w = ab["ancho"] / hojas
+    foto = "cartel:puerta_aula" if hojas == 2 else "cartel:puerta_simple"
+    for k in range(hojas):
+        bisagra = a2 + u * (s0 if k == 0 else s1)
+        adentro = u if k == 0 else -u               # la hoja queda dentro del vano
+        c1, c2 = bisagra, bisagra + adentro * 0.04 + n * hacia * w
+        piezas["madera"].append(caja(min(c1[0], c2[0]), 0.01, min(c1[1], c2[1]),
+                                     max(c1[0], c2[0]), y1 - 0.01, max(c1[1], c2[1])))
+        medio = (c1 + c2) / 2
+        u3 = np.array([u[0], 0.0, u[1]])
+        u_foto = (k * 0.5, (k + 1) * 0.5) if hojas == 2 else (0.0, 1.0)
+        for lado in (1, -1):                         # la foto en las dos caras de la hoja
+            centro = np.array([medio[0], y1 / 2, medio[1]]) + u3 * lado * 0.0205
+            piezas[foto].append(cuadro(centro, u3 * lado, w - 0.02, y1 - 0.03, *u_foto))
+        libre = bisagra + adentro * 0.02 + n * hacia * (w - 0.10)   # chapa junto al canto libre
+        piezas["laton"].append(caja(libre[0] - 0.05, 0.95, libre[1] - 0.05, libre[0] + 0.05, 1.07, libre[1] + 0.05))
+
+
 def piezas_muro(m, zoc):
     piezas = defaultdict(list)
     a, b = m["desde"], m["hasta"]
     largo = float(np.linalg.norm(np.subtract(b, a)))
     H, esp, mat = m["alto"], m["espesor"], m["material"]
+    if "franja_vidrio" in m:
+        # Franja de ventanas altas a lo largo de todo el muro (fotos del pasillo): el muro con sus
+        # puertas se arma solo hasta y0; encima van vidrios con marco (y0..y1) y luego la viga.
+        y0, y1 = m["franja_vidrio"]
+        bajo = {k: v for k, v in m.items() if k != "franja_vidrio"}   # copia sin la franja
+        bajo["alto"] = y0
+        piezas = piezas_muro(bajo, zoc)
+        marco_ventana(piezas, a, b, 0, largo, y0, y1, 1.2)
+        piezas["pared"].append(caja_en_muro(a, b, 0, largo, y1, H, esp + 0.07))   # viga del muro
+        return piezas
+    if mat == "vidrio":                              # mampara: parantes y travesaños de aluminio
+        marco_ventana(piezas, a, b, 0, largo, 0.0, H, 1.0, travesano=2.18)
     cursor = 0.0
     for ab in sorted(m["aberturas"], key=lambda o: o["pos"]):
         s0, s1 = ab["pos"], ab["pos"] + ab["ancho"]
@@ -92,17 +209,17 @@ def piezas_muro(m, zoc):
             tramo_con_zocalo(piezas, mat, a, b, s0, s1, ab["y1"], H, esp, zoc)
         if ab["tipo"] == "reja":                          # reja metálica (semitransparente)
             piezas["reja"].append(caja_en_muro(a, b, s0, s1, ab["y0"], ab["y1"], 0.03))
-        if ab["tipo"] in ("ventana", "ventana_alta"):      # vidrio delgado
-            piezas["vidrio"].append(caja_en_muro(a, b, s0, s1, ab["y0"], ab["y1"], 0.02))
-        if ab["tipo"] == "puerta":                         # hoja abierta 90° hacia la habitación
-            p = np.array(a, float) + (np.subtract(b, a) / largo) * s0
-            hacia = 1.0 if (p[1] if abs(b[0] - a[0]) > abs(b[1] - a[1]) else p[0]) >= 0 else -1.0
-            if abs(b[0] - a[0]) > abs(b[1] - a[1]):
-                piezas["madera"].append(caja(p[0], 0, p[1], p[0] + 0.04, ab["y1"],
-                                             p[1] + hacia * ab["ancho"]))
-            else:
-                piezas["madera"].append(caja(p[0], 0, p[1], p[0] + hacia * ab["ancho"],
-                                             ab["y1"], p[1] + 0.04))
+        if ab["tipo"] in ("ventana", "ventana_alta"):      # vidrio con marco de aluminio
+            alto = ab["y1"] - ab["y0"]
+            marco_ventana(piezas, a, b, s0, s1, ab["y0"], ab["y1"], 1.0,
+                          travesano=ab["y0"] + 0.65 * alto if alto > 1.0 else None)
+            if mat == "ladrillo":                          # cortinas recogidas a los lados, por dentro
+                d = lado_interior(a, b) * (esp / 2 + 0.06)
+                for c0, c1 in ((s0 - 0.05, s0 + 0.40), (s1 - 0.40, s1 + 0.05)):
+                    piezas["cortina"].append(caja_en_muro(a, b, c0, c1, ab["y0"] - 0.10,
+                                                          min(ab["y1"] + 0.10, H), 0.04, d))
+        if ab["tipo"] == "puerta":
+            puerta(piezas, a, b, ab, esp)
         cursor = max(cursor, s1)
     if cursor < largo:
         tramo_con_zocalo(piezas, mat, a, b, cursor, largo, 0.0, H, esp, zoc)
@@ -136,40 +253,6 @@ def piezas_escalera(es):
             za, zb = sorted([z0 + dz * s0, z0 + dz * s1])
             piezas["granito"].append(caja(x0 - w / 2, fondo, za, x0 + w / 2, top, zb))
     return piezas
-
-
-def prisma(poligono, y0, y1):
-    """Prisma recto de base poligonal CONVEXA (puntos [x, z] en orden) entre las alturas y0 e y1."""
-    # Con el área (fórmula del cordón) en el plano XZ negativa, la tapa de arriba queda con la
-    # normal hacia +Y; si es positiva se invierte el orden de los puntos.
-    area = sum(x1 * z2 - x2 * z1 for (x1, z1), (x2, z2) in zip(poligono, poligono[1:] + poligono[:1]))
-    if area > 0:
-        poligono = poligono[::-1]
-    n = len(poligono)
-    v = [[x, y0, z] for x, z in poligono] + [[x, y1, z] for x, z in poligono]
-    caras = []
-    for i in range(1, n - 1):                       # tapas: abanico desde el vértice 0
-        caras += [[0, i + 1, i], [n, n + i, n + i + 1]]
-    for i in range(n):                              # costados: dos triángulos por lado
-        j = (i + 1) % n
-        caras += [[i, j, n + j], [i, n + j, n + i]]
-    return trimesh.Trimesh(vertices=v, faces=caras)
-
-
-def tubo(p0, p1, r=0.011):
-    """Tubo redondo (cilindro de 8 lados) entre dos puntos LOCALES p0 y p1."""
-    return trimesh.creation.cylinder(radius=r, segment=[p0, p1], sections=8)
-
-
-def rect_redondeado(ancho, fondo, radio, cz=0.0, pasos=3):
-    """Polígono [x, z] de un rectángulo con esquinas redondeadas, centrado en (0, cz)."""
-    pts = []
-    for sx, sz, a0 in ((1, -1, -90), (1, 1, 0), (-1, 1, 90), (-1, -1, 180)):
-        cx_, cz_ = sx * (ancho / 2 - radio), cz + sz * (fondo / 2 - radio)
-        for k in range(pasos + 1):
-            t = np.radians(a0 + 90 * k / pasos)
-            pts.append([cx_ + radio * np.cos(t), cz_ + radio * np.sin(t)])
-    return pts
 
 
 # ---- Modelos en coordenadas LOCALES (del objeto): origen en el piso, bajo el centro del tablero,
@@ -249,7 +332,7 @@ def modelo_escritorio_profesor():
     return p
 
 
-MODELOS = {"carpeta": modelo_carpeta, "escritorio_profesor": modelo_escritorio_profesor}
+MODELOS = {"carpeta": modelo_carpeta, "escritorio_profesor": modelo_escritorio_profesor, **detalles.MODELOS}
 
 
 def matriz_mueble(x, y, z, rumbo_grados):
@@ -271,19 +354,17 @@ def construir(datos):
     T_piso = np.eye(4)
     T_piso[1, 3] = datos["piso"]["elevacion"]
     escena.graph.update(frame_from=raiz, frame_to=piso, matrix=T_piso)
-    for g in ("Ambientes", "Muros", "Barandas", "Escaleras", "Columnas", "Obstaculos", "Tarimas", "Mobiliario"):
+    for g in ("Ambientes", "Muros", "Barandas", "Escaleras", "Columnas", "Vigas", "Obstaculos", "Tarimas",
+              "Mobiliario", "Detalles"):
         escena.graph.update(frame_from=piso, frame_to=g)
 
     def agregar(grupo, nombre, piezas):
         escena.graph.update(frame_from=grupo, frame_to=nombre)
         for mat, lista in piezas.items():
-            lista = [p for p in lista if p is not None]
-            if not lista:
-                continue
-            malla = trimesh.util.concatenate(lista)
-            malla.visual = trimesh.visual.TextureVisuals(material=material(mat))
-            escena.add_geometry(malla, geom_name=f"{nombre}_{mat}",
-                                node_name=f"{nombre}_{mat}", parent_node_name=nombre)
+            malla = malla_de(lista, mat)
+            if malla is not None:
+                n = f"{nombre}_{mat}".replace(":", "_")
+                escena.add_geometry(malla, geom_name=n, node_name=n, parent_node_name=nombre)
 
     zoc = datos["alto_zocalo"]
     for amb in datos["ambientes"]:
@@ -295,9 +376,14 @@ def construir(datos):
         agregar("Barandas", br["nombre"], piezas_baranda(br))
     for es in datos["escaleras"]:
         agregar("Escaleras", es["nombre"], piezas_escalera(es))
-    for c in datos["columnas"]:
+    for c in datos["columnas"]:                      # pilastras: con zócalo y contrazócalo como el muro
         (cx, cz), l = c["centro"], c["lado"] / 2
-        agregar("Columnas", c["nombre"], {"pared": [caja(cx - l, 0, cz - l, cx + l, c["alto"], cz + l)]})
+        agregar("Columnas", c["nombre"], {
+            "granito": [caja(cx - l - 0.012, 0, cz - l - 0.012, cx + l + 0.012, ZOCALO_GRANITO, cz + l + 0.012)],
+            "zocalo": [caja(cx - l, 0, cz - l, cx + l, zoc, cz + l)],
+            "pared": [caja(cx - l, zoc, cz - l, cx + l, c["alto"], cz + l)]})
+    for v in datos.get("vigas", []):
+        agregar("Vigas", v["nombre"], {"pared": [caja(*v["caja"])]})
     for o in datos["obstaculos"]:
         (cx, cz), (sx, sy, sz) = o["centro"], o["tam"]
         agregar("Obstaculos", o["nombre"],
@@ -305,23 +391,27 @@ def construir(datos):
     for t in datos.get("tarimas", []):
         agregar("Tarimas", t["nombre"], {"granito": [prisma(t["poligono"], 0.0, t["alto"])]})
 
-    # Mobiliario: cada tipo se modela UNA vez (malla en coordenadas locales) y cada mueble es un
-    # nodo con su propia M = T·R que reutiliza esa malla (instancias, como en el grafo de escena).
+    # Mobiliario y detalles: cada tipo se modela UNA vez (malla en coordenadas locales) y cada objeto
+    # es un nodo con su propia M = T·R que reutiliza esa malla (instancias, como en el grafo de escena).
     hechas = set()
-    for m in datos.get("mobiliario", []):
-        x, z = m["pos"]
-        escena.graph.update(frame_from="Mobiliario", frame_to=m["nombre"],
-                            matrix=matriz_mueble(x, m["y"], z, m["rumbo"]))
-        for mat, lista in MODELOS[m["tipo"]]().items():
-            gname = f"{m['tipo']}_{mat}"
-            if gname not in hechas:                 # primera vez: se guarda la malla
-                malla = trimesh.util.concatenate([q for q in lista if q is not None])
-                malla.visual = trimesh.visual.TextureVisuals(material=material(mat))
-                escena.add_geometry(malla, geom_name=gname, node_name=f"{m['nombre']}_{mat}",
-                                    parent_node_name=m["nombre"])
-                hechas.add(gname)
-            else:                                   # luego: solo un nodo que apunta a la misma malla
-                escena.graph.update(frame_from=m["nombre"], frame_to=f"{m['nombre']}_{mat}", geometry=gname)
+    def colocar(grupo, lista):
+        for m in lista:
+            x, z = m["pos"]
+            escena.graph.update(frame_from=grupo, frame_to=m["nombre"],
+                                matrix=matriz_mueble(x, m.get("y", 0.0), z, m.get("rumbo", 0)))
+            for mat, piezas in MODELOS[m["tipo"]]().items():
+                gname = f"{m['tipo']}_{mat}".replace(":", "_")
+                nodo = f"{m['nombre']}_{mat}".replace(":", "_")
+                if gname not in hechas:             # primera vez: se guarda la malla
+                    malla = malla_de(piezas, mat)
+                    if malla is None:
+                        continue
+                    escena.add_geometry(malla, geom_name=gname, node_name=nodo, parent_node_name=m["nombre"])
+                    hechas.add(gname)
+                else:                               # luego: solo un nodo que apunta a la misma malla
+                    escena.graph.update(frame_from=m["nombre"], frame_to=nodo, geometry=gname)
+    colocar("Mobiliario", datos.get("mobiliario", []))
+    colocar("Detalles", datos.get("detalles", []))
     return escena
 
 
