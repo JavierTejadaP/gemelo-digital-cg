@@ -59,6 +59,7 @@ MATERIALES = {
     "cortina":  ([0.80, 0.68, 0.50, 1.0], 1.0, None, None),
     "madera_clara": ([0.80, 0.58, 0.32, 1.0], 0.6, None, None),  # mesita del dispensador (pino)
     "bidon":    ([0.40, 0.62, 0.85, 0.75], 0.2, None, None),  # plástico azul del bidón de agua
+    "calamina": ([0.80, 0.81, 0.82, 1.0], 0.35, None, None),  # techo metálico de la terraza
 }
 _hechos = {}
 
@@ -237,6 +238,89 @@ def piezas_baranda(br):
     return piezas
 
 
+def baranda_madera(piezas, p0, p1, alto=0.90, paso=0.85):
+    """Pasamanos de madera a 'alto' sobre la línea p0 -> p1 (borde de los peldaños o del piso),
+    sobre parantes de fierro negro cada ~'paso' m (fotos de la escalera, IMG_1934-1943)."""
+    p0, p1 = np.array(p0, float), np.array(p1, float)
+    arriba = np.array([0.0, alto, 0.0])
+    piezas["madera"].append(tubo(p0 + arriba, p1 + arriba, 0.04, 4))     # sección cuadrada
+    n = max(1, round(np.linalg.norm(p1 - p0) / paso))
+    for i in range(n + 1):
+        q = p0 + (p1 - p0) * i / n
+        piezas["negro"].append(tubo(q, q + arriba, 0.012, 6))
+
+
+def tramo(piezas, x0, x1, z_ini, dz, y_ini, n, r, h):
+    """n peldaños entre x0 y x1 que avanzan en dz (±1) y bajan r cada uno. Cada peldaño es un
+    bloque de 'r + 20 cm' de alto: juntos forman la losa inclinada en diente de sierra.
+    Al borde de cada huella va la tira metálica antideslizante de las fotos."""
+    for k in range(n):
+        za, zb = sorted([z_ini + dz * k * h, z_ini + dz * (k + 1) * h])
+        top = y_ini - (k + 1) * r
+        piezas["granito"].append(caja(x0, top - r - 0.20, za, x1, top, zb))
+        zn = z_ini + dz * k * h                                          # borde de la huella
+        piezas["aluminio"].append(caja(x0, top, min(zn, zn + dz * 0.04), x1, top + 0.005, max(zn, zn + dz * 0.04)))
+    for x in (x0 + 0.05, x1 - 0.05):                                     # pasamanos a ambos lados
+        baranda_madera(piezas, [x, y_ini, z_ini], [x, y_ini - n * r, z_ini + dz * n * h])
+
+
+def escalera_u(es, H):
+    """Escalera de ida y vuelta (fotos 28/11): desde el piso baja el tramo A hacia la fachada,
+    descanso junto a la ventana, y el tramo B vuelve al piso de abajo. Caja forrada de mayólica.
+    'caja' = interior [x0, z0, x1, z1] (z0 = fachada); el tramo A va del lado de x1."""
+    piezas = defaultdict(list)
+    x0, z0, x1, z1 = es["caja"]
+    n, r, h, w, d = es["peldanos"], es["contrahuella"], es["huella"], es["ancho"], es["descanso"]
+    zl = z0 + d                       # borde del descanso
+    zs = zl + n * h                   # donde empieza a bajar el tramo A (borde del hueco del piso)
+    yd = -n * r                       # nivel del descanso
+    tramo(piezas, x1 - w, x1, zs, -1, 0.0, n, r, h)                       # tramo A
+    piezas["granito"].append(caja(x0, yd - 0.20, z0, x1, yd, zl))         # descanso
+    tramo(piezas, x0, x0 + w, zl, +1, yd, n, r, h)                        # tramo B
+    piezas["granito"].append(caja(x0, -H - 0.1, z0, x1, -H, zs))          # piso de abajo (bajo el hueco)
+    # Muros de la caja por debajo del piso, de mayólica; el de la fachada con ventana en el descanso
+    piezas["mayolica"] += [caja(x0 - 0.18, -H, z0, x0, 0, zs), caja(x1, -H, z0, x1 + 0.18, 0, zs),
+                           caja(x0, -H, z0 - 0.18, x1, yd + 0.80, z0),
+                           caja(x0, yd + 0.80, z0 - 0.18, x0 + 0.30, 0, z0),
+                           caja(x1 - 0.30, yd + 0.80, z0 - 0.18, x1, 0, z0)]
+    a, b = [x0, z0 - 0.09], [x1, z0 - 0.09]
+    marco_ventana(piezas, a, b, 0.30, x1 - x0 - 0.30, yd + 0.80, 0.0, 1.0)
+    # Baranda en el borde del hueco, sobre el tramo B y el ojo de la escalera
+    baranda_madera(piezas, [x0, 0.0, zs], [x1 - w, 0.0, zs])
+    return piezas
+
+
+def techo_metalico(t):
+    """Techo de calamina sobre la terraza del ingreso (IMG_1907-1925): plancha inclinada (del muro
+    hacia afuera), ondas cada 20 cm, correas y marco de fierro negro y 2 parantes en las esquinas
+    de afuera que bajan al parapeto. 'rect' = [x0, z0, x1, z1] con el muro en x1."""
+    piezas = defaultdict(list)
+    x0, z0, x1, z1 = t["rect"]
+    y_afuera, y_muro = t["alto"]
+    v = [[x1, y_muro, z0], [x1, y_muro, z1], [x0, y_afuera, z1], [x0, y_afuera, z0]]
+    piezas["calamina"].append(trimesh.Trimesh(v, [[0, 1, 2], [0, 2, 3]], process=False))
+    for z in np.arange(z0 + 0.1, z1, 0.20):                               # ondas de la calamina
+        piezas["calamina"].append(tubo([x1, y_muro + 0.01, z], [x0, y_afuera + 0.01, z], 0.015, 3))
+    for z in np.linspace(z0, z1, round(z1 - z0) + 1):                     # vigas en la pendiente
+        piezas["negro"].append(tubo([x1, y_muro - 0.04, z], [x0, y_afuera - 0.04, z], 0.03, 4))
+    for f in (0.0, 0.5, 1.0):                                             # correas a lo largo
+        x, y = x1 + (x0 - x1) * f, y_muro + (y_afuera - y_muro) * f
+        piezas["negro"].append(tubo([x, y - 0.08, z0], [x, y - 0.08, z1], 0.03, 4))
+    for z in (z0, z1):                                                    # parantes de las esquinas
+        piezas["negro"].append(tubo([x0 + 0.1, 1.0, z], [x0, y_afuera - 0.05, z], 0.035, 6))
+    return piezas
+
+
+def piso_con_hueco(rect, huecos):
+    """Losa de un ambiente; si un hueco (de escalera) cae dentro, se arma con 4 tiras a su alrededor."""
+    x0, z0, x1, z1 = rect
+    for hx0, hz0, hx1, hz1 in huecos:
+        if x0 <= hx0 and hx1 <= x1 and z0 <= hz0 and hz1 <= z1:
+            return [caja(x0, -0.1, z0, hx0, 0.0, z1), caja(hx1, -0.1, z0, x1, 0.0, z1),
+                    caja(hx0, -0.1, z0, hx1, 0.0, hz0), caja(hx0, -0.1, hz1, hx1, 0.0, z1)]
+    return [caja(x0, -0.1, z0, x1, 0.0, z1)]
+
+
 def piezas_escalera(es):
     piezas = defaultdict(list)
     x0, z0 = es["inicio"]
@@ -354,7 +438,7 @@ def construir(datos):
     T_piso = np.eye(4)
     T_piso[1, 3] = datos["piso"]["elevacion"]
     escena.graph.update(frame_from=raiz, frame_to=piso, matrix=T_piso)
-    for g in ("Ambientes", "Muros", "Barandas", "Escaleras", "Columnas", "Vigas", "Obstaculos", "Tarimas",
+    for g in ("Ambientes", "Muros", "Barandas", "Escaleras", "Techos", "Columnas", "Vigas", "Obstaculos", "Tarimas",
               "Mobiliario", "Detalles"):
         escena.graph.update(frame_from=piso, frame_to=g)
 
@@ -367,15 +451,18 @@ def construir(datos):
                 escena.add_geometry(malla, geom_name=n, node_name=n, parent_node_name=nombre)
 
     zoc = datos["alto_zocalo"]
+    huecos = [es["hueco"] for es in datos["escaleras"] if "hueco" in es]
     for amb in datos["ambientes"]:
-        x0, z0, x1, z1 = amb["rect"]
-        agregar("Ambientes", amb["nombre"], {"granito": [caja(x0, -0.1, z0, x1, 0.0, z1)]})
+        agregar("Ambientes", amb["nombre"], {"granito": piso_con_hueco(amb["rect"], huecos)})
     for m in datos["muros"]:
         agregar("Muros", m["nombre"], piezas_muro(m, zoc))
     for br in datos["barandas"]:
         agregar("Barandas", br["nombre"], piezas_baranda(br))
     for es in datos["escaleras"]:
-        agregar("Escaleras", es["nombre"], piezas_escalera(es))
+        agregar("Escaleras", es["nombre"],
+                escalera_u(es, datos["alto_piso"]) if es.get("forma") == "U" else piezas_escalera(es))
+    for t in datos.get("techos", []):
+        agregar("Techos", t["nombre"], techo_metalico(t))
     for c in datos["columnas"]:                      # pilastras: con zócalo y contrazócalo como el muro
         (cx, cz), l = c["centro"], c["lado"] / 2
         agregar("Columnas", c["nombre"], {

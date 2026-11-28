@@ -799,3 +799,25 @@ ordenó en PRIMER / SEGUNDO / TERCER PISO), "hasta el mínimo detalle, con textu
 **Verificación:** renders de Blender (pasillo, muros, Info2, Sala de Profesores) comparados con las
 fotos; script de choques contra puertas y pilastras; compila; la app abre con 286 mallas y 28
 texturas embebidas sin errores. Sin probar a fondo en la app (solo arranque).
+
+## 2026-11-28 — Claude (Claude Opus 5.5) — Bloque 3: 3er piso con las fotos del 28/11
+
+**Qué se pidió:** revisar las fotos nuevas de `InformaticaPabellon` y modelar mejor el piso.
+
+**Qué se usó:** de las fotos nuevas se revisaron las 81 de `TERCER PISO` (IMG_1860-1952) y las 20 de
+`TERCER PISO PARTE TRASERA`; las de PRIMER y SEGUNDO PISO quedan para cuando se modelen esos pisos.
+- Escalera 01 de ida y vuelta (IMG_1934-1951), antes un solo tramo recto: tramo A de 9 peldaños hacia
+  la fachada, descanso con ventana, tramo B de vuelta al 2do piso; peldaños con tira metálica,
+  pasamanos de madera sobre parantes negros, caja de mayólica bajo el piso y hueco en la losa
+  (`escalera_u`, `tramo`, `baranda_madera`, `piso_con_hueco` en `generar_edificio.py`).
+  Para la navegación la escalera empieza en el borde del hueco y la salida es el descanso.
+- Techo de calamina con estructura de fierro sobre la terraza del ingreso (IMG_1907-1925): `techos`
+  en el JSON y `techo_metalico`.
+- 7 placas de promociones y el cartel de aforo 674 en el muro izquierdo después del vestíbulo
+  (IMG_1894-1903, recortes reducidos a 160 px para que no se lean los nombres) y 2 bancas largas
+  de patas en V (IMG_1929-1932) en `detalles.py`.
+
+**Verificación:** el .glb queda con 310 mallas y 16118 triángulos; la app (build del 27/11) lo carga y
+arma la navegación (82 nodos, 2 salidas). Medidas de la escalera, del techo y posiciones de placas y
+bancas ESTIMADAS por foto (falta wincha). No se revisó la escena en la ventana de la app ni se
+volvieron a medir los tiempos de evacuación de `pruebas/` (cambia el recorrido hasta la escalera).

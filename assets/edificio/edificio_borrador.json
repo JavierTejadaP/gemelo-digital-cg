@@ -923,6 +923,13 @@
           "y0": 1.3,
           "y1": 2.76,
           "tipo": "ventana"
+        },
+        {
+          "pos": 0.375,
+          "ancho": 2.766,
+          "y0": 0.0,
+          "y1": 2.2,
+          "tipo": "ventana"
         }
       ]
     },
@@ -1003,16 +1010,30 @@
   "escaleras": [
     {
       "nombre": "Escalera01_325",
+      "forma": "U",
+      "caja": [
+        0.09,
+        -9.519,
+        3.426,
+        -1.965
+      ],
+      "descanso": 1.5,
+      "hueco": [
+        0.09,
+        -9.519,
+        3.426,
+        -5.499
+      ],
       "inicio": [
-        1.734,
-        -2.175
+        2.676,
+        -5.499
       ],
       "direccion": [
         0,
         -1
       ],
-      "ancho": 2.6,
-      "peldanos": 18,
+      "ancho": 1.5,
+      "peldanos": 9,
       "contrahuella": 0.167,
       "huella": 0.28,
       "salida": true,
@@ -3125,6 +3146,106 @@
       "rumbo": 0
     },
     {
+      "nombre": "Aforo674",
+      "tipo": "aforo_674",
+      "pos": [
+        3.75,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Placa_promo_minsky",
+      "tipo": "promo_minsky",
+      "pos": [
+        4.1,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Placa_promo_kohonen",
+      "tipo": "promo_kohonen",
+      "pos": [
+        4.83,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Placa_promo_brin",
+      "tipo": "promo_brin",
+      "pos": [
+        5.58,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Placa_promo_ritchie",
+      "tipo": "promo_ritchie",
+      "pos": [
+        6.34,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Placa_promo_turing",
+      "tipo": "promo_turing",
+      "pos": [
+        7.66,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Placa_promo_jobs",
+      "tipo": "promo_jobs",
+      "pos": [
+        8.36,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Placa_promo_knuth",
+      "tipo": "promo_knuth",
+      "pos": [
+        9.15,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "BancaLarga_1",
+      "tipo": "banca_larga",
+      "pos": [
+        5.2,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "BancaLarga_2",
+      "tipo": "banca_larga",
+      "pos": [
+        8.45,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
       "nombre": "Fluorescente_Pasillo_0",
       "tipo": "fluorescente",
       "pos": [
@@ -3723,6 +3844,21 @@
       ],
       "y": 0.0,
       "rumbo": 90
+    }
+  ],
+  "techos": [
+    {
+      "nombre": "TechoTerrazaIngreso",
+      "rect": [
+        -4.0,
+        -5.953,
+        0.0,
+        6.0
+      ],
+      "alto": [
+        3.25,
+        3.55
+      ]
     }
   ]
 }

@@ -97,6 +97,19 @@ def modelo_banca():
     return p
 
 
+def modelo_banca_larga():
+    """Banca larga de madera del hall y del pasillo (IMG_1929-1932): 2.00 x 0.30 m, asiento a
+    45 cm; dos patas de tablón con corte en V abajo (dos 'pies') y un travesaño entre ellas."""
+    p = defaultdict(list)
+    p["madera_clara"].append(caja(-1.00, 0.41, 0.02, 1.00, 0.45, 0.32))          # asiento
+    for sx in (-0.80, 0.80):
+        p["madera_clara"] += [caja(sx - 0.025, 0.22, 0.04, sx + 0.025, 0.41, 0.30),  # tablón
+                              caja(sx - 0.025, 0.0, 0.04, sx + 0.025, 0.22, 0.12),   # pie de atrás
+                              caja(sx - 0.025, 0.0, 0.22, sx + 0.025, 0.22, 0.30)]   # pie de adelante
+    p["madera_clara"].append(caja(-0.80, 0.26, 0.15, 0.80, 0.32, 0.19))          # travesaño
+    return p
+
+
 def modelo_tacho():
     """Tacho verde con tapa vaivén (IMG_..._150650)."""
     p = defaultdict(list)
@@ -211,6 +224,7 @@ MODELOS = {
     "dispensador": modelo_dispensador,
     "maceta": modelo_maceta,
     "banca": modelo_banca,
+    "banca_larga": modelo_banca_larga,
     "tacho": modelo_tacho,
     "extintor": modelo_extintor,
     "luz_emergencia": modelo_luz_emergencia,
@@ -235,6 +249,16 @@ MODELOS = {
     "placa_6": _con_placa("placa_6", 0.45, 0.61, 1.55),
     "placa_7": _con_placa("placa_7", 0.40, 0.54, 1.55),
     "placa_8": _con_placa("placa_8", 0.40, 0.64, 1.55),
+    # placas de promociones del ingreso (fotos 28/11, IMG_1894-1903): alto 0.75 m (Steve Jobs 1.10),
+    # ancho = alto x proporción del recorte
+    "promo_minsky": _con_placa("promo_minsky", 0.61, 0.75, 1.55),
+    "promo_kohonen": _con_placa("promo_kohonen", 0.55, 0.75, 1.55),
+    "promo_brin": _con_placa("promo_brin", 0.64, 0.75, 1.55),
+    "promo_ritchie": _con_placa("promo_ritchie", 0.58, 0.75, 1.55),
+    "promo_turing": _con_placa("promo_turing", 0.52, 0.75, 1.55),
+    "promo_jobs": _con_placa("promo_jobs", 0.58, 1.10, 1.55),
+    "promo_knuth": _con_placa("promo_knuth", 0.70, 0.75, 1.55),
+    "aforo_674": _con_placa("aforo_674", 0.30, 0.20, 1.95, "blanco", 0.004),
     "corcho": modelo_corcho,
     "vitrina_escuela": _vitrina("vitrina_escuela", 1.30, 1.07, 1.50),
     "vitrina_informatica": _vitrina("vitrina_informatica", 1.40, 0.96, 1.50),

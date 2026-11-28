@@ -56,6 +56,15 @@ CARTELES = {
     "pizarra":        ("TERCER PISO/IMG_20261124_091256.jpg", (0.00, 0.15, 1.00, 0.70), 512),
     "puerta_aula":    ("TERCER PISO/IMG_20261125_190117.jpg", (0.10, 0.33, 0.89, 1.00), 512),
     "puerta_simple":  ("TERCER PISO/IMG_20261127_150606.jpg", (0.00, 0.00, 0.62, 1.00), 512),
+    # Fotos del 28/11: placas de promociones del ingreso (nombres reducidos a 160 px) y aforo
+    "promo_minsky":   ("TERCER PISO/IMG_1895.JPG", (0.00, 0.04, 0.99, 0.95), 160),  # XV
+    "promo_kohonen":  ("TERCER PISO/IMG_1896.JPG", (0.19, 0.12, 0.86, 0.81), 160),  # XII
+    "promo_brin":     ("TERCER PISO/IMG_1897.JPG", (0.17, 0.14, 0.86, 0.75), 160),  # X
+    "promo_ritchie":  ("TERCER PISO/IMG_1898.JPG", (0.08, 0.15, 0.72, 0.77), 160),  # IX
+    "promo_turing":   ("TERCER PISO/IMG_1899.JPG", (0.10, 0.11, 0.69, 0.75), 160),  # XV
+    "promo_jobs":     ("TERCER PISO/IMG_1902.JPG", (0.17, 0.00, 0.78, 0.87), 160),  # XI
+    "promo_knuth":    ("TERCER PISO/IMG_1903.JPG", (0.12, 0.10, 0.88, 0.71), 160),  # XIII
+    "aforo_674":      ("TERCER PISO/IMG_1900.JPG", (0.16, 0.10, 0.65, 0.53), 128),
 }
 
 

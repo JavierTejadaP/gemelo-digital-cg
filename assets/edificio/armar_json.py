@@ -117,7 +117,9 @@ muro_h("FachadaDer", YD, XFIN, XV, [(810, 1000, "ventana"), (1040, 1225, "ventan
                                      (1710, 1755, "ventana")], material="ladrillo")
 muro_h("FachadaIzq", YI, XFIN, X_MAMPARA, [(810, 925, "ventana"), (955, 1005, "ventana"), (1035, 1160, "ventana"),
                                             (1185, 1235, "ventana"), (1265, 1450, "ventana"), (1485, 1530, "ventana"),
-                                            (1560, 1605, "ventana"), (1640, 1750, "ventana")], material="ladrillo")
+                                            (1560, 1605, "ventana"), (1640, 1750, "ventana"),
+                                            (1778, 1837, "ventana", 0.0, 2.20)],   # sobre el descanso de la escalera
+       material="ladrillo")
 muro_v("FachadaFondo", XFIN, YD, YI, material="ladrillo")
 
 ambientes = [
@@ -158,9 +160,18 @@ barandas = [
     {"nombre": "BarandaLateralFondo", "desde": [0.0, Z(YD)], "hasta": [X(XV), Z(YD)]},
 ]
 
+# Escalera 01 de ida y vuelta (fotos 28/11, IMG_1934-1951): desde el 3er piso baja el tramo A hacia
+# la fachada, descanso con ventana, y el tramo B vuelve al 2do piso. Caja interior de la escalera:
+CAJA_ESC = [round(X(X_MAMPARA) + T / 2, 3), round(Z(YI) + T / 2, 3), round(X(XV) - T / 2, 3), round(Z(YPI) - T / 2, 3)]
+ESC_N, ESC_R, ESC_H, ESC_W, ESC_D = 9, 0.167, 0.28, 1.50, 1.50   # peldaños por tramo, contrahuella,
+                                                                  # huella, ancho de tramo, fondo del descanso
+Z_HUECO = round(CAJA_ESC[1] + ESC_D + ESC_N * ESC_H, 3)          # donde empieza a bajar el tramo A
 escaleras = [
-    {"nombre": "Escalera01_325", "inicio": [round(X(1808), 3), Z(YPI) - 0.3], "direccion": [0, -1], "ancho": 2.6,
-     "peldanos": 18, "contrahuella": 0.167, "huella": 0.28, "salida": True,
+    {"nombre": "Escalera01_325", "forma": "U", "caja": CAJA_ESC, "descanso": ESC_D,
+     "hueco": [CAJA_ESC[0], CAJA_ESC[1], CAJA_ESC[2], Z_HUECO],
+     # Para la navegación: el agente entra al tramo A y "sale" al llegar al descanso
+     "inicio": [round(CAJA_ESC[2] - ESC_W / 2, 3), Z_HUECO], "direccion": [0, -1], "ancho": ESC_W,
+     "peldanos": ESC_N, "contrahuella": ESC_R, "huella": ESC_H, "salida": True,
      "nota": "única escalera interior del plano; todas las flechas de evacuación van hacia ella"},
     {"nombre": "EscaleraExterior_CONFIRMAR", "inicio": [round(X(XV) - 0.9, 3), Z(YPD) + 0.4], "direccion": [0, 1],
      "ancho": 1.4, "peldanos": 18, "contrahuella": 0.167, "huella": 0.28, "salida": True,
@@ -184,6 +195,10 @@ obstaculos = [
     obst("GabineteIncendio", 1262, YPD, [0.8, 1.2, 0.25], "rojo", -0.2),
     obst("Ducto308", 893, 992, [53 / S_PX_M, H, 80 / S_PX_M], "pared"),       # recuadro dentro de 308
 ]
+
+# Techo de calamina sobre la terraza del ingreso (IMG_1907-1925): del muro (x = 0) hacia afuera,
+# un poco inclinado. Alturas estimadas con la mampara (puerta de 2.13 m) como escala.
+techos = [{"nombre": "TechoTerrazaIngreso", "rect": [-4.0, Z(1035), 0.0, Z(780)], "alto": [3.25, 3.55]}]
 
 # ----------------------------------------------------------------------------------------------
 # Vigas del techo (fotos del pasillo): una a lo ancho del pasillo sobre cada eje de pilastras,
@@ -252,6 +267,15 @@ izq("Placa_XXV", "placa_7", 13.45)
 det("Maceta_2", "maceta", 13.0, Z_IZQ + 0.35)
 det("Maceta_3", "maceta", 33.0, Z_IZQ + 0.35)
 izq("Extintor_2", "extintor", X(1068))
+# Ingreso (fotos 28/11, IMG_1894-1912): placas de las promociones en el muro izquierdo, después del
+# vestíbulo, a ambos lados de la pilastra de x = 7.03; cartel de aforo junto a la mampara; dos bancas
+# largas debajo (IMG_1929-1932). Posiciones estimadas por el orden de las fotos.
+izq("Aforo674", "aforo_674", 3.75)
+for nombre, x in (("promo_minsky", 4.10), ("promo_kohonen", 4.83), ("promo_brin", 5.58), ("promo_ritchie", 6.34),
+                  ("promo_turing", 7.66), ("promo_jobs", 8.36), ("promo_knuth", 9.15)):
+    izq("Placa_" + nombre, nombre, x)
+izq("BancaLarga_1", "banca_larga", 5.20)
+izq("BancaLarga_2", "banca_larga", 8.45)
 # Fluorescentes del pasillo, a lo largo del eje
 for i in range(14):                                  # cada 3.5 m desde x = 1.8 hasta 47.3
     det(f"Fluorescente_Pasillo_{i}", "fluorescente", 1.8 + 3.5 * i, 0.0)
@@ -335,7 +359,7 @@ datos = {
     "alto_piso": H, "espesor_muro": T, "alto_zocalo": ZOC,
     "ambientes": ambientes, "muros": muros, "barandas": barandas,
     "escaleras": escaleras, "columnas": columnas, "obstaculos": obstaculos,
-    "tarimas": tarimas, "mobiliario": mobiliario, "vigas": vigas, "detalles": detalles_,
+    "tarimas": tarimas, "mobiliario": mobiliario, "vigas": vigas, "detalles": detalles_, "techos": techos,
 }
 json.dump(datos, open("edificio_borrador.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 print(len(muros), "muros,", len(ambientes), "ambientes; pasillo",
