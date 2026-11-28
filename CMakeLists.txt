@@ -23,6 +23,8 @@ add_executable(gemelo
     src/render/depuracion.cpp
     src/render/luces.cpp
     src/render/textura.cpp
+    src/render/captura.cpp
+    src/render/sombras.cpp
     src/escena/grafo.cpp
     src/escena/bvh.cpp
     src/interfaz/inspector.cpp

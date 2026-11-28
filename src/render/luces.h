@@ -20,8 +20,10 @@ Material materialDeColor(const glm::vec3& color, float ks, float brillo);
 
 struct LuzDireccional {  // como el sol: solo dirección (hacia donde viaja la luz)
     bool encendida = true;
-    glm::vec3 direccion{-0.4f, -1.0f, -0.3f};
-    glm::vec3 La{0.05f}, Ld{0.60f, 0.58f, 0.54f}, Ls{0.6f};
+    // Sol de la tarde desde el frente y el lado suroeste: ilumina la fachada del ingreso (-X),
+    // el costado -Z y el techo; así esas caras no quedan grises (fotos de campo).
+    glm::vec3 direccion{0.55f, -0.70f, 0.45f};
+    glm::vec3 La{0.05f}, Ld{0.95f, 0.90f, 0.80f}, Ls{0.5f};
 };
 
 struct LuzPuntual {  // como un foco de techo: posición y atenuación 1 / (kc + kl·d + kq·d²)
@@ -41,10 +43,14 @@ struct LuzFocal {  // linterna/reflector: puntual limitada a un cono
     float anguloExterno = 18.0f;  // grados: desde aquí, factor_foco = 0
 };
 
+static const int N_TECHO = 8;  // fluorescentes del 3er piso (pasillo y aulas)
+
 struct Iluminacion {
     glm::vec3 LaEscena{0.10f};  // ambiental general (no es de ninguna luz); en el shader: Ka·LaEscena
     LuzDireccional direccional;
     LuzPuntual puntuales[2];
+    LuzPuntual techo[N_TECHO];  // fluorescentes: luz blanca de alcance corto (~5 m)
+    bool lucesTecho = true;
     LuzFocal focal;
     bool emergencia = false;    // luces rojas que parpadean
 

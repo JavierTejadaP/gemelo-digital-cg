@@ -31,6 +31,8 @@
 #include "render/luces.h"
 #include "interfaz/panel_luces.h"
 #include "render/textura.h"
+#include "render/captura.h"
+#include "render/sombras.h"
 #include "escena/grafo.h"
 #include "escena/bvh.h"
 #include "navegacion/grafo_nav.h"
@@ -461,6 +463,15 @@ int main(int argc, char** argv)
     bool sinIA = argc > 2 && std::string(argv[2]) == "--sin-ia";  // compara con el intérprete de prueba
     if (argc > 1 && std::string(argv[1]) == "--probar-ordenes") return probarOrdenes(!sinIA);
     if (argc > 1 && std::string(argv[1]) == "--probar-voz") return probarVoz(!sinIA);
+    // --captura vistas.json carpeta: guarda una imagen por vista y se cierra (ver render/captura.h)
+    std::vector<VistaCaptura> capVistas;
+    std::string capCarpeta;
+    if (argc > 3 && std::string(argv[1]) == "--captura") {
+        capVistas = leerVistasCaptura(argv[2]);
+        capCarpeta = argv[3];
+    }
+    size_t capIndice = 0;
+    int capCuadros = 0;
     if (!glfwInit()) {
         std::cerr << "No se pudo iniciar GLFW\n";
         return -1;
@@ -524,6 +535,12 @@ int main(int argc, char** argv)
     GLint locPielP = glGetUniformLocation(programaPiel, "uP");
     GLint locPielN = glGetUniformLocation(programaPiel, "uN");
     GLint locPielHuesos = glGetUniformLocation(programaPiel, "uHuesos");
+    // Sombras del sol: programa de solo profundidad y mapa de 4096 x 4096 (render/sombras.h).
+    GLuint programaSombra = crearPrograma(std::string(RUTA_SHADERS) + "sombra.vert",
+                                          std::string(RUTA_SHADERS) + "sombra.frag");
+    GLint locSombraM = glGetUniformLocation(programaSombra, "uM");
+    GLint locSombraLuz = glGetUniformLocation(programaSombra, "uLuz");
+    MapaSombras mapaSombras = crearMapaSombras(4096);
     Iluminacion iluminacion;
 
     // Cubo de lado 1 centrado en el origen (coordenadas LOCALES). x, y, z, r, g, b.
@@ -598,6 +615,11 @@ int main(int argc, char** argv)
     // Edificio (BORRADOR desde el plano de evacuación, escala provisional): grafo de escena + BVH para el picking.
     GrafoEscena edificio;
     cargarModelo(std::string(RUTA_ASSETS) + "edificio/edificio_borrador.glb", edificio);
+    // Losa del techo del 3er piso (nodos "TechoAzotea..."): se oculta cuando la cámara está
+    // encima del edificio (y > 9.2), para poder ver la simulación desde arriba.
+    std::vector<bool> esTechoAzotea(edificio.instancias.size());
+    for (size_t i = 0; i < edificio.instancias.size(); i++)
+        esTechoAzotea[i] = edificio.nodos[edificio.instancias[i].nodo].nombre.rfind("TechoAzotea", 0) == 0;
     BVH bvh;
     construirBVH(bvh, edificio);
     std::cout << "BVH: " << bvh.nodos.size() << " nodos para " << edificio.instancias.size() << " mallas\n";
@@ -781,6 +803,16 @@ int main(int argc, char** argv)
         xAnterior = x;
         yAnterior = y;
         moverCamara(ventana, dt, mirando, dx, dy);
+        if (capIndice < capVistas.size()) {  // modo captura: cámara libre en la vista pedida
+            const VistaCaptura& cv = capVistas[capIndice];
+            camara.tipo = TipoCamara::Libre;
+            camara.perspectiva = true;
+            camara.fovY = cv.fovY;
+            camara.posLibre = cv.ojo;
+            camara.fLibre = glm::normalize(cv.mira - cv.ojo);
+            glm::vec3 arriba(0.0f, 1.0f, 0.0f);  // u = arriba sin su parte a lo largo de f (Gram-Schmidt)
+            camara.uLibre = glm::normalize(arriba - glm::dot(arriba, camara.fLibre) * camara.fLibre);
+        }
 
         // Cubo móvil: dónde está y hacia dónde avanza. La cámara de seguimiento se
         // actualiza siempre (aunque no esté activa) para que al elegirla ya esté en su sitio.
@@ -1085,14 +1117,49 @@ int main(int argc, char** argv)
             opcionesTexAplicadas = opcionesTex;
         }
 
-        glClearColor(0.10f, 0.10f, 0.12f, 1.0f);
+        // ---- Pasada de SOMBRAS (desde el sol): solo profundidad, objetos opacos del edificio ----
+        bool ocultarTecho = ocu.ojo.y > 9.2f;
+        glm::mat4 luzSol = matrizLuzSol(iluminacion.direccional.direccion, glm::vec3(22.0f, 4.5f, -5.0f), 40.0f);
+        if (iluminacion.direccional.encendida) {
+            glBindFramebuffer(GL_FRAMEBUFFER, mapaSombras.fbo);
+            glViewport(0, 0, mapaSombras.tam, mapaSombras.tam);
+            glClear(GL_DEPTH_BUFFER_BIT);
+            glUseProgram(programaSombra);
+            glUniformMatrix4fv(locSombraLuz, 1, GL_FALSE, glm::value_ptr(luzSol));
+            glEnable(GL_POLYGON_OFFSET_FILL);
+            glPolygonOffset(2.0f, 4.0f);  // aleja un poco la profundidad guardada (menos acné)
+            for (size_t i = 0; i < edificio.instancias.size(); i++) {
+                const Instancia& ins = edificio.instancias[i];
+                if (edificio.mallas[ins.malla].material.alfa < 0.999f) continue;  // vidrio: deja pasar el sol
+                if (esTechoAzotea[i] && ocultarTecho) continue;
+                glUniformMatrix4fv(locSombraM, 1, GL_FALSE, glm::value_ptr(edificio.nodos[ins.nodo].Mmundo));
+                glBindVertexArray(edificio.mallas[ins.malla].vao);
+                glDrawArrays(GL_TRIANGLES, 0, edificio.mallas[ins.malla].nVertices);
+            }
+            glDisable(GL_POLYGON_OFFSET_FILL);
+            glBindFramebuffer(GL_FRAMEBUFFER, 0);
+            glViewport(0, 0, ancho, alto);
+        }
+        // Cielo: celeste de día; casi negro si el sol está apagado (apagón).
+        if (iluminacion.direccional.encendida) glClearColor(0.62f, 0.74f, 0.86f, 1.0f);
+        else glClearColor(0.03f, 0.03f, 0.05f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        // El mapa de sombras va en la unidad de textura 1 (la 0 es la del material).
+        auto enviarSombras = [&](GLuint prog) {
+            glUniform1i(glGetUniformLocation(prog, "uMapaSombras"), 1);
+            glUniformMatrix4fv(glGetUniformLocation(prog, "uLuzEspacio"), 1, GL_FALSE, glm::value_ptr(luzSol));
+            glUniform1i(glGetUniformLocation(prog, "uSombras"), iluminacion.direccional.encendida ? 1 : 0);
+        };
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, mapaSombras.textura);
+        glActiveTexture(GL_TEXTURE0);
 
         // ---- Escena iluminada (Blinn-Phong): cubos y piso ----
         glUseProgram(programaLuz);
         glUniformMatrix4fv(locLuzV, 1, GL_FALSE, glm::value_ptr(V));
         glUniformMatrix4fv(locLuzP, 1, GL_FALSE, glm::value_ptr(P));
         enviarLuces(programaLuz, iluminacion, ocu.ojo, (float)t);
+        enviarSombras(programaLuz);
         glUniform1i(locUsarTextura, opcionesTex.usar ? 1 : 0);
         glUniform1i(locMapeoPlanar, 0);  // cubos y piso de prueba: (u, v) del modelo
         glUniform1f(locTamBaldosa, opcionesTex.tamBaldosa);
@@ -1134,6 +1201,7 @@ int main(int argc, char** argv)
         };
         std::vector<int> transparentes;
         for (int i = 0; i < (int)edificio.instancias.size(); i++) {
+            if (esTechoAzotea[i] && ocultarTecho) continue;
             if (edificio.mallas[edificio.instancias[i].malla].material.alfa < 0.999f) transparentes.push_back(i);
             else dibujarInstancia(edificio.instancias[i]);
         }
@@ -1172,6 +1240,7 @@ int main(int argc, char** argv)
             glUniformMatrix4fv(locPielV, 1, GL_FALSE, glm::value_ptr(V));
             glUniformMatrix4fv(locPielP, 1, GL_FALSE, glm::value_ptr(P));
             enviarLuces(programaPiel, iluminacion, ocu.ojo, (float)t);
+            enviarSombras(programaPiel);
             enviarMaterial(programaPiel, materialDeColor({1.0f, 1.0f, 1.0f}, 0.15f, 16.0f));  // Kd = 1: manda la textura
             glUniform1i(glGetUniformLocation(programaPiel, "uUsarTextura"), avatar.textura ? 1 : 0);
             glBindTexture(GL_TEXTURE_2D, avatar.textura);
@@ -1470,6 +1539,14 @@ int main(int argc, char** argv)
             glDisable(GL_DEPTH_TEST);
             dibujarDepuracion(vaoDepuracion, vboDepuracion, lineas, GL_LINES);
             glEnable(GL_DEPTH_TEST);
+        }
+
+        // Modo captura: tras unos cuadros (para que todo se asiente) se guarda la imagen SIN paneles.
+        if (capIndice < capVistas.size() && ++capCuadros >= 4) {
+            guardarCapturaPNG(capCarpeta + "/" + capVistas[capIndice].nombre + ".png", ancho, alto);
+            capIndice++;
+            capCuadros = 0;
+            if (capIndice == capVistas.size()) glfwSetWindowShouldClose(ventana, 1);
         }
 
         ImGui::Render();

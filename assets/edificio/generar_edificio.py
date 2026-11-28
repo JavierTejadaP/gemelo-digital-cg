@@ -61,6 +61,8 @@ MATERIALES = {
     "madera_clara": ([0.80, 0.58, 0.32, 1.0], 0.6, None, None),  # mesita del dispensador (pino)
     "bidon":    ([0.40, 0.62, 0.85, 0.75], 0.2, None, None),  # plástico azul del bidón de agua
     "calamina": ([0.80, 0.81, 0.82, 1.0], 0.35, None, None),  # techo metálico de la terraza
+    "pasto":    ([0.33, 0.45, 0.22, 1.0], 1.0, None, None),   # áreas verdes alrededor (vista aérea)
+    "vereda":   ([0.62, 0.60, 0.56, 1.0], 0.9, None, None),   # veredas de concreto
     "madera_oscura": ([0.20, 0.12, 0.08, 1.0], 0.6, None, None),  # tablas de la caseta del EFIN
 }
 _hechos = {}
@@ -152,7 +154,7 @@ def lado_interior(a, b):
 
 
 def puerta(piezas, a, b, ab, esp):
-    """Marco de madera, hoja(s) abiertas 90° hacia la habitación con la foto de la puerta, y chapa.
+    """Marco de madera, hoja(s) entreabiertas hacia la habitación con la foto de la puerta, y chapa.
     Si el vano mide más de 1.20 m es de dos hojas (aulas, Lab C), cada una con su mitad de la foto."""
     a2, b2 = np.array(a, float), np.array(b, float)
     u = (b2 - a2) / np.linalg.norm(b2 - a2)          # a lo largo del muro, en (x, z)
@@ -168,21 +170,41 @@ def puerta(piezas, a, b, ab, esp):
                          caja_en_muro(a, b, s0 - m, s1 + m, y1, y1 + m, esp + 0.04)]
     hojas = 2 if ab["ancho"] > 1.2 else 1
     w = ab["ancho"] / hojas
-    foto = "cartel:puerta_aula" if hojas == 2 else "cartel:puerta_simple"
+    # Cada puerta con SU foto si el JSON la trae ("foto"); si no, la genérica. "espejo" la invierte
+    # (se usa cuando falta la foto de esa puerta y se toma la de otra del mismo tipo).
+    foto = "cartel:" + ab.get("foto", "puerta_aula" if hojas == 2 else "puerta_simple")
+    # Hojas ENTREABIERTAS: giradas 'abierta' grados desde cerradas (en el plano del muro) hacia la
+    # habitación. 70° deja ver la foto desde el pasillo y deja paso a los agentes.
+    th = np.radians(ab.get("abierta", 70.0))
+    up = np.array([0.0, 1.0, 0.0])
     for k in range(hojas):
         bisagra = a2 + u * (s0 if k == 0 else s1)
-        adentro = u if k == 0 else -u               # la hoja queda dentro del vano
-        c1, c2 = bisagra, bisagra + adentro * 0.04 + n * hacia * w
-        piezas["madera"].append(caja(min(c1[0], c2[0]), 0.01, min(c1[1], c2[1]),
-                                     max(c1[0], c2[0]), y1 - 0.01, max(c1[1], c2[1])))
-        medio = (c1 + c2) / 2
-        u3 = np.array([u[0], 0.0, u[1]])
-        u_foto = (k * 0.5, (k + 1) * 0.5) if hojas == 2 else (0.0, 1.0)
-        for lado in (1, -1):                         # la foto en las dos caras de la hoja
-            centro = np.array([medio[0], y1 / 2, medio[1]]) + u3 * lado * 0.0205
-            piezas[foto].append(cuadro(centro, u3 * lado, w - 0.02, y1 - 0.03, *u_foto))
-        libre = bisagra + adentro * 0.02 + n * hacia * (w - 0.10)   # chapa junto al canto libre
-        piezas["laton"].append(caja(libre[0] - 0.05, 0.95, libre[1] - 0.05, libre[0] + 0.05, 1.07, libre[1] + 0.05))
+        adentro = u if k == 0 else -u               # cerrada, la hoja va de la bisagra al centro del vano
+        d = np.cos(th) * adentro + np.sin(th) * n * hacia   # dirección bisagra -> canto libre (x, z)
+        d3 = np.array([d[0], 0.0, d[1]])
+        # Normal de la cara que mira al pasillo (perpendicular a d, del lado contrario a donde abre)
+        nc = np.array([-d[1], 0.0, d[0]])
+        if nc[0] * (-n[0] * hacia) + nc[2] * (-n[1] * hacia) < 0:
+            nc = -nc
+        centro = np.array([bisagra[0], y1 / 2, bisagra[1]]) + d3 * (w / 2)
+        # Tablero de la hoja: caja (w, alto, 4 cm) con sus ejes x = d, y = arriba, z = nc
+        T = np.eye(4)
+        T[:3, 0], T[:3, 1], T[:3, 2], T[:3, 3] = d3, up, nc, centro
+        piezas["madera"].append(trimesh.creation.box(extents=[w, y1 - 0.02, 0.04], transform=T))
+        # Foto en las dos caras. Visto desde el pasillo, la derecha es r = arriba x nc: si la bisagra
+        # queda a la izquierda, esta hoja es la mitad izquierda de la foto (u de 0 a 0.5).
+        r = np.cross(up, nc)
+        bisagra_izq = np.dot(r, d3) > 0
+        # La hoja derecha tiene a su izquierda el canto libre (u = 0.5 de la foto) y a su derecha la
+        # bisagra (u = 1): en ambos casos u crece de izquierda a derecha, como en la foto.
+        u_foto = ((0.0, 0.5) if bisagra_izq else (0.5, 1.0)) if hojas == 2 else (0.0, 1.0)
+        if ab.get("espejo"):
+            u_foto = (1.0 - u_foto[0], 1.0 - u_foto[1])
+        for lado in (1, -1):
+            piezas[foto].append(cuadro(centro + nc * lado * 0.0205, nc * lado, w - 0.02, y1 - 0.03,
+                                       *(u_foto if lado == 1 else u_foto[::-1])))
+        libre = centro + d3 * (w / 2 - 0.10)        # chapa junto al canto libre, en las dos caras
+        piezas["laton"].append(caja(libre[0] - 0.05, 0.95, libre[2] - 0.05, libre[0] + 0.05, 1.07, libre[2] + 0.05))
 
 
 def piezas_muro(m, zoc):
@@ -556,6 +578,15 @@ def construir(datos):
     datos["hay_piso_abajo"] = bool(datos.get("pisos_inferiores"))
     datos["hay_piso_arriba"] = False                  # el 3ro es el último piso
     armar_piso(escena, raiz, datos["piso"]["nombre"], datos["piso"]["elevacion"], datos, "", hechas)
+    # Terreno alrededor del edificio, en el sistema del EDIFICIO (y = 0 = suelo del 1er piso):
+    # una losa grande un poco por debajo para que el edificio no "flote" en el cielo.
+    for t in datos.get("terreno", []):
+        escena.graph.update(frame_from=raiz, frame_to=t["nombre"])
+        x0, z0, x1, z1 = t["rect"]
+        y1 = t.get("y", -0.12)                         # la vereda queda 1 cm sobre el pasto
+        malla = malla_de([caja(x0, -0.25, z0, x1, y1, z1)], t["material"])
+        escena.add_geometry(malla, geom_name=t["nombre"], node_name=t["nombre"] + "_" + t["material"],
+                            parent_node_name=t["nombre"])
     for p in datos.get("pisos_inferiores", []):
         armar_piso(escena, raiz, p["nombre"], p["elevacion"], datos_otro_piso(datos, p),
                    p["nombre"] + "_", hechas)

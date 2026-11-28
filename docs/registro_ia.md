@@ -970,3 +970,46 @@ oliva sale también por dentro de las salas (en la Sala de Profesores no hay zó
 - Pisos 1 y 2 (IMG_2002 a 100 s, IMG_1970 a 112 s): el hall del bloque es crema por dentro; cortinas
   solo en las ventanas de la fachada.
 - Comparaciones guardadas en `docs/comparaciones/`. App: navegación 83 nodos, 1 salida.
+
+## 2026-11-28 — Claude (Claude Opus 5.5) — Bloque 3: realismo en la app (sombras, techo, cielo, luces)
+
+**Qué se pidió:** que se vea realista ("se ve pálido") y revisar lo que pide el enunciado.
+
+**Diagnóstico (capturas de la propia app):** cielo negro y sin techo, sin sombras, exterior gris (el sol
+no daba en las fachadas), 2 luces puntuales para todo el edificio, grafo de navegación siempre visible.
+
+**Qué se hizo:**
+- Shadow mapping del sol (enunciado 7): `shaders/sombra.vert/.frag`, `src/render/sombras.h/.cpp`
+  (V_luz con miLookAt, P_luz ortográfica, mapa 4096², PCF 3x3, bias por pendiente), `factorSombra`
+  en `iluminacion.frag` multiplica solo la luz directa del sol.
+- Losa de techo del 3er piso (`TechoAzotea`), oculta en el dibujo y en la sombra si la cámara está
+  sobre y = 9.2 (para seguir viendo la simulación desde arriba).
+- Cielo celeste (negro en el apagón); sol desde el frente/suroeste; 8 fluorescentes del 3er piso
+  (`Iluminacion::techo`, casilla en el panel, se apagan con el apagón); MAX_PUNTUALES 16.
+- Terreno (pasto y vereda), franjas y columnas crema en las fachadas largas.
+- Modo `--captura vistas.json carpeta` (`src/render/captura.h/.cpp`): guarda PNG de la app desde
+  cámaras dadas, sin paneles. Grafo de navegación oculto al inicio (se activa en el panel).
+- Antes/después: `docs/comparaciones/app_antes_despues_sombras.jpg`.
+
+**Verificación:** compila sin errores ni advertencias; capturas revisadas (sombras sobre el pasto y
+dentro de las aulas sin sol directo). No se midió el costo en FPS de la pasada de sombras.
+
+## 2026-11-28 — Claude (Claude Opus 5.5) — Bloque 3: puertas con su foto y corrección del "pálido"
+
+**Qué se pidió:** que las puertas no se vean repetidas y que el modelo se vea realista.
+
+**Puertas:** 8 fotos de frente de puertas reales (Info2, Lab C, laboratorio IMG_1861, Comité de
+Calidad, puerta con papel IMG_1884, aforo 21 y dos del 27/11 a las 15:53) enderezadas con una
+homografía (`cv2.getPerspectiveTransform` + `warpPerspective`, en `texturas_de_fotos.py`, solo para
+preparar archivos). Cada una de las 14 puertas del pasillo del 3ro tiene `"foto"` en el JSON
+(`FOTOS_PUERTAS` en `armar_json.py`); las que no tienen foto propia usan la de otra del mismo tipo,
+nunca al lado de la original (anotado en el código). Lab C pasa a dos hojas (1.30 m), como en su
+foto. Las hojas quedan entreabiertas 70° (antes 90°: desde el pasillo no se veían) y cada hoja de
+una puerta doble lleva su mitad de la foto. Los pisos 1 y 2 repiten las del 3ro (sin fotos propias).
+
+**Causa del "pálido" encontrada y corregida:** en `iluminacion.frag` la luz ambiental era
+`Ka_material · La` sin el color de la textura; con Ka = 1 en los materiales con foto sumaba un gris
+parejo (~0.3) a todo. Ahora Ka efectivo = Ka · color_textura (igual que Kd). Antes/después en
+`docs/comparaciones/puertas_y_ambiental_antes_despues.jpg`.
+
+**Verificación:** capturas con `--captura`; el shader se lee al iniciar (no requiere recompilar).

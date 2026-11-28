@@ -15,7 +15,7 @@ enum class ModoClic {
 
 struct EstadoNav {
     ModoClic modoClic = ModoClic::Seleccionar;
-    bool verGrafo = true;         // dibujar nodos y aristas
+    bool verGrafo = false;        // dibujar nodos y aristas (apagado al inicio: se activa en el panel)
     bool hayPunto = false;        // último punto del edificio tocado con un clic (cualquier modo)
     glm::vec3 ultimoPunto{ 0.0f };  // en el sistema del piso (lo usa la tecla B)
     bool hayOrigen = false;

@@ -38,6 +38,7 @@ void dibujarPanelLuces(Iluminacion& il, OpcionesTextura& tex, Material* material
     ImGui::SameLine();
     if (ImGui::Button(il.emergencia ? "Luces de emergencia: ON" : "Luces de emergencia: OFF"))
         il.emergencia = !il.emergencia;
+    ImGui::Checkbox("Fluorescentes del techo (3er piso)", &il.lucesTecho);
     ImGui::SameLine();
     if (ImGui::Button("Restaurar")) il = Iluminacion();
     ImGui::ColorEdit3("La de la escena", &il.LaEscena.x, RGB);

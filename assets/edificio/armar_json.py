@@ -96,6 +96,40 @@ muros.append({"nombre": "MuroEFIN", "desde": [X(867), Z(YPD)], "hasta": [X(867),
               "espesor": 0.06, "material": "madera_oscura", "aberturas": [_ab(0.45, 0.85, "puerta", 0.0, 2.13)]})
 muros.append({"nombre": "MuroEFIN_Lado", "desde": [X(867), Z_EFIN], "hasta": [X(XFIN), Z_EFIN], "alto": 2.6,
               "espesor": 0.06, "material": "madera_oscura", "aberturas": []})
+# --- Foto propia de cada puerta del pasillo (fotos de campo enderezadas, ver texturas_de_fotos.py).
+# Fotos de frente que hay: Info2, Lab C, un laboratorio (IMG_1861), Comité de Calidad, puerta con
+# papel (IMG_1884), aforo 21 y dos del bloque (IMG_..._155317 y 155323). Donde falta la foto de una
+# puerta se usa la de otra del MISMO tipo, nunca al lado de la original (sin espejo: invertiría
+# el texto de los carteles).
+# Lab C: en la foto es de DOS hojas (~1.3 m), no simple como en el plano; se ensancha hacia -X
+# para no chocar con la pilastra de x = 10.55.
+FOTOS_PUERTAS = {   # (muro, x de inicio en el plano) -> (foto, espejo)
+    ("MuroPasilloDer", 7.03): ("puerta_155323", False),   # Hall 321 / Dirección de Escuela
+    ("MuroPasilloDer", 14.84): ("puerta_info2", False),   # Info2
+    ("MuroPasilloDer", 23.40): ("puerta_metales", False), # Info3 (falta foto: otra puerta doble)
+    ("MuroPasilloDer", 31.43): ("puerta_lab1861", False), # Info5 (la de IMG_..._190117 está cortada)
+    ("MuroPasilloDer", 38.91): ("puerta_labc", False),     # Laboratorio de Cómputo (falta foto)
+    ("MuroPasilloIzq", 42.52): ("puerta_papel", False),    # Cubículos 308
+    ("MuroPasilloIzq", 39.00): ("puerta_aforo21", False),  # Cubículos 309
+    ("MuroPasilloIzq", 37.64): ("puerta_comite", False),   # Cubículos 310-312
+    ("MuroPasilloIzq", 34.12): ("puerta_papel", False),   # Cubículos 310-312
+    ("MuroPasilloIzq", 30.61): ("puerta_aforo21", False), # Of. Laboratorio de Cómputo
+    ("MuroPasilloIzq", 27.09): ("puerta_comite", False),  # Laboratorio A
+    ("MuroPasilloIzq", 14.30): ("puerta_papel", False),    # Sala de Profesores
+    ("MuroPasilloIzq", 10.78): ("puerta_comite", False),   # Of. Secretaría 317
+    ("MuroPasilloIzq", 9.70): ("puerta_labc", False),     # Lab C (dos hojas)
+}
+for m in muros:
+    for ab in m["aberturas"]:
+        x = round(m["desde"][0] + ab["pos"], 2)
+        clave = next((k for k in FOTOS_PUERTAS if k[0] == m["nombre"] and abs(k[1] - x) < 0.05), None)
+        if clave and ab["tipo"] == "puerta":
+            ab["foto"], esp = FOTOS_PUERTAS[clave]
+            if esp:
+                ab["espejo"] = True
+            if clave == ("MuroPasilloIzq", 9.70):     # Lab C: dos hojas de 0.65 m
+                ab["pos"], ab["ancho"] = round(9.10 - m["desde"][0], 3), 1.30
+
 # --- Ingreso (video IMG_1890, 28/11): el pasillo termina DIRECTO en la mampara, en x = XV. La franja
 # de 3.5 m del plano entre XV y X_MAMPARA no es un vestíbulo: es el saliente con la terraza y la caja
 # de la Escalera 01 (ver "Saliente del ingreso" más abajo).
@@ -508,7 +542,7 @@ for k, z in enumerate((Z_FACH_I - 6.7, Z_FACH_I - 13.4, Z_FIN_PAS + 0.3)):
 fondo_p12 = copy.deepcopy(next(o for o in muros if o["nombre"] == "FachadaFondo"))
 fondo_p12["aberturas"].append(_ab(Z(YPD) - fondo_p12["desde"][1] - 2.75, 1.8, "ventana", 1.0, 2.6))
 FONDO_P12 = {"nombre": "FondoPasillo", "rect": [X(867), Z(YPI), X(XFIN), Z(YPD)]}
-TERRAZA = ["TerrazaIngreso", "Torre_LadoTerraza", "Torre_PilarLadrillo", "MamparaIngreso", "Torre_Techo",
+TERRAZA = ["TerrazaIngreso", "Torre_LadoTerraza", "Torre_PilarLadrillo", "MamparaIngreso", "Torre_Techo", "TechoAzotea",
            "MuroEFIN", "MuroEFIN_Lado", "EFIN_ServicioTecnico", "PasoFondo", "FachadaFondo"]
 HALL = {"nombre": "HallBloqueIngreso", "rect": [XB0, ZB0, XB1, ZB1]}
 pisos_inferiores = [
@@ -524,6 +558,22 @@ pisos_inferiores = [
 # La caja de la escalera termina en el 3er piso (el edificio tiene 3 pisos, sin 4to ni caseta en el
 # techo): se tapa con una losa a la altura del techo. Solo en el 3ro ("quitar" en los pisos 1 y 2,
 # porque ahí esa losa taparía el hueco de la escalera del piso de arriba).
+# Fachadas largas (video IMG_2007, foto de la fachada): franja de concreto crema en el borde de cada
+# losa y columnas crema en los ejes que separan los paños de ladrillo. Sobresalen 6 cm del ladrillo.
+# Son "vigas" (cajas de "pared"): se repiten en los pisos 1 y 2 igual que las del pasillo.
+SAL_F = 0.06
+for lado, zf, s in (("Der", Z(YD), 1), ("Izq", Z(YI), -1)):
+    zin, zout = sorted([zf + s * (T / 2), zf + s * (T / 2 + SAL_F)])
+    vigas.append({"nombre": f"FranjaFachada{lado}", "caja": [X_ING, H - 0.45, zin, X(XFIN) + T / 2, H, zout]})
+    for i, xp in enumerate(EJES_X):
+        vigas.append({"nombre": f"ColumnaFachada{lado}_{i}",
+                      "caja": [round(X(xp) - 0.18, 3), 0.0, zin, round(X(xp) + 0.18, 3), H - 0.45, zout]})
+vigas.append({"nombre": "FranjaFachadaFondo", "caja": [X(XFIN) + T / 2, H - 0.45, Z(YI) - T / 2 - SAL_F,
+                                                       X(XFIN) + T / 2 + SAL_F, H, Z(YD) + T / 2 + SAL_F]})
+
+# Losa del techo del 3er piso, sobre todo el cuerpo del edificio (no sobre la terraza ni la torre).
+# La app la oculta cuando la cámara está encima (nombre "TechoAzotea"), para ver la simulación.
+vigas.append({"nombre": "TechoAzotea", "caja": [X_ING, H, Z(YI) - T / 2, X(XFIN) + T / 2, H + 0.15, Z(YD) + T / 2]})
 vigas.append({"nombre": "Torre_Techo", "caja": [X_SAL - T / 2, H, Z_TORRE - T / 2, X_ING, H + 0.15, Z_TER_I + T / 2]})
 # Letrero "Escuela Profesional de Informática - UNT" en el frente del parapeto de la terraza del
 # 3ro, mirando hacia afuera (-X); en la foto baja hasta la franja de la losa.
@@ -546,6 +596,9 @@ datos = {
     "escaleras": escaleras, "columnas": columnas, "obstaculos": obstaculos,
     "tarimas": tarimas, "mobiliario": mobiliario, "vigas": vigas, "detalles": detalles_, "techos": techos,
     "pisos_inferiores": pisos_inferiores,
+    # Alrededor (vista aérea): áreas verdes y una vereda de concreto de 3 m frente al ingreso.
+    "terreno": [{"nombre": "Terreno_Pasto", "rect": [-40.0, -45.0, 90.0, 40.0], "material": "pasto"},
+                {"nombre": "Terreno_Vereda", "rect": [-12.0, -4.0, 0.0, 2.0], "material": "vereda", "y": -0.11}],
 }
 json.dump(datos, open("edificio_borrador.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 print(len(muros), "muros,", len(ambientes), "ambientes; pasillo",

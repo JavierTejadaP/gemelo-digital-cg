@@ -11,6 +11,7 @@ por el `baseline` de `vcpkg-configuration.json`, así cualquier integrante obtie
 | glm (1.0.2) | Matemática para gráficos: vec3, mat4, transformaciones | Mismas convenciones que GLSL (vectores columna). Solo cálculo, no renderiza | MIT |
 | imgui (1.91.9, features `glfw-binding` y `opengl3-binding`) | Dear ImGui: interfaz de depuración en modo inmediato (paneles, sliders, tablas) | Para el inspector de vértices y para cambiar cámara, fov, near y far en vivo durante la sustentación. Solo dibuja la interfaz; no calcula ni dibuja la escena 3D (las matrices M, V, P y las etapas del vértice las calcula nuestro código) | MIT |
 | stb (2024-07-29, `stb_image.h`) | Cabecera de un solo archivo que lee PNG/JPG/BMP/TGA a un arreglo de píxeles en memoria | Para cargar las texturas. Solo decodifica la imagen: subirla a la GPU (`glTexImage2D`), los mipmaps, el filtrado, el wrap y el muestreo en el shader los hace nuestro código | MIT o dominio público (a elección) |
+| stb (mismo paquete, `stb_image_write.h`) | Cabecera que escribe un arreglo de píxeles como PNG | Solo para el modo `--captura` (revisar el realismo sin manejar la ventana): `glReadPixels` y la inversión de filas son nuestros | MIT o dominio público |
 | assimp | Open Asset Import Library: lee modelos 3D (aquí glTF binario `.glb`) a una estructura en memoria (nodos con su matriz, mallas, materiales) | Para cargar el edificio. Solo lee el archivo: el grafo de escena (M_mundo = M_padre · M_local), la conversión de materiales a Ka/Kd/Ks/brillo, el dibujo, la transparencia, el picking y la BVH los hace nuestro código | BSD de 3 cláusulas |
 | nlohmann-json (3.12.0) | Lector/escritor de JSON para C++ en cabeceras | Para leer `edificio_borrador.json` (ambientes, muros con aberturas, escaleras) y armar el grafo de navegación. Solo convierte el texto a datos: el grafo, los pesos, A* y Dijkstra los hace nuestro código (`src/navegacion/`). Más adelante servirá para el JSON de intenciones de la IA | MIT |
 
@@ -72,3 +73,9 @@ Lo que devuelve la IA es solo texto JSON y pasa SIEMPRE por nuestro validador; n
 código ni se usan posiciones, rutas o tiempos de la IA. Nombre del modelo, URL y timeout van en
 `config_local.json` → `"ia"`. Si Ollama no responde, tarda más del timeout o su JSON no tiene la
 forma pedida, se usa el intérprete de prueba del paso 1 (y el panel y el CSV dicen cuál se usó).
+
+## Herramienta de revisión (no es dependencia del programa)
+
+| Programa | Qué es | Para qué se usó | Licencia |
+|---|---|---|---|
+| Blender 5.3 (ya instalado en la PC) | Programa de modelado y render 3D | SOLO para revisar: dibuja el .glb desde la misma cámara que un cuadro de video para compararlos (`docs/comparaciones/render_vistas.py`). El programa no lo usa ni lo necesita; el modelo sale de nuestros scripts | GPL |

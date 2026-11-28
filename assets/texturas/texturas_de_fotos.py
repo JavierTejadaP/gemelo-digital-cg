@@ -2,7 +2,7 @@
 Recorta texturas de las FOTOS DE CAMPO del 3er piso (24-27/11/2026) y las guarda en fotos/.
 
 Uso:  python texturas_de_fotos.py "<carpeta InformaticaPabellon>"
-Requiere: pip install pillow numpy   (solo para preparar archivos; no es dependencia del programa)
+Requiere: pip install pillow numpy opencv-python   (solo para preparar archivos; no es dependencia del programa)
 
 Dos clases de textura:
   - MATERIALES (piso, pared, madera...): se repiten sobre la superficie. Al recorte se le quita su
@@ -71,6 +71,33 @@ CARTELES = {
 }
 
 
+# Puertas: cada una con SU foto, enderezada con una homografía (OpenCV, solo para preparar archivos).
+# Esquinas de las hojas en fracciones de la foto: (arriba-izq, arriba-der, abajo-der, abajo-izq).
+# "dobles" salen de 512 x 640 (dos hojas) y las simples de 256 x 640.
+PUERTAS = {
+    "puerta_info2":   ("TERCER PISO/IMG_20261127_151307.jpg", [(0.00, 0.255), (0.925, 0.255), (0.925, 1.0), (0.00, 1.0)], 2),
+    "puerta_labc":    ("TERCER PISO/IMG_20261127_152129.jpg", [(0.11, 0.245), (0.885, 0.29), (0.89, 1.0), (0.10, 1.0)], 2),
+    "puerta_lab1861": ("TERCER PISO/IMG_1861.JPG", [(0.04, 0.20), (0.88, 0.20), (0.85, 0.985), (0.06, 0.985)], 2),
+    "puerta_metales": ("TERCER PISO/IMG_20261127_155317.jpg", [(0.20, 0.255), (0.88, 0.255), (0.88, 1.0), (0.20, 1.0)], 2),
+    "puerta_155323":  ("TERCER PISO/IMG_20261127_155323.jpg", [(0.30, 0.32), (1.00, 0.32), (1.00, 1.0), (0.30, 1.0)], 2),
+    "puerta_comite":  ("TERCER PISO/IMG_1879.JPG", [(0.27, 0.30), (0.73, 0.31), (0.73, 1.0), (0.27, 1.0)], 1),
+    "puerta_papel":   ("TERCER PISO/IMG_1884.JPG", [(0.26, 0.36), (0.63, 0.36), (0.63, 1.0), (0.26, 1.0)], 1),
+    "puerta_aforo21": ("TERCER PISO/IMG_20261127_150606.jpg", [(0.00, 0.00), (0.62, 0.00), (0.62, 1.0), (0.00, 1.0)], 1),
+}
+
+
+def puerta(nombre, rel, esquinas, hojas):
+    import cv2                                       # solo aquí: preparar archivos
+    im = np.asarray(ImageOps.exif_transpose(Image.open(os.path.join(FOTOS, rel))).convert("RGB"))
+    h, w = im.shape[:2]
+    origen = np.float32([[x * w, y * h] for x, y in esquinas])
+    W, H = 256 * hojas, 640
+    destino = np.float32([[0, 0], [W, 0], [W, H], [0, H]])
+    M = cv2.getPerspectiveTransform(origen, destino)   # homografía 3x3: foto -> rectángulo
+    recta = cv2.warpPerspective(im, M, (W, H), flags=cv2.INTER_AREA)
+    Image.fromarray(recta).save(os.path.join(SALIDA, nombre + ".jpg"), quality=88)
+
+
 def abrir(rel, caja):
     im = ImageOps.exif_transpose(Image.open(os.path.join(FOTOS, rel))).convert("RGB")
     w, h = im.size
@@ -111,4 +138,6 @@ if __name__ == "__main__":
         material(n, rel, caja, color)
     for n, (rel, caja, alto) in CARTELES.items():
         cartel(n, rel, caja, alto)
+    for n, (rel, esquinas, hojas) in PUERTAS.items():
+        puerta(n, rel, esquinas, hojas)
     print(len(MATERIALES), "materiales y", len(CARTELES), "carteles en", SALIDA)

@@ -31,6 +31,18 @@ Iluminacion::Iluminacion()
     f.La = {0.02f, 0.03f, 0.05f};
     f.Ld = {0.5f, 0.7f, 1.0f};
     f.Ls = {0.5f, 0.7f, 1.0f};
+
+    // Fluorescentes del 3er piso (fotos y videos: tubos blancos en el pasillo y las aulas), a
+    // 0.25 m bajo el techo (y = 9). 4 en el pasillo y 1 en el centro de Lab C, Info2, Info3 e Info5.
+    const glm::vec3 pos[N_TECHO] = { {8, 8.75f, 0}, {18, 8.75f, 0}, {28, 8.75f, 0}, {40, 8.75f, 0},
+                                     {7, 8.75f, -5.7f}, {18.3f, 8.75f, 5.7f}, {26.6f, 8.75f, 5.7f},
+                                     {34.6f, 8.75f, 5.7f} };
+    for (int i = 0; i < N_TECHO; i++) {
+        techo[i].posicion = pos[i];
+        techo[i].La = glm::vec3(0.02f);
+        techo[i].Ld = techo[i].Ls = glm::vec3(0.75f, 0.73f, 0.68f);
+        techo[i].kc = 1.0f; techo[i].kl = 0.25f; techo[i].kq = 0.15f;
+    }
 }
 
 float atenuacion(float kc, float kl, float kq, float d)
@@ -43,6 +55,7 @@ void aplicarApagon(Iluminacion& il)
     il.direccional.encendida = false;
     il.puntuales[0].encendida = false;
     il.puntuales[1].encendida = false;
+    il.lucesTecho = false;
     il.focal.encendida = false;
     il.emergencia = false;
     il.LaEscena = glm::vec3(0.03f);  // ambiental mínimo: se distinguen las siluetas
@@ -98,6 +111,8 @@ void enviarLuces(GLuint p, const Iluminacion& il, const glm::vec3& ojo, float t)
     int n = 0;
     for (const LuzPuntual& l : il.puntuales)
         if (l.encendida) enviarPuntual(p, n++, l);
+    if (il.lucesTecho)
+        for (const LuzPuntual& l : il.techo) enviarPuntual(p, n++, l);
     if (il.emergencia)
         for (int i = 0; i < N_EMERGENCIA; i++) {
             LuzPuntual l = luzEmergencia(i, t);
@@ -148,6 +163,7 @@ float iluminanciaPiso(const Iluminacion& il, const std::vector<glm::vec3>& punto
             const LuzDireccional& d = il.direccional;
             if (d.encendida) E += d.La + d.Ld * std::max(glm::dot(N, -glm::normalize(d.direccion)), 0.0f);
             std::vector<LuzPuntual> puntuales(il.puntuales, il.puntuales + 2);
+            if (il.lucesTecho) puntuales.insert(puntuales.end(), il.techo, il.techo + N_TECHO);
             if (il.emergencia)
                 for (int i = 0; i < N_EMERGENCIA; i++) puntuales.push_back(luzEmergencia(i, instante));
             for (const LuzPuntual& l : puntuales) {

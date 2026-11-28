@@ -6,7 +6,7 @@
 // Luz:      La = ambiental, Ld = difusa, Ls = especular (RGB cada una).
 // Material: Ka = ambiental, Kd = difuso, Ks = especular (RGB), brillo = exponente.
 // N = normal, L = hacia la luz, V = hacia el ojo, H = normalize(L + V) (half-vector).
-// Con textura: Kd = Kd_material · color_textura(u, v).
+// Con textura: Kd = Kd_material · color_textura(u, v) y también Ka = Ka_material · color_textura(u, v).
 //
 // Phong vs Blinn-Phong (solo cambia la especular):
 //   Phong:       Ks·Ls·max(R·V, 0)^brillo, con R = reflect(-L, N) = 2(N·L)N − L,
@@ -32,6 +32,8 @@ uniform bool uUsarTextura;
 uniform bool uMapeoPlanar;
 uniform float uTamBaldosa;   // metros por baldosa (provisional: 0.30 m)
 vec3 Kd;                     // Kd efectivo = Kd del material · color de la textura (se calcula en main())
+vec3 Ka;                     // Ka efectivo = Ka del material · color de la textura: la luz ambiental
+                             // también toma el color de la foto (si no, suma un gris parejo y se ve pálido)
 
 struct Material { vec3 Ka; vec3 Kd; vec3 Ks; float brillo; float alfa; };  // alfa = opacidad
 
@@ -43,7 +45,7 @@ struct LuzFocal {
     float cosInterno, cosExterno;  // cosenos de los ángulos interno y externo del cono
 };
 
-const int MAX_PUNTUALES = 8;
+const int MAX_PUNTUALES = 16;
 uniform vec3 uOjo;          // posición de la cámara en mundo
 uniform Material uMaterial; // material del objeto que se está dibujando
 uniform vec3 uLaEscena;     // ambiental general de la escena (no pertenece a ninguna luz)
@@ -52,11 +54,35 @@ uniform LuzPuntual uPuntuales[MAX_PUNTUALES];
 uniform int uNumPuntuales;  // solo las encendidas (la CPU las acomoda al inicio del arreglo)
 uniform LuzFocal uFocal;
 
+// Sombras del sol (ver src/render/sombras.h): mapa de profundidad visto desde el sol.
+uniform sampler2D uMapaSombras;  // unidad de textura 1
+uniform mat4 uLuzEspacio;        // mundo -> recorte del sol (P_luz · V_luz)
+uniform bool uSombras;
+
+// 1 = le llega el sol, 0 = en sombra. Se lleva el punto al sistema del sol, de NDC [-1,1] a
+// [0,1], y se compara su profundidad con la del mapa. "bias" evita que una superficie se
+// sombree a sí misma por redondeo (acné de sombra). PCF: se promedian 3 x 3 vecinos del mapa
+// para que el borde de la sombra no salga dentado.
+float factorSombra(vec3 posMundo, vec3 N, vec3 L)
+{
+    if (!uSombras) return 1.0;
+    vec4 p = uLuzEspacio * vec4(posMundo + N * 0.04, 1.0);   // pequeño corrimiento por la normal
+    vec3 q = p.xyz / p.w * 0.5 + 0.5;                       // NDC -> [0, 1]
+    if (q.z > 1.0) return 1.0;                              // más allá del mapa: sin sombra
+    float bias = max(0.0015 * (1.0 - dot(N, L)), 0.0004);
+    vec2 texel = 1.0 / vec2(textureSize(uMapaSombras, 0));
+    float luz = 0.0;
+    for (int i = -1; i <= 1; i++)
+        for (int j = -1; j <= 1; j++)
+            luz += (q.z - bias > texture(uMapaSombras, q.xy + vec2(i, j) * texel).r) ? 0.0 : 1.0;
+    return luz / 9.0;
+}
+
 // Aporte de UNA luz: Ka·La + [Kd·Ld·max(N·L,0) + Ks·Ls·max(N·H,0)^brillo] · factor,
 // con factor = atenuación · factor_foco (1 en la direccional).
 vec3 aporteLuz(vec3 N, vec3 V, vec3 L, vec3 La, vec3 Ld, vec3 Ls, float factor)
 {
-    vec3 ambiental = uMaterial.Ka * La;                 // luz rebotada: no depende de N ni de L
+    vec3 ambiental = Ka * La;                           // luz rebotada: no depende de N ni de L
     float NL = max(dot(N, L), 0.0);                     // Lambert: coseno entre normal y luz
     vec3 difusa = Kd * Ld * NL;
     vec3 H = normalize(L + V);                          // half-vector
@@ -76,19 +102,23 @@ void main()
     // Kd sale de la textura multiplicada por el material. texture() lee el texel en (u, v),
     // aplicando el wrap (u, v fuera de [0,1]) y el filtrado/mipmap elegidos en la CPU.
     vec2 uv = uMapeoPlanar ? vPosMundo.xz / uTamBaldosa : vUV;
-    Kd = uMaterial.Kd * (uUsarTextura ? texture(uTextura, uv).rgb : vec3(1.0));
+    vec3 colorTextura = uUsarTextura ? texture(uTextura, uv).rgb : vec3(1.0);
+    Kd = uMaterial.Kd * colorTextura;
+    Ka = uMaterial.Ka * colorTextura;
 
     vec3 N = normalize(vNormalMundo);
     // Materiales de dos caras (muros delgados, vidrio): si vemos la cara de atrás del
     // triángulo, su normal apunta lejos de nosotros; se invierte para iluminarla bien.
     if (!gl_FrontFacing) N = -N;
     vec3 V = normalize(uOjo - vPosMundo);
-    vec3 color = uMaterial.Ka * uLaEscena;
+    vec3 color = Ka * uLaEscena;
 
     // Direccional (sol): sin posición ni atenuación; L es el opuesto de hacia donde viaja.
-    if (uDireccional.encendida)
-        color += aporteLuz(N, V, normalize(-uDireccional.direccion),
-                           uDireccional.La, uDireccional.Ld, uDireccional.Ls, 1.0);
+    if (uDireccional.encendida) {
+        vec3 Lsol = normalize(-uDireccional.direccion);
+        color += aporteLuz(N, V, Lsol, uDireccional.La, uDireccional.Ld, uDireccional.Ls,
+                           factorSombra(vPosMundo, N, Lsol));   // en sombra: solo la ambiental
+    }
 
     // Puntuales: L hacia la luz y atenuación por distancia.
     for (int i = 0; i < uNumPuntuales; i++) {
