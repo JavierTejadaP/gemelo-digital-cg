@@ -184,6 +184,38 @@ def modelo_fluorescente():
     return p
 
 
+def modelo_tuberia():
+    """Tramo de 3.5 m de las tuberías que corren bajo el techo del pasillo en los pisos 1 y 2
+    (videos IMG_2002 e IMG_1970): un tubo grueso, uno delgado y una abrazadera colgada del techo.
+    A lo largo del eje X local; se ponen uno tras otro a lo largo del pasillo."""
+    p = defaultdict(list)
+    p["negro"] += [tubo([-1.75, 2.62, 0.0], [1.75, 2.62, 0.0], 0.05, 10),
+                   tubo([-1.75, 2.62, 0.14], [1.75, 2.62, 0.14], 0.03, 8),
+                   caja(-0.02, 2.55, -0.08, 0.02, 2.58, 0.20),                 # abrazadera
+                   caja(-0.01, 2.58, 0.05, 0.01, 3.0, 0.07)]                   # colgador
+    return p
+
+
+def modelo_plafon():
+    """Plafón cuadrado de 60 x 60 cm pegado al techo (pisos 1 y 2, videos IMG_2002 e IMG_1970)."""
+    p = defaultdict(list)
+    p["blanco"].append(caja(-0.30, 2.94, -0.30, 0.30, 3.0, 0.30))
+    p["luz"].append(caja(-0.27, 2.93, -0.27, 0.27, 2.94, 0.27))
+    return p
+
+
+def modelo_sofa():
+    """Sofá de cuero negro de 3 cuerpos de la Sala de Profesores (video IMG_1893): 1.90 x 0.85 m.
+    Respaldar contra la pared (z = 0), asiento hacia +Z."""
+    p = defaultdict(list)
+    p["negro"] += [caja(-0.95, 0.10, 0.0, 0.95, 0.45, 0.85),        # base y cojines del asiento
+                   caja(-0.95, 0.45, 0.0, 0.95, 0.85, 0.22),        # respaldar
+                   caja(-0.95, 0.10, 0.0, -0.78, 0.65, 0.85),       # brazos
+                   caja(0.78, 0.10, 0.0, 0.95, 0.65, 0.85)]
+    p["metal"] += [cilindro(sx, 0.0, sz, 0.02, 0.10, 8) for sx in (-0.85, 0.85) for sz in (0.1, 0.75)]
+    return p
+
+
 def modelo_mesa_reuniones():
     """Mesa larga de la Sala de Profesores con mantel marrón y 8 sillas (IMG_..._151329)."""
     p = defaultdict(list)
@@ -212,10 +244,10 @@ def modelo_mesita():
 
 
 def modelo_corcho():
-    """Panel rojo con marco de madera de la Sala de Profesores (IMG_..._151334): 0.90 x 1.10 m."""
+    """Panel de paño vino con marco de madera de la Sala de Profesores (IMG_..._151334): 0.90 x 1.10 m."""
     p = defaultdict(list)
     p["madera"].append(caja(-0.45, 1.00, 0, 0.45, 2.10, 0.03))
-    p["rojo"].append(caja(-0.40, 1.05, 0, 0.40, 2.05, 0.035))
+    p["vino"].append(caja(-0.40, 1.05, 0, 0.40, 2.05, 0.035))
     return p
 
 
@@ -233,6 +265,9 @@ MODELOS = {
     "proyector": modelo_proyector,
     "ventilador": modelo_ventilador,
     "fluorescente": modelo_fluorescente,
+    "tuberia": modelo_tuberia,
+    "sofa": modelo_sofa,
+    "plafon": modelo_plafon,
     "mesa_reuniones": modelo_mesa_reuniones,
     "mesita": modelo_mesita,
     # carteles y vitrinas (ancho x alto en m, altura del centro); proporción = la del recorte
@@ -258,6 +293,8 @@ MODELOS = {
     "promo_turing": _con_placa("promo_turing", 0.52, 0.75, 1.55),
     "promo_jobs": _con_placa("promo_jobs", 0.58, 1.10, 1.55),
     "promo_knuth": _con_placa("promo_knuth", 0.70, 0.75, 1.55),
+    # letrero de la fachada del ingreso (docs/fachada_ingreso_2024.webp): 3.20 x 1.26 m
+    "letrero_escuela": _con_placa("letrero_escuela", 3.20, 1.26, 0.20, "blanco", 0.03),
     "aforo_674": _con_placa("aforo_674", 0.30, 0.20, 1.95, "blanco", 0.004),
     "corcho": modelo_corcho,
     "vitrina_escuela": _vitrina("vitrina_escuela", 1.30, 1.07, 1.50),

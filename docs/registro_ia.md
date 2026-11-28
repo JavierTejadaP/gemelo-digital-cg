@@ -821,3 +821,152 @@ texturas embebidas sin errores. Sin probar a fondo en la app (solo arranque).
 arma la navegación (82 nodos, 2 salidas). Medidas de la escalera, del techo y posiciones de placas y
 bancas ESTIMADAS por foto (falta wincha). No se revisó la escena en la ventana de la app ni se
 volvieron a medir los tiempos de evacuación de `pruebas/` (cambia el recorrido hasta la escalera).
+
+## 2026-11-28 — Claude (Claude Opus 5.5) — Bloque 3: pisos 1 y 2 con los videos de campo
+
+**Qué se pidió:** "modelar todo" usando también los videos grabados en el pabellón.
+
+**Qué se usó:** cuadros cada 3-4 s de los 10 videos largos (IMG_2002 1er piso; IMG_1970, IMG_2007 y
+VID_..._155912 2do piso; IMG_1888-1893 e IMG_1933 3er piso) y las fotos de PRIMER y SEGUNDO PISO.
+- `generar_edificio.py`: `construir` arma varios pisos; `armar_piso` (un piso como nodo hijo del
+  edificio con M = T(0, elevación, 0) y nombres con prefijo, p. ej. `Piso2_Muros`) y
+  `datos_piso_inferior`. La escalera U ya no dibuja los muros de abajo si el piso de abajo existe.
+- `armar_json.py`: `pisos_inferiores`. NO hay plano de los pisos 1 y 2: se repite la distribución
+  del 3ro (en los videos el pasillo, los ejes y las fachadas se ven iguales) y se cambia lo visto:
+  tuberías bajo el techo y plafones cuadrados (`modelo_tuberia`, `modelo_plafon` en `detalles.py`).
+- **Corrección (misma sesión), con la foto de la fachada que pasó Javier (26/12/2024, guardada en
+  `docs/fachada_ingreso_2024.webp`):** bajo la terraza del 3ro no hay pasarela sino un bloque de
+  ingreso de ladrillo de dos pisos (x -4..0). 1er piso: puerta de madera de 2 hojas y ventana angosta
+  con reja; 2do: la ventana angosta y una ancha sobre la puerta; franja crema en cada losa. En el 1ro
+  el hall del bloque se une al vestíbulo; en el 2do lo separa la mampara. Letrero "Escuela
+  Profesional de Informática - UNT" recortado de la foto, en el frente del parapeto de la terraza.
+- La navegación y la simulación siguen solo en el 3er piso (no cambió nada de lo que lee la navegación: ambientes, muros y escaleras del piso 3).
+
+**Verificación:** .glb con 718 mallas y 34448 triángulos; la app lo carga (1916 nodos; navegación
+82 nodos, 2 salidas, igual que antes). No se revisó en la ventana de la app. Pendiente: plano o
+recorrido de las aulas de los pisos 1 y 2, escalera trasera y azotea (no se sabe dónde están en
+planta), por dónde sale la pasarela exterior del 2do piso (IMG_2007), que no está en el frente.
+
+## 2026-11-28 — Claude (Claude Opus 5.5) — Bloque 3: terraza y saliente del ingreso con la vista aérea
+
+**Qué se pidió:** Javier pasó dos capturas de la vista aérea (Google Maps; la cercana se guardó en
+`docs/vista_aerea_google_2026.webp`) y dijo que la terraza estaba mal hecha.
+
+**Qué se vio:** escala 13.3 px/m (largo del edificio, 658 px = 49.4 m). En el extremo del ingreso
+hay un saliente de ~10 m de ancho (pasillo + fila izquierda, igual que en el plano) y ~3.6 m de
+fondo, en dos partes: la terraza con calamina (~4.9 m, del lado del pasillo) y una torre de ladrillo
+más alta (~4.6 m, del lado -Z; es el ladrillo alto de la izquierda en la foto de la fachada y el
+costado de ladrillo en IMG_1913). Del lado +Z (delante de Secretaría) no hay losa: solo árboles.
+
+**Qué se cambió (`armar_json.py`):** terraza de [-3.6, -3.03] a [0, 1.875] (antes 4 x 12 m centrada),
+parapetos solo al frente y en +Z, techo de calamina del mismo tamaño, torre de ladrillo
+(`torre_ladrillo`, un piso más alta que la terraza, con losa), bloque de ingreso de los pisos 1 y 2
+del mismo ancho que la terraza. Se quitaron `TerrazaLateral_CONFIRMAR`, sus 2 barandas y
+`EscaleraExterior_CONFIRMAR` (ni el plano ni la vista aérea los muestran).
+
+**Decisión de Javier:** el edificio tiene UNA sola salida (la Escalera 01), como dice el plano; no se
+agrega otra escalera.
+
+**Verificación:** .glb con 720 mallas; la app lo carga. La navegación queda con 1 salida (antes 2).
+Efecto en las órdenes de voz: "busca una ruta alternativa" ahora responde "No hay ruta alternativa
+sin pasar por Escalera01_325" (rama ya existente en `respuesta.cpp`), "bloquea la escalera" ya no
+es ambiguo y, con la escalera bloqueada, nadie puede evacuar. Las filas viejas de
+`pruebas/ordenes.csv` (25/11) se dejan como están: son el registro de esa fecha, con 2 salidas.
+No se corrió una evacuación nueva para medir tiempos.
+
+## 2026-11-28 — Claude (Claude Opus 5.5) — Bloque 3: la escalera y la mampara en su lugar (video IMG_1890)
+
+**Qué se pidió:** Javier mandó capturas de la app y el video IMG_1890: "no están las escaleras donde
+deben ir".
+
+**Qué se vio en el video:** el pasillo llega DIRECTO a la mampara (placas a ambos lados, sin vestíbulo);
+detrás, la terraza; a la derecha saliendo, el muro de ladrillo de la caja de escalera con la reja de
+entrada ("3° piso") y una ventana enrejada (21-22 s). A la escalera se entra desde la terraza.
+
+**Causa:** en `armar_json.py` se tomó como mampara la línea del plano en x = 1845 px, que en realidad
+es el FRENTE del saliente. La franja de 3.5 m entre XV y 1845 px (donde el plano dibuja la "Escalera
+01") es el saliente: terraza + caja de escalera, como en la vista aérea.
+
+**Qué se cambió:** mampara en x = XV (3.52 m); se quitaron el "Vestibulo" y los muros viejos de la caja
+(`CajaEscalera01_Pasillo`, `_Reja`, `_LabC`); terraza en x 0..3.52, z -3.03..1.875; caja de escalera
+de ladrillo en x 0..3.52, z -8.06..-3.03 (hasta donde termina la escalera en el plano), con la reja de
+entrada y la ventana enrejada hacia la terraza y la ventana del descanso al fondo; la escalera en U
+dentro (`tramo_a = "x0"`: el tramo A baja por el lado de afuera, como en el video). `escalera_u` acepta
+`tramo_a`. Bloque de ingreso de los pisos 1 y 2 en el mismo lugar que la terraza, con un vano hacia
+la escalera. Extintor y tacho del "vestíbulo" pasaron al inicio del pasillo; fluorescentes desde x = 5.3.
+
+**Verificación:** .glb con 718 mallas; la app lo carga (navegación 75 nodos, 312 aristas, 1 salida).
+No se corrió una evacuación ni se revisó en la ventana. Medidas de la caja y del descanso de entrada
+(0.8 m) estimadas.
+
+## 2026-11-28 — Claude (Claude Opus 5.5) — Bloque 3: modelo completo con todos los videos
+
+**Qué se pidió:** revisar todos los videos con calma y completar el modelo.
+
+**Qué se revisó:** cuadros cada 1.5-4 s de los 10 videos largos (más tramos densos de IMG_2002 a
+26-62 s, IMG_1970 a 38-72 s e IMG_1890 completo, con brillo aumentado donde estaba oscuro), las fotos de
+PRIMER PISO, SEGUNDO PISO y TERCER PISO PARTE TRASERA, el plano del 3ro y la vista aérea con cuadrícula.
+
+**Hallazgos y cambios:**
+- Las fotos de la "parte trasera" son la Escalera 01 subiendo del 3er piso a la AZOTEA: nuevo piso
+  `Azotea` (`pisos_superiores`): caseta de ladrillo con reja hacia el techo, parapeto bajo en todo el
+  borde y grupos de fierros en las columnas (IMG_1973-1978). La losa del techo NO se dibuja, para seguir
+  viendo el 3er piso desde arriba en la app. Se quitó la losa que tapaba la caja de escalera en cada piso.
+- 2do piso (IMG_1970, 46-64 s; IMG_2007; VID_..._155912; vista aérea): hall lateral hacia -Z
+  (x 31.5-35.0) con mampara a una PASARELA exterior de ~20 x 3.3 m con parapetos, losa y columnas.
+- 1er piso (IMG_2002, 38-50 s): hall lateral hacia +Z (x 30.7-35.0) con vidriera de madera y puerta.
+- Pisos 1 y 2 sin mampara de ingreso (el pasillo llega directo al hall del bloque); costado del bloque
+  hacia la escalera de mayólica.
+- 3er piso: el EFIN es una caseta de madera de 2.6 m que no llega al techo (IMG_1887, IMG_1933 64-72 s);
+  sofá negro en la Sala de Profesores (IMG_1893).
+- `generar_edificio.py`: `datos_otro_piso` (antes `datos_piso_inferior`) sirve para pisos de abajo y
+  la azotea (`copiar: false`); `escalera_u` deja libre el borde del hueco por donde llega el tramo de
+  la escalera que baja desde arriba (`hay_piso_arriba`). `detalles.py`: `modelo_sofa`, `modelo_fierros`.
+
+**Verificación:** .glb con 748 mallas y 35000 triángulos; la app lo carga (2035 nodos; navegación 75
+nodos, 1 salida, sin cambios). No se revisó en la ventana. Estimado y por CONFIRMAR: posición de los
+halls laterales (tiempos de los videos), largo de la pasarela, distribución de aulas de los pisos 1 y 2.
+
+**Corrección (misma sesión):** Javier: "no hay 4to piso". Se quitó el piso `Azotea` completo (escalera
+que subía del 3ro, caseta con reja, parapeto del techo y fierros; también `modelo_fierros`). La caja de
+la escalera termina en el 3er piso con una losa (`Torre_Techo`, solo en el 3ro). En el 3ro la baranda
+vuelve a cerrar todo el borde del hueco (no llega ninguna escalera desde arriba). Las fotos de
+TERCER PISO PARTE TRASERA (escalera que sube a una reja y un techo con pastelero rojo) quedan sin
+ubicar: falta saber dónde se tomaron. .glb: 731 mallas; la app lo carga (1 salida).
+
+## 2026-11-28 — Claude (Claude Opus 5.5) — Bloque 3: comparación video vs. modelo, 3er piso
+
+**Qué se pidió:** que el modelo quede "tal cual" los videos, comparando parte por parte.
+
+**Método:** Blender 5.3 (ya instalado; solo como herramienta de revisión, NO es parte del programa)
+dibuja el .glb desde la misma posición y dirección de un cuadro del video
+(`docs/comparaciones/render_vistas.py`). Se puso cada cuadro al lado de su render
+(`docs/comparaciones/*.jpg`). Video IMG_1933 revisado cuadro por cuadro (1 por segundo, 12-74 s).
+
+**Diferencias encontradas y corregidas:**
+- EFIN: caseta de tablas casi negras que NO cierra el pasillo: paso de ~0.9 m a su izquierda (-Z),
+  puerta del lado +Z (`MuroEFIN`, `MuroEFIN_Lado`, ambiente `PasoFondo`). En los pisos 1 y 2 no hay
+  caseta: el pasillo llega a una ventana en la fachada del fondo.
+- Reloj digital: cuelga de la viga del eje x = 14.06, en el centro del pasillo, mirando al ingreso.
+- Zócalo verde oliva (antes beige): color medio de la textura (168, 164, 124).
+- Fachadas: ladrillo solo por fuera; por dentro capa de 2 cm de pared crema (`piezas_muro`).
+- Banca larga y tacho al fondo del pasillo; segundo panel ("Cumpleaños") en la Sala de Profesores;
+  mantel y paneles color vino.
+
+**Pendiente de comparar:** Dirección (IMG_1892), cubículos (IMG_1888), terraza y escalera, pasillos de
+los pisos 1 y 2, y los .MOV cortos que no se abrieron. Diferencia conocida sin corregir: el zócalo
+oliva sale también por dentro de las salas (en la Sala de Profesores no hay zócalo).
+
+**Verificación:** .glb 749 mallas; la app lo carga (navegación 77 nodos, 1 salida).
+
+**Segunda vuelta de comparación (misma sesión):**
+- Videos: fuera de los 9 largos, todos los .MOV duran menos de 4 s (fotos en vivo); ya se vieron todos.
+- Dirección (IMG_1892 + plano ampliado): el pasaje 322 mide ~0.95 m (antes 2.5 m de "hall"); se
+  agregaron Depósito 319, Baño 320 y Hall 321 con sus muros y puertas. Las puertas pueden decir hacia
+  dónde abren (`"abre"` en la abertura); las del depósito y el baño abren hacia adentro.
+- Escalera vista desde la terraza (IMG_1890, 21 s): pilar de ladrillo, muro de concreto crema con la
+  reja y la ventana enrejada; por dentro la caja es de mayólica (`"revestimiento"` en el muro: acabado
+  distinto en una cara).
+- Pisos 1 y 2 (IMG_2002 a 100 s, IMG_1970 a 112 s): el hall del bloque es crema por dentro; cortinas
+  solo en las ventanas de la fachada.
+- Comparaciones guardadas en `docs/comparaciones/`. App: navegación 83 nodos, 1 salida.

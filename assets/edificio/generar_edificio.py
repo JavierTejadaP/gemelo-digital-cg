@@ -34,7 +34,7 @@ CARPETA_FOTOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "
 # baseColor RGBA (aprox. a las fotos), rugosidad, textura (o None) y metros (u, v) de una copia
 MATERIALES = {
     "pared":    ([0.93, 0.90, 0.82, 1.0], 0.9, "pared", (1.5, 1.5)),
-    "zocalo":   ([0.78, 0.74, 0.60, 1.0], 0.8, "zocalo", (1.5, 1.5)),
+    "zocalo":   ([0.66, 0.64, 0.49, 1.0], 0.8, "zocalo", (1.5, 1.5)),
     "mayolica": ([0.93, 0.58, 0.12, 1.0], 0.3, "mayolica", (0.9, 0.9)),   # caja de escalera
     "ladrillo": ([0.68, 0.22, 0.15, 1.0], 0.95, "ladrillo", (1.2, 0.6)),
     "granito":  ([0.80, 0.80, 0.78, 1.0], 0.6, "terrazo", (0.9, 0.9)),
@@ -53,13 +53,15 @@ MATERIALES = {
     "naranja":  ([0.95, 0.40, 0.08, 1.0], 0.5, None, None),
     "tierra":   ([0.25, 0.17, 0.10, 1.0], 1.0, None, None),
     "hoja":     ([0.18, 0.42, 0.20, 1.0], 0.6, None, None),
-    "mantel":   ([0.42, 0.17, 0.12, 1.0], 0.9, None, None),
+    "mantel":   ([0.28, 0.09, 0.08, 1.0], 0.9, None, None),   # vino oscuro (video IMG_1893)
+    "vino":     ([0.30, 0.03, 0.08, 1.0], 0.9, None, None),   # paño de los paneles de la Sala de Profesores
     "luz":      ([1.00, 1.00, 0.97, 1.0], 0.2, None, None),
     "laton":    ([0.78, 0.60, 0.25, 1.0], 0.3, None, None),   # chapas de las puertas
     "cortina":  ([0.80, 0.68, 0.50, 1.0], 1.0, None, None),
     "madera_clara": ([0.80, 0.58, 0.32, 1.0], 0.6, None, None),  # mesita del dispensador (pino)
     "bidon":    ([0.40, 0.62, 0.85, 0.75], 0.2, None, None),  # plástico azul del bidón de agua
     "calamina": ([0.80, 0.81, 0.82, 1.0], 0.35, None, None),  # techo metálico de la terraza
+    "madera_oscura": ([0.20, 0.12, 0.08, 1.0], 0.6, None, None),  # tablas de la caseta del EFIN
 }
 _hechos = {}
 
@@ -159,6 +161,7 @@ def puerta(piezas, a, b, ab, esp):
     s0, s1, y1 = ab["pos"], ab["pos"] + ab["ancho"], ab["y1"]
     base = a2 + u * s0
     hacia = 1.0 if (base[1] if a_lo_largo_de_x else base[0]) >= 0 else -1.0  # lejos del pasillo
+    hacia = ab.get("abre", hacia)                    # o el lado que diga el JSON (puertas interiores)
     m = 0.06                                         # ancho del marco
     piezas["madera"] += [caja_en_muro(a, b, s0 - m, s0, 0, y1 + m, esp + 0.04),
                          caja_en_muro(a, b, s1, s1 + m, 0, y1 + m, esp + 0.04),
@@ -199,22 +202,26 @@ def piezas_muro(m, zoc):
         return piezas
     if mat == "vidrio":                              # mampara: parantes y travesaños de aluminio
         marco_ventana(piezas, a, b, 0, largo, 0.0, H, 1.0, travesano=2.18)
+    llenos = []                                      # trozos de muro lleno (s0, s1, y0, y1)
+    def lleno(s0, s1, y0, y1):
+        tramo_con_zocalo(piezas, mat, a, b, s0, s1, y0, y1, esp, zoc)
+        llenos.append((s0, s1, y0, y1))
     cursor = 0.0
     for ab in sorted(m["aberturas"], key=lambda o: o["pos"]):
         s0, s1 = ab["pos"], ab["pos"] + ab["ancho"]
         if s0 > cursor:                                    # muro lleno antes del vano
-            tramo_con_zocalo(piezas, mat, a, b, cursor, s0, 0.0, H, esp, zoc)
+            lleno(cursor, s0, 0.0, H)
         if ab["y0"] > 0:                                   # antepecho (debajo del vano)
-            tramo_con_zocalo(piezas, mat, a, b, s0, s1, 0.0, ab["y0"], esp, zoc)
+            lleno(s0, s1, 0.0, ab["y0"])
         if ab["y1"] < H:                                   # dintel (encima del vano)
-            tramo_con_zocalo(piezas, mat, a, b, s0, s1, ab["y1"], H, esp, zoc)
+            lleno(s0, s1, ab["y1"], H)
         if ab["tipo"] == "reja":                          # reja metálica (semitransparente)
             piezas["reja"].append(caja_en_muro(a, b, s0, s1, ab["y0"], ab["y1"], 0.03))
         if ab["tipo"] in ("ventana", "ventana_alta"):      # vidrio con marco de aluminio
             alto = ab["y1"] - ab["y0"]
             marco_ventana(piezas, a, b, s0, s1, ab["y0"], ab["y1"], 1.0,
                           travesano=ab["y0"] + 0.65 * alto if alto > 1.0 else None)
-            if mat == "ladrillo":                          # cortinas recogidas a los lados, por dentro
+            if mat == "ladrillo" and m["nombre"].startswith("Fachada"):   # cortinas recogidas, por dentro
                 d = lado_interior(a, b) * (esp / 2 + 0.06)
                 for c0, c1 in ((s0 - 0.05, s0 + 0.40), (s1 - 0.40, s1 + 0.05)):
                     piezas["cortina"].append(caja_en_muro(a, b, c0, c1, ab["y0"] - 0.10,
@@ -223,7 +230,19 @@ def piezas_muro(m, zoc):
             puerta(piezas, a, b, ab, esp)
         cursor = max(cursor, s1)
     if cursor < largo:
-        tramo_con_zocalo(piezas, mat, a, b, cursor, largo, 0.0, H, esp, zoc)
+        lleno(cursor, largo, 0.0, H)
+    if mat == "ladrillo" and m["nombre"].startswith("Fachada"):
+        # Las fachadas son de ladrillo solo por FUERA; por dentro están tarrajeadas y pintadas crema
+        # (videos del aula y de la Sala de Profesores): una capa de 2 cm de "pared" en la cara interior.
+        d = lado_interior(a, b) * (esp / 2 + 0.01)
+        for s0, s1, y0, y1 in llenos:
+            piezas["pared"].append(caja_en_muro(a, b, s0, s1, y0, y1, 0.02, d))
+    if "revestimiento" in m:
+        # Muro con otro acabado en UNA cara (p. ej. la caja de escalera: ladrillo afuera, mayólica
+        # adentro). "lado_revestimiento" = +1 o -1 (hacia +Z/+X o -Z/-X); si falta, hacia el centro.
+        d = m.get("lado_revestimiento", lado_interior(a, b)) * (esp / 2 + 0.01)
+        for s0, s1, y0, y1 in llenos:
+            piezas[m["revestimiento"]].append(caja_en_muro(a, b, s0, s1, y0, y1, 0.02, d))
     return piezas
 
 
@@ -264,19 +283,30 @@ def tramo(piezas, x0, x1, z_ini, dz, y_ini, n, r, h):
         baranda_madera(piezas, [x, y_ini, z_ini], [x, y_ini - n * r, z_ini + dz * n * h])
 
 
-def escalera_u(es, H):
+def escalera_u(es, H, hay_piso_abajo=False, hay_piso_arriba=False):
     """Escalera de ida y vuelta (fotos 28/11): desde el piso baja el tramo A hacia la fachada,
     descanso junto a la ventana, y el tramo B vuelve al piso de abajo. Caja forrada de mayólica.
-    'caja' = interior [x0, z0, x1, z1] (z0 = fachada); el tramo A va del lado de x1."""
+    'caja' = interior [x0, z0, x1, z1] (z0 = muro del descanso); el tramo A va del lado de x1, o del
+    de x0 si es["tramo_a"] == "x0"."""
     piezas = defaultdict(list)
     x0, z0, x1, z1 = es["caja"]
     n, r, h, w, d = es["peldanos"], es["contrahuella"], es["huella"], es["ancho"], es["descanso"]
     zl = z0 + d                       # borde del descanso
     zs = zl + n * h                   # donde empieza a bajar el tramo A (borde del hueco del piso)
     yd = -n * r                       # nivel del descanso
-    tramo(piezas, x1 - w, x1, zs, -1, 0.0, n, r, h)                       # tramo A
+    a0 = x0 if es.get("tramo_a") == "x0" else x1 - w                      # carril del tramo A
+    b0 = x1 - w if a0 == x0 else x0                                       # carril del tramo B
+    tramo(piezas, a0, a0 + w, zs, -1, 0.0, n, r, h)                       # tramo A
     piezas["granito"].append(caja(x0, yd - 0.20, z0, x1, yd, zl))         # descanso
-    tramo(piezas, x0, x0 + w, zl, +1, yd, n, r, h)                        # tramo B
+    tramo(piezas, b0, b0 + w, zl, +1, yd, n, r, h)                        # tramo B
+    # Baranda en el borde del hueco: siempre sobre el ojo; también sobre el tramo B si no hay piso
+    # arriba (si lo hay, por ahí llega el tramo B de la escalera que baja desde arriba).
+    ojo0, ojo1 = x0 + w, x1 - w
+    if not hay_piso_arriba:
+        ojo0, ojo1 = (x0 + w, x1) if a0 == x0 else (x0, x1 - w)
+    baranda_madera(piezas, [ojo0, 0.0, zs], [ojo1, 0.0, zs])
+    if hay_piso_abajo:                # el piso de abajo ya tiene su losa y los muros de la caja
+        return piezas
     piezas["granito"].append(caja(x0, -H - 0.1, z0, x1, -H, zs))          # piso de abajo (bajo el hueco)
     # Muros de la caja por debajo del piso, de mayólica; el de la fachada con ventana en el descanso
     piezas["mayolica"] += [caja(x0 - 0.18, -H, z0, x0, 0, zs), caja(x1, -H, z0, x1 + 0.18, 0, zs),
@@ -285,8 +315,6 @@ def escalera_u(es, H):
                            caja(x1 - 0.30, yd + 0.80, z0 - 0.18, x1, 0, z0)]
     a, b = [x0, z0 - 0.09], [x1, z0 - 0.09]
     marco_ventana(piezas, a, b, 0.30, x1 - x0 - 0.30, yd + 0.80, 0.0, 1.0)
-    # Baranda en el borde del hueco, sobre el tramo B y el ojo de la escalera
-    baranda_madera(piezas, [x0, 0.0, zs], [x1 - w, 0.0, zs])
     return piezas
 
 
@@ -428,29 +456,28 @@ def matriz_mueble(x, y, z, rumbo_grados):
     return M
 
 
-def construir(datos):
-    escena = trimesh.Scene()
-    raiz = "Edificio_Informatica_UNT"
-    piso = datos["piso"]["nombre"]
-    escena.graph.update(frame_from=escena.graph.base_frame, frame_to=raiz)
+def armar_piso(escena, raiz, piso, elevacion, datos, pre, hechas):
+    """Arma UN piso como nodo hijo del edificio. 'pre' es el prefijo de los nombres de nodo
+    ("" en el 3er piso, "Piso2_" en los otros) porque en el grafo cada nombre es único."""
     # M del piso = traslación vertical: todo lo que cuelga de él hereda la elevación
     # (M_mundo = M_piso · M_local, igual que el grafo de escena del programa).
     T_piso = np.eye(4)
-    T_piso[1, 3] = datos["piso"]["elevacion"]
+    T_piso[1, 3] = elevacion
     escena.graph.update(frame_from=raiz, frame_to=piso, matrix=T_piso)
     for g in ("Ambientes", "Muros", "Barandas", "Escaleras", "Techos", "Columnas", "Vigas", "Obstaculos", "Tarimas",
               "Mobiliario", "Detalles"):
-        escena.graph.update(frame_from=piso, frame_to=g)
+        escena.graph.update(frame_from=piso, frame_to=pre + g)
 
     def agregar(grupo, nombre, piezas):
-        escena.graph.update(frame_from=grupo, frame_to=nombre)
+        nombre = pre + nombre
+        escena.graph.update(frame_from=pre + grupo, frame_to=nombre)
         for mat, lista in piezas.items():
             malla = malla_de(lista, mat)
             if malla is not None:
                 n = f"{nombre}_{mat}".replace(":", "_")
                 escena.add_geometry(malla, geom_name=n, node_name=n, parent_node_name=nombre)
 
-    zoc = datos["alto_zocalo"]
+    zoc, H = datos["alto_zocalo"], datos["alto_piso"]
     huecos = [es["hueco"] for es in datos["escaleras"] if "hueco" in es]
     for amb in datos["ambientes"]:
         agregar("Ambientes", amb["nombre"], {"granito": piso_con_hueco(amb["rect"], huecos)})
@@ -460,7 +487,7 @@ def construir(datos):
         agregar("Barandas", br["nombre"], piezas_baranda(br))
     for es in datos["escaleras"]:
         agregar("Escaleras", es["nombre"],
-                escalera_u(es, datos["alto_piso"]) if es.get("forma") == "U" else piezas_escalera(es))
+                escalera_u(es, H, datos["hay_piso_abajo"], datos.get("hay_piso_arriba", False)) if es.get("forma") == "U" else piezas_escalera(es))
     for t in datos.get("techos", []):
         agregar("Techos", t["nombre"], techo_metalico(t))
     for c in datos["columnas"]:                      # pilastras: con zócalo y contrazócalo como el muro
@@ -471,7 +498,7 @@ def construir(datos):
             "pared": [caja(cx - l, zoc, cz - l, cx + l, c["alto"], cz + l)]})
     for v in datos.get("vigas", []):
         agregar("Vigas", v["nombre"], {"pared": [caja(*v["caja"])]})
-    for o in datos["obstaculos"]:
+    for o in datos.get("obstaculos", []):
         (cx, cz), (sx, sy, sz) = o["centro"], o["tam"]
         agregar("Obstaculos", o["nombre"],
                 {o["material"]: [caja(cx - sx / 2, 0, cz - sz / 2, cx + sx / 2, sy, cz + sz / 2)]})
@@ -480,25 +507,58 @@ def construir(datos):
 
     # Mobiliario y detalles: cada tipo se modela UNA vez (malla en coordenadas locales) y cada objeto
     # es un nodo con su propia M = T·R que reutiliza esa malla (instancias, como en el grafo de escena).
-    hechas = set()
+    # 'hechas' se comparte entre pisos: un mismo tipo reutiliza su malla en todo el edificio.
     def colocar(grupo, lista):
         for m in lista:
             x, z = m["pos"]
-            escena.graph.update(frame_from=grupo, frame_to=m["nombre"],
+            obj = pre + m["nombre"]
+            escena.graph.update(frame_from=pre + grupo, frame_to=obj,
                                 matrix=matriz_mueble(x, m.get("y", 0.0), z, m.get("rumbo", 0)))
             for mat, piezas in MODELOS[m["tipo"]]().items():
                 gname = f"{m['tipo']}_{mat}".replace(":", "_")
-                nodo = f"{m['nombre']}_{mat}".replace(":", "_")
+                nodo = f"{obj}_{mat}".replace(":", "_")
                 if gname not in hechas:             # primera vez: se guarda la malla
                     malla = malla_de(piezas, mat)
                     if malla is None:
                         continue
-                    escena.add_geometry(malla, geom_name=gname, node_name=nodo, parent_node_name=m["nombre"])
+                    escena.add_geometry(malla, geom_name=gname, node_name=nodo, parent_node_name=obj)
                     hechas.add(gname)
                 else:                               # luego: solo un nodo que apunta a la misma malla
-                    escena.graph.update(frame_from=m["nombre"], frame_to=nodo, geometry=gname)
+                    escena.graph.update(frame_from=obj, frame_to=nodo, geometry=gname)
     colocar("Mobiliario", datos.get("mobiliario", []))
     colocar("Detalles", datos.get("detalles", []))
+
+
+def datos_otro_piso(datos, p):
+    """Piso 1 o 2 (SIN plano propio): repite la distribución del 3ro (muros, columnas, vigas,
+    escalera) menos lo que está en p["quitar"], y le suma lo propio que muestran los videos.
+    Con "copiar": false solo lleva lo suyo. Sin mobiliario de aulas ni tarimas."""
+    fuera = set(p.get("quitar", []))
+    copiar = p.get("copiar", True)
+    base = lambda clave: [o for o in datos.get(clave, []) if o["nombre"] not in fuera] if copiar else []
+    return {
+        "alto_zocalo": datos["alto_zocalo"], "alto_piso": datos["alto_piso"],
+        "hay_piso_abajo": p["hay_piso_abajo"], "hay_piso_arriba": p.get("hay_piso_arriba", True),
+        "ambientes": base("ambientes") + p.get("ambientes", []),
+        "muros": base("muros") + p.get("muros", []),
+        "barandas": p.get("barandas", []),
+        "escaleras": [e for e in datos["escaleras"] if p["escalera"] and e.get("forma") == "U"],
+        "columnas": base("columnas"), "vigas": base("vigas") + p.get("vigas", []),
+        "detalles": p.get("detalles", []),
+    }
+
+
+def construir(datos):
+    escena = trimesh.Scene()
+    raiz = "Edificio_Informatica_UNT"
+    escena.graph.update(frame_from=escena.graph.base_frame, frame_to=raiz)
+    hechas = set()
+    datos["hay_piso_abajo"] = bool(datos.get("pisos_inferiores"))
+    datos["hay_piso_arriba"] = False                  # el 3ro es el último piso
+    armar_piso(escena, raiz, datos["piso"]["nombre"], datos["piso"]["elevacion"], datos, "", hechas)
+    for p in datos.get("pisos_inferiores", []):
+        armar_piso(escena, raiz, p["nombre"], p["elevacion"], datos_otro_piso(datos, p),
+                   p["nombre"] + "_", hechas)
     return escena
 
 

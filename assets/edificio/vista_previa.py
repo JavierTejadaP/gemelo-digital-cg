@@ -63,7 +63,7 @@ def dibujar_3d(ax, solo=None):
 dibujar_3d(ax)
 ax.set_xlim(-6, 54); ax.set_ylim(-11, 11); ax.set_zlim(0, 10)
 ax.set_box_aspect((60, 22, 10)); ax.view_init(elev=38, azim=-62); ax.set_axis_off()
-ax.set_title("BORRADOR v8 3D - Escuela de Informática UNT, piso 3 (sin techo)")
+ax.set_title("BORRADOR v8 3D - Escuela de Informática UNT, pisos 1-3 (sin techo)")
 plt.tight_layout(); plt.savefig("vista_3d.png", dpi=110)
 
 # --- 3D de cerca: Info2 (desde el fondo del aula hacia la pizarra)

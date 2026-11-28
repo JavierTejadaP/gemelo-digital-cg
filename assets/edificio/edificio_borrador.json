@@ -1,5 +1,5 @@
 {
-  "_aviso": "BORRADOR basado en el plano oficial de evacuación del 3er piso (UNT, SE-FM-1.2.11-c, esc. 1/100, ago. 2018). Distribución del plano; medidas convertidas con una escala PROVISIONAL (21.333333333333332 px/m). Calibrar con el ancho real del pasillo. Terraza y escalera exterior salen de fotos 360 (no figuran en el plano).",
+  "_aviso": "BORRADOR basado en el plano oficial de evacuación del 3er piso (UNT, SE-FM-1.2.11-c, esc. 1/100, ago. 2018). Distribución del plano; medidas convertidas con una escala PROVISIONAL (21.333333333333332 px/m). Calibrar con el ancho real del pasillo. Saliente del ingreso y pisos 1 y 2: fotos, videos y vista aérea del 28/11 (no figuran en el plano).",
   "fuente": {
     "plano": "SE-FM-1.2.11-c, 3er nivel, esc. 1/100, agosto 2018",
     "escala_px_por_m": 21.333333333333332,
@@ -11,21 +11,12 @@
     "nombre": "Piso3",
     "nivel": 3,
     "elevacion": 6.0,
-    "nota": "3er piso; elevación = 2 pisos x alto estimado. Pisos 1 y 2 no modelados."
+    "nota": "3er piso; elevación = 2 pisos x alto estimado. Pisos 1 y 2: ver pisos_inferiores."
   },
   "alto_piso": 3.0,
   "espesor_muro": 0.18,
   "alto_zocalo": 1.2,
   "ambientes": [
-    {
-      "nombre": "Vestibulo",
-      "rect": [
-        0.0,
-        -1.875,
-        3.516,
-        1.875
-      ]
-    },
     {
       "nombre": "Pasillo",
       "rect": [
@@ -39,18 +30,27 @@
       "nombre": "EFIN_ServicioTecnico",
       "rect": [
         45.844,
-        -1.875,
+        -0.885,
         49.359,
         1.875
+      ]
+    },
+    {
+      "nombre": "PasoFondo",
+      "rect": [
+        45.844,
+        -1.875,
+        49.359,
+        -0.885
       ]
     },
     {
       "nombre": "CajaEscalera01",
       "rect": [
         0.0,
-        -9.609,
+        -8.062,
         3.516,
-        -1.875
+        -3.025
       ]
     },
     {
@@ -93,7 +93,7 @@
       "nombre": "Cubiculo",
       "rect": [
         10.688,
-        4.359,
+        4.922,
         14.062,
         9.609
       ]
@@ -102,18 +102,45 @@
       "nombre": "DireccionInformatica",
       "rect": [
         7.031,
-        4.359,
+        4.922,
         10.688,
         9.609
       ]
     },
     {
-      "nombre": "Pasaje322_Hall321",
+      "nombre": "Pasaje322",
+      "rect": [
+        7.031,
+        3.984,
+        14.062,
+        4.922
+      ]
+    },
+    {
+      "nombre": "Deposito319",
+      "rect": [
+        10.641,
+        1.875,
+        14.062,
+        3.984
+      ]
+    },
+    {
+      "nombre": "Banio320",
+      "rect": [
+        8.344,
+        1.875,
+        10.641,
+        3.984
+      ]
+    },
+    {
+      "nombre": "Hall321",
       "rect": [
         7.031,
         1.875,
-        14.062,
-        4.359
+        8.344,
+        3.984
       ]
     },
     {
@@ -207,21 +234,12 @@
       ]
     },
     {
-      "nombre": "TerrazaIngreso_CONFIRMAR",
-      "rect": [
-        -4.0,
-        -5.953,
-        0.0,
-        6.0
-      ]
-    },
-    {
-      "nombre": "TerrazaLateral_CONFIRMAR",
+      "nombre": "TerrazaIngreso",
       "rect": [
         0.0,
-        1.875,
+        -3.025,
         3.516,
-        9.609
+        1.875
       ]
     }
   ],
@@ -230,7 +248,7 @@
       "nombre": "MuroPasilloDer",
       "padre": "Piso3",
       "desde": [
-        0.0,
+        3.516,
         1.875
       ],
       "hasta": [
@@ -242,35 +260,35 @@
       "material": "pared",
       "aberturas": [
         {
-          "pos": 38.906,
+          "pos": 35.39,
           "ancho": 1.547,
           "y0": 0.0,
           "y1": 2.13,
           "tipo": "puerta"
         },
         {
-          "pos": 31.431,
+          "pos": 27.915,
           "ancho": 1.685,
           "y0": 0.0,
           "y1": 2.13,
           "tipo": "puerta"
         },
         {
-          "pos": 23.401,
+          "pos": 19.885,
           "ancho": 1.685,
           "y0": 0.0,
           "y1": 2.13,
           "tipo": "puerta"
         },
         {
-          "pos": 14.84,
+          "pos": 11.324,
           "ancho": 1.685,
           "y0": 0.0,
           "y1": 2.13,
           "tipo": "puerta"
         },
         {
-          "pos": 7.031,
+          "pos": 3.515,
           "ancho": 1.266,
           "y0": 0.0,
           "y1": 2.13,
@@ -375,22 +393,21 @@
     },
     {
       "nombre": "MuroEFIN",
-      "padre": "Piso3",
       "desde": [
-        45.844,
-        -1.875
-      ],
-      "hasta": [
         45.844,
         1.875
       ],
-      "alto": 3.0,
-      "espesor": 0.18,
-      "material": "pared",
+      "hasta": [
+        45.844,
+        -0.885
+      ],
+      "alto": 2.6,
+      "espesor": 0.06,
+      "material": "madera_oscura",
       "aberturas": [
         {
-          "pos": 0.094,
-          "ancho": 0.844,
+          "pos": 0.45,
+          "ancho": 0.85,
           "y0": 0.0,
           "y1": 2.13,
           "tipo": "puerta"
@@ -398,14 +415,29 @@
       ]
     },
     {
+      "nombre": "MuroEFIN_Lado",
+      "desde": [
+        45.844,
+        -0.885
+      ],
+      "hasta": [
+        49.359,
+        -0.885
+      ],
+      "alto": 2.6,
+      "espesor": 0.06,
+      "material": "madera_oscura",
+      "aberturas": []
+    },
+    {
       "nombre": "MamparaIngreso",
       "padre": "Piso3",
       "desde": [
-        0.0,
+        3.516,
         -1.875
       ],
       "hasta": [
-        0.0,
+        3.516,
         1.875
       ],
       "alto": 3.0,
@@ -422,74 +454,19 @@
       ]
     },
     {
-      "nombre": "CajaEscalera01_Pasillo",
+      "nombre": "FachadaLabC_Ingreso",
       "padre": "Piso3",
       "desde": [
-        0.0,
-        -1.875
-      ],
-      "hasta": [
         3.516,
-        -1.875
-      ],
-      "alto": 3.0,
-      "espesor": 0.18,
-      "material": "mayolica",
-      "aberturas": [
-        {
-          "pos": 0.938,
-          "ancho": 1.641,
-          "y0": 0.0,
-          "y1": 2.13,
-          "tipo": "vano"
-        }
-      ]
-    },
-    {
-      "nombre": "CajaEscalera01_Reja",
-      "padre": "Piso3",
-      "desde": [
-        0.0,
         -9.609
       ],
       "hasta": [
-        0.0,
+        3.516,
         -1.875
       ],
       "alto": 3.0,
       "espesor": 0.18,
       "material": "ladrillo",
-      "aberturas": [
-        {
-          "pos": 6.0,
-          "ancho": 1.547,
-          "y0": 0.0,
-          "y1": 2.4,
-          "tipo": "reja"
-        },
-        {
-          "pos": 3.656,
-          "ancho": 1.875,
-          "y0": 1.3,
-          "y1": 2.76,
-          "tipo": "reja"
-        }
-      ]
-    },
-    {
-      "nombre": "CajaEscalera01_LabC",
-      "padre": "Piso3",
-      "desde": [
-        3.516,
-        -9.609
-      ],
-      "hasta": [
-        3.516,
-        -1.875
-      ],
-      "alto": 3.0,
-      "espesor": 0.18,
-      "material": "mayolica",
       "aberturas": []
     },
     {
@@ -561,7 +538,7 @@
       "padre": "Piso3",
       "desde": [
         10.688,
-        4.359
+        4.922
       ],
       "hasta": [
         10.688,
@@ -577,11 +554,11 @@
       "padre": "Piso3",
       "desde": [
         7.031,
-        4.359
+        4.922
       ],
       "hasta": [
         14.062,
-        4.359
+        4.922
       ],
       "alto": 3.0,
       "espesor": 0.18,
@@ -604,6 +581,71 @@
       ]
     },
     {
+      "nombre": "PasajeDeposito_Banio",
+      "padre": "Piso3",
+      "desde": [
+        8.344,
+        3.984
+      ],
+      "hasta": [
+        14.062,
+        3.984
+      ],
+      "alto": 3.0,
+      "espesor": 0.18,
+      "material": "pared",
+      "aberturas": [
+        {
+          "pos": 4.781,
+          "ancho": 0.75,
+          "y0": 0.0,
+          "y1": 2.13,
+          "tipo": "puerta",
+          "abre": -1.0
+        },
+        {
+          "pos": 0.047,
+          "ancho": 0.75,
+          "y0": 0.0,
+          "y1": 2.13,
+          "tipo": "puerta",
+          "abre": -1.0
+        }
+      ]
+    },
+    {
+      "nombre": "DivDeposito_Banio",
+      "padre": "Piso3",
+      "desde": [
+        10.641,
+        1.875
+      ],
+      "hasta": [
+        10.641,
+        3.984
+      ],
+      "alto": 3.0,
+      "espesor": 0.18,
+      "material": "pared",
+      "aberturas": []
+    },
+    {
+      "nombre": "DivBanio_Hall",
+      "padre": "Piso3",
+      "desde": [
+        8.344,
+        1.875
+      ],
+      "hasta": [
+        8.344,
+        3.984
+      ],
+      "alto": 3.0,
+      "espesor": 0.18,
+      "material": "pared",
+      "aberturas": []
+    },
+    {
       "nombre": "DivHall_OfSecDireccion",
       "padre": "Piso3",
       "desde": [
@@ -619,8 +661,8 @@
       "material": "pared",
       "aberturas": [
         {
-          "pos": 1.687,
-          "ancho": 0.797,
+          "pos": 1.969,
+          "ancho": 0.938,
           "y0": 0.0,
           "y1": 2.13,
           "tipo": "puerta"
@@ -857,7 +899,7 @@
       "nombre": "FachadaIzq",
       "padre": "Piso3",
       "desde": [
-        0.0,
+        3.516,
         -9.609
       ],
       "hasta": [
@@ -869,43 +911,36 @@
       "material": "ladrillo",
       "aberturas": [
         {
-          "pos": 43.125,
+          "pos": 39.609,
           "ancho": 5.391,
           "y0": 1.3,
           "y1": 2.76,
           "tipo": "ventana"
         },
         {
-          "pos": 39.375,
+          "pos": 35.859,
           "ancho": 2.344,
           "y0": 1.3,
           "y1": 2.76,
           "tipo": "ventana"
         },
         {
-          "pos": 32.109,
+          "pos": 28.593,
           "ancho": 5.859,
           "y0": 1.3,
           "y1": 2.76,
           "tipo": "ventana"
         },
         {
-          "pos": 28.594,
+          "pos": 25.078,
           "ancho": 2.344,
           "y0": 1.3,
           "y1": 2.76,
           "tipo": "ventana"
         },
         {
-          "pos": 18.516,
+          "pos": 15.0,
           "ancho": 8.672,
-          "y0": 1.3,
-          "y1": 2.76,
-          "tipo": "ventana"
-        },
-        {
-          "pos": 14.766,
-          "ancho": 2.109,
           "y0": 1.3,
           "y1": 2.76,
           "tipo": "ventana"
@@ -918,17 +953,17 @@
           "tipo": "ventana"
         },
         {
-          "pos": 4.453,
-          "ancho": 5.156,
+          "pos": 7.734,
+          "ancho": 2.109,
           "y0": 1.3,
           "y1": 2.76,
           "tipo": "ventana"
         },
         {
-          "pos": 0.375,
-          "ancho": 2.766,
-          "y0": 0.0,
-          "y1": 2.2,
+          "pos": 0.937,
+          "ancho": 5.156,
+          "y0": 1.3,
+          "y1": 2.76,
           "tipo": "ventana"
         }
       ]
@@ -948,62 +983,118 @@
       "espesor": 0.18,
       "material": "ladrillo",
       "aberturas": []
+    },
+    {
+      "nombre": "Torre_Frente",
+      "desde": [
+        0.0,
+        -3.025
+      ],
+      "hasta": [
+        0.0,
+        -8.062
+      ],
+      "alto": 3.0,
+      "espesor": 0.18,
+      "material": "ladrillo",
+      "aberturas": [],
+      "revestimiento": "mayolica"
+    },
+    {
+      "nombre": "Torre_Fondo",
+      "desde": [
+        0.0,
+        -8.062
+      ],
+      "hasta": [
+        3.516,
+        -8.062
+      ],
+      "alto": 3.0,
+      "espesor": 0.18,
+      "material": "ladrillo",
+      "aberturas": [
+        {
+          "pos": 0.4,
+          "ancho": 2.716,
+          "y0": 0.8,
+          "y1": 2.6,
+          "tipo": "ventana"
+        }
+      ],
+      "revestimiento": "mayolica"
+    },
+    {
+      "nombre": "Torre_PilarLadrillo",
+      "desde": [
+        0.0,
+        -3.025
+      ],
+      "hasta": [
+        0.5,
+        -3.025
+      ],
+      "alto": 3.0,
+      "espesor": 0.18,
+      "material": "ladrillo",
+      "aberturas": [],
+      "revestimiento": "mayolica",
+      "lado_revestimiento": -1.0
+    },
+    {
+      "nombre": "Torre_LadoTerraza",
+      "desde": [
+        0.5,
+        -3.025
+      ],
+      "hasta": [
+        3.516,
+        -3.025
+      ],
+      "alto": 3.0,
+      "espesor": 0.18,
+      "material": "parapeto",
+      "aberturas": [
+        {
+          "pos": 0.0,
+          "ancho": 1.0,
+          "y0": 0.0,
+          "y1": 2.4,
+          "tipo": "reja"
+        },
+        {
+          "pos": 1.4,
+          "ancho": 1.45,
+          "y0": 1.0,
+          "y1": 2.4,
+          "tipo": "reja"
+        }
+      ],
+      "revestimiento": "mayolica",
+      "lado_revestimiento": -1.0
     }
   ],
   "barandas": [
     {
       "nombre": "BarandaTerrazaFrente",
       "desde": [
-        -4.0,
-        -5.953
-      ],
-      "hasta": [
-        -4.0,
-        6.0
-      ]
-    },
-    {
-      "nombre": "BarandaTerrazaIzq",
-      "desde": [
-        -4.0,
-        -5.953
+        0.0,
+        -3.025
       ],
       "hasta": [
         0.0,
-        -5.953
+        1.875
       ]
     },
     {
       "nombre": "BarandaTerrazaDer",
       "desde": [
-        -4.0,
-        6.0
-      ],
-      "hasta": [
         0.0,
-        6.0
-      ]
-    },
-    {
-      "nombre": "BarandaLateral",
-      "desde": [
-        0.0,
-        6.0
-      ],
-      "hasta": [
-        0.0,
-        9.609
-      ]
-    },
-    {
-      "nombre": "BarandaLateralFondo",
-      "desde": [
-        0.0,
-        9.609
+        1.875
       ],
       "hasta": [
         3.516,
-        9.609
+        1.875
       ]
     }
   ],
@@ -1013,20 +1104,21 @@
       "forma": "U",
       "caja": [
         0.09,
-        -9.519,
+        -7.972,
         3.426,
-        -1.965
+        -3.115
       ],
       "descanso": 1.5,
+      "tramo_a": "x0",
       "hueco": [
         0.09,
-        -9.519,
+        -7.972,
         3.426,
-        -5.499
+        -3.952
       ],
       "inicio": [
-        2.676,
-        -5.499
+        0.84,
+        -3.952
       ],
       "direccion": [
         0,
@@ -1038,23 +1130,6 @@
       "huella": 0.28,
       "salida": true,
       "nota": "única escalera interior del plano; todas las flechas de evacuación van hacia ella"
-    },
-    {
-      "nombre": "EscaleraExterior_CONFIRMAR",
-      "inicio": [
-        2.616,
-        2.275
-      ],
-      "direccion": [
-        0,
-        1
-      ],
-      "ancho": 1.4,
-      "peldanos": 18,
-      "contrahuella": 0.167,
-      "huella": 0.28,
-      "salida": true,
-      "nota": "vista en las fotos 360 (baja junto a la fachada); NO figura en el plano: confirmar en campo"
     }
   ],
   "columnas": [
@@ -2752,6 +2827,17 @@
         3.0,
         1.785
       ]
+    },
+    {
+      "nombre": "Torre_Techo",
+      "caja": [
+        -0.09,
+        3.0,
+        -8.152,
+        3.516,
+        3.15,
+        -2.935
+      ]
     }
   ],
   "detalles": [
@@ -2829,17 +2915,37 @@
       "nombre": "Reloj",
       "tipo": "reloj",
       "pos": [
-        5.0,
-        1.785
+        13.927,
+        0.0
       ],
-      "y": 0.0,
-      "rumbo": 180
+      "y": 0.4,
+      "rumbo": -90
     },
     {
       "nombre": "Tacho_1",
       "tipo": "tacho",
       "pos": [
         6.5,
+        1.535
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "BancaLarga_3",
+      "tipo": "banca_larga",
+      "pos": [
+        43.6,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Tacho_3",
+      "tipo": "tacho",
+      "pos": [
+        31.0,
         1.535
       ],
       "y": 0.0,
@@ -2986,20 +3092,10 @@
       "rumbo": 180
     },
     {
-      "nombre": "ExtintorVestibulo",
-      "tipo": "extintor",
-      "pos": [
-        0.4,
-        -1.785
-      ],
-      "y": 0.0,
-      "rumbo": 0
-    },
-    {
-      "nombre": "TachoVestibulo",
+      "nombre": "TachoIngreso",
       "tipo": "tacho",
       "pos": [
-        0.3,
+        4.2,
         -1.335
       ],
       "y": 0.0,
@@ -3246,16 +3342,6 @@
       "rumbo": 0
     },
     {
-      "nombre": "Fluorescente_Pasillo_0",
-      "tipo": "fluorescente",
-      "pos": [
-        1.8,
-        0.0
-      ],
-      "y": 0.0,
-      "rumbo": 0
-    },
-    {
       "nombre": "Fluorescente_Pasillo_1",
       "tipo": "fluorescente",
       "pos": [
@@ -3389,7 +3475,7 @@
       "nombre": "MaceteroTerraza1",
       "tipo": "maceta",
       "pos": [
-        -0.6,
+        3.016,
         1.275
       ],
       "y": 0.0,
@@ -3399,8 +3485,8 @@
       "nombre": "MaceteroTerraza2",
       "tipo": "maceta",
       "pos": [
-        -0.6,
-        0.675
+        3.016,
+        0.575
       ],
       "y": 0.0,
       "rumbo": 0
@@ -3434,6 +3520,26 @@
       ],
       "y": 0.0,
       "rumbo": 90
+    },
+    {
+      "nombre": "CorchoCumpleanos",
+      "tipo": "corcho",
+      "pos": [
+        17.488,
+        -5.5
+      ],
+      "y": 0.0,
+      "rumbo": -90
+    },
+    {
+      "nombre": "SofaSalaProfesores",
+      "tipo": "sofa",
+      "pos": [
+        15.352,
+        -9.519
+      ],
+      "y": 0.0,
+      "rumbo": 0
     },
     {
       "nombre": "Fluorescente_SalaProf_0",
@@ -3844,20 +3950,1384 @@
       ],
       "y": 0.0,
       "rumbo": 90
+    },
+    {
+      "nombre": "LetreroEscuela",
+      "tipo": "letrero_escuela",
+      "pos": [
+        -0.09,
+        0.0
+      ],
+      "y": 0.0,
+      "rumbo": -90
     }
   ],
   "techos": [
     {
       "nombre": "TechoTerrazaIngreso",
       "rect": [
-        -4.0,
-        -5.953,
         0.0,
-        6.0
+        -3.025,
+        3.516,
+        1.875
       ],
       "alto": [
         3.25,
         3.55
+      ]
+    }
+  ],
+  "pisos_inferiores": [
+    {
+      "nombre": "Piso2",
+      "nivel": 2,
+      "elevacion": 3.0,
+      "escalera": true,
+      "hay_piso_abajo": true,
+      "quitar": [
+        "TerrazaIngreso",
+        "Torre_LadoTerraza",
+        "Torre_PilarLadrillo",
+        "MamparaIngreso",
+        "Torre_Techo",
+        "MuroEFIN",
+        "MuroEFIN_Lado",
+        "EFIN_ServicioTecnico",
+        "PasoFondo",
+        "FachadaFondo",
+        "MuroPasilloIzq",
+        "FachadaIzq",
+        "Cubiculos310_311_312"
+      ],
+      "ambientes": [
+        {
+          "nombre": "HallBloqueIngreso",
+          "rect": [
+            0.0,
+            -3.025,
+            3.516,
+            1.875
+          ]
+        },
+        {
+          "nombre": "FondoPasillo",
+          "rect": [
+            45.844,
+            -1.875,
+            49.359,
+            1.875
+          ]
+        },
+        {
+          "nombre": "HallPasarela_CONFIRMAR",
+          "rect": [
+            31.5,
+            -9.609,
+            35.062,
+            -1.875
+          ]
+        },
+        {
+          "nombre": "Ambiente_35_39",
+          "rect": [
+            35.062,
+            -9.609,
+            38.672,
+            -1.875
+          ]
+        },
+        {
+          "nombre": "Pasarela_CONFIRMAR",
+          "rect": [
+            31.59,
+            -29.609,
+            34.971999999999994,
+            -9.609
+          ]
+        }
+      ],
+      "muros": [
+        {
+          "nombre": "BloqueIngreso_Frente",
+          "desde": [
+            0.0,
+            1.875
+          ],
+          "hasta": [
+            0.0,
+            -3.025
+          ],
+          "alto": 3.0,
+          "espesor": 0.18,
+          "material": "ladrillo",
+          "aberturas": [
+            {
+              "pos": 0.875,
+              "ancho": 2.0,
+              "y0": 0.9,
+              "y1": 2.6,
+              "tipo": "ventana"
+            },
+            {
+              "pos": 3.875,
+              "ancho": 0.45,
+              "y0": 0.6,
+              "y1": 2.7,
+              "tipo": "ventana"
+            }
+          ],
+          "revestimiento": "pared",
+          "lado_revestimiento": 1.0
+        },
+        {
+          "nombre": "BloqueIngreso_Der",
+          "desde": [
+            0.0,
+            1.875
+          ],
+          "hasta": [
+            3.516,
+            1.875
+          ],
+          "alto": 3.0,
+          "espesor": 0.18,
+          "material": "ladrillo",
+          "aberturas": [],
+          "revestimiento": "pared",
+          "lado_revestimiento": -1.0
+        },
+        {
+          "nombre": "BloqueIngreso_Izq",
+          "desde": [
+            0.0,
+            -3.025
+          ],
+          "hasta": [
+            3.516,
+            -3.025
+          ],
+          "alto": 3.0,
+          "espesor": 0.18,
+          "material": "mayolica",
+          "aberturas": [
+            {
+              "pos": 0.15,
+              "ancho": 1.2,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "vano"
+            }
+          ]
+        },
+        {
+          "nombre": "MuroPasilloIzq",
+          "padre": "Piso3",
+          "desde": [
+            3.516,
+            -1.875
+          ],
+          "hasta": [
+            49.359,
+            -1.875
+          ],
+          "alto": 3.0,
+          "espesor": 0.18,
+          "material": "pared",
+          "aberturas": [
+            {
+              "pos": 39.0,
+              "ancho": 0.75,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "puerta"
+            },
+            {
+              "pos": 35.484,
+              "ancho": 0.75,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "puerta"
+            },
+            {
+              "pos": 34.125,
+              "ancho": 0.797,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "puerta"
+            },
+            {
+              "pos": 27.093,
+              "ancho": 0.797,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "puerta"
+            },
+            {
+              "pos": 23.578,
+              "ancho": 0.797,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "puerta"
+            },
+            {
+              "pos": 10.781,
+              "ancho": 0.797,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "puerta"
+            },
+            {
+              "pos": 7.265,
+              "ancho": 0.797,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "puerta"
+            },
+            {
+              "pos": 6.187,
+              "ancho": 0.75,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "puerta"
+            },
+            {
+              "pos": 28.074,
+              "ancho": 3.382,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "vano"
+            }
+          ],
+          "franja_vidrio": [
+            2.2,
+            2.75
+          ]
+        },
+        {
+          "nombre": "FachadaIzq",
+          "padre": "Piso3",
+          "desde": [
+            3.516,
+            -9.609
+          ],
+          "hasta": [
+            49.359,
+            -9.609
+          ],
+          "alto": 3.0,
+          "espesor": 0.18,
+          "material": "ladrillo",
+          "aberturas": [
+            {
+              "pos": 39.609,
+              "ancho": 5.391,
+              "y0": 1.3,
+              "y1": 2.76,
+              "tipo": "ventana"
+            },
+            {
+              "pos": 35.859,
+              "ancho": 2.344,
+              "y0": 1.3,
+              "y1": 2.76,
+              "tipo": "ventana"
+            },
+            {
+              "pos": 25.078,
+              "ancho": 2.344,
+              "y0": 1.3,
+              "y1": 2.76,
+              "tipo": "ventana"
+            },
+            {
+              "pos": 15.0,
+              "ancho": 8.672,
+              "y0": 1.3,
+              "y1": 2.76,
+              "tipo": "ventana"
+            },
+            {
+              "pos": 11.25,
+              "ancho": 2.109,
+              "y0": 1.3,
+              "y1": 2.76,
+              "tipo": "ventana"
+            },
+            {
+              "pos": 7.734,
+              "ancho": 2.109,
+              "y0": 1.3,
+              "y1": 2.76,
+              "tipo": "ventana"
+            },
+            {
+              "pos": 0.937,
+              "ancho": 5.156,
+              "y0": 1.3,
+              "y1": 2.76,
+              "tipo": "ventana"
+            },
+            {
+              "pos": 28.074,
+              "ancho": 3.382,
+              "y0": 0.0,
+              "y1": 2.8,
+              "tipo": "vano"
+            },
+            {
+              "pos": 31.784,
+              "ancho": 2.5,
+              "y0": 1.3,
+              "y1": 2.76,
+              "tipo": "ventana"
+            }
+          ]
+        },
+        {
+          "nombre": "MamparaPasarela",
+          "desde": [
+            31.59,
+            -9.609
+          ],
+          "hasta": [
+            34.971999999999994,
+            -9.609
+          ],
+          "alto": 2.8,
+          "espesor": 0.18,
+          "material": "vidrio",
+          "aberturas": [
+            {
+              "pos": 1.0,
+              "ancho": 1.4,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "vano"
+            }
+          ]
+        },
+        {
+          "nombre": "DivHallPasarela",
+          "desde": [
+            35.062,
+            -1.875
+          ],
+          "hasta": [
+            35.062,
+            -9.609
+          ],
+          "alto": 3.0,
+          "espesor": 0.18,
+          "material": "pared",
+          "aberturas": []
+        },
+        {
+          "nombre": "FachadaFondo",
+          "padre": "Piso3",
+          "desde": [
+            49.359,
+            -9.609
+          ],
+          "hasta": [
+            49.359,
+            9.609
+          ],
+          "alto": 3.0,
+          "espesor": 0.18,
+          "material": "ladrillo",
+          "aberturas": [
+            {
+              "pos": 8.734,
+              "ancho": 1.8,
+              "y0": 1.0,
+              "y1": 2.6,
+              "tipo": "ventana"
+            }
+          ]
+        }
+      ],
+      "barandas": [
+        {
+          "nombre": "BarandaPasarela_A",
+          "desde": [
+            31.59,
+            -9.609
+          ],
+          "hasta": [
+            31.59,
+            -29.609
+          ]
+        },
+        {
+          "nombre": "BarandaPasarela_B",
+          "desde": [
+            34.971999999999994,
+            -9.609
+          ],
+          "hasta": [
+            34.971999999999994,
+            -29.609
+          ]
+        }
+      ],
+      "vigas": [
+        {
+          "nombre": "BloqueIngreso_Franja",
+          "caja": [
+            -0.12,
+            2.55,
+            -3.145,
+            0.12,
+            3.0,
+            1.995
+          ]
+        },
+        {
+          "nombre": "LosaPasarela",
+          "caja": [
+            31.59,
+            -0.4,
+            -29.609,
+            34.971999999999994,
+            -0.1,
+            -9.609
+          ]
+        },
+        {
+          "nombre": "ColumnaPasarela_0A",
+          "caja": [
+            31.64,
+            -3.0,
+            -16.459,
+            31.939999999999998,
+            -0.4,
+            -16.159000000000002
+          ]
+        },
+        {
+          "nombre": "ColumnaPasarela_0B",
+          "caja": [
+            34.62199999999999,
+            -3.0,
+            -16.459,
+            34.92199999999999,
+            -0.4,
+            -16.159000000000002
+          ]
+        },
+        {
+          "nombre": "ColumnaPasarela_1A",
+          "caja": [
+            31.64,
+            -3.0,
+            -23.159,
+            31.939999999999998,
+            -0.4,
+            -22.859
+          ]
+        },
+        {
+          "nombre": "ColumnaPasarela_1B",
+          "caja": [
+            34.62199999999999,
+            -3.0,
+            -23.159,
+            34.92199999999999,
+            -0.4,
+            -22.859
+          ]
+        },
+        {
+          "nombre": "ColumnaPasarela_2A",
+          "caja": [
+            31.64,
+            -3.0,
+            -29.459,
+            31.939999999999998,
+            -0.4,
+            -29.159000000000002
+          ]
+        },
+        {
+          "nombre": "ColumnaPasarela_2B",
+          "caja": [
+            34.62199999999999,
+            -3.0,
+            -29.459,
+            34.92199999999999,
+            -0.4,
+            -29.159000000000002
+          ]
+        }
+      ],
+      "detalles": [
+        {
+          "nombre": "Tuberia_0",
+          "tipo": "tuberia",
+          "pos": [
+            5.0,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_0",
+          "tipo": "plafon",
+          "pos": [
+            5.0,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_1",
+          "tipo": "tuberia",
+          "pos": [
+            8.5,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_1",
+          "tipo": "plafon",
+          "pos": [
+            8.5,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_2",
+          "tipo": "tuberia",
+          "pos": [
+            12.0,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_2",
+          "tipo": "plafon",
+          "pos": [
+            12.0,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_3",
+          "tipo": "tuberia",
+          "pos": [
+            15.5,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_3",
+          "tipo": "plafon",
+          "pos": [
+            15.5,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_4",
+          "tipo": "tuberia",
+          "pos": [
+            19.0,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_4",
+          "tipo": "plafon",
+          "pos": [
+            19.0,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_5",
+          "tipo": "tuberia",
+          "pos": [
+            22.5,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_5",
+          "tipo": "plafon",
+          "pos": [
+            22.5,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_6",
+          "tipo": "tuberia",
+          "pos": [
+            26.0,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_6",
+          "tipo": "plafon",
+          "pos": [
+            26.0,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_7",
+          "tipo": "tuberia",
+          "pos": [
+            29.5,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_7",
+          "tipo": "plafon",
+          "pos": [
+            29.5,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_8",
+          "tipo": "tuberia",
+          "pos": [
+            33.0,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_8",
+          "tipo": "plafon",
+          "pos": [
+            33.0,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_9",
+          "tipo": "tuberia",
+          "pos": [
+            36.5,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_9",
+          "tipo": "plafon",
+          "pos": [
+            36.5,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_10",
+          "tipo": "tuberia",
+          "pos": [
+            40.0,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_10",
+          "tipo": "plafon",
+          "pos": [
+            40.0,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_11",
+          "tipo": "tuberia",
+          "pos": [
+            43.5,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_11",
+          "tipo": "plafon",
+          "pos": [
+            43.5,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_12",
+          "tipo": "tuberia",
+          "pos": [
+            47.0,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_12",
+          "tipo": "plafon",
+          "pos": [
+            47.0,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        }
+      ]
+    },
+    {
+      "nombre": "Piso1",
+      "nivel": 1,
+      "elevacion": 0.0,
+      "escalera": false,
+      "hay_piso_abajo": false,
+      "quitar": [
+        "TerrazaIngreso",
+        "Torre_LadoTerraza",
+        "Torre_PilarLadrillo",
+        "MamparaIngreso",
+        "Torre_Techo",
+        "MuroEFIN",
+        "MuroEFIN_Lado",
+        "EFIN_ServicioTecnico",
+        "PasoFondo",
+        "FachadaFondo",
+        "MuroPasilloDer",
+        "FachadaDer",
+        "Aula5_Info5"
+      ],
+      "ambientes": [
+        {
+          "nombre": "HallBloqueIngreso",
+          "rect": [
+            0.0,
+            -3.025,
+            3.516,
+            1.875
+          ]
+        },
+        {
+          "nombre": "FondoPasillo",
+          "rect": [
+            45.844,
+            -1.875,
+            49.359,
+            1.875
+          ]
+        },
+        {
+          "nombre": "HallLateral_CONFIRMAR",
+          "rect": [
+            30.654,
+            1.875,
+            35.062,
+            9.609
+          ]
+        },
+        {
+          "nombre": "Ambiente_35_39",
+          "rect": [
+            35.062,
+            1.875,
+            38.672,
+            9.609
+          ]
+        }
+      ],
+      "muros": [
+        {
+          "nombre": "BloqueIngreso_Frente",
+          "desde": [
+            0.0,
+            1.875
+          ],
+          "hasta": [
+            0.0,
+            -3.025
+          ],
+          "alto": 3.0,
+          "espesor": 0.18,
+          "material": "ladrillo",
+          "aberturas": [
+            {
+              "pos": 1.075,
+              "ancho": 1.6,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "puerta"
+            },
+            {
+              "pos": 3.875,
+              "ancho": 0.45,
+              "y0": 0.6,
+              "y1": 2.7,
+              "tipo": "reja"
+            }
+          ],
+          "revestimiento": "pared",
+          "lado_revestimiento": 1.0
+        },
+        {
+          "nombre": "BloqueIngreso_Der",
+          "desde": [
+            0.0,
+            1.875
+          ],
+          "hasta": [
+            3.516,
+            1.875
+          ],
+          "alto": 3.0,
+          "espesor": 0.18,
+          "material": "ladrillo",
+          "aberturas": [],
+          "revestimiento": "pared",
+          "lado_revestimiento": -1.0
+        },
+        {
+          "nombre": "BloqueIngreso_Izq",
+          "desde": [
+            0.0,
+            -3.025
+          ],
+          "hasta": [
+            3.516,
+            -3.025
+          ],
+          "alto": 3.0,
+          "espesor": 0.18,
+          "material": "mayolica",
+          "aberturas": [
+            {
+              "pos": 0.15,
+              "ancho": 1.2,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "vano"
+            }
+          ]
+        },
+        {
+          "nombre": "MuroPasilloDer",
+          "padre": "Piso3",
+          "desde": [
+            3.516,
+            1.875
+          ],
+          "hasta": [
+            49.359,
+            1.875
+          ],
+          "alto": 3.0,
+          "espesor": 0.18,
+          "material": "pared",
+          "aberturas": [
+            {
+              "pos": 35.39,
+              "ancho": 1.547,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "puerta"
+            },
+            {
+              "pos": 19.885,
+              "ancho": 1.685,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "puerta"
+            },
+            {
+              "pos": 11.324,
+              "ancho": 1.685,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "puerta"
+            },
+            {
+              "pos": 3.515,
+              "ancho": 1.266,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "puerta"
+            },
+            {
+              "pos": 27.228,
+              "ancho": 4.228,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "vano"
+            }
+          ],
+          "franja_vidrio": [
+            2.2,
+            2.75
+          ]
+        },
+        {
+          "nombre": "FachadaDer",
+          "padre": "Piso3",
+          "desde": [
+            3.516,
+            9.609
+          ],
+          "hasta": [
+            49.359,
+            9.609
+          ],
+          "alto": 3.0,
+          "espesor": 0.18,
+          "material": "ladrillo",
+          "aberturas": [
+            {
+              "pos": 36.093,
+              "ancho": 8.906,
+              "y0": 1.3,
+              "y1": 2.76,
+              "tipo": "ventana"
+            },
+            {
+              "pos": 18.609,
+              "ancho": 5.062,
+              "y0": 1.3,
+              "y1": 2.76,
+              "tipo": "ventana"
+            },
+            {
+              "pos": 11.625,
+              "ancho": 5.109,
+              "y0": 1.3,
+              "y1": 2.76,
+              "tipo": "ventana"
+            },
+            {
+              "pos": 7.968,
+              "ancho": 1.875,
+              "y0": 1.3,
+              "y1": 2.76,
+              "tipo": "ventana"
+            },
+            {
+              "pos": 4.218,
+              "ancho": 2.109,
+              "y0": 1.3,
+              "y1": 2.76,
+              "tipo": "ventana"
+            },
+            {
+              "pos": 0.703,
+              "ancho": 2.109,
+              "y0": 1.3,
+              "y1": 2.76,
+              "tipo": "ventana"
+            },
+            {
+              "pos": 27.228,
+              "ancho": 4.228,
+              "y0": 0.0,
+              "y1": 2.8,
+              "tipo": "vano"
+            },
+            {
+              "pos": 25.584,
+              "ancho": 1.4,
+              "y0": 1.3,
+              "y1": 2.76,
+              "tipo": "ventana"
+            },
+            {
+              "pos": 31.784,
+              "ancho": 2.3,
+              "y0": 1.3,
+              "y1": 2.76,
+              "tipo": "ventana"
+            }
+          ]
+        },
+        {
+          "nombre": "VidrieraHall",
+          "desde": [
+            30.744,
+            9.609
+          ],
+          "hasta": [
+            34.971999999999994,
+            9.609
+          ],
+          "alto": 2.8,
+          "espesor": 0.18,
+          "material": "vidrio",
+          "aberturas": [
+            {
+              "pos": 1.4,
+              "ancho": 1.4,
+              "y0": 0.0,
+              "y1": 2.13,
+              "tipo": "vano"
+            }
+          ]
+        },
+        {
+          "nombre": "DivHallLateral",
+          "desde": [
+            35.062,
+            1.875
+          ],
+          "hasta": [
+            35.062,
+            9.609
+          ],
+          "alto": 3.0,
+          "espesor": 0.18,
+          "material": "pared",
+          "aberturas": []
+        },
+        {
+          "nombre": "FachadaFondo",
+          "padre": "Piso3",
+          "desde": [
+            49.359,
+            -9.609
+          ],
+          "hasta": [
+            49.359,
+            9.609
+          ],
+          "alto": 3.0,
+          "espesor": 0.18,
+          "material": "ladrillo",
+          "aberturas": [
+            {
+              "pos": 8.734,
+              "ancho": 1.8,
+              "y0": 1.0,
+              "y1": 2.6,
+              "tipo": "ventana"
+            }
+          ]
+        }
+      ],
+      "vigas": [
+        {
+          "nombre": "BloqueIngreso_Franja",
+          "caja": [
+            -0.12,
+            2.55,
+            -3.145,
+            0.12,
+            3.0,
+            1.995
+          ]
+        }
+      ],
+      "detalles": [
+        {
+          "nombre": "Tuberia_0",
+          "tipo": "tuberia",
+          "pos": [
+            5.0,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_0",
+          "tipo": "plafon",
+          "pos": [
+            5.0,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_1",
+          "tipo": "tuberia",
+          "pos": [
+            8.5,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_1",
+          "tipo": "plafon",
+          "pos": [
+            8.5,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_2",
+          "tipo": "tuberia",
+          "pos": [
+            12.0,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_2",
+          "tipo": "plafon",
+          "pos": [
+            12.0,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_3",
+          "tipo": "tuberia",
+          "pos": [
+            15.5,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_3",
+          "tipo": "plafon",
+          "pos": [
+            15.5,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_4",
+          "tipo": "tuberia",
+          "pos": [
+            19.0,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_4",
+          "tipo": "plafon",
+          "pos": [
+            19.0,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_5",
+          "tipo": "tuberia",
+          "pos": [
+            22.5,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_5",
+          "tipo": "plafon",
+          "pos": [
+            22.5,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_6",
+          "tipo": "tuberia",
+          "pos": [
+            26.0,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_6",
+          "tipo": "plafon",
+          "pos": [
+            26.0,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_7",
+          "tipo": "tuberia",
+          "pos": [
+            29.5,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_7",
+          "tipo": "plafon",
+          "pos": [
+            29.5,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_8",
+          "tipo": "tuberia",
+          "pos": [
+            33.0,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_8",
+          "tipo": "plafon",
+          "pos": [
+            33.0,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_9",
+          "tipo": "tuberia",
+          "pos": [
+            36.5,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_9",
+          "tipo": "plafon",
+          "pos": [
+            36.5,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_10",
+          "tipo": "tuberia",
+          "pos": [
+            40.0,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_10",
+          "tipo": "plafon",
+          "pos": [
+            40.0,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_11",
+          "tipo": "tuberia",
+          "pos": [
+            43.5,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_11",
+          "tipo": "plafon",
+          "pos": [
+            43.5,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Tuberia_12",
+          "tipo": "tuberia",
+          "pos": [
+            47.0,
+            1.435
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_12",
+          "tipo": "plafon",
+          "pos": [
+            47.0,
+            0.0
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        }
       ]
     }
   ]

@@ -19,6 +19,7 @@ import numpy as np
 from PIL import Image, ImageFilter, ImageOps
 
 FOTOS = sys.argv[1] if len(sys.argv) > 1 else "."
+DOCS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs")
 SALIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fotos")
 
 # nombre: (archivo en TERCER PISO / SEGUNDO PISO, caja (x0, y0, x1, y1), color medio RGB 0-255)
@@ -27,7 +28,7 @@ MATERIALES = {
     "mayolica": ("TERCER PISO/IMG_20261127_154029.jpg", (0.00, 0.00, 0.75, 0.50), (232, 150, 40)),
     "madera":   ("TERCER PISO/IMG_20261125_190117.jpg", (0.12, 0.70, 0.32, 0.98), (110, 48, 28)),
     "ladrillo": ("SEGUNDO PISO/IMG_20261127_155859.jpg", (0.00, 0.38, 0.42, 0.55), (150, 58, 42)),
-    "zocalo":   ("TERCER PISO/IMG_20261127_151020.jpg", (0.05, 0.62, 0.40, 0.85), (198, 186, 150)),
+    "zocalo":   ("TERCER PISO/IMG_20261127_151020.jpg", (0.05, 0.62, 0.40, 0.85), (168, 164, 124)),   # verde oliva (video IMG_1933)
     "pared":    ("TERCER PISO/IMG_20261127_151142.jpg", (0.20, 0.20, 0.80, 0.80), (236, 229, 212)),
 }
 
@@ -65,6 +66,8 @@ CARTELES = {
     "promo_jobs":     ("TERCER PISO/IMG_1902.JPG", (0.17, 0.00, 0.78, 0.87), 160),  # XI
     "promo_knuth":    ("TERCER PISO/IMG_1903.JPG", (0.12, 0.10, 0.88, 0.71), 160),  # XIII
     "aforo_674":      ("TERCER PISO/IMG_1900.JPG", (0.16, 0.10, 0.65, 0.53), 128),
+    # foto de la fachada del ingreso (26/12/2024) guardada en docs/ (ruta absoluta: no está en FOTOS)
+    "letrero_escuela": (os.path.join(DOCS, "fachada_ingreso_2024.webp"), (0.425, 0.212, 0.783, 0.318), 256),
 }
 
 
