@@ -1,5 +1,6 @@
-// Camino completo de UNA orden escrita (luego hablada), sin bloquear el render:
-//   enviarOrden:    texto -> intérprete de prueba -> JSON -> validador -> Comandos con id -> cola
+// Camino completo de UNA orden (escrita o hablada), sin bloquear el render:
+//   enviarOrden:    texto + estado de la escena -> IA en otro hilo (o intérprete de prueba)
+//   atenderOrdenes: JSON -> validador -> Comandos con id -> cola
 //   atenderOrdenes: (cada cuadro, después de la simulación) cuando el motor ya ejecutó todos los
 //                   ids -> respuesta con datos del motor -> latencia -> fila en pruebas/ordenes.csv
 // Una orden a la vez: mientras una espera al motor, la siguiente se rechaza con un aviso.
@@ -9,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "ia/ia.h"
 #include "render/luces.h"
 #include "voz/respuesta.h"
 
@@ -22,7 +24,18 @@ struct OrigenOrden {
 
 struct EstadoOrdenes {
     int siguienteId = 1;
-    bool esperando = false;            // hay una orden encolada que el motor todavía no aplicó
+    bool esperando = false;            // hay una orden en curso (interpretándose o en el motor)
+    // Intérprete: la IA (si hay y está activada) en OTRO hilo; si falla, el de prueba.
+    IIA* ia = nullptr;                 // IAOllama, o nullptr = solo prueba
+    bool usarIA = true;
+    std::future<std::string> cargaIA;  // precalentar el modelo al abrir ("" = listo)
+    std::string estadoIA = "sin IA (config_local.json -> ia.modelo): interprete de prueba";
+    bool interpretando = false;
+    std::future<ResultadoIA> interpretacion;
+    std::string interprete;            // el que se usó: "IA (qwen2.5:3b)" o "prueba"
+    std::string motivoRespaldo;        // por qué se usó el de prueba (Ollama no responde, JSON inválido...)
+    std::string jsonCrudo;             // lo que devolvió la IA, tal cual
+    double msIA = 0.0;                 // lo que tardó la IA (aunque luego se descarte)
     // Última orden (lo que muestra el panel)
     std::string texto;                 // texto reconocido (hoy: el escrito)
     std::string json;                  // salida del intérprete
@@ -30,7 +43,7 @@ struct EstadoOrdenes {
     std::vector<Ejecucion> ejecuciones;
     std::string respuesta;
     std::string ultimaRespuesta;       // para "repite"
-    double msValidar = 0.0;            // interpretar + validar
+    double msValidar = 0.0;            // validar (+ interpretar, si fue el de prueba)
     double msAccion = 0.0;             // latencia: desde el fin del habla (o el Enter) hasta que el motor ejecutó
     double msTotal = 0.0;              // ... hasta tener la respuesta en texto
     OrigenOrden origen;
@@ -56,8 +69,9 @@ void enviarOrden(EstadoOrdenes& e, const std::string& texto, const Simulacion& s
 // y queda una fila en el CSV (sirve para la tabla de errores de reconocimiento).
 void registrarRechazoVoz(EstadoOrdenes& e, const std::string& texto, const std::string& motivo, const OrigenOrden& origen);
 
-// Cada cuadro, después de actualizarSimulacion: recoge lo ejecutado y, cuando está todo, responde.
-void atenderOrdenes(EstadoOrdenes& e, Simulacion& s, const GrafoNav& g, const Iluminacion& il, float t);
+// Cada cuadro, después de actualizarSimulacion: si la IA terminó, valida y encola; recoge lo
+// ejecutado y, cuando está todo, responde. Nunca espera: si algo no está listo, sigue al otro cuadro.
+void atenderOrdenes(EstadoOrdenes& e, Simulacion& s, const GrafoNav& g, const Iluminacion& il, ColaComandos& cola, float t);
 
 // Aplica a la Iluminacion del render las luces que pidieron las órdenes (Simulacion::lucesPendientes).
 void sincronizarLuces(Simulacion& s, Iluminacion& il);

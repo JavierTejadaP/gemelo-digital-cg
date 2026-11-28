@@ -14,6 +14,7 @@ find_package(assimp CONFIG REQUIRED)  # lectura de modelos 3D (.glb del edificio
 find_package(nlohmann_json CONFIG REQUIRED)  # lectura del JSON del edificio (navegación)
 find_package(whisper CONFIG REQUIRED) # STT local (whisper.cpp): audio -> texto
 find_path(MINIAUDIO_INCLUDE_DIRS "miniaudio.h")  # audio: micrófono y parlante (solo cabecera)
+find_package(httplib CONFIG REQUIRED)  # cliente HTTP para hablar con Ollama (IA local)
 
 add_executable(gemelo
     src/main.cpp
@@ -45,10 +46,11 @@ add_executable(gemelo
     src/stt/stt.cpp
     src/tts/tts.cpp
     src/voz/voz.cpp
+    src/ia/ia.cpp
 )
 
 target_link_libraries(gemelo PRIVATE glfw glad::glad glm::glm imgui::imgui assimp::assimp
-                                     nlohmann_json::nlohmann_json whisper)
+                                     nlohmann_json::nlohmann_json whisper httplib::httplib)
 
 # Includes desde src/ (ej. #include "render/camara.h" desde cualquier carpeta)
 target_include_directories(gemelo PRIVATE ${CMAKE_SOURCE_DIR}/src ${Stb_INCLUDE_DIR} ${MINIAUDIO_INCLUDE_DIRS})

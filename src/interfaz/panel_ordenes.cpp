@@ -50,7 +50,10 @@ void dibujarPanelOrdenes(EstadoOrdenes& e, EstadoVoz& v, const Simulacion& s, co
     ImGui::Begin("Ordenes");
     seccionVoz(v, e);
     ImGui::Separator();
-    ImGui::TextDisabled("O escribe la orden (interprete local por palabras clave, sin IA):");
+    // Intérprete: IA (Ollama) o el de prueba; el checkbox permite comparar en vivo.
+    ImGui::TextDisabled("IA: %s", e.estadoIA.c_str());
+    if (e.ia) ImGui::Checkbox("Interpretar con IA (si falla o tarda, se usa el de prueba)", &e.usarIA);
+    ImGui::TextDisabled("O escribe la orden:");
     ImGui::SetNextItemWidth(-70.0f);  // la caja ocupa el ancho, menos el botón
     bool enviar = ImGui::InputText("##orden", caja, sizeof(caja), ImGuiInputTextFlags_EnterReturnsTrue);
     ImGui::SameLine();
@@ -73,8 +76,19 @@ void dibujarPanelOrdenes(EstadoOrdenes& e, EstadoVoz& v, const Simulacion& s, co
         return;
     }
     ImGui::TextWrapped("Texto reconocido: %s", e.texto.c_str());
-    if (ImGui::TreeNode("JSON del interprete")) {
+    if (e.interpretando) {
+        ImGui::Text("La IA esta interpretando...");
+        ImGui::End();
+        return;
+    }
+    ImGui::Text("Interprete: %s (%.0f ms)", e.interprete.c_str(), e.msIA);
+    if (!e.motivoRespaldo.empty()) ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.3f, 1.0f), "Respaldo: %s", e.motivoRespaldo.c_str());
+    if (ImGui::TreeNode("JSON usado")) {
         ImGui::TextWrapped("%s", e.json.c_str());
+        ImGui::TreePop();
+    }
+    if (!e.jsonCrudo.empty() && ImGui::TreeNode("JSON crudo de la IA")) {
+        ImGui::TextWrapped("%s", e.jsonCrudo.c_str());
         ImGui::TreePop();
     }
     if (e.validacion.ok) {

@@ -11,6 +11,10 @@
     "miniaudio",
     "whisper-cpp",
     {
+      "name": "cpp-httplib",
+      "default-features": false
+    },
+    {
       "name": "imgui",
       "features": [
         "glfw-binding",

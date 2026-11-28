@@ -59,3 +59,16 @@ Los modelos y Piper NO van al repo: van en `modelos_ia/` (ignorada por git) y su
 
 Privacidad: el audio del micrófono solo vive en memoria (nunca se guarda). En `datos_privados/`
 (ignorada) quedan solo el último WAV de respuesta y su texto; el botón "Borrar datos de voz" los borra.
+
+## Bloque 5, paso 3: interpretación con IA — Ollama local
+
+| Librería / programa | Qué es | Por qué la usamos | Licencia |
+|---|---|---|---|
+| Ollama 0.24 (instalado aparte, `ollama.com`) | Servidor local que ejecuta modelos de lenguaje en la PC y responde por HTTP en `localhost:11434` | El enunciado (9.1) pide enviar la transcripción y el estado de la escena a un modelo de lenguaje. El profesor permitió "API o local con Ollama": local = sin claves, sin costo, sin internet y la orden no sale de la PC. Su salida estructurada (`format` = esquema JSON) obliga al modelo a responder con la forma de nuestras órdenes | MIT |
+| Modelo `qwen2.5:3b` (~1.9 GB, `ollama pull qwen2.5:3b`) | Modelo de lenguaje pequeño multilingüe de Alibaba (Qwen 2.5, 3 mil millones de parámetros) | Buen español y buen seguimiento de JSON; cabe en la GPU de la laptop y responde en ~1 s. No va al repo: lo guarda Ollama | Qwen Research License (uso académico/no comercial permitido) |
+| cpp-httplib 0.27 (vcpkg, una cabecera, sin brotli ni OpenSSL) | Cliente HTTP para C++ | Para hacer el POST a Ollama con tiempo máximo de espera (conexión 1 s, respuesta 5 s). Solo envía y recibe texto: el pedido, el esquema, el contexto de la escena, el respaldo y la validación son nuestros (`src/ia/ia.cpp`, `src/voz/ordenes.cpp`) | MIT |
+
+Lo que devuelve la IA es solo texto JSON y pasa SIEMPRE por nuestro validador; nunca se ejecuta
+código ni se usan posiciones, rutas o tiempos de la IA. Nombre del modelo, URL y timeout van en
+`config_local.json` → `"ia"`. Si Ollama no responde, tarda más del timeout o su JSON no tiene la
+forma pedida, se usa el intérprete de prueba del paso 1 (y el panel y el CSV dicen cuál se usó).

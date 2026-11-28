@@ -1,4 +1,4 @@
-{
+﻿{
   "_nota": "Copiar como config_local.json (ignorado por git) y poner rutas reales. Los modelos van en una carpeta PRIVADA fuera del repo.",
   "avatares": {
     "charlie": {
@@ -11,5 +11,10 @@
     "whisper_modelo": "modelos_ia/ggml-base.bin",
     "piper_exe": "modelos_ia/piper/piper.exe",
     "piper_voz": "modelos_ia/es_MX-ald-medium.onnx"
+  },
+  "ia": {
+    "url": "http://127.0.0.1:11434",
+    "modelo": "qwen2.5:3b",
+    "timeout_s": 8
   }
 }

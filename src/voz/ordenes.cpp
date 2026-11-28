@@ -29,7 +29,7 @@ static void registrarCSV(const EstadoOrdenes& e)
     if (!f) return;
     if (nuevo)
         f << "fecha,origen,transcripcion,confianza_stt,intenciones,parametros,resultado,ms_stt,ms_validar,"
-             "ms_fin_a_accion,ms_total,respuesta\n";
+             "ms_fin_a_accion,ms_total,respuesta,interprete,ms_ia,json_crudo\n";
     char fecha[32];
     std::time_t ahora = std::time(nullptr);
     std::strftime(fecha, sizeof(fecha), "%Y-%m-%d %H:%M:%S", std::localtime(&ahora));
@@ -48,8 +48,12 @@ static void registrarCSV(const EstadoOrdenes& e)
     f << fecha << "," << (e.origen.voz ? "voz" : "texto") << "," << campo(e.texto) << "," << conf << ","
       << campo(intenciones) << "," << campo(parametros) << "," << campo(resultado) << "," << (int)(e.origen.msStt + 0.5)
       << "," << (int)(e.msValidar + 0.5) << "," << (int)(e.msAccion + 0.5) << "," << (int)(e.msTotal + 0.5) << ","
-      << campo(e.respuesta) << "\n";
+      << campo(e.respuesta) << "," << campo(e.interprete + (e.motivoRespaldo.empty() ? "" : " (" + e.motivoRespaldo + ")"))
+      << "," << (int)(e.msIA + 0.5) << "," << campo(e.jsonCrudo) << "\n";
 }
+
+static void validarYEncolar(EstadoOrdenes& e, const Simulacion& s, const GrafoNav& g, const Iluminacion& il,
+                            ColaComandos& cola, float t);
 
 void enviarOrden(EstadoOrdenes& e, const std::string& texto, const Simulacion& s, const GrafoNav& g,
                  const Iluminacion& il, ColaComandos& cola, float t, const OrigenOrden& origen)
@@ -69,13 +73,37 @@ void enviarOrden(EstadoOrdenes& e, const std::string& texto, const Simulacion& s
     e.aviso.clear();
     e.pidePronostico = false;
     e.visibilidadAntes = -1.0f;
+    e.jsonCrudo.clear();
+    e.motivoRespaldo.clear();
+    e.msIA = 0.0;
+    e.validacion = ResultadoValidacion();
 
-    e.json = interpretarPrueba(texto);  // mañana: la IA (misma salida). El validador no distingue.
-    e.validacion = validarOrdenes(e.json, s, g, !e.ultimaRespuesta.empty());
+    if (e.ia && e.usarIA) {  // la IA piensa en OTRO hilo; atenderOrdenes revisa cada cuadro si terminó
+        IIA* ia = e.ia;
+        std::string ctx = contextoEscena(s, g, il);
+        e.interpretacion = std::async(std::launch::async, [ia, texto, ctx]() { return ia->interpretar(texto, ctx); });
+        e.interpretando = true;
+        e.esperando = true;
+        return;
+    }
+    e.json = interpretarPrueba(texto);
+    e.interprete = "prueba";
+    e.motivoRespaldo = e.ia ? "IA desactivada en el panel" : "sin IA configurada";
+    validarYEncolar(e, s, g, il, cola, t);
+}
+
+// Segunda etapa: el JSON (de la IA o del de prueba) pasa SIEMPRE por el validador; solo si todo
+// está bien, los Comandos van a la cola.
+static void validarYEncolar(EstadoOrdenes& e, const Simulacion& s, const GrafoNav& g, const Iluminacion& il,
+                            ColaComandos& cola, float t)
+{
+    auto inicio = std::chrono::steady_clock::now();
+    e.validacion = validarOrdenes(e.json, s, g, !e.ultimaRespuesta.empty(), e.texto);
     e.msValidar = msDesde(inicio);
     if (!e.validacion.ok) {  // no se ejecuta NADA
         e.respuesta = "No ejecute nada: " + e.validacion.motivo + ".";
         e.msTotal = msDesde(e.t0);
+        e.esperando = false;
         e.nRespuestas++;
         registrarCSV(e);
         return;
@@ -90,13 +118,40 @@ void enviarOrden(EstadoOrdenes& e, const std::string& texto, const Simulacion& s
     e.esperando = true;
 }
 
-void atenderOrdenes(EstadoOrdenes& e, Simulacion& s, const GrafoNav& g, const Iluminacion& il, float t)
+void atenderOrdenes(EstadoOrdenes& e, Simulacion& s, const GrafoNav& g, const Iluminacion& il, ColaComandos& cola, float t)
 {
     if (!s.avatar.aviso.empty()) {  // el avatar llegó, o el agente que seguía salió
         e.aviso = s.avatar.aviso;
         s.avatar.aviso.clear();
     }
+    if (e.cargaIA.valid() && e.cargaIA.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+        std::string err = e.cargaIA.get();
+        e.estadoIA = err.empty() ? e.ia->nombre() + " lista" : err + ": se intentara en cada orden; si falla, interprete de prueba";
+    }
     if (!e.esperando) return;
+    // 0) ¿Terminó la IA? Si no respondió (o pasó el timeout) o su JSON no tiene la forma pedida,
+    //    se usa el intérprete de prueba. Lo que sí tenga forma va al validador como cualquier otro.
+    if (e.interpretando) {
+        if (e.interpretacion.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+        ResultadoIA r = e.interpretacion.get();
+        e.interpretando = false;
+        e.msIA = r.ms;
+        e.jsonCrudo = r.json;
+        std::string problema = !r.ok ? r.error
+                             : !formaValida(r.json) ? "JSON de la IA sin la forma pedida"
+                             : revisarFidelidad(r.json, e.texto);  // ¿respetó lo que se dijo?
+        if (problema.empty()) {
+            e.json = r.json;
+            e.interprete = e.ia->nombre();
+        } else {
+            e.json = interpretarPrueba(e.texto);
+            e.interprete = "prueba";
+            e.motivoRespaldo = problema;
+        }
+        e.esperando = false;
+        validarYEncolar(e, s, g, il, cola, t);
+        return;
+    }
     // 1) Recoger lo que el motor ya aplicó (en el orden de los ids).
     for (size_t k = 0; k < s.ejecutados.size();) {
         bool mio = false;
@@ -145,6 +200,10 @@ void registrarRechazoVoz(EstadoOrdenes& e, const std::string& texto, const std::
     e.origen = origen;
     e.texto = texto;
     e.json.clear();
+    e.jsonCrudo.clear();
+    e.interprete = "ninguno (no paso del STT)";
+    e.motivoRespaldo.clear();
+    e.msIA = 0.0;
     e.ejecuciones.clear();
     e.validacion = ResultadoValidacion();
     e.validacion.motivo = "stt: " + motivo;

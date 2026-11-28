@@ -12,6 +12,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include <random>
 #include <sstream>
 #include <string>
@@ -295,10 +296,38 @@ static void posicionEnRecorrido(float t, glm::vec3& pos, glm::vec3& dir)
     }
 }
 
-// Modo de prueba sin ventana: gemelo.exe --probar-ordenes
+// La IA del config (Ollama), ya con el modelo cargado; nullptr si no hay o no responde.
+static std::unique_ptr<IAOllama> crearIA()
+{
+    ConfigIA c = leerConfigIA(RUTA_CONFIG);
+    if (c.modelo.empty()) return nullptr;
+    auto ia = std::make_unique<IAOllama>(c.url, c.modelo, c.timeoutSeg);
+    std::string err = ia->precalentar();
+    std::cout << "IA: " << (err.empty() ? ia->nombre() + " lista" : err) << std::endl;
+    return ia;  // aunque no responda: cada orden lo intenta y, si falla, usa el de prueba
+}
+
+// Avanza como el bucle principal (simulación, luces, órdenes) hasta que la orden termina.
+// Mientras la IA o el pronóstico corren en su hilo, la simulación no avanza: así las corridas con
+// y sin IA parten del mismo estado (en la ventana, el tiempo real sí corre).
+static void esperarOrden(EstadoOrdenes& e, Simulacion& s, GrafoNav& g, Iluminacion& il, ColaComandos& cola, float& t)
+{
+    for (int pasos = 0; e.esperando;) {
+        if (!e.interpretando && pasos < 600) {
+            actualizarSimulacion(s, g, cola, DT_SIM);
+            pasos++;
+        } else {
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        sincronizarLuces(s, il);
+        atenderOrdenes(e, s, g, il, cola, t += DT_SIM);
+    }
+}
+
+// Modo de prueba sin ventana: gemelo.exe --probar-ordenes [--sin-ia]
 // Corre los 5 comandos de 9.4 (y el ejemplo de la documentación) por el mismo camino que el
-// panel: intérprete -> validador -> cola -> simulación de paso fijo -> respuesta -> ordenes.csv.
-static int probarOrdenes()
+// panel: intérprete (IA o prueba) -> validador -> cola -> simulación -> respuesta -> ordenes.csv.
+static int probarOrdenes(bool conIA)
 {
     GrafoNav g;
     if (!cargarGrafoNav(std::string(RUTA_ASSETS) + "edificio/edificio_borrador.json", g)) return 1;
@@ -308,6 +337,8 @@ static int probarOrdenes()
     Iluminacion il;
     EstadoOrdenes e;
     e.rutaCSV = std::string(RUTA_PRUEBAS) + "ordenes.csv";
+    std::unique_ptr<IAOllama> ia = conIA ? crearIA() : nullptr;
+    e.ia = ia.get();
     const char* ordenes[] = {
         "Dirigete a Info3 y busca una ruta alternativa",
         "Dirigete al laboratorio, verifica si la salida esta bloqueada y busca una ruta alternativa",
@@ -315,6 +346,8 @@ static int probarOrdenes()
         "Acompana al avatar mas alejado de la salida y explica por que elegiste esa ruta",
         "Apaga las luces principales, activa las de emergencia y compara la visibilidad",
         "Detente, cancela la orden anterior y dime tu posicion actual",
+        "Llevame hasta Info2",                        // el intérprete local no conoce "llevame"
+        "Quiero que vayas a la sala de profesores",   // ni "vayas": aquí la IA aporta
         "Bloquea la escalera",   // ambigua: debe rechazarse
         "Vuela hasta la luna",   // sin intención: debe rechazarse
         "repite",
@@ -322,16 +355,11 @@ static int probarOrdenes()
     float t = 0.0f;
     for (const char* texto : ordenes) {
         enviarOrden(e, texto, s, g, il, cola, t);
-        // Como el bucle principal: simulación, luces, órdenes. Si solo falta el pronóstico (otro
-        // hilo), se espera sin avanzar la simulación.
-        for (int k = 0; e.esperando; k++) {
-            if (k < 600) actualizarSimulacion(s, g, cola, DT_SIM);
-            else std::this_thread::sleep_for(std::chrono::milliseconds(5));
-            sincronizarLuces(s, il);
-            atenderOrdenes(e, s, g, il, t += DT_SIM);
-        }
-        std::cout << "> " << texto << "\n  JSON: " << e.json << "\n  " << (e.validacion.ok ? "aceptada" : "RECHAZADA")
-                  << " (" << e.msTotal << " ms)\n  " << e.respuesta << "\n";
+        esperarOrden(e, s, g, il, cola, t);
+        std::cout << "> " << texto << "\n  interprete: " << e.interprete
+                  << (e.motivoRespaldo.empty() ? "" : " (" + e.motivoRespaldo + ")") << ", " << (int)e.msIA << " ms"
+                  << "\n  JSON: " << e.json << "\n  " << (e.validacion.ok ? "aceptada" : "RECHAZADA")
+                  << " (Enter -> accion " << (int)e.msAccion << " ms)\n  " << e.respuesta << "\n";
         for (int k = 0; k < 4 * 60; k++) actualizarSimulacion(s, g, cola, DT_SIM);  // 4 s entre órdenes
     }
     return 0;
@@ -342,7 +370,7 @@ static int probarOrdenes()
 // y el texto sigue el camino de siempre. Más 2 s de silencio y 2 s de ruido, que deben rechazarse.
 // La latencia se mide desde que "terminó de hablar" (el WAV ya está listo), sin los 0.8 s del
 // detector de silencio, que solo existen con micrófono.
-static int probarVoz()
+static int probarVoz(bool conIA)
 {
     ConfigVoz c = leerConfigVoz(RUTA_CONFIG);
     STTWhisper stt;
@@ -358,6 +386,8 @@ static int probarVoz()
     Iluminacion il;
     EstadoOrdenes e;
     e.rutaCSV = std::string(RUTA_PRUEBAS) + "ordenes.csv";
+    std::unique_ptr<IAOllama> ia = conIA ? crearIA() : nullptr;
+    e.ia = ia.get();
     const char* frases[] = {  // con tildes y eñes: así las pronuncia bien Piper
         "Dirígete a Info3 y busca una ruta alternativa.",
         "Dirígete al laboratorio, verifica si la salida está bloqueada y busca una ruta alternativa.",
@@ -412,12 +442,9 @@ static int probarVoz()
         std::string motivo = motivoRechazoStt(r);
         if (!motivo.empty()) registrarRechazoVoz(e, r.texto, motivo, o);
         else enviarOrden(e, r.texto, s, g, il, cola, t, o);
-        for (int k = 0; e.esperando; k++) {
-            if (k < 600) actualizarSimulacion(s, g, cola, DT_SIM);
-            else std::this_thread::sleep_for(std::chrono::milliseconds(5));
-            sincronizarLuces(s, il);
-            atenderOrdenes(e, s, g, il, t += DT_SIM);
-        }
+        esperarOrden(e, s, g, il, cola, t);
+        std::cout << "  interprete: " << e.interprete << (e.motivoRespaldo.empty() ? "" : " (" + e.motivoRespaldo + ")")
+                  << ", " << (int)e.msIA << " ms\n";
         auto t0 = std::chrono::steady_clock::now();
         bool hablo = tts.sintetizar(e.respuesta, std::string(RUTA_PRIVADOS) + "respuesta.wav", error);
         double msTts = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
@@ -431,8 +458,9 @@ static int probarVoz()
 
 int main(int argc, char** argv)
 {
-    if (argc > 1 && std::string(argv[1]) == "--probar-ordenes") return probarOrdenes();
-    if (argc > 1 && std::string(argv[1]) == "--probar-voz") return probarVoz();
+    bool sinIA = argc > 2 && std::string(argv[2]) == "--sin-ia";  // compara con el intérprete de prueba
+    if (argc > 1 && std::string(argv[1]) == "--probar-ordenes") return probarOrdenes(!sinIA);
+    if (argc > 1 && std::string(argv[1]) == "--probar-voz") return probarVoz(!sinIA);
     if (!glfwInit()) {
         std::cerr << "No se pudo iniciar GLFW\n";
         return -1;
@@ -578,9 +606,18 @@ int main(int argc, char** argv)
     GrafoNav grafoNav;
     cargarGrafoNav(std::string(RUTA_ASSETS) + "edificio/edificio_borrador.json", grafoNav);
     EstadoNav nav;
-    // Órdenes escritas (modo de prueba): mismo camino que tendrá la voz.
+    // Órdenes (texto o voz). La IA se declara ANTES: así se destruye después de los hilos que la usan.
+    ConfigIA configIA = leerConfigIA(RUTA_CONFIG);
+    std::unique_ptr<IAOllama> ia;
+    if (!configIA.modelo.empty()) ia = std::make_unique<IAOllama>(configIA.url, configIA.modelo, configIA.timeoutSeg);
     EstadoOrdenes ordenes;
     ordenes.rutaCSV = std::string(RUTA_PRUEBAS) + "ordenes.csv";
+    ordenes.ia = ia.get();
+    if (ia) {  // cargar el modelo en la GPU en otro hilo: la ventana abre ya
+        IAOllama* p = ia.get();
+        ordenes.cargaIA = std::async(std::launch::async, [p]() { return p->precalentar(); });
+        ordenes.estadoIA = "cargando " + configIA.modelo + " en Ollama...";
+    }
     // Voz: micrófono + whisper (STT) + Piper (TTS). Sin modelos o sin micrófono, sigue por texto.
     EstadoVoz voz;
     iniciarVoz(voz, leerConfigVoz(RUTA_CONFIG), RUTA_PRIVADOS);
@@ -914,7 +951,7 @@ int main(int argc, char** argv)
         // varios pasos según lo acumulado. El render de abajo solo DIBUJA el estado resultante.
         actualizarSimulacion(sim, grafoNav, colaComandos, dt);
         sincronizarLuces(sim, iluminacion);                            // luces pedidas por orden
-        atenderOrdenes(ordenes, sim, grafoNav, iluminacion, (float)t);  // respuesta tras ejecutar
+        atenderOrdenes(ordenes, sim, grafoNav, iluminacion, colaComandos, (float)t);  // respuesta tras ejecutar
         if (teclaVPendiente) {
             teclaVPendiente = false;
             pulsarParaHablar(voz);

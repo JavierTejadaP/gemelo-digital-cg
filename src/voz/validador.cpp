@@ -9,9 +9,8 @@
 using json = nlohmann::json;
 
 // ---- Esquema: parámetros permitidos por intención (igual que docs/esquema_comandos.json) ----
-// tipo: 's' = texto, 'b' = sí/no, 'x' = texto o número. Obligatorio = true.
-struct Param { char tipo; bool obligatorio; };
-static const std::map<std::string, std::map<std::string, Param>> ESQUEMA = {
+// También arma el formato que se le pide a Ollama (src/ia/ia.cpp): una sola fuente.
+const std::map<std::string, std::map<std::string, Param>> ESQUEMA = {
     { "moverse",          { { "destino", { 's', true } }, { "explicar", { 'b', false } } } },
     { "detenerse",        {} },
     { "seguir",           { { "agente", { 'x', true } }, { "explicar", { 'b', false } } } },
@@ -368,8 +367,32 @@ static bool validarUna(const json& o, const Simulacion& s, const GrafoNav& g, Co
     return true;
 }
 
+// (6) ¿El usuario dijo el verbo de esta acción? Solo para las que CAMBIAN el escenario. Se compara
+// palabra por palabra: "bloqueada" (de "verifica si está bloqueada") NO cuenta como "bloquea".
+static bool accionDicha(const std::string& intencion, const std::string& textoUsuario)
+{
+    static const std::map<std::string, std::set<std::string>> VERBOS = {
+        { "bloquear_ruta", { "bloquea", "bloquear", "bloqueen", "cierra", "cerrar", "cierren", "obstruye", "obstruir",
+                             "tapa", "desbloquea", "desbloquear", "libera", "liberar", "abre", "abrir" } },
+        { "evacuar", { "evacua", "evacuar", "evacuen", "desaloja", "desalojar", "simula", "simular", "incendio", "fuego",
+                       "sismo", "terremoto", "temblor", "alarma" } },
+        { "activar_luces", { "luz", "luces", "emergencia", "ilumina", "iluminacion" } },
+    };
+    auto it = VERBOS.find(intencion);
+    if (it == VERBOS.end()) return true;  // las demás no cambian el escenario
+    std::istringstream in(normalizar(textoUsuario));
+    std::string palabra;
+    while (in >> palabra) {
+        std::string limpia;
+        for (char c : palabra)
+            if (std::isalnum((unsigned char)c)) limpia += c;
+        if (it->second.count(limpia)) return true;
+    }
+    return false;
+}
+
 ResultadoValidacion validarOrdenes(const std::string& textoJson, const Simulacion& s, const GrafoNav& g,
-                                   bool hayRespuestaPrevia)
+                                   bool hayRespuestaPrevia, const std::string& textoUsuario)
 {
     ResultadoValidacion r;
     // (1) Esquema general: JSON válido con solo "ordenes": [ 1..MAX_ORDENES órdenes ].
@@ -389,7 +412,12 @@ ResultadoValidacion validarOrdenes(const std::string& textoJson, const Simulacio
     for (size_t i = 0; i < lista.size(); i++) {
         OrdenValidada v;
         std::string motivo;
-        if (!validarUna(lista[i], s, g, ctx, hayRespuestaPrevia, v, motivo)) {
+        bool ok = validarUna(lista[i], s, g, ctx, hayRespuestaPrevia, v, motivo);
+        if (ok && !accionDicha(v.intencion, textoUsuario)) {
+            ok = false;
+            motivo = "orden peligrosa: '" + v.intencion + "' cambia el escenario y no se dijo ese verbo";
+        }
+        if (!ok) {
             std::string intencion = lista[i].is_object() && lista[i].contains("intencion") && lista[i]["intencion"].is_string()
                                   ? lista[i]["intencion"].get<std::string>() : "?";
             r.motivo = "orden " + std::to_string(i + 1) + " (" + intencion + "): " + motivo;
