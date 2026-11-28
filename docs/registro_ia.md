@@ -1013,3 +1013,26 @@ parejo (~0.3) a todo. Ahora Ka efectivo = Ka · color_textura (igual que Kd). An
 `docs/comparaciones/puertas_y_ambiental_antes_despues.jpg`.
 
 **Verificación:** capturas con `--captura`; el shader se lee al iniciar (no requiere recompilar).
+
+## 2026-11-28 — Claude (Claude Opus 5.5) — Bloque 4: rutas alternativas por los 3 pisos
+
+**Qué se pidió:** cumplir "dos rutas alternativas" (enunciado, punto 4) con una sola escalera (decisión
+de Javier: el edificio tiene una sola salida del 3er piso).
+
+**Diseño:** la simulación de emergencia (fuego, humo, sismo, choques) sigue en el 3er piso; la ruta
+continúa escaleras abajo por nodos del JSON `"bajada"` (18 nodos, sistema del 3er piso: y = -3 el 2do,
+y = -6 el 1ro) hasta 3 SALIDAS reales: pasarela del 2do piso, puerta principal y vidriera del hall
+lateral del 1ro. El descanso de la Escalera 01 (`"baja_a"`) se une a esa ruta. A* y Dijkstra comparan
+rutas completas (peso = distancia 3D). Al entrar a la escalera el agente deja el 3er piso; se registra
+la salida final y su tiempo suma la bajada = largo restante / su rapidez. Simplificación declarada:
+abajo no se simulan choques, colas ni humo.
+
+**Cambios:** `grafo_nav.cpp` (paso 4b), `simulacion.cpp` (salida final y tiempo de bajada; el avatar
+camina solo hasta la escalera), `escenarios.cpp` (el sismo bloquea una salida del edificio, ya no la
+única escalera), `respuesta.cpp` (la alternativa evita la ÚLTIMA abertura: la puerta del edificio).
+
+**Verificación:** compila sin advertencias. `--probar-ordenes --sin-ia` (11 filas nuevas en
+`pruebas/ordenes.csv`): 101 nodos, 3 salidas; "ruta alternativa" desde Info3: 52.2 m a la puerta
+principal y 91.1 m por el hall lateral; "bloquea la escalera" se rechaza (dejaría el piso sin salida);
+incendio en la escalera: 38 de 50 atrapados (realista con una sola escalera). No se regeneraron los CSV
+de evacuación/incendio/sismo de `pruebas/`.

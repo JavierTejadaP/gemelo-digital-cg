@@ -219,12 +219,13 @@ static std::string responderUna(const OrdenValidada& o, const Ejecucion& e, cons
         std::string r = f("Desde %s hasta %s: A* %.1f m (expandio %d nodos), Dijkstra %.1f m (expandio %d).", desde.c_str(),
                           fin.c_str(), a.longitud, a.expandidos, dj.longitud, dj.expandidos);
         if (!c.bandera) return r;
-        // Alternativa: sobre una COPIA del grafo se bloquea la abertura que usa la mejor ruta
-        // (la escalera; si el destino no es una salida, su primera puerta o paso) y se busca otra.
+        // Alternativa: sobre una COPIA del grafo se bloquea una abertura que usa la mejor ruta y se
+        // busca otra. Hacia una salida: la ÚLTIMA abertura (la puerta del edificio por la que sale;
+        // la escalera es una sola y bloquearla no deja alternativa). Hacia otro destino: la primera.
         int quitar = -1;
+        bool haciaSalida = c.entero2 < 0;
         for (int n : a.nodos)
-            if (g.nodos[n].tipo == TipoNodoNav::Escalera || (quitar < 0 && esAbertura(g.nodos[n]) && n != c.entero2))
-                quitar = n;
+            if (esAbertura(g.nodos[n]) && n != c.entero2 && (haciaSalida || quitar < 0)) quitar = n;
         if (quitar < 0) return r + " No hay ninguna abertura en el camino que evitar: no busco alternativa.";
         GrafoNav copia = g;
         copia.nodos[quitar].bloqueado = true;

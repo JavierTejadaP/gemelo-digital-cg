@@ -188,11 +188,10 @@ void iniciarSismo(Simulacion& s, GrafoNav& g, float duracion, int nPuertas, int 
     q.duracion = std::clamp(duracion, 1.0f, 120.0f);
 
     // Puertas bloqueadas: se sortean nPuertas distintas (Fisher–Yates parcial).
-    std::vector<int> puertas, escaleras;
+    std::vector<int> puertas;
     for (int n = 0; n < (int)g.nodos.size(); n++) {
         if (g.nodos[n].bloqueado) continue;
         if (g.nodos[n].tipo == TipoNodoNav::Puerta) puertas.push_back(n);
-        if (g.nodos[n].tipo == TipoNodoNav::Escalera) escaleras.push_back(n);
     }
     nPuertas = std::clamp(nPuertas, 0, (int)puertas.size());
     for (int k = 0; k < nPuertas; k++) {
@@ -201,11 +200,19 @@ void iniciarSismo(Simulacion& s, GrafoNav& g, float duracion, int nPuertas, int 
         aplicarBloqueo(s, g, puertas[k], true);
         s.bloqueosEscenario.push_back(puertas[k]);
     }
-    // Una escalera bloqueada.
-    if (!escaleras.empty()) {
-        int k = std::min((int)azar(s.rngEscenario, 0.0f, (float)escaleras.size()), (int)escaleras.size() - 1);
-        aplicarBloqueo(s, g, escaleras[k], true);
-        s.bloqueosEscenario.push_back(escaleras[k]);
+    // Una salida del edificio bloqueada (el paso justo antes de una Salida: puerta principal,
+    // mampara de la pasarela o vidriera del hall lateral). Con una sola escalera, bloquearla
+    // dejaría a todos sin ruta; así el sismo obliga a usar una ruta alternativa.
+    std::vector<int> salidasEdificio;
+    for (int n = 0; n < (int)g.nodos.size(); n++) {
+        if (g.nodos[n].tipo != TipoNodoNav::Paso || g.nodos[n].bloqueado) continue;
+        for (const AristaNav& ar : g.vecinos[n])
+            if (g.nodos[ar.destino].tipo == TipoNodoNav::Salida) { salidasEdificio.push_back(n); break; }
+    }
+    if (!salidasEdificio.empty()) {
+        int k = std::min((int)azar(s.rngEscenario, 0.0f, (float)salidasEdificio.size()), (int)salidasEdificio.size() - 1);
+        aplicarBloqueo(s, g, salidasEdificio[k], true);
+        s.bloqueosEscenario.push_back(salidasEdificio[k]);
     }
 
     // Escombros caídos contra uno de los dos muros del pasillo, lejos de las puertas y entre sí.

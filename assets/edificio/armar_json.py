@@ -575,6 +575,52 @@ vigas.append({"nombre": "FranjaFachadaFondo", "caja": [X(XFIN) + T / 2, H - 0.45
 # La app la oculta cuando la cámara está encima (nombre "TechoAzotea"), para ver la simulación.
 vigas.append({"nombre": "TechoAzotea", "caja": [X_ING, H, Z(YI) - T / 2, X(XFIN) + T / 2, H + 0.15, Z(YD) + T / 2]})
 vigas.append({"nombre": "Torre_Techo", "caja": [X_SAL - T / 2, H, Z_TORRE - T / 2, X_ING, H + 0.15, Z_TER_I + T / 2]})
+# ----------------------------------------------------------------------------------------------
+# RUTA DE BAJADA (navegación por los 3 pisos). La simulación de emergencia (fuego, humo, choques)
+# corre en el 3er piso; al entrar a la Escalera 01 el agente sale de ese piso, pero su ruta A*
+# sigue por estos nodos (sistema del 3er piso: y = -3 en el 2do, y = -6 en el 1ro) hasta una de
+# las 3 SALIDAS REALES del edificio. Así hay rutas alternativas: si se bloquea la puerta principal,
+# se sale por la pasarela del 2do piso o por la vidriera del hall lateral del 1ro.
+# Tipos: "paso" (bloqueable), "salida" (fin de la ruta), "lugar" (punto de paso no bloqueable).
+XA = round(CAJA_ESC[0] + ESC_W / 2, 3)             # carril del tramo A (baja desde cada piso)
+XB = round(CAJA_ESC[2] - ESC_W / 2, 3)             # carril del tramo B (llega a cada piso)
+ZD = round(CAJA_ESC[1] + ESC_D / 2, 3)             # centro del descanso con ventana
+X_P2 = round((X(1173) + T / 2 + X_EJE_35 - T / 2) / 2, 3)       # eje del hall de la pasarela (2do)
+X_P1 = round((X(X_DIV_35) + T / 2 + X_EJE_35 - T / 2) / 2, 3)   # eje del hall lateral (1ro)
+def nb(nombre, tipo, x, y, z): return {"nombre": nombre, "tipo": tipo, "pos": [round(x, 3), y, round(z, 3)]}
+bajada = {"nodos": [
+    nb("Llegada 2do piso", "lugar", XB, -3.0, Z_HUECO + 0.35),
+    nb("Vano escalera 2do piso", "paso", 0.75, -3.0, Z_TER_I),
+    nb("Hall de ingreso 2do piso", "lugar", 1.75, -3.0, -0.6),
+    nb("Pasillo 2do piso (ingreso)", "lugar", X_ING + 1.5, -3.0, 0.0),
+    nb("Pasillo 2do piso (hall pasarela)", "lugar", X_P2, -3.0, 0.0),
+    nb("Mampara de la pasarela", "paso", X_P2, -3.0, Z(YI)),
+    nb("SALIDA Pasarela (2do piso)", "salida", X_P2, -3.0, Z_FIN_PAS + 0.5),
+    nb("Escalera 2do a 1er piso", "paso", XA, -3.0, Z_HUECO),
+    nb("Descanso 2do-1er piso", "lugar", XA, -4.5, ZD),
+    nb("Llegada 1er piso", "lugar", XB, -6.0, Z_HUECO + 0.35),
+    nb("Vano escalera 1er piso", "paso", 0.75, -6.0, Z_TER_I),
+    nb("Hall de ingreso 1er piso", "lugar", 1.75, -6.0, -0.6),
+    nb("Puerta principal", "paso", X_SAL, -6.0, 0.0),
+    nb("SALIDA Puerta principal (1er piso)", "salida", X_SAL - 2.0, -6.0, 0.0),
+    nb("Pasillo 1er piso (ingreso)", "lugar", X_ING + 1.5, -6.0, 0.0),
+    nb("Pasillo 1er piso (hall lateral)", "lugar", X_P1, -6.0, 0.0),
+    nb("Vidriera del hall lateral", "paso", X_P1, -6.0, Z(YD)),
+    nb("SALIDA Hall lateral (1er piso)", "salida", X_P1, -6.0, Z(YD) + 2.0)],
+  "aristas": [
+    ["Llegada 2do piso", "Vano escalera 2do piso"], ["Vano escalera 2do piso", "Hall de ingreso 2do piso"],
+    ["Hall de ingreso 2do piso", "Pasillo 2do piso (ingreso)"],
+    ["Pasillo 2do piso (ingreso)", "Pasillo 2do piso (hall pasarela)"],
+    ["Pasillo 2do piso (hall pasarela)", "Mampara de la pasarela"], ["Mampara de la pasarela", "SALIDA Pasarela (2do piso)"],
+    ["Llegada 2do piso", "Escalera 2do a 1er piso"], ["Escalera 2do a 1er piso", "Descanso 2do-1er piso"],
+    ["Descanso 2do-1er piso", "Llegada 1er piso"],
+    ["Llegada 1er piso", "Vano escalera 1er piso"], ["Vano escalera 1er piso", "Hall de ingreso 1er piso"],
+    ["Hall de ingreso 1er piso", "Puerta principal"], ["Puerta principal", "SALIDA Puerta principal (1er piso)"],
+    ["Hall de ingreso 1er piso", "Pasillo 1er piso (ingreso)"],
+    ["Pasillo 1er piso (ingreso)", "Pasillo 1er piso (hall lateral)"],
+    ["Pasillo 1er piso (hall lateral)", "Vidriera del hall lateral"], ["Vidriera del hall lateral", "SALIDA Hall lateral (1er piso)"]]}
+escaleras[0]["baja_a"] = "Llegada 2do piso"           # el descanso de la Escalera 01 sigue hacia abajo
+
 # Letrero "Escuela Profesional de Informática - UNT" en el frente del parapeto de la terraza del
 # 3ro, mirando hacia afuera (-X); en la foto baja hasta la franja de la losa.
 det("LetreroEscuela", "letrero_escuela", XB0 - 0.09, 0.0, -90)
@@ -596,6 +642,7 @@ datos = {
     "escaleras": escaleras, "columnas": columnas, "obstaculos": obstaculos,
     "tarimas": tarimas, "mobiliario": mobiliario, "vigas": vigas, "detalles": detalles_, "techos": techos,
     "pisos_inferiores": pisos_inferiores,
+    "bajada": bajada,
     # Alrededor (vista aérea): áreas verdes y una vereda de concreto de 3 m frente al ingreso.
     "terreno": [{"nombre": "Terreno_Pasto", "rect": [-40.0, -45.0, 90.0, 40.0], "material": "pasto"},
                 {"nombre": "Terreno_Vereda", "rect": [-12.0, -4.0, 0.0, 2.0], "material": "vereda", "y": -0.11}],

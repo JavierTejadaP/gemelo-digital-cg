@@ -1143,7 +1143,8 @@
       "contrahuella": 0.167,
       "huella": 0.28,
       "salida": true,
-      "nota": "única escalera interior del plano; todas las flechas de evacuación van hacia ella"
+      "nota": "única escalera interior del plano; todas las flechas de evacuación van hacia ella",
+      "baja_a": "Llegada 2do piso"
     }
   ],
   "columnas": [
@@ -5645,6 +5646,242 @@
       ]
     }
   ],
+  "bajada": {
+    "nodos": [
+      {
+        "nombre": "Llegada 2do piso",
+        "tipo": "lugar",
+        "pos": [
+          2.676,
+          -3.0,
+          -3.602
+        ]
+      },
+      {
+        "nombre": "Vano escalera 2do piso",
+        "tipo": "paso",
+        "pos": [
+          0.75,
+          -3.0,
+          -3.025
+        ]
+      },
+      {
+        "nombre": "Hall de ingreso 2do piso",
+        "tipo": "lugar",
+        "pos": [
+          1.75,
+          -3.0,
+          -0.6
+        ]
+      },
+      {
+        "nombre": "Pasillo 2do piso (ingreso)",
+        "tipo": "lugar",
+        "pos": [
+          5.016,
+          -3.0,
+          0.0
+        ]
+      },
+      {
+        "nombre": "Pasillo 2do piso (hall pasarela)",
+        "tipo": "lugar",
+        "pos": [
+          33.281,
+          -3.0,
+          0.0
+        ]
+      },
+      {
+        "nombre": "Mampara de la pasarela",
+        "tipo": "paso",
+        "pos": [
+          33.281,
+          -3.0,
+          -9.609
+        ]
+      },
+      {
+        "nombre": "SALIDA Pasarela (2do piso)",
+        "tipo": "salida",
+        "pos": [
+          33.281,
+          -3.0,
+          -29.109
+        ]
+      },
+      {
+        "nombre": "Escalera 2do a 1er piso",
+        "tipo": "paso",
+        "pos": [
+          0.84,
+          -3.0,
+          -3.952
+        ]
+      },
+      {
+        "nombre": "Descanso 2do-1er piso",
+        "tipo": "lugar",
+        "pos": [
+          0.84,
+          -4.5,
+          -7.222
+        ]
+      },
+      {
+        "nombre": "Llegada 1er piso",
+        "tipo": "lugar",
+        "pos": [
+          2.676,
+          -6.0,
+          -3.602
+        ]
+      },
+      {
+        "nombre": "Vano escalera 1er piso",
+        "tipo": "paso",
+        "pos": [
+          0.75,
+          -6.0,
+          -3.025
+        ]
+      },
+      {
+        "nombre": "Hall de ingreso 1er piso",
+        "tipo": "lugar",
+        "pos": [
+          1.75,
+          -6.0,
+          -0.6
+        ]
+      },
+      {
+        "nombre": "Puerta principal",
+        "tipo": "paso",
+        "pos": [
+          0.0,
+          -6.0,
+          0.0
+        ]
+      },
+      {
+        "nombre": "SALIDA Puerta principal (1er piso)",
+        "tipo": "salida",
+        "pos": [
+          -2.0,
+          -6.0,
+          0.0
+        ]
+      },
+      {
+        "nombre": "Pasillo 1er piso (ingreso)",
+        "tipo": "lugar",
+        "pos": [
+          5.016,
+          -6.0,
+          0.0
+        ]
+      },
+      {
+        "nombre": "Pasillo 1er piso (hall lateral)",
+        "tipo": "lugar",
+        "pos": [
+          32.858,
+          -6.0,
+          0.0
+        ]
+      },
+      {
+        "nombre": "Vidriera del hall lateral",
+        "tipo": "paso",
+        "pos": [
+          32.858,
+          -6.0,
+          9.609
+        ]
+      },
+      {
+        "nombre": "SALIDA Hall lateral (1er piso)",
+        "tipo": "salida",
+        "pos": [
+          32.858,
+          -6.0,
+          11.609
+        ]
+      }
+    ],
+    "aristas": [
+      [
+        "Llegada 2do piso",
+        "Vano escalera 2do piso"
+      ],
+      [
+        "Vano escalera 2do piso",
+        "Hall de ingreso 2do piso"
+      ],
+      [
+        "Hall de ingreso 2do piso",
+        "Pasillo 2do piso (ingreso)"
+      ],
+      [
+        "Pasillo 2do piso (ingreso)",
+        "Pasillo 2do piso (hall pasarela)"
+      ],
+      [
+        "Pasillo 2do piso (hall pasarela)",
+        "Mampara de la pasarela"
+      ],
+      [
+        "Mampara de la pasarela",
+        "SALIDA Pasarela (2do piso)"
+      ],
+      [
+        "Llegada 2do piso",
+        "Escalera 2do a 1er piso"
+      ],
+      [
+        "Escalera 2do a 1er piso",
+        "Descanso 2do-1er piso"
+      ],
+      [
+        "Descanso 2do-1er piso",
+        "Llegada 1er piso"
+      ],
+      [
+        "Llegada 1er piso",
+        "Vano escalera 1er piso"
+      ],
+      [
+        "Vano escalera 1er piso",
+        "Hall de ingreso 1er piso"
+      ],
+      [
+        "Hall de ingreso 1er piso",
+        "Puerta principal"
+      ],
+      [
+        "Puerta principal",
+        "SALIDA Puerta principal (1er piso)"
+      ],
+      [
+        "Hall de ingreso 1er piso",
+        "Pasillo 1er piso (ingreso)"
+      ],
+      [
+        "Pasillo 1er piso (ingreso)",
+        "Pasillo 1er piso (hall lateral)"
+      ],
+      [
+        "Pasillo 1er piso (hall lateral)",
+        "Vidriera del hall lateral"
+      ],
+      [
+        "Vidriera del hall lateral",
+        "SALIDA Hall lateral (1er piso)"
+      ]
+    ]
+  },
   "terreno": [
     {
       "nombre": "Terreno_Pasto",

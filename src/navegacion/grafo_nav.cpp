@@ -6,6 +6,7 @@
 #include <functional>
 #include <iostream>
 #include <limits>
+#include <map>
 #include <queue>
 
 #include <nlohmann/json.hpp>
@@ -311,6 +312,7 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
         }
     }
 
+    std::vector<std::pair<int, std::string>> descansos;  // (nodo del descanso, nodo de bajada al que llega)
     // 4) Escaleras de salida: nodo donde empieza a bajar y nodo donde termina (la salida).
     //    Bajar n peldaños: avanza n·huella en su dirección y baja n·contrahuella.
     for (const json& e : d["escaleras"]) {
@@ -322,14 +324,36 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
         glm::vec3 fin = inicio + dir * (n * huella) + glm::vec3(0.0f, -n * contrahuella, 0.0f);
         std::string nombre = e["nombre"].get<std::string>();
         int a = agregarNodo(g, nombre, inicio, TipoNodoNav::Escalera);
-        int b = agregarNodo(g, nombre + " (salida)", fin, TipoNodoNav::Salida);
+        // Si la escalera sigue hacia abajo ("baja_a"), su descanso es un paso más de la ruta de
+        // bajada (paso 4b); si no, es la salida.
+        bool baja = e.contains("baja_a");
+        int b = agregarNodo(g, nombre + (baja ? " (descanso)" : " (salida)"), fin,
+                            baja ? TipoNodoNav::Paso : TipoNodoNav::Salida);
         unir(g, a, b);
+        if (baja) descansos.push_back({ b, e["baja_a"].get<std::string>() });
         // Ambiente donde empieza: primero el que la contiene; si queda justo en un borde
         // (fuera por centímetros), el más cercano con 0.3 m de tolerancia.
         int amb = ambienteEn(g, inicio.x, inicio.z);
         for (int i = 0; amb < 0 && i < (int)g.ambientes.size(); i++)
             if (dentro(g.ambientes[i], inicio.x, inicio.z, 0.3f)) amb = i;
         meterEnAmbiente(g, amb, a);
+    }
+
+    // 4b) Ruta de BAJADA por los pisos 2 y 1 (JSON "bajada"): nodos con su posición en el sistema
+    //     del 3er piso (y = -3 en el 2do, -6 en el 1ro) y aristas entre ellos; el peso de cada arista
+    //     es la distancia 3D, así A* y Dijkstra comparan rutas completas hasta las salidas reales.
+    if (d.contains("bajada")) {
+        std::map<std::string, int> indice;
+        for (const json& nb : d["bajada"]["nodos"]) {
+            std::string tipo = nb["tipo"].get<std::string>();
+            TipoNodoNav t = tipo == "salida" ? TipoNodoNav::Salida : tipo == "paso" ? TipoNodoNav::Paso
+                                                                                     : TipoNodoNav::Ambiente;
+            glm::vec3 p(nb["pos"][0].get<float>(), nb["pos"][1].get<float>(), nb["pos"][2].get<float>());
+            indice[nb["nombre"].get<std::string>()] = agregarNodo(g, nb["nombre"].get<std::string>(), p, t);
+        }
+        for (const json& ar : d["bajada"]["aristas"])
+            unir(g, indice.at(ar[0].get<std::string>()), indice.at(ar[1].get<std::string>()));
+        for (const auto& [desc, destino] : descansos) unir(g, desc, indice.at(destino));
     }
 
     // 5) Dentro de cada ambiente se unen todos sus nodos entre sí. Vale porque cada ambiente es

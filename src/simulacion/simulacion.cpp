@@ -414,8 +414,12 @@ static bool aplicarOrden(Simulacion& s, GrafoNav& g, const Comando& c, std::stri
         if (r.hay) {  // camina la ruta de A* hasta el inicio de la escalera (ahí sale del piso)
             av.puntos.clear();
             av.nodosRuta.clear();
-            for (int n : r.nodos)
-                if (g.nodos[n].tipo != TipoNodoNav::Salida) { av.puntos.push_back(posNodo(g, n)); av.nodosRuta.push_back(n); }
+            for (int n : r.nodos) {             // en el piso solo camina hasta la escalera
+                if (g.nodos[n].tipo == TipoNodoNav::Salida) break;
+                av.puntos.push_back(posNodo(g, n));
+                av.nodosRuta.push_back(n);
+                if (g.nodos[n].tipo == TipoNodoNav::Escalera) break;
+            }
             av.siguiente = 0;
             av.longitudRuta = r.longitud;
             av.modo = ModoAvatar::Yendo;
@@ -694,9 +698,15 @@ void pasoSimulacion(Simulacion& s, GrafoNav& g, float dt)
         float umbral = (t == TipoNodoNav::Ambiente) ? 0.5f : 0.6f;
         if (glm::length(posNodo(g, nodo) - a.pos) >= umbral) continue;
         if (t == TipoNodoNav::Escalera || a.siguiente + 1 >= (int)a.ruta.size()) {
+            // Sale del 3er piso. Su ruta sigue escaleras abajo hasta una salida del edificio: se
+            // registra esa salida y el tiempo suma la bajada = largo que le falta / su rapidez
+            // (simplificación declarada: abajo no se simulan choques, colas ni humo).
+            float resto = 0.0f;
+            for (size_t k = a.siguiente; k + 1 < a.ruta.size(); k++)
+                resto += glm::length(g.nodos[a.ruta[k + 1]].pos - g.nodos[a.ruta[k]].pos);
             a.estado = EstadoAgente::Evacuado;
-            a.salida = nodo;
-            a.tiempoEvacuacion = (float)(s.tiempo - s.tAlarma);
+            a.salida = a.ruta.back();
+            a.tiempoEvacuacion = (float)(s.tiempo - s.tAlarma) + resto / a.velocidadDeseada;
         } else {
             avanzar(s, g, i);
         }
