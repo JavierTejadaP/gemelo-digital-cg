@@ -1237,3 +1237,12 @@ que ya está en curso se informa con el dato del motor, el riesgo pasa a ser un 
 (`consultar_estado {dato: "riesgo"}`), la IA caída no se reintenta por 30 s y primero se usa el
 intérprete local (la IA solo si el local no entiende). Detalle y lista para el día de la prueba en
 `docs/ensayo_prueba_final.md`.
+
+## 2026-11-29 — Claude (Claude Opus 5.5) — Borradores de los entregables
+
+**Qué se pidió:** borradores de lo que pide la sección "Entregables" del enunciado.
+
+**Qué se hizo:** `docs/entregables/` con el informe técnico, la bitácora de campo, el informe experimental,
+la procedencia/licencias y la contribución individual, armados SOLO con datos del repositorio (cada número
+cita su archivo). Lo que solo saben los integrantes (app y fecha de cada escaneo, autorizaciones, aportes
+de cada uno, origen de `terrazo.png`) quedó marcado [COMPLETAR]. El video no lo puede hacer la IA.
