@@ -1,5 +1,6 @@
 #include "grafo.h"
 
+#include <cmath>
 #include <iostream>
 #include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
@@ -57,28 +58,47 @@ static Malla convertirMalla(const aiMesh* am, const aiScene* s)
         glm::vec3 n = glm::cross(v[1] - v[0], v[2] - v[0]);
         if (glm::length(n) < 1e-12f) continue;  // triángulo degenerado (área 0)
         n = glm::normalize(n);
+        // (u, v) de los 3 vértices (del archivo si la malla los trae; si no, 0).
+        glm::vec2 uv[3] = { glm::vec2(0.0f), glm::vec2(0.0f), glm::vec2(0.0f) };
+        if (am->HasTextureCoords(0))
+            for (int k = 0; k < 3; k++) {
+                const aiVector3D& t = am->mTextureCoords[0][cara.mIndices[k]];
+                uv[k] = glm::vec2(t.x, t.y);
+            }
+        // Tangente T y bitangente B del triángulo: las direcciones en las que crecen u y v.
+        //   e1 = Δu1·T + Δv1·B,  e2 = Δu2·T + Δv2·B   (aristas escritas en la base T, B)
+        // Se resuelve el sistema 2x2 (regla de Cramer):
+        //   T = (Δv2·e1 − Δv1·e2) / det,  B = (Δu1·e2 − Δu2·e1) / det,  det = Δu1·Δv2 − Δu2·Δv1.
+        // w = +1 si (N, T, B) es de mano derecha y −1 si la textura está espejada (B = w·(N × T)).
+        glm::vec3 e1 = v[1] - v[0], e2 = v[2] - v[0];
+        glm::vec2 d1 = uv[1] - uv[0], d2 = uv[2] - uv[0];
+        float det = d1.x * d2.y - d2.x * d1.y;
+        glm::vec4 tan(1.0f, 0.0f, 0.0f, 1.0f);   // sin (u, v) útiles: cualquiera (no se usa)
+        if (std::abs(det) > 1e-12f) {
+            glm::vec3 T = (d2.y * e1 - d1.y * e2) / det;
+            glm::vec3 B = (d1.x * e2 - d2.x * e1) / det;
+            T = T - glm::dot(T, n) * n;          // Gram-Schmidt: T queda perpendicular a N
+            if (glm::length(T) > 1e-12f)
+                tan = glm::vec4(glm::normalize(T), glm::dot(glm::cross(n, T), B) < 0.0f ? -1.0f : 1.0f);
+        }
+        m.tangentes.push_back(tan);
         for (int k = 0; k < 3; k++) {
             m.posiciones.push_back(v[k]);
             m.cajaLocal.agregar(v[k]);
             const glm::vec3& c = m.material.Kd;
-            // (u, v) del archivo si la malla los trae (texturas de las fotos); si no, 0.
-            glm::vec2 uv(0.0f);
-            if (am->HasTextureCoords(0)) {
-                const aiVector3D& t = am->mTextureCoords[0][cara.mIndices[k]];
-                uv = glm::vec2(t.x, t.y);
-            }
-            datos.insert(datos.end(), { v[k].x, v[k].y, v[k].z, c.r, c.g, c.b, n.x, n.y, n.z, uv.x, uv.y });
+            datos.insert(datos.end(), { v[k].x, v[k].y, v[k].z, c.r, c.g, c.b, n.x, n.y, n.z, uv[k].x, uv[k].y,
+                                        tan.x, tan.y, tan.z, tan.w });
         }
     }
     m.nVertices = (int)m.posiciones.size();
 
-    // Mismo formato de vértice (11 floats) que los cubos, para usar el mismo shader.
+    // Los 11 floats de los cubos (mismo shader) + la tangente (4 floats) en la location 6.
     glGenVertexArrays(1, &m.vao);
     glGenBuffers(1, &m.vbo);
     glBindVertexArray(m.vao);
     glBindBuffer(GL_ARRAY_BUFFER, m.vbo);
     glBufferData(GL_ARRAY_BUFFER, datos.size() * sizeof(float), datos.data(), GL_STATIC_DRAW);
-    const GLsizei paso = 11 * sizeof(float);
+    const GLsizei paso = 15 * sizeof(float);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, paso, (void*)0);
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, paso, (void*)(3 * sizeof(float)));
@@ -87,6 +107,8 @@ static Malla convertirMalla(const aiMesh* am, const aiScene* s)
     glEnableVertexAttribArray(2);
     glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, paso, (void*)(9 * sizeof(float)));
     glEnableVertexAttribArray(3);
+    glVertexAttribPointer(6, 4, GL_FLOAT, GL_FALSE, paso, (void*)(11 * sizeof(float)));
+    glEnableVertexAttribArray(6);
     glBindVertexArray(0);
     return m;
 }
@@ -136,10 +158,19 @@ bool cargarModelo(const std::string& ruta, GrafoEscena& g)
                 id = cargarTexturaMemoria((const unsigned char*)emb->pcData, (int)emb->mWidth, ruta);
         }
         g.texturas.push_back(id);
+        // Mapa de normales (glTF normalTexture; Assimp lo llama NORMALS). Sin sRGB ni nada: son vectores.
+        GLuint idN = 0;
+        if (s->mMaterials[i]->GetTexture(aiTextureType_NORMALS, 0, &tex) == AI_SUCCESS) {
+            const aiTexture* emb = s->GetEmbeddedTexture(tex.C_Str());
+            if (emb && emb->mHeight == 0)
+                idN = cargarTexturaMemoria((const unsigned char*)emb->pcData, (int)emb->mWidth, ruta);
+        }
+        g.mapasNormales.push_back(idN);
     }
     for (unsigned i = 0; i < s->mNumMeshes; i++) {
         g.mallas.push_back(convertirMalla(s->mMeshes[i], s));
         g.mallas.back().textura = g.texturas[s->mMeshes[i]->mMaterialIndex];
+        g.mallas.back().mapaNormales = g.mapasNormales[s->mMeshes[i]->mMaterialIndex];
         g.totalTriangulos += g.mallas.back().nVertices / 3;
     }
     copiarNodo(s->mRootNode, -1, g);

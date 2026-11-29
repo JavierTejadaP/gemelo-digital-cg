@@ -710,6 +710,8 @@ int main(int argc, char** argv)
     OpcionesTextura opcionesTex, opcionesTexAplicadas;
     glUseProgram(programaLuz);
     glUniform1i(glGetUniformLocation(programaLuz, "uTextura"), 0);  // sampler -> unidad 0
+    glUniform1i(glGetUniformLocation(programaLuz, "uMapaNormales"), 2);  // unidad 2 (la 1 es la de sombras)
+    GLint locUsarMapaNormales = glGetUniformLocation(programaLuz, "uUsarMapaNormales");
     GLint locUsarTextura = glGetUniformLocation(programaLuz, "uUsarTextura");
     GLint locMapeoPlanar = glGetUniformLocation(programaLuz, "uMapeoPlanar");
     GLint locTamBaldosa = glGetUniformLocation(programaLuz, "uTamBaldosa");
@@ -937,6 +939,7 @@ int main(int argc, char** argv)
             camara.perspectiva = true;
             camara.fovY = cv.fovY;
             voz.visemaFijo = cv.visema;
+            if (cv.normales >= 0) opcionesTex.normales = cv.normales == 1;
             camara.posLibre = cv.ojo;
             camara.fLibre = glm::normalize(cv.mira - cv.ojo);
             glm::vec3 arriba(0.0f, 1.0f, 0.0f);  // u = arriba sin su parte a lo largo de f (Gram-Schmidt)
@@ -1363,6 +1366,13 @@ int main(int argc, char** argv)
             glBindTexture(GL_TEXTURE_2D, propia ? m.textura : texTerrazo);
             glUniform1i(locUsarTextura, (propia || granito) && opcionesTex.usar ? 1 : 0);
             glUniform1i(locMapeoPlanar, granito ? 1 : 0);
+            bool relieve = m.mapaNormales != 0 && opcionesTex.normales && opcionesTex.usar;
+            glUniform1i(locUsarMapaNormales, relieve ? 1 : 0);
+            if (relieve) {
+                glActiveTexture(GL_TEXTURE2);
+                glBindTexture(GL_TEXTURE_2D, m.mapaNormales);
+                glActiveTexture(GL_TEXTURE0);
+            }
             glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(M));
             glUniformMatrix3fv(locLuzN, 1, GL_FALSE, glm::value_ptr(matrizNormal(M)));
             enviarMaterial(programaLuz, m.material);
@@ -1375,6 +1385,7 @@ int main(int argc, char** argv)
             if (edificio.mallas[edificio.instancias[i].malla].material.alfa < 0.999f) transparentes.push_back(i);
             else dibujarInstancia(edificio.instancias[i]);
         }
+        glUniform1i(locUsarMapaNormales, 0);   // lo que sigue (agentes, escombros...) es liso
         // Agentes (opacos, antes de los transparentes): cilindro de radio 0.25 m y 1.7 m de alto.
         // M = T(p_mundo) · S(r, alto, r): local -> mundo; p_mundo = M_piso · (x, 0, z) del piso.
         glUniform1i(locUsarTextura, 0);
@@ -1453,6 +1464,7 @@ int main(int argc, char** argv)
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);  // color = a·nuevo + (1 − a)·lo de atrás
         glDepthMask(GL_FALSE);
         for (int i : transparentes) dibujarInstancia(edificio.instancias[i]);
+        glUniform1i(locUsarMapaNormales, 0);
         glDepthMask(GL_TRUE);
         glDisable(GL_BLEND);
 
@@ -1589,6 +1601,29 @@ int main(int argc, char** argv)
                 }
             }
             dibujarDepuracion(vaoDepuracion, vboDepuracion, lineas, GL_LINES);  // con depth test
+            lineas.clear();
+        }
+
+        // Base TBN de cada triángulo de la malla elegida con el picking, desde su centro (mundo):
+        // T = mat3(M)·t (la tangente está sobre la superficie: va con M), N = normal del triángulo
+        // ya en mundo, B = w·(N × T). Es la base con la que el shader lleva el mapa de normales a mundo.
+        if (inspector.verTBN && inspector.instanciaSel >= 0) {
+            const Instancia& ins = edificio.instancias[inspector.instanciaSel];
+            const Malla& m = edificio.mallas[ins.malla];
+            glm::mat3 M3(edificio.nodos[ins.nodo].Mmundo);
+            for (size_t k = 0; k < m.tangentes.size() && k < 4000; k++) {
+                const glm::vec3* p = &ins.triMundo[3 * k];
+                glm::vec3 c = (p[0] + p[1] + p[2]) / 3.0f;
+                glm::vec3 N = glm::normalize(glm::cross(p[1] - p[0], p[2] - p[0]));
+                glm::vec3 T = glm::normalize(M3 * glm::vec3(m.tangentes[k]));
+                glm::vec3 B = m.tangentes[k].w * glm::cross(N, T);
+                const float L = 0.15f;
+                for (auto [d, col] : { std::pair{T, glm::vec3(1, 0, 0)}, {B, glm::vec3(0, 1, 0)}, {N, glm::vec3(0, 0.4f, 1)} }) {
+                    agregarVertice(lineas, c, col);
+                    agregarVertice(lineas, c + L * d, col);
+                }
+            }
+            dibujarDepuracion(vaoDepuracion, vboDepuracion, lineas, GL_LINES);
             lineas.clear();
         }
 

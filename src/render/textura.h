@@ -6,6 +6,7 @@
 // Opciones elegidas en el panel (se aplican a todas las texturas).
 struct OpcionesTextura {
     bool usar = true;      // false: Kd sale solo del material
+    bool normales = true;  // normal mapping (relieve de ladrillo, mayólica, madera...); false: superficie lisa
     bool repetir = true;   // true: GL_REPEAT; false: GL_CLAMP_TO_EDGE
     bool lineal = true;    // true: GL_LINEAR; false: GL_NEAREST
     bool mipmaps = true;   // al alejarse, usar las versiones reducidas de la imagen

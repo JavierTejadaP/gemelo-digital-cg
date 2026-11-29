@@ -47,6 +47,7 @@ void dibujarPanelLuces(Iluminacion& il, OpcionesTextura& tex, Material* material
     // ---- Texturas ----
     if (ImGui::CollapsingHeader("Texturas", ImGuiTreeNodeFlags_DefaultOpen)) {
         ImGui::Checkbox("Usar textura (Kd = Kd_material * textura)", &tex.usar);
+        ImGui::Checkbox("Mapa de normales (relieve: N' = T*n.x + B*n.y + N*n.z)", &tex.normales);
         int wrap = tex.repetir ? 0 : 1;
         ImGui::TextUnformatted("Wrap:");   ImGui::SameLine();
         ImGui::RadioButton("GL_REPEAT", &wrap, 0); ImGui::SameLine();

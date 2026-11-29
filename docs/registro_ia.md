@@ -1201,3 +1201,15 @@ una elipse alrededor de la boca) y oscurecido de la franja entre labios en `ilum
 con/sin sincronía (4 Hz fijos), visema fijo para el avatar de prueba y desfase reloj − cursor. Prueba
 `--probar-visemas` con resultados en `pruebas/visemas_*.csv` y `docs/visemas.md`. Sin dependencias
 nuevas. Las capturas de la boca (cara de Javier) quedaron en `datos_privados/boca/`.
+
+## 2026-11-29 — Claude (Claude Opus 5.5) — Normal mapping y tangentes
+
+**Qué se pidió:** el siguiente bloque de lo que falta: normal mapping (sección de render) y ver las
+tangentes (visualización de depuración).
+
+**Qué se hizo:** `mapa_normales` en el generador calcula el mapa de cada material con relieve a partir de
+su foto (altura = brillo, pendientes, n en el espacio tangente) y lo guarda como `normalTexture`. El motor
+calcula la tangente de cada triángulo (Cramer + Gram-Schmidt + signo w), la manda en la location 6 y el
+fragment shader arma la base TBN en mundo. Casilla para apagarlo en el panel de luces; en el inspector,
+T (rojo), B (verde) y N (azul) de cada triángulo de la malla elegida con el picking. La captura acepta
+`"normales": 0/1` para comparar. Sin dependencias nuevas. Ver `docs/normal_mapping.md`.

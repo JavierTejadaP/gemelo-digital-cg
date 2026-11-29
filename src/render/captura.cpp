@@ -20,6 +20,7 @@ std::vector<VistaCaptura> leerVistasCaptura(const std::string& ruta)
         c.mira = { v["mira"][0].get<float>(), v["mira"][1].get<float>(), v["mira"][2].get<float>() };
         c.fovY = v.value("fov_v", 45.0f);
         c.visema = v.value("visema", -1);
+        c.normales = v.value("normales", -1);
         vistas.push_back(c);
     }
     return vistas;

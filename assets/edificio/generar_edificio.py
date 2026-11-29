@@ -74,6 +74,32 @@ MATERIALES = {
 }
 _hechos = {}
 
+# Mapas de normales (normal mapping): relieve sacado de la MISMA foto. Fuerza = cuánto se inclina la
+# normal por cada unidad de cambio de brillo (0 = plano). Las juntas oscuras quedan hundidas.
+RELIEVE = {"ladrillo": 6.0, "mayolica": 4.0, "concreto": 4.0, "pared": 2.0, "zocalo": 2.0,
+           "terrazo": 1.5, "madera": 2.5, "madera_puerta": 2.0, "madera_oscura": 2.5}
+
+
+def mapa_normales(img, fuerza):
+    """Foto -> mapa de normales en el espacio TANGENTE (x = +u, y = +v, z = sale de la superficie).
+    1) altura h = brillo (0..1) sin la sombra grande (se le resta su versión muy desenfocada);
+    2) pendientes dh/du, dh/dv con diferencias centrales (np.gradient), en texeles;
+    3) n = normalize(-fuerza·dh/du, -fuerza·dh/dv, 1);  4) se guarda como color: rgb = n·0.5 + 0.5.
+    La fila 0 de la imagen es ARRIBA y v crece hacia arriba (el motor voltea al cargar): dh/dv = -dh/dfila."""
+    from PIL import ImageFilter
+    gris = img.convert("L")
+    h = np.asarray(gris.filter(ImageFilter.GaussianBlur(1.2)), dtype=np.float32) / 255.0
+    h -= np.asarray(gris.filter(ImageFilter.GaussianBlur(24)), dtype=np.float32) / 255.0
+    dfila, du = np.gradient(h)
+    dv = -dfila
+    n = np.dstack([-fuerza * du * 8.0, -fuerza * dv * 8.0, np.ones_like(h)])
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    # Se guarda en JPEG (calidad 92) para que el .glb no se triplique; el error es de ±1-2 en 255.
+    import io
+    buf = io.BytesIO()
+    Image.fromarray(np.uint8(np.round((n * 0.5 + 0.5) * 255)), "RGB").save(buf, "JPEG", quality=92)
+    return Image.open(io.BytesIO(buf.getvalue()))
+
 
 def material(nombre):
     """PBRMaterial de glTF. Con textura, el color base es blanco: el color lo pone la foto
@@ -85,9 +111,10 @@ def material(nombre):
     else:
         color, rug, tex, _ = MATERIALES[nombre]
     img = Image.open(os.path.join(CARPETA_FOTOS, tex + ".jpg")) if tex else None
+    normales = mapa_normales(img, RELIEVE[tex]) if tex in RELIEVE else None
     _hechos[nombre] = PBRMaterial(
         name=nombre.replace(":", "_"), baseColorFactor=[1, 1, 1, color[3]] if img else color,
-        baseColorTexture=img, roughnessFactor=rug, metallicFactor=0.0,
+        baseColorTexture=img, normalTexture=normales, roughnessFactor=rug, metallicFactor=0.0,
         alphaMode="BLEND" if color[3] < 1 else "OPAQUE", doubleSided=True)
     return _hechos[nombre]
 

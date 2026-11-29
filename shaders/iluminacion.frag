@@ -21,6 +21,7 @@
 in vec3 vPosMundo;
 in vec3 vNormalMundo;
 in vec2 vUV;
+in vec4 vTangenteMundo;
 in float vBocaOscura;   // 0..1: interior de la boca abierta (visemas, piel.vert)
 out vec4 FragColor;
 
@@ -31,6 +32,11 @@ uniform bool uUsarTextura;
 // la imagen = uTamBaldosa metros de lado; con GL_REPEAT la imagen se repite en todo el piso.
 // Así no hacen falta (u, v) en el modelo y el tamaño de la baldosa es el real en metros.
 uniform bool uMapeoPlanar;
+// Normal mapping: el mapa guarda, por texel, una normal en el espacio TANGENTE (x = hacia +u,
+// y = hacia +v, z = afuera de la superficie) como color rgb = n·0.5 + 0.5. Con la base TBN
+// (tangente, bitangente, normal) en MUNDO se lleva a mundo: N' = T·n.x + B·n.y + N·n.z.
+uniform sampler2D uMapaNormales;  // unidad de textura 2
+uniform bool uUsarMapaNormales;
 uniform float uTamBaldosa;   // metros por baldosa (provisional: 0.30 m)
 vec3 Kd;                     // Kd efectivo = Kd del material · color de la textura (se calcula en main())
 vec3 Ka;                     // Ka efectivo = Ka del material · color de la textura: la luz ambiental
@@ -115,6 +121,16 @@ void main()
     // Materiales de dos caras (muros delgados, vidrio): si vemos la cara de atrás del
     // triángulo, su normal apunta lejos de nosotros; se invierte para iluminarla bien.
     if (!gl_FrontFacing) N = -N;
+    vec3 Ngeo = N;   // normal del triángulo (para el sesgo de la sombra)
+    if (uUsarMapaNormales) {
+        // T: con mapeo planar, u crece hacia +X de mundo y v hacia +Z; si no, la del vértice.
+        // Gram-Schmidt: T sin su parte a lo largo de N (la interpolación la tuerce un poco).
+        vec3 T = uMapeoPlanar ? vec3(1.0, 0.0, 0.0) : vTangenteMundo.xyz;
+        T = normalize(T - dot(T, N) * N);
+        vec3 B = uMapeoPlanar ? vec3(0.0, 0.0, 1.0) : vTangenteMundo.w * cross(N, T);
+        vec3 n = texture(uMapaNormales, uv).rgb * 2.0 - 1.0;   // color -> vector (-1..1)
+        N = normalize(mat3(T, B, N) * n);                     // columnas T, B, N: tangente -> mundo
+    }
     vec3 V = normalize(uOjo - vPosMundo);
     // Ambiental hemisférica: la parte "de abajo" pesa según cuánto mira la superficie hacia abajo
     // (-N.y): un techo (N = -Y) la recibe entera; una pared (N.y = 0) y un piso (N.y = 1), nada.
@@ -124,7 +140,7 @@ void main()
     if (uDireccional.encendida) {
         vec3 Lsol = normalize(-uDireccional.direccion);
         color += aporteLuz(N, V, Lsol, uDireccional.La, uDireccional.Ld, uDireccional.Ls,
-                           factorSombra(vPosMundo, N, Lsol));   // en sombra: solo la ambiental
+                           factorSombra(vPosMundo, Ngeo, Lsol));   // en sombra: solo la ambiental
     }
 
     // Puntuales: L hacia la luz y atenuación por distancia.

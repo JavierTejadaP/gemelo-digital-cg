@@ -276,6 +276,7 @@ bool dibujarInspector(EstadoInspector& estado, Camara& camara, ModoGizmo& modo,
         necesitaCongelada |= ImGui::Checkbox("Frustum de la camara congelada", &estado.verFrustum) && estado.verFrustum;
         necesitaCongelada |= ImGui::Checkbox("Planos near (verde) y far (rojo)", &estado.verPlanos) && estado.verPlanos;
         ImGui::Checkbox("Normales de las caras", &estado.verNormales);
+        ImGui::Checkbox("Tangentes de la malla elegida (T rojo, B verde, N azul)", &estado.verTBN);
         ImGui::Checkbox("Estado de clipping del vertice", &estado.verClipping);
         ImGui::Checkbox("Mostrar cubos de prueba", &estado.verCubos);
         if (congelar || (necesitaCongelada && !estado.hayCongelada)) {

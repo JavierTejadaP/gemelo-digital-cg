@@ -16,12 +16,14 @@
 struct Malla {
     std::string nombre;
     std::vector<glm::vec3> posiciones;  // 3 por triángulo (las usa el picking)
-    GLuint vao = 0, vbo = 0;            // x,y,z, r,g,b, nx,ny,nz, u,v (mismo formato que los cubos)
+    GLuint vao = 0, vbo = 0;            // x,y,z, r,g,b, nx,ny,nz, u,v (como los cubos) + tx,ty,tz,w
+    std::vector<glm::vec4> tangentes;   // 1 por triángulo, LOCAL (para verlas en el inspector)
     int nVertices = 0;
     Material material;                  // convertido del material glTF (ver grafo.cpp)
     std::string nombreMaterial;
     bool transparente = false;          // vidrio, reja: se dibujan al final con blending
     GLuint textura = 0;                 // color base embebido en el .glb (0 = sin textura)
+    GLuint mapaNormales = 0;            // normal map embebido (0 = superficie lisa)
     AABB cajaLocal;
 };
 
@@ -49,6 +51,7 @@ struct GrafoEscena {
     std::vector<Malla> mallas;
     std::vector<Instancia> instancias;
     std::vector<GLuint> texturas;  // una por material del archivo (0 = ese material no tiene)
+    std::vector<GLuint> mapasNormales;  // ídem, el mapa de normales de cada material
     int totalTriangulos = 0;
 };
 

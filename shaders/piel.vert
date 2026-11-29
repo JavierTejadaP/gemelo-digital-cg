@@ -34,6 +34,7 @@ uniform float uBocaApertura; // 0..1 (la misma que abre la mandíbula)
 out vec3 vPosMundo;
 out vec3 vNormalMundo;
 out vec2 vUV;
+out vec4 vTangenteMundo;  // los avatares no usan mapa de normales: 0
 out float vBocaOscura;  // 0..1: franja entre los labios cuando la boca se abre
 
 void main()
@@ -53,6 +54,7 @@ void main()
     vPosMundo = p_mundo.xyz;
     vNormalMundo = uN * n_local;
     vUV = aUV;
+    vTangenteMundo = vec4(0.0);
     // Franja de la línea de los labios (±18 % del semieje vertical), más angosta que la boca: al
     // abrir, sus triángulos se estiran hacia abajo y se ven oscuros, como el interior.
     float banda = 1.0 - smoothstep(0.0, 0.18 * uBocaRadio.y, abs(aPos.y - uBocaCentro.y));

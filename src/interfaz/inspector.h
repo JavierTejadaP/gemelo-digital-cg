@@ -56,6 +56,7 @@ struct EstadoInspector {
     bool verFrustum = false;   // frustum de la cámara congelada
     bool verPlanos = false;    // planos near (verde) y far (rojo) de la cámara congelada
     bool verNormales = false;  // normal de cada cara de cada cubo
+    bool verTBN = false;       // tangente, bitangente y normal de cada triángulo de la malla seleccionada
     bool verClipping = false;  // las 6 desigualdades -w <= x, y, z <= w del vértice del inspector
     // Cámara congelada: se guardan sus V y P tal como estaban al congelarla.
     bool hayCongelada = false;
