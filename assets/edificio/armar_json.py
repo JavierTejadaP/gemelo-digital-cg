@@ -10,7 +10,9 @@ import json
 S_PX_M = 80 / 3.75   # px/m: el pasillo mide 80 px en el plano y 3.75 m con wincha (2026-11-18)
 X_MAMPARA = 1845     # x (px) del FRENTE del saliente del ingreso en la foto del plano (origen x = 0)
 Y_EJE = 908          # y (px) del eje del pasillo
-H = 3.0              # alto de piso a techo (estimado)
+H = 3.60             # alto de piso a techo. Fotos de las puertas (hoja de 2.13 m con wincha y zócalo de
+                     # 1.20 m como escala): el marco con su vidrio superior llega a ~3.40-3.50 m y la viga
+                     # del pasillo va encima. Antes se estimó 3.0 y las puertas salían achatadas.
 T = 0.18             # espesor de muro (wincha, Info2)
 ZOC = 1.20           # alto del zócalo (fotos)
 
@@ -84,7 +86,8 @@ muro_h("MuroPasilloIzq", YPI, XFIN, XV, [
     (1598, 1615, "puerta"), (1622, 1638, "puerta")])
 # Franja de ventanas altas sobre los muros del pasillo, también encima de las puertas
 # (fotos 27/11: IMG_..._150251, 151020-151034, 151307). Alturas estimadas tomando el zócalo (1.20 m) como escala.
-FRANJA_VIDRIO = [2.20, 2.75]
+FRANJA_VIDRIO = [2.75, 3.40]   # ventanas altas del pasillo: arriba del muro, a la altura del vidrio
+                                # superior de las puertas (videos IMG_1933, fotos de las puertas)
 for m in muros:
     if m["nombre"] in ("MuroPasilloDer", "MuroPasilloIzq"):
         m["franja_vidrio"] = FRANJA_VIDRIO
@@ -100,32 +103,43 @@ muros.append({"nombre": "MuroEFIN_Lado", "desde": [X(867), Z_EFIN], "hasta": [X(
 # madera texturizada y, si la tiene, una ventanita de VIDRIO transparente). Lab C es de DOS hojas
 # (~1.3 m) en su foto, no simple como en el plano: se ensancha hacia -X (pilastra en x = 10.55).
 VENT_AULA = [0.20, 0.32, 1.45]      # ventanita: ancho, alto, altura del centro (m), en cada hoja
-PUERTAS_PASILLO = {   # (muro, x de inicio en el plano) -> (ventanita, cartel de aforo)
-    ("MuroPasilloDer", 7.03): (True, False),    # Hall 321 / Dirección de Escuela
-    ("MuroPasilloDer", 14.84): (True, False),   # Info2 (foto IMG_..._151307)
-    ("MuroPasilloDer", 23.40): (True, False),   # Info3
-    ("MuroPasilloDer", 31.43): (True, False),   # Info5
-    ("MuroPasilloDer", 38.91): (True, False),   # Laboratorio de Cómputo
-    ("MuroPasilloIzq", 42.52): (False, False),  # Cubículos 308
-    ("MuroPasilloIzq", 39.00): (True, True),    # Cubículos 309 (como la de aforo 21)
-    ("MuroPasilloIzq", 37.64): (False, True),   # Cubículos 310-312 (como la del Comité)
-    ("MuroPasilloIzq", 34.12): (False, False),
-    ("MuroPasilloIzq", 30.61): (True, True),    # Of. Laboratorio de Cómputo
-    ("MuroPasilloIzq", 27.09): (False, True),   # Laboratorio A
-    ("MuroPasilloIzq", 14.30): (False, False),  # Sala de Profesores
-    ("MuroPasilloIzq", 10.78): (False, True),   # Of. Secretaría 317
-    ("MuroPasilloIzq", 9.70): (True, False),    # Lab C (dos hojas, foto IMG_..._152129)
+# placa = nombre del ambiente encima de la puerta: "nombre_*" recortadas de fotos (info2, info5, labc,
+# salaprof, direccion, comite) o generadas con el mismo estilo (texturas_de_fotos.py, PLACAS_GENERADAS).
+PUERTAS_PASILLO = {   # (muro, x de inicio en el plano) -> (ventanita, cartel de aforo, placa)
+    ("MuroPasilloDer", 7.03): (True, False, "nombre_direccion"),    # Hall 321 / Dirección de Escuela
+    ("MuroPasilloDer", 14.84): (True, False, "nombre_info2"),       # Info2 (foto IMG_..._151307)
+    ("MuroPasilloDer", 23.40): (True, False, "nombre_info3"),       # Info3 (placa generada)
+    ("MuroPasilloDer", 31.43): (True, False, "nombre_info5"),       # Info5 (foto IMG_..._190117)
+    ("MuroPasilloDer", 38.91): (True, False, "nombre_labcomputo"),  # Laboratorio de Cómputo (generada)
+    ("MuroPasilloIzq", 42.52): (False, False, "nombre_cubiculos"),  # Cubículos 308
+    ("MuroPasilloIzq", 39.00): (True, True, "nombre_cubiculos"),    # Cubículos 309
+    ("MuroPasilloIzq", 37.64): (False, True, "nombre_comite"),      # Comité de Calidad (foto IMG_1879)
+    ("MuroPasilloIzq", 34.12): (False, False, "nombre_cubiculos"),
+    ("MuroPasilloIzq", 30.61): (True, True, "nombre_oflab"),        # Of. Laboratorio de Cómputo
+    ("MuroPasilloIzq", 27.09): (False, True, "nombre_laba"),        # Laboratorio A
+    ("MuroPasilloIzq", 14.30): (False, False, "nombre_salaprof"),   # Sala de Profesores (foto)
+    ("MuroPasilloIzq", 10.78): (False, True, None),    # Of. 317 (plano). Sin placa: no se sabe su nombre
+    ("MuroPasilloIzq", 9.70): (True, False, "nombre_labc"),         # Lab C (dos hojas, foto)
 }
+TAM_PLACA = {"nombre_labc": [0.36, 0.24], "nombre_salaprof": [0.50, 0.30], "nombre_comite": [0.30, 0.09],
+             "nombre_info2": [0.28, 0.14], "nombre_info5": [0.28, 0.14], "nombre_direccion": [0.40, 0.17]}
 for m in muros:
     for ab in m["aberturas"]:
         x = round(m["desde"][0] + ab["pos"], 2)
         clave = next((k for k in PUERTAS_PASILLO if k[0] == m["nombre"] and abs(k[1] - x) < 0.05), None)
         if clave and ab["tipo"] == "puerta":
-            ventanita, aforo = PUERTAS_PASILLO[clave]
+            ventanita, aforo, placa = PUERTAS_PASILLO[clave]
             if ventanita:
                 ab["ventanita"] = VENT_AULA
             if aforo:
                 ab["aforo"] = True
+            if placa:
+                ab["placa"] = placa
+                ab["tam_placa"] = TAM_PLACA.get(placa, [0.40, 0.16])
+            ab["alto_hoja"] = 2.13               # la hoja; encima, el vidrio superior de 2 paños
+            ab["y1"] = FRANJA_VIDRIO[1]          # el vano (marco completo) sube hasta 3.40 m
+            if clave == ("MuroPasilloDer", 7.03):     # Dirección de Escuela (foto 152239): UNA hoja,
+                ab.update({"hojas": 1, "bisagra": "fin", "abierta": 88.0})   # bisagra a la izq., abre a la pared
             if clave == ("MuroPasilloIzq", 9.70):     # Lab C: dos hojas de 0.65 m
                 ab["pos"], ab["ancho"] = round(9.10 - m["desde"][0], 3), 1.30
 
@@ -150,12 +164,12 @@ for ab in muros[-1]["aberturas"]:
 muro_v("DivDeposito_Banio", 1618, Y_PASAJE1, YPD)
 muro_v("DivBanio_Hall", 1667, Y_PASAJE1, YPD)
 muro_v("DivHall_OfSecDireccion", 1695, YD, YPD)
-# Puerta de la Secretaría (fotos 114615, 114622): AL FONDO del pasaje 322, centrada en su ancho, de
-# 0.85 m, abre hacia DENTRO de la oficina (-X) y con la bisagra a la derecha vista desde el pasaje
-# (lado -Z = s0). Lleva el cartel de aforo.
-_zp0, _zp1 = Z(Y_PASAJE1), Z(Y_PASAJE0)
+# Puerta de la Secretaría (Javier: "entrando a Dirección de Escuela, a la mano derecha, ahí nomás";
+# fotos 114622-114623): en el muro x = 7.03 del Hall 321, apenas pasando la entrada desde el pasillo.
+# 0.85 m, abre hacia DENTRO de la oficina (-X), bisagra a la derecha vista desde el hall (lado -Z = s0)
+# y cartel de aforo.
 _m = muros[-1]
-_m["aberturas"].append({**_ab(round((_zp0 + _zp1) / 2 - 0.425 - _m["desde"][1], 3), 0.85, "puerta", 0.0, 2.13),
+_m["aberturas"].append({**_ab(round(Z(YPD) + T / 2 + 0.15 - _m["desde"][1], 3), 0.85, "puerta", 0.0, 2.13),
                         "abre": -1.0, "aforo": True})
 muro_v("FachadaDerEsquina", XV, YD, YPD, [(740, 830, "ventana")], material="ladrillo")
 # --- Divisiones fila izquierda (cubículos, laboratorios, oficinas)
@@ -256,7 +270,7 @@ muros += torre_ladrillo(True)
 # el tramo A baja hacia el fondo de la caja por el lado de afuera (x0, "a la izquierda" en IMG_1890),
 # descanso con ventana, y el tramo B vuelve al 2do piso. Caja interior de la escalera:
 CAJA_ESC = [round(X_SAL + T / 2, 3), round(Z_TORRE + T / 2, 3), round(X_ING - T / 2, 3), round(Z_TER_I - T / 2, 3)]
-ESC_N, ESC_R, ESC_H, ESC_W, ESC_D = 9, 0.167, 0.28, 1.50, 1.50   # peldaños por tramo, contrahuella,
+ESC_N, ESC_R, ESC_H, ESC_W, ESC_D = 11, round(H / 22, 4), 0.28, 1.50, 1.50   # peldaños por tramo, contrahuella,
                                                                   # huella, ancho de tramo, fondo del descanso
 Z_HUECO = round(CAJA_ESC[1] + ESC_D + ESC_N * ESC_H, 3)          # donde empieza a bajar el tramo A
 escaleras = [
@@ -290,13 +304,13 @@ obstaculos = [
 
 # Techo de calamina sobre la terraza del ingreso (IMG_1907-1925): del muro (x = 0) hacia afuera,
 # un poco inclinado. Alturas estimadas con la mampara (puerta de 2.13 m) como escala.
-techos = [{"nombre": "TechoTerrazaIngreso", "rect": [X_SAL, Z_TER_I, X_ING, Z_TER_D], "alto": [3.25, 3.55]}]
+techos = [{"nombre": "TechoTerrazaIngreso", "rect": [X_SAL, Z_TER_I, X_ING, Z_TER_D], "alto": [H - 0.10, H + 0.20]}]
 
 # ----------------------------------------------------------------------------------------------
 # Vigas del techo (fotos del pasillo): una a lo ancho del pasillo sobre cada eje de pilastras,
 # de 25 cm de ancho y 45 cm de peralte (estimado), de cara a cara de los muros del pasillo.
 Z_DER, Z_IZQ = Z(YPD) - T / 2, Z(YPI) + T / 2      # caras de los muros del pasillo (lado pasillo)
-vigas = [{"nombre": f"Viga_{i}", "caja": [round(X(xp) - 0.125, 3), 2.55, Z_IZQ, round(X(xp) + 0.125, 3), H, Z_DER]}
+vigas = [{"nombre": f"Viga_{i}", "caja": [round(X(xp) - 0.125, 3), FRANJA_VIDRIO[1], Z_IZQ, round(X(xp) + 0.125, 3), H, Z_DER]}
          for i, xp in enumerate(EJES_X)]
 
 # Detalles de las FOTOS DE CAMPO (27/11, carpeta TERCER PISO): posiciones ESTIMADAS con el orden en
@@ -627,7 +641,7 @@ vigas.append({"nombre": "Torre_Techo", "caja": [X_SAL - T / 2, H, Z_TORRE - T / 
 # ----------------------------------------------------------------------------------------------
 # RUTA DE BAJADA (navegación por los 3 pisos). La simulación de emergencia (fuego, humo, choques)
 # corre en el 3er piso; al entrar a la Escalera 01 el agente sale de ese piso, pero su ruta A*
-# sigue por estos nodos (sistema del 3er piso: y = -3 en el 2do, y = -6 en el 1ro) hasta una de
+# sigue por estos nodos (sistema del 3er piso: y = -H en el 2do, y = -2H en el 1ro) hasta una de
 # las 3 SALIDAS REALES del edificio. Así hay rutas alternativas: si se bloquea la puerta principal,
 # se sale por la pasarela del 2do piso o por la vidriera del hall lateral del 1ro.
 # Tipos: "paso" (bloqueable), "salida" (fin de la ruta), "lugar" (punto de paso no bloqueable).
@@ -638,24 +652,24 @@ X_P2 = round((X(1173) + T / 2 + X_EJE_35 - T / 2) / 2, 3)       # eje del hall d
 X_P1 = round((X(X_DIV_35) + T / 2 + X_EJE_35 - T / 2) / 2, 3)   # eje del hall lateral (1ro)
 def nb(nombre, tipo, x, y, z): return {"nombre": nombre, "tipo": tipo, "pos": [round(x, 3), y, round(z, 3)]}
 bajada = {"nodos": [
-    nb("Llegada 2do piso", "lugar", XB, -3.0, Z_HUECO + 0.35),
-    nb("Vano escalera 2do piso", "paso", 0.75, -3.0, Z_TER_I),
-    nb("Hall de ingreso 2do piso", "lugar", 1.75, -3.0, -0.6),
-    nb("Pasillo 2do piso (ingreso)", "lugar", X_ING + 1.5, -3.0, 0.0),
-    nb("Pasillo 2do piso (hall pasarela)", "lugar", X_P2, -3.0, 0.0),
-    nb("Mampara de la pasarela", "paso", X_P2, -3.0, Z(YI)),
-    nb("SALIDA Pasarela (2do piso)", "salida", X_P2, -3.0, Z_FIN_PAS + 0.5),
-    nb("Escalera 2do a 1er piso", "paso", XA, -3.0, Z_HUECO),
-    nb("Descanso 2do-1er piso", "lugar", XA, -4.5, ZD),
-    nb("Llegada 1er piso", "lugar", XB, -6.0, Z_HUECO + 0.35),
-    nb("Vano escalera 1er piso", "paso", 0.75, -6.0, Z_TER_I),
-    nb("Hall de ingreso 1er piso", "lugar", 1.75, -6.0, -0.6),
-    nb("Puerta principal", "paso", X_SAL, -6.0, 0.0),
-    nb("SALIDA Puerta principal (1er piso)", "salida", X_SAL - 2.0, -6.0, 0.0),
-    nb("Pasillo 1er piso (ingreso)", "lugar", X_ING + 1.5, -6.0, 0.0),
-    nb("Pasillo 1er piso (hall lateral)", "lugar", X_P1, -6.0, 0.0),
-    nb("Vidriera del hall lateral", "paso", X_P1, -6.0, Z(YD)),
-    nb("SALIDA Hall lateral (1er piso)", "salida", X_P1, -6.0, Z(YD) + 2.0)],
+    nb("Llegada 2do piso", "lugar", XB, -H, Z_HUECO + 0.35),
+    nb("Vano escalera 2do piso", "paso", 0.75, -H, Z_TER_I),
+    nb("Hall de ingreso 2do piso", "lugar", 1.75, -H, -0.6),
+    nb("Pasillo 2do piso (ingreso)", "lugar", X_ING + 1.5, -H, 0.0),
+    nb("Pasillo 2do piso (hall pasarela)", "lugar", X_P2, -H, 0.0),
+    nb("Mampara de la pasarela", "paso", X_P2, -H, Z(YI)),
+    nb("SALIDA Pasarela (2do piso)", "salida", X_P2, -H, Z_FIN_PAS + 0.5),
+    nb("Escalera 2do a 1er piso", "paso", XA, -H, Z_HUECO),
+    nb("Descanso 2do-1er piso", "lugar", XA, -1.5 * H, ZD),
+    nb("Llegada 1er piso", "lugar", XB, -2 * H, Z_HUECO + 0.35),
+    nb("Vano escalera 1er piso", "paso", 0.75, -2 * H, Z_TER_I),
+    nb("Hall de ingreso 1er piso", "lugar", 1.75, -2 * H, -0.6),
+    nb("Puerta principal", "paso", X_SAL, -2 * H, 0.0),
+    nb("SALIDA Puerta principal (1er piso)", "salida", X_SAL - 2.0, -2 * H, 0.0),
+    nb("Pasillo 1er piso (ingreso)", "lugar", X_ING + 1.5, -2 * H, 0.0),
+    nb("Pasillo 1er piso (hall lateral)", "lugar", X_P1, -2 * H, 0.0),
+    nb("Vidriera del hall lateral", "paso", X_P1, -2 * H, Z(YD)),
+    nb("SALIDA Hall lateral (1er piso)", "salida", X_P1, -2 * H, Z(YD) + 2.0)],
   "aristas": [
     ["Llegada 2do piso", "Vano escalera 2do piso"], ["Vano escalera 2do piso", "Hall de ingreso 2do piso"],
     ["Hall de ingreso 2do piso", "Pasillo 2do piso (ingreso)"],
@@ -673,6 +687,11 @@ escaleras[0]["baja_a"] = "Llegada 2do piso"           # el descanso de la Escale
 # Letrero "Escuela Profesional de Informática - UNT" en el frente del parapeto de la terraza del
 # 3ro, mirando hacia afuera (-X); en la foto baja hasta la franja de la losa.
 det("LetreroEscuela", "letrero_escuela", XB0 - 0.09, 0.0, -90)
+
+DEL_TECHO = {"fluorescente", "proyector", "ventilador_techo", "plafon", "tuberia"}
+for d_ in detalles_ + [x for p in pisos_inferiores for x in p.get("detalles", [])]:
+    if d_["tipo"] in DEL_TECHO:
+        d_["y"] = round(d_.get("y", 0.0) + H - 3.0, 3)
 
 datos = {
     "_aviso": "BORRADOR basado en el plano oficial de evacuación del 3er piso (UNT, SE-FM-1.2.11-c, esc. 1/100, "

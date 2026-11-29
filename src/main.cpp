@@ -1172,7 +1172,7 @@ int main(int argc, char** argv)
         }
 
         // ---- Pasada de SOMBRAS (desde el sol): solo profundidad, objetos opacos del edificio ----
-        bool ocultarTecho = ocu.ojo.y > 9.2f;
+        bool ocultarTecho = ocu.ojo.y > 11.0f;   // techo del 3er piso en y = 10.8
         glm::mat4 luzSol = matrizLuzSol(iluminacion.direccional.direccion, glm::vec3(22.0f, 4.5f, -5.0f), 40.0f);
         if (iluminacion.direccional.encendida) {
             glBindFramebuffer(GL_FRAMEBUFFER, mapaSombras.fbo);

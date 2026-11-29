@@ -1120,3 +1120,28 @@ dentro de la oficina, bisagra a la derecha vista desde el pasaje, con cartel de 
 piezas: cuerpo de planta redondeada (`prisma` + `rect_redondeado`), tapa con la boca, nicho gris oscuro
 con borde, caños rojo/azul con palanca y pico, focos rojo y verde, rejilla de goteo con ranuras, y el
 logo y la etiqueta como placas recortadas de la foto (`oster_logo`, `oster_etiqueta`).
+
+**Encima de las puertas (misma sesión, fotos 151307, 190117, 152133, 151327, 152239, IMG_1879):** el
+marco de madera sigue hasta el fin del vidrio superior (`"hasta"`), con travesaño sobre la hoja y parante
+al centro en las dobles; sobre el travesaño, la placa del ambiente (`"placa"`). Placas recortadas de las
+fotos: Aula Info 2, Aula Info 5, LAB "C" SL01LA108, SALA DE PROFESORES, DIRECCIÓN DE ESCUELA, COMITÉ DE
+CALIDAD. Placas GENERADAS (recreación con el mismo estilo, letras doradas sobre negro, Times Bold; no
+son fotos): Aula Info 3, LAB. DE CÓMPUTO, LAB "A", OF. LABORATORIO DE CÓMPUTO, SECRETARÍA, CUBÍCULOS.
+Si se fotografían esas placas, se reemplazan por el recorte real.
+
+**Puerta de la Secretaría (corrección de Javier):** "entrando a Dirección de Escuela, a la mano derecha,
+ahí nomás". Se movió al muro x = 7.03 del Hall 321, apenas pasando la entrada (z 2.12-2.97), abriendo
+hacia la oficina. La puerta "Dirección de Escuela" del pasillo es de UNA hoja (foto 152239: bisagra a la
+izquierda vista desde el pasillo, abre hasta la pared): `"hojas"`, `"bisagra": "fin"` y `"abierta"` en el
+JSON (antes se armaba de dos hojas por medir más de 1.20 m y chocaban en el hall).
+
+**Altura del edificio y puertas completas (corrección de Javier con fotos de las puertas):** midiendo
+las fotos (hoja de 2.13 m y zócalo de 1.20 m como escala), el marco de las puertas con su vidrio
+superior llega a ~3.40-3.50 m y la viga va encima: el piso-techo es ~3.60 m, no 3.0 (por eso las
+puertas salían achatadas y el marco cortado). Cambios: H = 3.60; ventanas altas del pasillo a
+2.75-3.40 m y solo en los tramos sin puerta; cada puerta del pasillo tiene vano hasta 3.40 m con hoja
+de 2.13 m (`"alto_hoja"`), travesaño, vidrio superior de 2 paños con parante y junquillo, y la placa
+sobre el travesaño; vigas desde 3.40; escalera de 2 x 11 peldaños de H/22; ruta de bajada y luces del
+3er piso (y = 7.2 a 10.8) a la nueva altura; lo que cuelga del techo se sube H - 3.0. Se quitó la placa
+"SECRETARÍA" generada en la Of. 317 (no se sabe su nombre; la Secretaría real está entrando por
+Dirección de Escuela).

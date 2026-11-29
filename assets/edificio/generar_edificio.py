@@ -173,7 +173,29 @@ def puerta(piezas, a, b, ab, esp):
     piezas["madera"] += [caja_en_muro(a, b, s0 - m, s0, 0, y1 + m, esp + 0.04),
                          caja_en_muro(a, b, s1, s1 + m, 0, y1 + m, esp + 0.04),
                          caja_en_muro(a, b, s0 - m, s1 + m, y1, y1 + m, esp + 0.04)]
-    hojas = 2 if ab["ancho"] > 1.2 else 1
+    # Encima de la puerta (fotos 151307, IMG_1879 y la del Comité): si el vano es más alto que la hoja
+    # ("alto_hoja"), sobre ella va un travesaño de madera y un VIDRIO superior de 2 paños con parante al
+    # centro, todo dentro del mismo marco (que ya llega a y1, el alto del vano).
+    ha = ab.get("alto_hoja", y1)
+    if ha < y1 - 0.1:
+        piezas["madera"].append(caja_en_muro(a, b, s0, s1, ha, ha + 0.07, esp + 0.04))      # travesaño
+        sm = (s0 + s1) / 2
+        piezas["madera"].append(caja_en_muro(a, b, sm - 0.03, sm + 0.03, ha + 0.07, y1, esp + 0.04))  # parante
+        piezas["vidrio"].append(caja_en_muro(a, b, s0, s1, ha + 0.07, y1, 0.01))
+        for c0, c1 in ((s0, sm - 0.03), (sm + 0.03, s1)):                                   # junquillo blanco
+            for yy0, yy1 in ((ha + 0.07, ha + 0.10), (y1 - 0.03, y1)):
+                piezas["aluminio"].append(caja_en_muro(a, b, c0, c1, yy0, yy1, 0.03))
+    # Placa con el nombre del ambiente, sobre el travesaño (como en las fotos), del lado del pasillo
+    if ab.get("placa"):
+        pw, ph = ab.get("tam_placa", [0.40, 0.16])
+        sm = (s0 + s1) / 2
+        lado = -hacia                                # hacia el pasillo (al revés de donde abre la hoja)
+        desf = lado * (esp / 2 + 0.035)
+        piezas["negro"].append(caja_en_muro(a, b, sm - pw / 2, sm + pw / 2, ha + 0.04, ha + 0.04 + ph, 0.012, desf))
+        p_med = a2 + u * sm + n * (desf + lado * 0.0065)
+        normal = np.array([n[0] * lado, 0.0, n[1] * lado])
+        piezas["cartel:" + ab["placa"]].append(cuadro([p_med[0], ha + 0.04 + ph / 2, p_med[1]], normal, pw, ph))
+    hojas = ab.get("hojas", 2 if ab["ancho"] > 1.2 else 1)   # el JSON puede forzarlo (foto)
     w = ab["ancho"] / hojas
     # La hoja se ARMA con piezas, como la real (fotos de las puertas): tablero de madera con la
     # textura del material (tablas verticales, sacada de las fotos), ventanita de VIDRIO de verdad
@@ -183,8 +205,9 @@ def puerta(piezas, a, b, ab, esp):
     up = np.array([0.0, 1.0, 0.0])
     e = 0.04                             # grosor de la hoja
     for k in range(hojas):
-        bisagra = a2 + u * (s0 if k == 0 else s1)
-        adentro = u if k == 0 else -u               # cerrada, la hoja va de la bisagra al centro del vano
+        al_fin = (k == 1) or (hojas == 1 and ab.get("bisagra") == "fin")   # bisagra en s1 en vez de s0
+        bisagra = a2 + u * (s1 if al_fin else s0)
+        adentro = -u if al_fin else u               # cerrada, la hoja va de la bisagra hacia el otro lado
         d = np.cos(th) * adentro + np.sin(th) * n * hacia   # dirección bisagra -> canto libre (x, z)
         d3 = np.array([d[0], 0.0, d[1]])
         nc = np.array([-d[1], 0.0, d[0]])           # normal de la cara que mira al pasillo
@@ -199,7 +222,7 @@ def puerta(piezas, a, b, ab, esp):
             if c is not None:
                 c.apply_transform(T)
                 piezas[mat].append(c)
-        alto = y1 - 0.01
+        alto = ha - 0.01                             # la hoja llega hasta el travesaño
         if ventana:
             vw, vh, vy = ventana
             vx0, vx1 = w / 2 - vw / 2, w / 2 + vw / 2         # centrada en la hoja
@@ -225,7 +248,7 @@ def puerta(piezas, a, b, ab, esp):
                   xc - ancho / 2, yc - alto / 2, e / 2, xc + ancho / 2, yc + alto / 2, e / 2 + 0.035)
             centro = T[:3, :3] @ np.array([xc, yc, e / 2 + 0.0355]) + T[:3, 3]
             piezas["cartel:" + foto].append(cuadro(centro, nc, ancho, alto))
-        if not (hojas == 2 and k == 1):            # en las dobles, la chapa va en una sola hoja
+        if k == 0:                                 # en las dobles, la chapa va en una sola hoja
             chapa("chapa_dorada", w - 0.09, 1.05, 0.13, 0.09)
             pieza("laton", w - 0.11, 1.03, -e / 2 - 0.012, w - 0.07, 1.07, -e / 2)   # cilindro, otra cara
             if ab.get("chapa_baja"):
@@ -255,7 +278,15 @@ def piezas_muro(m, zoc):
         bajo = {k: v for k, v in m.items() if k != "franja_vidrio"}   # copia sin la franja
         bajo["alto"] = y0
         piezas = piezas_muro(bajo, zoc)
-        marco_ventana(piezas, a, b, 0, largo, y0, y1, 1.2)
+        # Ventanas altas en los tramos SIN puerta alta (las puertas traen su propio vidrio superior)
+        altas = sorted((o["pos"], o["pos"] + o["ancho"]) for o in m["aberturas"] if o["y1"] >= y0)
+        cursor = 0.0
+        for p0, p1 in altas + [(largo, largo)]:
+            if p0 - cursor > 0.3:
+                marco_ventana(piezas, a, b, cursor, p0, y0, y1, 1.2)
+            elif p0 > cursor:
+                piezas["pared"].append(caja_en_muro(a, b, cursor, p0, y0, y1, esp))
+            cursor = max(cursor, p1 + 0.06)
         piezas["pared"].append(caja_en_muro(a, b, 0, largo, y1, H, esp + 0.07))   # viga del muro
         return piezas
     if mat == "vidrio":                              # mampara: parantes y travesaños de aluminio

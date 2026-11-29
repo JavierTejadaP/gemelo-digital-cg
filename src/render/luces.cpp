@@ -17,26 +17,26 @@ Material materialDeColor(const glm::vec3& color, float ks, float brillo)
 
 Iluminacion::Iluminacion()
 {
-    // Luces dentro del piso 3 del edificio (piso en y = 6, techo en y = 9).
+    // Luces dentro del piso 3 del edificio (piso en y = 7.2, techo en y = 10.8).
     LuzPuntual& c = puntuales[0];  // cálida, en el vestíbulo
-    c.posicion = {3.0f, 8.5f, 0.0f};
+    c.posicion = {3.0f, 10.3f, 0.0f};
     c.kl = 0.09f; c.kq = 0.032f;
     c.La = {0.05f, 0.04f, 0.03f};
     c.Ld = {1.0f, 0.85f, 0.6f};
     c.Ls = {1.0f, 0.85f, 0.6f};
 
     LuzPuntual& f = puntuales[1];  // fría, en el pasillo
-    f.posicion = {20.0f, 8.5f, 0.0f};
+    f.posicion = {20.0f, 10.3f, 0.0f};
     f.kl = 0.09f; f.kq = 0.032f;
     f.La = {0.02f, 0.03f, 0.05f};
     f.Ld = {0.5f, 0.7f, 1.0f};
     f.Ls = {0.5f, 0.7f, 1.0f};
 
     // Fluorescentes del 3er piso (fotos y videos: tubos blancos en el pasillo y las aulas), a
-    // 0.25 m bajo el techo (y = 9). 4 en el pasillo y 1 en el centro de Lab C, Info2, Info3 e Info5.
-    const glm::vec3 pos[N_TECHO] = { {8, 8.75f, 0}, {18, 8.75f, 0}, {28, 8.75f, 0}, {40, 8.75f, 0},
-                                     {7, 8.75f, -5.7f}, {18.3f, 8.75f, 5.7f}, {26.6f, 8.75f, 5.7f},
-                                     {34.6f, 8.75f, 5.7f} };
+    // 0.25 m bajo el techo (y = 10.8). 4 en el pasillo y 1 en el centro de Lab C, Info2, Info3 e Info5.
+    const glm::vec3 pos[N_TECHO] = { {8, 10.55f, 0}, {18, 10.55f, 0}, {28, 10.55f, 0}, {40, 10.55f, 0},
+                                     {7, 10.55f, -5.7f}, {18.3f, 10.55f, 5.7f}, {26.6f, 10.55f, 5.7f},
+                                     {34.6f, 10.55f, 5.7f} };
     for (int i = 0; i < N_TECHO; i++) {
         techo[i].posicion = pos[i];
         techo[i].La = glm::vec3(0.02f);
@@ -64,7 +64,7 @@ void aplicarApagon(Iluminacion& il)
 LuzPuntual luzEmergencia(int i, float t)
 {
     static const glm::vec3 pos[N_EMERGENCIA] = {
-        {3.0f, 8.6f, 0.0f}, {15.0f, 8.6f, 0.0f}, {30.0f, 8.6f, 0.0f}, {45.0f, 8.6f, 0.0f},  // vestíbulo y pasillo
+        {3.0f, 10.4f, 0.0f}, {15.0f, 10.4f, 0.0f}, {30.0f, 10.4f, 0.0f}, {45.0f, 10.4f, 0.0f},  // vestíbulo y pasillo
     };
     LuzPuntual l;
     l.posicion = pos[i];

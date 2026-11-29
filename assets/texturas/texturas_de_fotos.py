@@ -75,6 +75,13 @@ CARTELES = {
     "promo_knuth":    ("TERCER PISO/IMG_1903.JPG", (0.12, 0.10, 0.88, 0.71), 160),  # XIII
     "aforo_674":      ("TERCER PISO/IMG_1900.JPG", (0.16, 0.10, 0.65, 0.53), 128),
     # Chapas de las puertas (fotos 27/11): frente del cerrojo dorado, cerrojo plateado y pasador
+    # Placas con el nombre del ambiente, encima de las puertas (fotos 25-27/11)
+    "nombre_info2":    ("TERCER PISO/IMG_20261127_151307.jpg", (0.378, 0.212, 0.535, 0.266), 128),
+    "nombre_info5":    ("TERCER PISO/IMG_20261125_190117.jpg", (0.44, 0.22, 0.58, 0.31), 128),
+    "nombre_labc":     ("TERCER PISO/IMG_20261127_152133.jpg", (0.31, 0.18, 0.74, 0.56), 128),
+    "nombre_salaprof": ("TERCER PISO/IMG_20261127_151327.jpg", (0.22, 0.18, 0.73, 0.55), 128),
+    "nombre_direccion": ("TERCER PISO/IMG_20261127_152239.jpg", (0.40, 0.25, 0.59, 0.35), 128),
+    "nombre_comite":   ("TERCER PISO/IMG_1879.JPG", (0.45, 0.295, 0.59, 0.335), 64),
     "chapa_dorada":   ("TERCER PISO/IMG_20261127_150610.jpg", (0.25, 0.22, 0.67, 0.55), 256),
     "chapa_plateada": ("TERCER PISO/IMG_20261127_150624.jpg", (0.31, 0.39, 0.67, 0.62), 256),
     "pasador":        ("TERCER PISO/IMG_20261127_150828.jpg", (0.47, 0.08, 0.66, 0.72), 256),
@@ -142,6 +149,38 @@ def material(nombre, rel, caja, color):
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(os.path.join(SALIDA, nombre + ".jpg"), quality=88)
 
 
+# Placas de puertas SIN foto: se GENERAN con el estilo de las reales (letras doradas con serifa sobre
+# fondo negro y filete dorado). Son una recreación, no una foto: así se indica en el registro de IA.
+PLACAS_GENERADAS = {
+    "nombre_info3": ["Aula", "Info 3"],
+    "nombre_labcomputo": ["LAB. DE", "CÓMPUTO"],
+    "nombre_laba": ['LAB "A"'],
+    "nombre_oflab": ["OF. LABORATORIO", "DE CÓMPUTO"],
+    "nombre_secretaria": ["SECRETARÍA"],
+    "nombre_cubiculos": ["CUBÍCULOS"],
+}
+
+
+def placa_generada(nombre, lineas):
+    from PIL import ImageDraw, ImageFont
+    W, H = 400, 160
+    im = Image.new("RGB", (W, H), (18, 18, 20))
+    d = ImageDraw.Draw(im)
+    d.rectangle([6, 6, W - 7, H - 7], outline=(196, 160, 82), width=3)
+    tam = 58 if len(lineas) == 1 else 46
+    f = ImageFont.truetype("C:/Windows/Fonts/timesbd.ttf", tam)
+    while max(d.textlength(x, font=f) for x in lineas) > W - 50:   # que entre con margen
+        tam -= 2
+        f = ImageFont.truetype("C:/Windows/Fonts/timesbd.ttf", tam)
+    alto_total = len(lineas) * (tam + 6)
+    y = (H - alto_total) / 2
+    for linea in lineas:
+        ancho = d.textlength(linea, font=f)
+        d.text(((W - ancho) / 2, y), linea, font=f, fill=(214, 178, 96))
+        y += tam + 6
+    im.save(os.path.join(SALIDA, nombre + ".jpg"), quality=90)
+
+
 def cartel(nombre, rel, caja, alto):
     im = abrir(rel, caja)
     # Alta resolución (x2), salvo las placas con nombres de personas (privacidad: no se deben leer).
@@ -157,6 +196,8 @@ if __name__ == "__main__":
         material(n, rel, caja, color)
     for n, (rel, caja, alto) in CARTELES.items():
         cartel(n, rel, caja, alto)
+    for n, lineas in PLACAS_GENERADAS.items():
+        placa_generada(n, lineas)
     for n, (rel, esquinas, hojas) in PUERTAS.items():
         puerta(n, rel, esquinas, hojas)
     print(len(MATERIALES), "materiales y", len(CARTELES), "carteles en", SALIDA)

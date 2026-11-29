@@ -35,7 +35,7 @@ struct LuzPuntual {  // como un foco de techo: posición y atenuación 1 / (kc +
 
 struct LuzFocal {  // linterna/reflector: puntual limitada a un cono
     bool encendida = true;
-    glm::vec3 posicion{1.0f, 8.9f, 0.0f};     // techo del vestíbulo
+    glm::vec3 posicion{1.0f, 10.7f, 0.0f};    // techo del ingreso (y = 10.8)
     glm::vec3 direccion{1.0f, -1.0f, 0.0f};   // eje del cono: hacia el piso del vestíbulo/pasillo
     glm::vec3 La{0.0f}, Ld{1.5f}, Ls{1.5f};
     float kc = 1.0f, kl = 0.09f, kq = 0.032f;

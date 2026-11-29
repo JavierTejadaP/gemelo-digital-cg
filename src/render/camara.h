@@ -15,8 +15,8 @@ struct Camara {
 
     // Libre: posición + base PROPIA de la cámara (en mundo, unitarios y perpendiculares).
     // f = hacia dónde mira, u = su "arriba"; r = f × u se calcula cuando hace falta.
-    // Al inicio: en el vestíbulo del piso 3 (piso en y = 6; ojos a 1.6 m), mirando al pasillo (+X).
-    glm::vec3 posLibre{2.0f, 7.6f, 0.0f};
+    // Al inicio: al empezar el pasillo del piso 3 (piso en y = 7.2; ojos a 1.6 m), mirando a +X.
+    glm::vec3 posLibre{4.5f, 8.8f, 0.0f};
     glm::vec3 fLibre{1.0f, 0.0f, 0.0f};
     glm::vec3 uLibre{0.0f, 1.0f, 0.0f};
     // Enderezado automático del horizonte (1/s): fuerte mirando al frente y nulo mirando
