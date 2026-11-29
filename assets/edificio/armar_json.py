@@ -164,13 +164,13 @@ for ab in muros[-1]["aberturas"]:
 muro_v("DivDeposito_Banio", 1618, Y_PASAJE1, YPD)
 muro_v("DivBanio_Hall", 1667, Y_PASAJE1, YPD)
 muro_v("DivHall_OfSecDireccion", 1695, YD, YPD)
-# Puerta de la Secretaría (Javier: "entrando a Dirección de Escuela, a la mano derecha, ahí nomás";
-# fotos 114622-114623): en el muro x = 7.03 del Hall 321, apenas pasando la entrada desde el pasillo.
-# 0.85 m, abre hacia DENTRO de la oficina (-X), bisagra a la derecha vista desde el hall (lado -Z = s0)
-# y cartel de aforo.
+# Puerta de la Secretaría (fotos 114940, 114622 y el plano): en la pared x = 7.03, FRENTE A LA VENTANA
+# GRANDE, a media oficina: donde el Hall 321 se junta con el pasaje (z ≈ 4.1-4.9, como en el plano).
+# Abre HACIA AFUERA a 90° (foto 114622), con la bisagra del lado de la Dirección (+Z): la hoja queda
+# pegada a la pared del pasaje. 0.80 m, con cartel de aforo.
 _m = muros[-1]
-_m["aberturas"].append({**_ab(round(Z(YPD) + T / 2 + 0.15 - _m["desde"][1], 3), 0.85, "puerta", 0.0, 2.13),
-                        "abre": -1.0, "aforo": True})
+_m["aberturas"].append({**_ab(round(Z(YPD) + 2.19 - _m["desde"][1], 3), 0.80, "puerta", 0.0, 2.13),
+                        "abre": 1.0, "aforo": True, "bisagra": "fin", "abierta": 90.0})
 muro_v("FachadaDerEsquina", XV, YD, YPD, [(740, 830, "ventana")], material="ladrillo")
 # --- Divisiones fila izquierda (cubículos, laboratorios, oficinas)
 for nombre, xp in (("Div308_309", 942), ("Div309_310", 1020), ("Div311_OfLab", 1173),
@@ -414,26 +414,54 @@ def mueble(nombre, tipo, x, z, rumbo, huella=None, y=0.0):
     if huella:
         m["huella"] = huella
     return m
+# Distribución (fotos 114915-114940 y las 5 de Javier). Puerta a media oficina (x = 7.03, z ≈ 4.5).
+#  - Jackeline: apenas entrando, de frente a la puerta (mira a +X); detrás, bajo la ventana grande,
+#    archivadores con bidón (114940); el estante metálico a la derecha de esa ventana (foto 17).
+#  - OTRA SECRETARIA (foto 19): en el rincón del pasillo y la fachada, mirando hacia adentro (+Z), con
+#    la mesa del hervidor detrás bajo la ventana grande y el calendario. Su silla vacía (sin escaneo).
+#  - Contra la pared del pasillo: el armario gris y, delante de la ventana con reja, el TV; el ventilador
+#    de pie delante (fotos 15, 18, 19).
+ESC_X, ESC_Z = 5.75, 4.45
 secretaria = [
-    mueble("EscritorioSecretaria", "escritorio_secretaria", SX0 + 1.55, SZ1 - 2.0, 0, [1.95, 1.75, 0.35]),
-    mueble("ArmarioSecretaria", "armario_metal", SX1 - 0.25, SZ0 + 1.6, -90, [0.90, 0.45, 0.225]),
-    mueble("ArchivadorSec_1", "archivador", SX0 + 0.3, SZ1 - 0.62, 180, [0.47, 0.62, 0.31]),
-    mueble("ArchivadorSec_2", "archivador", SX0 + 0.8, SZ1 - 0.62, 180, [0.47, 0.62, 0.31]),
-    mueble("EstanteSecretaria", "estante_archivos", SX1 - 0.36, SZ1 - 1.0, -90, [0.80, 0.35, 0.175]),
-    mueble("MesaTV", "mesa_tv", SX0 + 0.45, SZ0 + 1.3, 90, [0.80, 0.60, 0.0]),
+    mueble("EscritorioSecretaria", "escritorio_secretaria", ESC_X, ESC_Z, -90, [1.95, 1.75, 0.35]),
+    mueble("ArchivadorSec_1", "archivador", SX0, 4.55, 90, [0.47, 0.62, 0.31]),
+    mueble("ArchivadorSec_2", "archivador", SX0, 5.05, 90, [0.47, 0.62, 0.31]),
+    mueble("EstanteSecretaria", "estante_metalico", SX0, 3.95, 90, [0.90, 0.35, 0.175]),
+    mueble("EscritorioSecretaria2", "escritorio_secretaria", 4.95, 3.15, 180, [1.95, 1.75, 0.35]),
+    mueble("MesaHervidor", "mesa_hervidor", SX0, 2.55, 90, [0.90, 0.45, 0.225]),
+    mueble("ArmarioSecretaria", "armario_metal", 5.35, SZ0, 0, [0.90, 0.45, 0.225]),
+    mueble("MesaTV", "mesa_tv", 6.55, SZ0 + 0.35, 0, [0.80, 0.60, 0.0]),
+    mueble("MesaBlancaSec", "mesa_blanca", SX0 + 0.35, 6.3, 90, [1.20, 0.60, 0.0]),
 ]
-det("BidonSecretaria", "bidon_bandejas", SX0 + 0.55, SZ1 - 0.62, 180)
-det("VentiladorPieSec", "ventilador_pie", SX0 + 1.3, SZ0 + 1.2, 135)
+det("BidonSecretaria", "bidon_bandejas", SX0, 4.8, 90)
+det("VentiladorPieSec", "ventilador_pie", 6.0, 3.25, 160)
+det("CalendarioSec", "calendario_unt", SX0, 3.2, 90)
 det("VentiladorTechoSec", "ventilador_techo", (SX0 + SX1) / 2, (SZ0 + SZ1) / 2, 0)
 det("FluorescenteSec", "fluorescente", (SX0 + SX1) / 2, SZ0 + 1.5, 90)
-for m in muros:                                      # cortinas azules en sus ventanas
-    if m["nombre"] in ("FachadaDerEsquina", "FachadaDer"):
+# Ventanas de la Secretaría (fotos de Javier; por la ventana angosta con reja se ve la placa de la
+# promoción "Sergey Brin & Larry Page" del PASILLO, en x = 5.58): esa ventana está en la pared del
+# PASILLO (z = 1.875), con las ventanas altas del pasillo tapadas por la cenefa azul a su izquierda.
+# En la fachada del frente (x = 3.5): una ventana grande en el rincón del pasillo (detrás de la otra
+# secretaria) y otra frente a la puerta (archivadores debajo), con cortinas largas casi cerradas.
+X_REJA0, X_REJA1 = 5.95, 6.55                      # ventana angosta con reja hacia el pasillo
+for m in muros:
+    if m["nombre"] == "FachadaDerEsquina":           # desde z = 1.875 hacia +Z
+        m["aberturas"] = [
+            {**_ab(0.30, 1.45, "ventana", 0.90, 2.95), "cortina": "azul_oscuro", "cortina_larga": True},
+            {**_ab(2.05, 1.50, "ventana", 0.90, 2.95), "cortina": "azul_oscuro", "cortina_larga": True}]
+    if m["nombre"] == "MuroPasilloDer":              # desde x = 3.516 hacia +X
+        m["aberturas"].append({**_ab(round(X_REJA0 - m["desde"][0], 3), X_REJA1 - X_REJA0, "ventana", 0.95, 2.75),
+                               "rejilla": True})
+    if m["nombre"] == "FachadaDer":
         for ab in m["aberturas"]:
-            x0 = m["desde"][0] + ab["pos"]
-            if ab["tipo"] == "ventana" and (m["nombre"] == "FachadaDerEsquina" or x0 < SX1):
-                ab["cortina"] = "azul_oscuro"
-# Jackeline (secretaria; autorizó su escaneo): sentada detrás de su escritorio, mirando a la puerta.
-personas = [{"avatar": "jackeline", "pos": [round(SX0 + 1.55, 3), round(SZ1 - 2.0 + 0.42, 3)], "rumbo": 180,
+            if ab["tipo"] == "ventana" and m["desde"][0] + ab["pos"] < SX1:
+                ab.update({"y0": 0.90, "y1": 3.0, "cortina": "azul_oscuro", "cortina_larga": True})
+# Cenefa azul por dentro de la oficina, sobre las ventanas altas del pasillo (desde la fachada hasta la
+# ventana con reja), y la cortina larga al lado derecho de la ventana con reja (fotos 15 y 18).
+det("CenefaSecretaria", "cenefa_azul", (SX0 + X_REJA0) / 2, SZ0 + 0.03, 0)
+det("CortinaRejaSec", "cortina_azul_paño", X_REJA1 + 0.18, SZ0 + 0.03, 0)
+# Jackeline (secretaria; autorizó su escaneo): sentada en su escritorio, de frente a la puerta (+X).
+personas = [{"avatar": "jackeline", "pos": [round(ESC_X - 0.42, 3), ESC_Z], "rumbo": 90,
              "animacion": "Sentada"}]                 # sentada en su silla, escribiendo en la computadora
 
 # Laboratorio de Cómputo (fotos 19/11, IMG_..._095903-095921): pizarra y écran en la pared del lado

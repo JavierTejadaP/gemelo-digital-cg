@@ -313,12 +313,30 @@ def piezas_muro(m, zoc):
             if mat == "ladrillo" and m["nombre"].startswith("Fachada"):   # cortinas recogidas, por dentro
                 d = lado_interior(a, b) * (esp / 2 + 0.06)
                 tela = ab.get("cortina", "cortina")     # color de la tela (la Secretaría las tiene azules)
-                for c0, c1 in ((s0 - 0.05, s0 + 0.40), (s1 - 0.40, s1 + 0.05)):
-                    piezas[tela].append(caja_en_muro(a, b, c0, c1, ab["y0"] - 0.10,
-                                                     min(ab["y1"] + 0.10, H), 0.04, d))
-                if "cortina" in ab:                      # cenefa: franja de tela sobre la ventana
-                    piezas[tela].append(caja_en_muro(a, b, s0 - 0.05, s1 + 0.05, ab["y1"] - 0.25,
-                                                     min(ab["y1"] + 0.10, H), 0.05, d))
+                ytop = min(ab["y1"] + 0.10, H)
+                if ab.get("cenefa_alta"):
+                    # Ventana alta casi tapada por una cenefa (fotos de la Secretaría): solo la tela de
+                    # arriba, que deja ver una franja de vidrio abajo.
+                    piezas[tela].append(caja_en_muro(a, b, s0 - 0.05, s1 + 0.05, ab["y0"] + 0.30, ytop, 0.05, d))
+                else:
+                    # Cortinas a los lados; "cortina_larga": casi cerradas (cada paño cubre 40 % del ancho)
+                    paño = 0.4 * (s1 - s0) if ab.get("cortina_larga") else 0.40
+                    for c0, c1 in ((s0 - 0.05, s0 + paño), (s1 - paño, s1 + 0.05)):
+                        piezas[tela].append(caja_en_muro(a, b, c0, c1, ab["y0"] - 0.10, ytop, 0.04, d))
+                    if "cortina" in ab:                  # cenefa: franja de tela sobre la ventana
+                        piezas[tela].append(caja_en_muro(a, b, s0 - 0.05, s1 + 0.05, ab["y1"] - 0.25, ytop, 0.05, d))
+            if ab.get("rejilla"):
+                # Reja blanca de diseño geométrico (fotos 114915, 114917): barras horizontales cada
+                # ~0.33 m y verticales cortas alternadas, como ladrillos.
+                filas = max(2, round((ab["y1"] - ab["y0"]) / 0.33))
+                alto_f = (ab["y1"] - ab["y0"]) / filas
+                for k in range(1, filas):
+                    yk = ab["y0"] + k * alto_f
+                    piezas["blanco"].append(caja_en_muro(a, b, s0, s1, yk - 0.012, yk + 0.012, 0.03))
+                for k in range(filas):
+                    sk = s0 + (s1 - s0) * (0.33 if k % 2 == 0 else 0.66)
+                    piezas["blanco"].append(caja_en_muro(a, b, sk - 0.012, sk + 0.012, ab["y0"] + k * alto_f,
+                                                         ab["y0"] + (k + 1) * alto_f, 0.03))
         if ab["tipo"] == "puerta":
             puerta(piezas, a, b, ab, esp)
         cursor = max(cursor, s1)

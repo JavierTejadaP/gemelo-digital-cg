@@ -1145,3 +1145,33 @@ sobre el travesaño; vigas desde 3.40; escalera de 2 x 11 peldaños de H/22; rut
 3er piso (y = 7.2 a 10.8) a la nueva altura; lo que cuelga del techo se sube H - 3.0. Se quitó la placa
 "SECRETARÍA" generada en la Of. 317 (no se sabe su nombre; la Secretaría real está entrando por
 Dirección de Escuela).
+
+**Secretaría reacomodada (Javier + fotos 114915-114940):** Jackeline sentada APENAS ENTRANDO, de frente
+a la puerta (escritorio a 1 m de la puerta, ella mira a +X); armario gris, mesa con TV y ventilador en
+el rincón de la ventana grande; al fondo, bajo la ventana de cortina azul, archivadores con bidón, mesa
+blanca (`modelo_mesa_blanca`) y estante. Puerta: según la foto 114622 abre HACIA EL HALL a 90°, con la
+bisagra del lado del pasaje (antes abría hacia la oficina).
+
+**Secretaría, versión 3 (Javier: "la puerta está al centro de la habitación"; fotos 114940, 114915,
+114917, 114622):** la puerta está en la pared x = 7.03 FRENTE A LA VENTANA GRANDE, a media oficina,
+donde el Hall 321 se junta con el pasaje (z 4.06-4.86, como en el plano); abre hacia afuera a 90° con
+la bisagra del lado de la Dirección. Desde la puerta: Jackeline de frente; detrás, bajo la ventana
+grande, archivadores con bidón; estante a la derecha, mesa blanca a la izquierda; al fondo, en el
+rincón de las dos ventanas, armario gris, TV y ventilador.
+
+**Secretaría, versión 4 (5 fotos más de Javier):** dos secretarias. Segundo escritorio (madera con ala
+negra) en el rincón de las cortinas, mirando a la puerta, con mesa de hervidor detrás y calendario UNT
+(recortado de la foto; la fuente tiene personas y no va al repo); su silla queda vacía (no hay escaneo
+de la segunda secretaria). Ventanas: fachada del frente con una grande frente a la puerta, una angosta
+con reja blanca geométrica (`"rejilla"`) y una alta tapada por cenefa (`"cenefa_alta"`); fachada lateral
+con cortinas largas casi cerradas (`"cortina_larga"`). TV delante de la ventana con reja y armario al
+lado; estante metálico con archivadores detrás de Jackeline (`modelo_estante_metalico`,
+`modelo_mesa_hervidor`). Posiciones a lo largo de las fachadas estimadas por foto.
+
+**Secretaría, versión 5 (Javier: "la ventana que da al pasillo"):** por la ventana angosta con reja de
+las fotos 15 y 18 se ve la placa de la promoción "Sergey Brin & Larry Page", que está en el PASILLO:
+esa ventana está en la pared del pasillo (z = 1.875, x 5.95-6.55), no en la fachada. Por dentro, sobre
+esa pared, la cenefa azul tapa las ventanas altas del pasillo (`modelo_cenefa_azul`) y hay un paño de
+cortina junto a la reja. La otra secretaria queda en el rincón pasillo-fachada mirando hacia adentro, con
+la mesa del hervidor y el calendario detrás; armario y TV contra la pared del pasillo, frente a la reja;
+la fachada del frente tiene dos ventanas grandes con cortinas largas.

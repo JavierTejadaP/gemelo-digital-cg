@@ -82,6 +82,8 @@ CARTELES = {
     "nombre_salaprof": ("TERCER PISO/IMG_20261127_151327.jpg", (0.22, 0.18, 0.73, 0.55), 128),
     "nombre_direccion": ("TERCER PISO/IMG_20261127_152239.jpg", (0.40, 0.25, 0.59, 0.35), 128),
     "nombre_comite":   ("TERCER PISO/IMG_1879.JPG", (0.45, 0.295, 0.59, 0.335), 64),
+    # (calendario_unt.jpg se recortó a mano de una foto de la Secretaría enviada por Javier, que no
+    #  está en InformaticaPabellon porque muestra personas; no se regenera con este script)
     "chapa_dorada":   ("TERCER PISO/IMG_20261127_150610.jpg", (0.25, 0.22, 0.67, 0.55), 256),
     "chapa_plateada": ("TERCER PISO/IMG_20261127_150624.jpg", (0.31, 0.39, 0.67, 0.62), 256),
     "pasador":        ("TERCER PISO/IMG_20261127_150828.jpg", (0.47, 0.08, 0.66, 0.72), 256),

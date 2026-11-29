@@ -288,6 +288,64 @@ def modelo_escritorio_secretaria():
     return p
 
 
+def modelo_mesa_blanca():
+    """Mesa blanca de 1.20 x 0.60 m con patas metálicas, al fondo de la Secretaría (IMG_..._114940)."""
+    p = defaultdict(list)
+    p["blanco"].append(caja(-0.60, 0.72, -0.30, 0.60, 0.75, 0.30))
+    p["metal"] += [caja(sx - 0.02, 0.0, sz - 0.02, sx + 0.02, 0.72, sz + 0.02) for sx in (-0.56, 0.56) for sz in (-0.26, 0.26)]
+    return p
+
+
+def modelo_mesa_hervidor():
+    """Mesa blanca con mantel detrás de la otra secretaria: hervidor metálico, papeles y una caja
+    azul (foto 19); 0.90 x 0.45 m."""
+    p = defaultdict(list)
+    p["blanco"] += [caja(-0.45, 0.70, 0.0, 0.45, 0.75, 0.45), caja(-0.46, 0.45, 0.44, 0.46, 0.75, 0.46)]  # mantel
+    p["metal"] += [caja(sx - 0.02, 0.0, sz - 0.02, sx + 0.02, 0.70, sz + 0.02) for sx in (-0.42, 0.42) for sz in (0.03, 0.42)]
+    p["aluminio"].append(cilindro(-0.25, 0.75, 0.20, 0.08, 0.22, 16))      # hervidor
+    p["negro"].append(caja(-0.26, 0.97, 0.12, -0.24, 1.0, 0.28))           # su asa
+    p["blanco"] += [caja(-0.05, 0.75, 0.05, 0.30, 0.80, 0.35)]              # papeles
+    p["bidon"].append(caja(0.10, 0.75, 0.0, 0.45, 1.05, 0.10))             # caja azul apoyada en la pared
+    return p
+
+
+def modelo_estante_metalico():
+    """Estante metálico blanco de 5 repisas con archivadores de palanca (foto 17): 0.90 x 0.35 x 2.0."""
+    p = defaultdict(list)
+    for sx in (-0.45, 0.45):
+        for sz in (0.02, 0.33):
+            p["aluminio"].append(caja(sx - 0.015, 0.0, sz - 0.015, sx + 0.015, 2.0, sz + 0.015))
+    colores = ["blanco", "negro", "azul_oscuro", "blanco", "amarillo"]
+    for k, y in enumerate((0.05, 0.45, 0.85, 1.25, 1.65)):
+        p["aluminio"].append(caja(-0.45, y - 0.02, 0.0, 0.45, y, 0.35))
+        for j in range(10):
+            x = -0.42 + j * 0.08
+            p[colores[(j + k) % len(colores)]].append(caja(x, y, 0.04, x + 0.07, y + 0.32, 0.31))
+    return p
+
+
+def modelo_cenefa_azul():
+    """Cenefa de tela azul plisada sobre las ventanas altas del pasillo, por dentro de la Secretaría
+    (fotos 15 y 19): 2.45 m de largo, de 2.70 a 3.45 m de alto; pliegues cada 8 cm."""
+    p = defaultdict(list)
+    largo = 2.45
+    p["azul_oscuro"].append(caja(-largo / 2, 2.70, 0.0, largo / 2, 3.45, 0.03))
+    for k in range(int(largo / 0.08)):
+        x = -largo / 2 + 0.04 + k * 0.08
+        p["azul_oscuro"].append(caja(x - 0.015, 2.68, 0.03, x + 0.015, 3.45, 0.05))
+    return p
+
+
+def modelo_cortina_azul_paño():
+    """Paño de cortina azul plisada de 0.35 m, del piso alto (0.9 m) al techo (fotos 15 y 18)."""
+    p = defaultdict(list)
+    p["azul_oscuro"].append(caja(-0.175, 0.85, 0.0, 0.175, 3.45, 0.04))
+    for k in range(5):
+        x = -0.15 + k * 0.075
+        p["azul_oscuro"].append(caja(x - 0.012, 0.85, 0.04, x + 0.012, 3.45, 0.06))
+    return p
+
+
 def modelo_armario_metal():
     """Armario metálico gris de 2 puertas (IMG_..._114927): 0.90 x 0.45 x 1.85 m, con 2 hojas pegadas."""
     p = defaultdict(list)
@@ -417,6 +475,11 @@ MODELOS = {
     "puesto_computo": modelo_puesto_computo,
     "escritorio_secretaria": modelo_escritorio_secretaria,
     "armario_metal": modelo_armario_metal,
+    "cenefa_azul": modelo_cenefa_azul,
+    "cortina_azul_paño": modelo_cortina_azul_paño,
+    "mesa_hervidor": modelo_mesa_hervidor,
+    "estante_metalico": modelo_estante_metalico,
+    "mesa_blanca": modelo_mesa_blanca,
     "mesa_tv": modelo_mesa_tv,
     "ventilador_pie": modelo_ventilador_pie,
     "archivador": modelo_archivador,
@@ -453,6 +516,7 @@ MODELOS = {
     # letrero de la fachada del ingreso (docs/fachada_ingreso_2024.webp): 3.20 x 1.26 m
     "letrero_escuela": _con_placa("letrero_escuela", 3.20, 1.26, 0.20, "blanco", 0.03),
     "aforo_674": _con_placa("aforo_674", 0.30, 0.20, 1.95, "blanco", 0.004),
+    "calendario_unt": _con_placa("calendario_unt", 0.42, 0.60, 1.55, "blanco", 0.003),
     "corcho": modelo_corcho,
     "vitrina_escuela": _vitrina("vitrina_escuela", 1.30, 1.07, 1.50),
     "vitrina_informatica": _vitrina("vitrina_informatica", 1.40, 0.96, 1.50),

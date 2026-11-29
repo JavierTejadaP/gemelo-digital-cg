@@ -351,6 +351,14 @@
           "hojas": 1,
           "bisagra": "fin",
           "abierta": 88.0
+        },
+        {
+          "pos": 2.434,
+          "ancho": 0.6,
+          "y0": 0.95,
+          "y1": 2.75,
+          "tipo": "ventana",
+          "rejilla": true
         }
       ],
       "franja_vidrio": [
@@ -788,13 +796,15 @@
       "material": "pared",
       "aberturas": [
         {
-          "pos": 0.24,
-          "ancho": 0.85,
+          "pos": 2.19,
+          "ancho": 0.8,
           "y0": 0.0,
           "y1": 2.13,
           "tipo": "puerta",
-          "abre": -1.0,
-          "aforo": true
+          "abre": 1.0,
+          "aforo": true,
+          "bisagra": "fin",
+          "abierta": 90.0
         }
       ]
     },
@@ -814,12 +824,22 @@
       "material": "ladrillo",
       "aberturas": [
         {
-          "pos": 1.781,
-          "ancho": 4.219,
-          "y0": 1.3,
-          "y1": 2.76,
+          "pos": 0.3,
+          "ancho": 1.45,
+          "y0": 0.9,
+          "y1": 2.95,
           "tipo": "ventana",
-          "cortina": "azul_oscuro"
+          "cortina": "azul_oscuro",
+          "cortina_larga": true
+        },
+        {
+          "pos": 2.05,
+          "ancho": 1.5,
+          "y0": 0.9,
+          "y1": 2.95,
+          "tipo": "ventana",
+          "cortina": "azul_oscuro",
+          "cortina_larga": true
         }
       ]
     },
@@ -1019,10 +1039,11 @@
         {
           "pos": 0.703,
           "ancho": 2.109,
-          "y0": 1.3,
-          "y1": 2.76,
+          "y0": 0.9,
+          "y1": 3.0,
           "tipo": "ventana",
-          "cortina": "azul_oscuro"
+          "cortina": "azul_oscuro",
+          "cortina_larga": true
         }
       ]
     },
@@ -2841,11 +2862,11 @@
       "nombre": "EscritorioSecretaria",
       "tipo": "escritorio_secretaria",
       "pos": [
-        5.156,
-        7.519
+        5.75,
+        4.45
       ],
       "y": 0.0,
-      "rumbo": 0,
+      "rumbo": -90,
       "huella": [
         1.95,
         1.75,
@@ -2853,29 +2874,14 @@
       ]
     },
     {
-      "nombre": "ArmarioSecretaria",
-      "tipo": "armario_metal",
-      "pos": [
-        6.691,
-        3.565
-      ],
-      "y": 0.0,
-      "rumbo": -90,
-      "huella": [
-        0.9,
-        0.45,
-        0.225
-      ]
-    },
-    {
       "nombre": "ArchivadorSec_1",
       "tipo": "archivador",
       "pos": [
-        3.906,
-        8.899
+        3.606,
+        4.55
       ],
       "y": 0.0,
-      "rumbo": 180,
+      "rumbo": 90,
       "huella": [
         0.47,
         0.62,
@@ -2886,11 +2892,11 @@
       "nombre": "ArchivadorSec_2",
       "tipo": "archivador",
       "pos": [
-        4.406,
-        8.899
+        3.606,
+        5.05
       ],
       "y": 0.0,
-      "rumbo": 180,
+      "rumbo": 90,
       "huella": [
         0.47,
         0.62,
@@ -2899,30 +2905,90 @@
     },
     {
       "nombre": "EstanteSecretaria",
-      "tipo": "estante_archivos",
+      "tipo": "estante_metalico",
       "pos": [
-        6.581,
-        8.519
+        3.606,
+        3.95
       ],
       "y": 0.0,
-      "rumbo": -90,
+      "rumbo": 90,
       "huella": [
-        0.8,
+        0.9,
         0.35,
         0.175
+      ]
+    },
+    {
+      "nombre": "EscritorioSecretaria2",
+      "tipo": "escritorio_secretaria",
+      "pos": [
+        4.95,
+        3.15
+      ],
+      "y": 0.0,
+      "rumbo": 180,
+      "huella": [
+        1.95,
+        1.75,
+        0.35
+      ]
+    },
+    {
+      "nombre": "MesaHervidor",
+      "tipo": "mesa_hervidor",
+      "pos": [
+        3.606,
+        2.55
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        0.9,
+        0.45,
+        0.225
+      ]
+    },
+    {
+      "nombre": "ArmarioSecretaria",
+      "tipo": "armario_metal",
+      "pos": [
+        5.35,
+        1.965
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        0.9,
+        0.45,
+        0.225
       ]
     },
     {
       "nombre": "MesaTV",
       "tipo": "mesa_tv",
       "pos": [
-        4.056,
-        3.265
+        6.55,
+        2.315
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        0.8,
+        0.6,
+        0.0
+      ]
+    },
+    {
+      "nombre": "MesaBlancaSec",
+      "tipo": "mesa_blanca",
+      "pos": [
+        3.956,
+        6.3
       ],
       "y": 0.0,
       "rumbo": 90,
       "huella": [
-        0.8,
+        1.2,
         0.6,
         0.0
       ]
@@ -3112,10 +3178,10 @@
     {
       "avatar": "jackeline",
       "pos": [
-        5.156,
-        7.939
+        5.33,
+        4.45
       ],
-      "rumbo": 180,
+      "rumbo": 90,
       "animacion": "Sentada"
     }
   ],
@@ -4264,21 +4330,31 @@
       "nombre": "BidonSecretaria",
       "tipo": "bidon_bandejas",
       "pos": [
-        4.156,
-        8.899
+        3.606,
+        4.8
       ],
       "y": 0.0,
-      "rumbo": 180
+      "rumbo": 90
     },
     {
       "nombre": "VentiladorPieSec",
       "tipo": "ventilador_pie",
       "pos": [
-        4.906,
-        3.165
+        6.0,
+        3.25
       ],
       "y": 0.0,
-      "rumbo": 135
+      "rumbo": 160
+    },
+    {
+      "nombre": "CalendarioSec",
+      "tipo": "calendario_unt",
+      "pos": [
+        3.606,
+        3.2
+      ],
+      "y": 0.0,
+      "rumbo": 90
     },
     {
       "nombre": "VentiladorTechoSec",
@@ -4299,6 +4375,26 @@
       ],
       "y": 0.6,
       "rumbo": 90
+    },
+    {
+      "nombre": "CenefaSecretaria",
+      "tipo": "cenefa_azul",
+      "pos": [
+        4.778,
+        1.995
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "CortinaRejaSec",
+      "tipo": "cortina_azul_paño",
+      "pos": [
+        6.73,
+        1.995
+      ],
+      "y": 0.0,
+      "rumbo": 0
     },
     {
       "nombre": "Pizarra_LabComputo",
@@ -5770,6 +5866,14 @@
               "abierta": 88.0
             },
             {
+              "pos": 2.434,
+              "ancho": 0.6,
+              "y0": 0.95,
+              "y1": 2.75,
+              "tipo": "ventana",
+              "rejilla": true
+            },
+            {
               "pos": 27.228,
               "ancho": 4.228,
               "y0": 0.0,
@@ -5835,10 +5939,11 @@
             {
               "pos": 0.703,
               "ancho": 2.109,
-              "y0": 1.3,
-              "y1": 2.76,
+              "y0": 0.9,
+              "y1": 3.0,
               "tipo": "ventana",
-              "cortina": "azul_oscuro"
+              "cortina": "azul_oscuro",
+              "cortina_larga": true
             },
             {
               "pos": 27.228,
