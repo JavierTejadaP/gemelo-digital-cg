@@ -1225,3 +1225,15 @@ pisos y medir el rendimiento.
 y la Secretaría (nacían entre escritorios sin ver un nodo). Se corrigió con una rejilla de nodos/puestos
 libres en las salas con muebles sin carpetas. Resultados y hallazgos (vía única de escape del 3er piso)
 en `docs/experimentos.md`.
+
+## 2026-11-29 — Claude (Claude Opus 5.5) — Ensayo de la prueba final
+
+**Qué se pidió:** ensayar la prueba final integradora del enunciado.
+
+**Qué se hizo:** modo `--ensayo-final` (incendio al azar + obstáculo + órdenes dichas por Piper →
+whisper → intérprete → validador → motor → Piper + visemas → métricas), con la IA conectada y
+desconectada. Encontró que la orden de ejemplo del enunciado se rechazaba. Se corrigió: el escenario
+que ya está en curso se informa con el dato del motor, el riesgo pasa a ser un dato calculado
+(`consultar_estado {dato: "riesgo"}`), la IA caída no se reintenta por 30 s y primero se usa el
+intérprete local (la IA solo si el local no entiende). Detalle y lista para el día de la prueba en
+`docs/ensayo_prueba_final.md`.

@@ -78,7 +78,18 @@ void enviarOrden(EstadoOrdenes& e, const std::string& texto, const Simulacion& s
     e.msIA = 0.0;
     e.validacion = ResultadoValidacion();
 
-    if (e.ia && e.usarIA) {  // la IA piensa en OTRO hilo; atenderOrdenes revisa cada cuadro si terminó
+    bool iaCaida = std::chrono::steady_clock::now() < e.iaCaidaHasta;
+    if (e.ia && e.usarIA && !iaCaida && e.iaSoloSiHaceFalta) {
+        std::string local = interpretarPrueba(texto);
+        if (validarOrdenes(local, s, g, !e.ultimaRespuesta.empty(), texto).ok) {
+            e.json = local;
+            e.interprete = "prueba";
+            e.motivoRespaldo = "el interprete local la entendio: no hizo falta la IA";
+            validarYEncolar(e, s, g, il, cola, t);
+            return;
+        }
+    }
+    if (e.ia && e.usarIA && !iaCaida) {  // la IA piensa en OTRO hilo; atenderOrdenes revisa cada cuadro si terminó
         IIA* ia = e.ia;
         std::string ctx = contextoEscena(s, g, il);
         e.interpretacion = std::async(std::launch::async, [ia, texto, ctx]() { return ia->interpretar(texto, ctx); });
@@ -88,7 +99,8 @@ void enviarOrden(EstadoOrdenes& e, const std::string& texto, const Simulacion& s
     }
     e.json = interpretarPrueba(texto);
     e.interprete = "prueba";
-    e.motivoRespaldo = e.ia ? "IA desactivada en el panel" : "sin IA configurada";
+    e.motivoRespaldo = !e.ia ? "sin IA configurada" : iaCaida ? "la IA no respondio hace poco (se reintenta en 30 s)"
+                                                               : "IA desactivada en el panel";
     validarYEncolar(e, s, g, il, cola, t);
 }
 
@@ -137,6 +149,7 @@ void atenderOrdenes(EstadoOrdenes& e, Simulacion& s, const GrafoNav& g, const Il
         e.interpretando = false;
         e.msIA = r.ms;
         e.jsonCrudo = r.json;
+        if (!r.ok) e.iaCaidaHasta = std::chrono::steady_clock::now() + std::chrono::seconds(30);
         std::string problema = !r.ok ? r.error
                              : !formaValida(r.json) ? "JSON de la IA sin la forma pedida"
                              : revisarFidelidad(r.json, e.texto);  // ¿respetó lo que se dijo?

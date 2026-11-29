@@ -600,12 +600,114 @@ static int probarVisemas()
     return 0;
 }
 
+// Ensayo de la prueba final integradora (sin ventana): gemelo.exe --ensayo-final [semilla]
+// Lo que hará el docente, dos veces (IA conectada y IA DESCONECTADA, con la misma semilla):
+//   1) emergencia en un lugar no anunciado (incendio con foco al azar);
+//   2) cambia un obstáculo (bloquea una puerta al azar);
+//   3) da órdenes por voz: Piper las dice a un WAV -> whisper -> intérprete -> validador -> motor;
+//   4) la respuesta se sintetiza con Piper y se arma su pista de visemas;
+//   5) la simulación sigue hasta el final y se imprimen las métricas reales.
+// Resultado: pruebas/ensayo_final.csv (una fila por orden).
+static int ensayoFinal(unsigned semilla)
+{
+    ConfigVoz c = leerConfigVoz(RUTA_CONFIG);
+    STTWhisper stt;
+    std::string error;
+    if (!stt.cargar(c.modeloWhisper, error)) { std::cout << error << "\n"; return 1; }
+    TTSPiper tts(c.piperExe, c.piperVoz, RUTA_PRIVADOS);
+    std::filesystem::create_directories(RUTA_PRIVADOS);
+    std::unique_ptr<IAOllama> iaReal = crearIA();
+    ConfigIA cia = leerConfigIA(RUTA_CONFIG);
+    // "Desconectar la IA": la misma IA apuntando a un puerto donde no hay nadie (como si se cayera Ollama).
+    IAOllama iaCaida("http://127.0.0.1:9", cia.modelo, 2);
+    const char* frases[] = {
+        "Se ha producido un incendio en el acceso principal. Identifica a las personas en mayor riesgo, "
+        "calcula rutas alternativas y explícame tu decisión.",
+        "Dirígete a la salida más cercana y explica por qué elegiste esa ruta.",
+        "Dime tu posición actual.",
+        "Llévame hasta Info dos.",   // el intérprete local no conoce "llévame": aquí sí trabaja la IA
+    };
+    std::ofstream csv(std::string(RUTA_PRUEBAS) + "ensayo_final.csv");
+    csv << "modo,orden,dicho,transcrito,conf_stt,ms_stt,interprete,respaldo,aceptada,ms_fin_habla_a_accion,"
+           "ms_piper,visemas,respuesta\n";
+    std::string wav = std::string(RUTA_PRIVADOS) + "ensayo_orden.wav";
+    std::string wavResp = std::string(RUTA_PRIVADOS) + "ensayo_respuesta.wav";
+    for (int modo = 0; modo < 2; modo++) {
+        const char* nombreModo = modo == 0 ? "IA conectada" : "IA desconectada";
+        std::cout << "\n===== " << nombreModo << " (semilla " << semilla << ") =====\n";
+        GrafoNav g;
+        if (!cargarGrafoNav(std::string(RUTA_ASSETS) + "edificio/edificio_borrador.json", g)) return 1;
+        Simulacion s;
+        reiniciarSimulacion(s, g, 50, semilla);
+        ColaComandos cola;
+        Iluminacion il;
+        EstadoOrdenes e;
+        e.rutaCSV = std::string(RUTA_PRIVADOS) + "ensayo_ordenes.csv";   // no toca pruebas/ordenes.csv
+        e.ia = modo == 0 ? (IIA*)iaReal.get() : (IIA*)&iaCaida;
+        float t = 0.0f;
+        // 1) Emergencia en un lugar no anunciado y 2) un obstáculo nuevo (puerta al azar, no una salida).
+        cola.encolar(cmdIniciarIncendio(-1, 45.0f, 0.5f));
+        std::mt19937 rng(semilla);
+        std::vector<int> puertas;
+        for (int n = 0; n < (int)g.nodos.size(); n++)
+            if (g.nodos[n].tipo == TipoNodoNav::Puerta) puertas.push_back(n);
+        int bloqueada = puertas[rng() % puertas.size()];
+        cola.encolar(cmdBloquearAbertura(bloqueada, true));
+        for (int k = 0; k < 5 * 60; k++) actualizarSimulacion(s, g, cola, DT_SIM);
+        std::cout << "Incendio en " << s.incendio.celdas[s.incendio.foco].nombre << "; obstaculo nuevo: "
+                  << g.nodos[bloqueada].nombre << "\n";
+        // 3) Órdenes por voz.
+        for (int i = 0; i < 4; i++) {
+            const char* frase = frases[i];
+            std::vector<float> audio;
+            if (!tts.sintetizar(frase, wav, error) || !leerWav16k(wav, audio, error)) { std::cout << error << "\n"; return 1; }
+            OrigenOrden o;
+            o.voz = true;
+            o.finHabla = std::chrono::steady_clock::now();
+            ResultadoSTT r = stt.transcribir(audio);
+            o.confianzaStt = r.confianza;
+            o.msStt = r.ms;
+            std::string motivo = motivoRechazoStt(r);
+            if (!motivo.empty()) registrarRechazoVoz(e, r.texto, motivo, o);
+            else enviarOrden(e, r.texto, s, g, il, cola, t, o);
+            esperarOrden(e, s, g, il, cola, t);
+            // 4) Respuesta en voz y su pista de visemas (lo que movería la boca).
+            auto t0 = std::chrono::steady_clock::now();
+            PistaLabial pista;
+            bool hablo = tts.sintetizar(e.respuesta, wavResp, error) && prepararPista(e.respuesta, wavResp, pista, error);
+            double msPiper = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+            std::cout << "> dicho: " << frase << "\n  whisper (" << (int)r.ms << " ms, conf " << r.confianza << "): " << r.texto
+                      << "\n  interprete: " << e.interprete << (e.motivoRespaldo.empty() ? "" : " (respaldo: " + e.motivoRespaldo + ")")
+                      << "\n  JSON: " << e.json << "\n  " << (e.validacion.ok ? "aceptada" : "RECHAZADA")
+                      << ", fin de habla -> accion " << (int)e.msAccion << " ms"
+                      << "\n  respuesta: " << e.respuesta << "\n  Piper + visemas: " << (hablo ? "" : "FALLO ")
+                      << (int)msPiper << " ms, " << pista.marcas.size() << " marcas\n";
+            auto limpio = [](std::string x) { for (char& ch : x) if (ch == '"' || ch == '\n') ch = '\''; return x; };
+            csv << nombreModo << "," << i + 1 << ",\"" << limpio(frase) << "\",\"" << limpio(r.texto) << "\","
+                << r.confianza << "," << r.ms << "," << e.interprete << ",\"" << limpio(e.motivoRespaldo) << "\","
+                << e.validacion.ok << "," << e.msAccion << "," << msPiper << "," << pista.marcas.size() << ",\""
+                << limpio(e.respuesta) << "\"\n";
+            for (int k = 0; k < 3 * 60; k++) actualizarSimulacion(s, g, cola, DT_SIM);
+        }
+        // 5) La simulación sigue hasta que todos salen o quedan atrapados (tope 600 s).
+        for (int k = 0; k < 600 * 60 && !calcularMetricas(s, g).terminada; k++) actualizarSimulacion(s, g, cola, DT_SIM);
+        ResumenMetricas m = calcularMetricas(s, g);
+        std::cout << "Metricas: " << m.evacuados << "/50 evacuados, " << m.sinRuta << " atrapados, tiempo total "
+                  << m.tiempoTotal << " s, medio " << m.tiempoMedio << " s, celdas en llamas " << m.celdasEnLlamas
+                  << "/" << m.celdas << ", humo medio " << m.exposicionMedia << " s\n";
+    }
+    std::filesystem::remove(wav);
+    std::filesystem::remove(wavResp);
+    return 0;
+}
+
 int main(int argc, char** argv)
 {
     bool sinIA = argc > 2 && std::string(argv[2]) == "--sin-ia";  // compara con el intérprete de prueba
     if (argc > 1 && std::string(argv[1]) == "--probar-ordenes") return probarOrdenes(!sinIA);
     if (argc > 1 && std::string(argv[1]) == "--probar-voz") return probarVoz(!sinIA);
     if (argc > 1 && std::string(argv[1]) == "--probar-visemas") return probarVisemas();
+    if (argc > 1 && std::string(argv[1]) == "--ensayo-final") return ensayoFinal(argc > 2 ? (unsigned)std::atoi(argv[2]) : 3);
     if (argc > 1 && std::string(argv[1]) == "--experimentos") return correrExperimentos(argc > 2 ? std::atoi(argv[2]) : 5);
     // --captura vistas.json carpeta: guarda una imagen por vista y se cierra (ver render/captura.h)
     std::vector<VistaCaptura> capVistas;

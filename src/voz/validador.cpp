@@ -283,6 +283,18 @@ static bool validarUna(const json& o, const Simulacion& s, const GrafoNav& g, Co
             motivo = "escenario desconocido '" + esc + "' (general, incendio o sismo)";
             return false;
         }
+        int pedido = esc == "incendio" ? 1 : esc == "sismo" ? 2 : 0;
+        if (ctx.alarma && pedido == (int)s.escenario) {
+            // "Se ha producido un incendio en X" con el incendio YA corriendo: no se inicia otro; se
+            // responde con lo que registra el motor (el foco real, aunque el usuario diga otro lugar).
+            c = Comando{ TipoComando::ConsultarEstado };
+            c.entero = (int)DatoEstado::EscenarioEnCurso;
+            c.entero2 = -1;
+            if (p.contains("lugar") && resolverLugar(p["lugar"].get<std::string>(), g, ctx, true, lugar, v.nota, motivo))
+                c.entero2 = lugar.ambiente;
+            motivo.clear();
+            return true;
+        }
         if (ctx.alarma) {
             motivo = std::string("ya hay un escenario en curso (") + nombreEscenario(s.escenario) +
                      "); reinicia la simulacion desde el panel antes de otro";
@@ -341,6 +353,7 @@ static bool validarUna(const json& o, const Simulacion& s, const GrafoNav& g, Co
         else if (dato == "atrapados") c.entero = (int)DatoEstado::Atrapados;
         else if (dato == "evacuados") c.entero = (int)DatoEstado::Evacuados;
         else if (dato == "visibilidad") c.entero = (int)DatoEstado::Visibilidad;
+        else if (dato == "riesgo") c.entero = (int)DatoEstado::Riesgo;
         else { motivo = "dato desconocido '" + dato + "'"; return false; }
     } else if (v.intencion == "comparar_rutas") {
         c = Comando{ TipoComando::CompararRutas };

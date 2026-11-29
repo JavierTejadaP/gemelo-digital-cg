@@ -58,7 +58,7 @@
             "properties": { "grupo": { "enum": ["principales", "emergencia"] }, "encender": { "type": "boolean" } } } } } },
         { "if": { "properties": { "intencion": { "const": "consultar_estado" } } },
           "then": { "properties": { "parametros": { "additionalProperties": false,
-            "properties": { "dato": { "enum": ["general", "atrapados", "evacuados", "visibilidad"], "default": "general" } } } } } },
+            "properties": { "dato": { "enum": ["general", "atrapados", "evacuados", "visibilidad", "riesgo"], "default": "general" } } } } } },
         { "if": { "properties": { "intencion": { "const": "comparar_rutas" } } },
           "then": { "properties": { "parametros": { "additionalProperties": false,
             "properties": { "origen": { "type": "string", "description": "por defecto: donde estara el avatar" },

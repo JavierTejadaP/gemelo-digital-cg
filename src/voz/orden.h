@@ -10,7 +10,9 @@
 #include "simulacion/comandos.h"
 
 // Dato que pide ConsultarEstado (Comando::entero).
-enum class DatoEstado { General = 0, Atrapados = 1, Evacuados = 2, Visibilidad = 3 };
+// Riesgo: quiénes corren más peligro (calculado por el motor). EscenarioEnCurso: se pidió un escenario
+// que ya está corriendo (el docente lo activó): se informa el dato real en vez de rechazar la frase.
+enum class DatoEstado { General = 0, Atrapados = 1, Evacuados = 2, Visibilidad = 3, Riesgo = 4, EscenarioEnCurso = 5 };
 
 // Una orden que pasó el validador: el Comando listo para la cola y lo que hace falta para responder.
 struct OrdenValidada {

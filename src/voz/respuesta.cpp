@@ -2,6 +2,8 @@
 #include "metricas/metricas.h"
 #include "simulacion/escenarios.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstdarg>
 #include <cstdio>
 
@@ -193,6 +195,51 @@ static std::string responderUna(const OrdenValidada& o, const Ejecucion& e, cons
                      "podrian evacuar y %d saldrian, a los %.0f s de la alarma%s. Ahora mismo hay %d sin ruta.",
                      p.atrapados, p.evacuados, p.tiempo, p.termino ? "" : " (corte a los 600 s)",
                      calcularMetricas(s, g).sinRuta);
+        }
+        if (dato == DatoEstado::EscenarioEnCurso) {
+            // Lo dicho ("incendio en el acceso principal") se contrasta con lo que registra el motor.
+            std::string r = f("El escenario %s ya esta en curso desde hace %.0f s; no inicie otro.",
+                              nombreEscenario(s.escenario), s.tiempo - s.tAlarma);
+            const Incendio& fu = s.incendio;
+            if (s.escenario == Escenario::Incendio && fu.foco >= 0) {
+                int enLlamas = 0;
+                for (char e : fu.encendido) enLlamas += e ? 1 : 0;
+                r += " Segun el motor, el foco esta en " + fu.celdas[fu.foco].nombre + f(" (%d celdas en llamas)", enLlamas);
+                if (c.entero2 >= 0 && c.entero2 != fu.celdas[fu.foco].ambiente)
+                    r += "; dijiste " + g.ambientes[c.entero2].nombre + ", pero uso el dato calculado";
+                r += ".";
+            }
+            return r;
+        }
+        if (dato == DatoEstado::Riesgo) {
+            // Riesgo de cada agente que sigue en el piso, en este orden (de más a menos grave):
+            //   1) sin ruta a ninguna salida; 2) más humo donde está (0..1); 3) ruta A* más larga a la salida.
+            struct Riesgo { int id; bool sinRuta; float humo, metros; };
+            std::vector<Riesgo> lista;
+            for (int i = 0; i < (int)s.agentes.size(); i++) {
+                const Agente& a = s.agentes[i];
+                if (a.estado == EstadoAgente::Evacuado) continue;
+                ResultadoRuta ruta = buscarRuta(g, glm::vec3(a.pos.x, 0.0f, a.pos.y), ambienteCercano(g, a.pos), true);
+                lista.push_back({ i, !ruta.hay, s.incendio.activo ? humoEn(s, g, a.pos) : 0.0f, ruta.longitud });
+            }
+            if (lista.empty()) return "No queda nadie en el piso: todos evacuaron.";
+            std::sort(lista.begin(), lista.end(), [](const Riesgo& x, const Riesgo& y) {
+                if (x.sinRuta != y.sinRuta) return x.sinRuta;
+                if (std::abs(x.humo - y.humo) > 0.05f) return x.humo > y.humo;
+                return x.metros > y.metros;
+            });
+            int sinRuta = 0;
+            for (const Riesgo& x : lista) sinRuta += x.sinRuta;
+            std::string r = f("Mayor riesgo (calculado: primero sin ruta, luego humo, luego distancia A* a la salida). "
+                              "%d en el piso, %d sin ruta.", (int)lista.size(), sinRuta);
+            for (int k = 0; k < 3 && k < (int)lista.size(); k++) {
+                const Riesgo& x = lista[k];
+                r += f(" Agente %d en %s: ", x.id, ambienteDe(g, s.agentes[x.id].pos).c_str());
+                r += x.sinRuta ? std::string("sin ruta") : f("%.0f m de ruta", x.metros);
+                if (x.humo > 0.05f) r += f(", humo %.2f", x.humo);
+                r += ".";
+            }
+            return r;
         }
         ResumenMetricas m = calcularMetricas(s, g);
         if (!s.alarma) return f("No hay escenario en curso: %d agentes en el piso, en estado normal.", (int)s.agentes.size());

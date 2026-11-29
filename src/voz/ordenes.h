@@ -28,6 +28,9 @@ struct EstadoOrdenes {
     // Intérprete: la IA (si hay y está activada) en OTRO hilo; si falla, el de prueba.
     IIA* ia = nullptr;                 // IAOllama, o nullptr = solo prueba
     bool usarIA = true;
+    // Primero el intérprete local: si su JSON pasa el validador, se usa ese y no se espera a la IA
+    // (que con salida estructurada tarda de 3 a más de 8 s). La IA queda para lo que el local no entiende.
+    bool iaSoloSiHaceFalta = true;
     std::future<std::string> cargaIA;  // precalentar el modelo al abrir ("" = listo)
     std::string estadoIA = "sin IA (config_local.json -> ia.modelo): interprete de prueba";
     bool interpretando = false;
@@ -36,6 +39,9 @@ struct EstadoOrdenes {
     std::string motivoRespaldo;        // por qué se usó el de prueba (Ollama no responde, JSON inválido...)
     std::string jsonCrudo;             // lo que devolvió la IA, tal cual
     double msIA = 0.0;                 // lo que tardó la IA (aunque luego se descarte)
+    // Si la IA no respondió (Ollama caído o desconectado), por 30 s ni se intenta: así cada orden no
+    // espera el timeout y la simulación sigue con el intérprete de prueba sin pausas.
+    std::chrono::steady_clock::time_point iaCaidaHasta;
     // Última orden (lo que muestra el panel)
     std::string texto;                 // texto reconocido (hoy: el escrito)
     std::string json;                  // salida del intérprete

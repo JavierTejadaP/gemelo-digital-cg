@@ -82,6 +82,7 @@ void dibujarPanelOrdenes(EstadoOrdenes& e, EstadoVoz& v, const Simulacion& s, co
     // Intérprete: IA (Ollama) o el de prueba; el checkbox permite comparar en vivo.
     ImGui::TextDisabled("IA: %s", e.estadoIA.c_str());
     if (e.ia) ImGui::Checkbox("Interpretar con IA (si falla o tarda, se usa el de prueba)", &e.usarIA);
+    if (e.ia && e.usarIA) ImGui::Checkbox("IA solo si el interprete local no entiende (mas rapido)", &e.iaSoloSiHaceFalta);
     ImGui::TextDisabled("O escribe la orden:");
     ImGui::SetNextItemWidth(-70.0f);  // la caja ocupa el ancho, menos el botón
     bool enviar = ImGui::InputText("##orden", caja, sizeof(caja), ImGuiInputTextFlags_EnterReturnsTrue);

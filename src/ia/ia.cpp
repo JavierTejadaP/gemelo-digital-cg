@@ -25,7 +25,7 @@ Intenciones y parametros:
 moverse {destino, explicar?} | detenerse {} | seguir {agente: numero, "mas_alejado" o "mas_cercano"; explicar?} |
 inspeccionar {objeto} | localizar {objetivo: "avatar" (tu mismo), "agente N" o un ambiente} |
 evacuar {escenario: general|incendio|sismo, lugar?} | bloquear_ruta {nodo, bloquear} |
-activar_luces {grupo: principales|emergencia, encender} | consultar_estado {dato: general|atrapados|evacuados|visibilidad} |
+activar_luces {grupo: principales|emergencia, encender} | consultar_estado {dato: general|atrapados|evacuados|visibilidad|riesgo} |
 comparar_rutas {origen?, destino?, alternativa?} | cancelar {} | repetir_ultima_respuesta {}
 "explica por que elegiste esa ruta" es explicar=true en la orden de movimiento anterior.
 Ejemplos:
@@ -33,6 +33,7 @@ Ejemplos:
 "ve al laboratorio y revisa si la salida esta bloqueada" -> [moverse {destino:"laboratorio"}, inspeccionar {objeto:"salida"}]
 "simula un incendio cerca de la escalera y dime cuantos no pueden evacuar" -> [evacuar {escenario:"incendio", lugar:"escalera"}, consultar_estado {dato:"atrapados"}]
 "apaga las luces principales" -> [activar_luces {grupo:"principales", encender:false}]
+"hay un incendio en el pasillo, identifica a los de mayor riesgo y calcula rutas alternativas" -> [evacuar {escenario:"incendio", lugar:"pasillo"}, consultar_estado {dato:"riesgo"}, comparar_rutas {alternativa:true}]
 "donde estas" -> [localizar {objetivo:"avatar"}])";
 
 // El formato de salida que se le exige a Ollama, armado desde la MISMA tabla ESQUEMA del
@@ -42,7 +43,7 @@ static json esquemaOllama()
     static const std::map<std::string, std::vector<std::string>> VALORES = {
         { "escenario", { "general", "incendio", "sismo" } },
         { "grupo", { "principales", "emergencia" } },
-        { "dato", { "general", "atrapados", "evacuados", "visibilidad" } },
+        { "dato", { "general", "atrapados", "evacuados", "visibilidad", "riesgo" } },
     };
     json alternativas = json::array();
     for (const auto& [intencion, params] : ESQUEMA) {

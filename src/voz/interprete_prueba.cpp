@@ -79,11 +79,14 @@ static json interpretarClausula(const std::string& c, const std::string& previa)
     } else if (tiene(c, { "visibilidad", "cuanto se ve", "que tanto se ve" })) {
         es("consultar_estado");
         p["dato"] = "visibilidad";
+    } else if (tiene(c, { "riesgo", "peligro" })) {
+        es("consultar_estado");            // "identifica a las personas en mayor riesgo"
+        p["dato"] = "riesgo";
     } else if (tiene(c, { "cuantos", "cuantas", "estado", "como va", "resumen" })) {
         es("consultar_estado");
         p["dato"] = tiene(c, { "no pueden", "atrapad", "sin salida" }) ? "atrapados"
                   : tiene(c, { "evacuad", "salieron", "lograron salir" }) ? "evacuados" : "general";
-    } else if (tiene(c, { "ruta alternativa", "otra ruta", "camino alternativo", "otro camino", "compara", "rutas" })) {
+    } else if (tiene(c, { "alternativ", "otra ruta", "otro camino", "compara", "rutas" })) {
         es("comparar_rutas");
         p["alternativa"] = tiene(c, { "alternativ", "otra ruta", "otro camino" });
     } else if (tiene(c, { "luz", "luces", "ilumina" }) || (tiene(c, { "emergencia" }) && previa == "activar_luces")) {
@@ -149,6 +152,7 @@ std::string interpretarPrueba(const std::string& texto)
                 ordenes.back()["parametros"]["explicar"] = true;
                 continue;
             }
+            if (previa == "comparar_rutas" || previa == "consultar_estado") continue;  // esa respuesta ya explica
             o = { { "intencion", "comparar_rutas" }, { "parametros", { { "alternativa", false } } }, { "confianza", 0.7 } };
         }
         previa = o["intencion"].get<std::string>();
