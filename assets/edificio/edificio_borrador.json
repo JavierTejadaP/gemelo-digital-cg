@@ -265,7 +265,11 @@
           "y0": 0.0,
           "y1": 2.13,
           "tipo": "puerta",
-          "foto": "puerta_labc"
+          "ventanita": [
+            0.2,
+            0.32,
+            1.45
+          ]
         },
         {
           "pos": 27.915,
@@ -273,7 +277,11 @@
           "y0": 0.0,
           "y1": 2.13,
           "tipo": "puerta",
-          "foto": "puerta_lab1861"
+          "ventanita": [
+            0.2,
+            0.32,
+            1.45
+          ]
         },
         {
           "pos": 19.885,
@@ -281,7 +289,11 @@
           "y0": 0.0,
           "y1": 2.13,
           "tipo": "puerta",
-          "foto": "puerta_metales"
+          "ventanita": [
+            0.2,
+            0.32,
+            1.45
+          ]
         },
         {
           "pos": 11.324,
@@ -289,7 +301,11 @@
           "y0": 0.0,
           "y1": 2.13,
           "tipo": "puerta",
-          "foto": "puerta_info2"
+          "ventanita": [
+            0.2,
+            0.32,
+            1.45
+          ]
         },
         {
           "pos": 3.515,
@@ -297,7 +313,11 @@
           "y0": 0.0,
           "y1": 2.13,
           "tipo": "puerta",
-          "foto": "puerta_155323"
+          "ventanita": [
+            0.2,
+            0.32,
+            1.45
+          ]
         }
       ],
       "franja_vidrio": [
@@ -325,8 +345,7 @@
           "ancho": 0.75,
           "y0": 0.0,
           "y1": 2.13,
-          "tipo": "puerta",
-          "foto": "puerta_papel"
+          "tipo": "puerta"
         },
         {
           "pos": 35.484,
@@ -334,7 +353,12 @@
           "y0": 0.0,
           "y1": 2.13,
           "tipo": "puerta",
-          "foto": "puerta_aforo21"
+          "ventanita": [
+            0.2,
+            0.32,
+            1.45
+          ],
+          "aforo": true
         },
         {
           "pos": 34.125,
@@ -342,15 +366,14 @@
           "y0": 0.0,
           "y1": 2.13,
           "tipo": "puerta",
-          "foto": "puerta_comite"
+          "aforo": true
         },
         {
           "pos": 30.609,
           "ancho": 0.797,
           "y0": 0.0,
           "y1": 2.13,
-          "tipo": "puerta",
-          "foto": "puerta_papel"
+          "tipo": "puerta"
         },
         {
           "pos": 28.125,
@@ -365,7 +388,12 @@
           "y0": 0.0,
           "y1": 2.13,
           "tipo": "puerta",
-          "foto": "puerta_aforo21"
+          "ventanita": [
+            0.2,
+            0.32,
+            1.45
+          ],
+          "aforo": true
         },
         {
           "pos": 23.578,
@@ -373,15 +401,14 @@
           "y0": 0.0,
           "y1": 2.13,
           "tipo": "puerta",
-          "foto": "puerta_comite"
+          "aforo": true
         },
         {
           "pos": 10.781,
           "ancho": 0.797,
           "y0": 0.0,
           "y1": 2.13,
-          "tipo": "puerta",
-          "foto": "puerta_papel"
+          "tipo": "puerta"
         },
         {
           "pos": 7.265,
@@ -389,7 +416,7 @@
           "y0": 0.0,
           "y1": 2.13,
           "tipo": "puerta",
-          "foto": "puerta_comite"
+          "aforo": true
         },
         {
           "pos": 5.584,
@@ -397,7 +424,11 @@
           "y0": 0.0,
           "y1": 2.13,
           "tipo": "puerta",
-          "foto": "puerta_labc"
+          "ventanita": [
+            0.2,
+            0.32,
+            1.45
+          ]
         }
       ],
       "franja_vidrio": [
@@ -675,11 +706,13 @@
       "material": "pared",
       "aberturas": [
         {
-          "pos": 1.969,
-          "ancho": 0.938,
+          "pos": 2.153,
+          "ancho": 0.85,
           "y0": 0.0,
           "y1": 2.13,
-          "tipo": "puerta"
+          "tipo": "puerta",
+          "abre": -1.0,
+          "aforo": true
         }
       ]
     },
@@ -4784,8 +4817,7 @@
               "ancho": 0.75,
               "y0": 0.0,
               "y1": 2.13,
-              "tipo": "puerta",
-              "foto": "puerta_papel"
+              "tipo": "puerta"
             },
             {
               "pos": 35.484,
@@ -4793,7 +4825,12 @@
               "y0": 0.0,
               "y1": 2.13,
               "tipo": "puerta",
-              "foto": "puerta_aforo21"
+              "ventanita": [
+                0.2,
+                0.32,
+                1.45
+              ],
+              "aforo": true
             },
             {
               "pos": 34.125,
@@ -4801,7 +4838,7 @@
               "y0": 0.0,
               "y1": 2.13,
               "tipo": "puerta",
-              "foto": "puerta_comite"
+              "aforo": true
             },
             {
               "pos": 27.093,
@@ -4809,7 +4846,12 @@
               "y0": 0.0,
               "y1": 2.13,
               "tipo": "puerta",
-              "foto": "puerta_aforo21"
+              "ventanita": [
+                0.2,
+                0.32,
+                1.45
+              ],
+              "aforo": true
             },
             {
               "pos": 23.578,
@@ -4817,15 +4859,14 @@
               "y0": 0.0,
               "y1": 2.13,
               "tipo": "puerta",
-              "foto": "puerta_comite"
+              "aforo": true
             },
             {
               "pos": 10.781,
               "ancho": 0.797,
               "y0": 0.0,
               "y1": 2.13,
-              "tipo": "puerta",
-              "foto": "puerta_papel"
+              "tipo": "puerta"
             },
             {
               "pos": 7.265,
@@ -4833,7 +4874,7 @@
               "y0": 0.0,
               "y1": 2.13,
               "tipo": "puerta",
-              "foto": "puerta_comite"
+              "aforo": true
             },
             {
               "pos": 5.584,
@@ -4841,7 +4882,11 @@
               "y0": 0.0,
               "y1": 2.13,
               "tipo": "puerta",
-              "foto": "puerta_labc"
+              "ventanita": [
+                0.2,
+                0.32,
+                1.45
+              ]
             },
             {
               "pos": 28.074,
@@ -5530,7 +5575,11 @@
               "y0": 0.0,
               "y1": 2.13,
               "tipo": "puerta",
-              "foto": "puerta_labc"
+              "ventanita": [
+                0.2,
+                0.32,
+                1.45
+              ]
             },
             {
               "pos": 19.885,
@@ -5538,7 +5587,11 @@
               "y0": 0.0,
               "y1": 2.13,
               "tipo": "puerta",
-              "foto": "puerta_metales"
+              "ventanita": [
+                0.2,
+                0.32,
+                1.45
+              ]
             },
             {
               "pos": 11.324,
@@ -5546,7 +5599,11 @@
               "y0": 0.0,
               "y1": 2.13,
               "tipo": "puerta",
-              "foto": "puerta_info2"
+              "ventanita": [
+                0.2,
+                0.32,
+                1.45
+              ]
             },
             {
               "pos": 3.515,
@@ -5554,7 +5611,11 @@
               "y0": 0.0,
               "y1": 2.13,
               "tipo": "puerta",
-              "foto": "puerta_155323"
+              "ventanita": [
+                0.2,
+                0.32,
+                1.45
+              ]
             },
             {
               "pos": 27.228,

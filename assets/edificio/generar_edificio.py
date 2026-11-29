@@ -39,6 +39,7 @@ MATERIALES = {
     "ladrillo": ([0.68, 0.22, 0.15, 1.0], 0.95, "ladrillo", (1.2, 0.6)),
     "granito":  ([0.80, 0.80, 0.78, 1.0], 0.6, "terrazo", (0.9, 0.9)),
     "madera":   ([0.55, 0.25, 0.14, 1.0], 0.7, "madera", (0.43, 0.88)),
+    "madera_puerta": ([0.50, 0.22, 0.12, 1.0], 0.5, "madera_puerta", (0.45, 1.10)),  # tablas barnizadas
     "negro":    ([0.08, 0.08, 0.08, 1.0], 0.5, None, None),
     "vidrio":   ([0.78, 0.86, 0.90, 0.22], 0.1, None, None),
     "verde":    ([0.10, 0.40, 0.30, 1.0], 0.6, None, None),
@@ -64,6 +65,7 @@ MATERIALES = {
     "pasto":    ([0.33, 0.45, 0.22, 1.0], 1.0, None, None),   # áreas verdes alrededor (vista aérea)
     "vereda":   ([0.62, 0.60, 0.56, 1.0], 0.9, None, None),   # veredas de concreto
     "madera_oscura": ([0.20, 0.12, 0.08, 1.0], 0.6, "madera_oscura", (0.8, 1.0)),  # tablas de la caseta del EFIN
+    "gris_oscuro": ([0.22, 0.23, 0.24, 1.0], 0.4, None, None),  # nicho del dispensador
     "gris_metal": ([0.42, 0.45, 0.47, 1.0], 0.45, None, None),  # armario y archivadores (Secretaría)
     "azul_oscuro": ([0.08, 0.13, 0.25, 1.0], 0.9, None, None),  # cortinas y mantel de la Secretaría
     "amarillo": ([0.85, 0.70, 0.15, 1.0], 0.6, None, None),     # archivadores de palanca
@@ -157,8 +159,8 @@ def lado_interior(a, b):
 
 
 def puerta(piezas, a, b, ab, esp):
-    """Marco de madera, hoja(s) entreabiertas hacia la habitación con la foto de la puerta, y chapa.
-    Si el vano mide más de 1.20 m es de dos hojas (aulas, Lab C), cada una con su mitad de la foto."""
+    """Marco de madera y hoja(s) entreabiertas hacia la habitación. Si el vano mide más de 1.20 m
+    es de dos hojas (aulas, Lab C)."""
     a2, b2 = np.array(a, float), np.array(b, float)
     u = (b2 - a2) / np.linalg.norm(b2 - a2)          # a lo largo del muro, en (x, z)
     a_lo_largo_de_x = abs(u[0]) > abs(u[1])
@@ -173,41 +175,72 @@ def puerta(piezas, a, b, ab, esp):
                          caja_en_muro(a, b, s0 - m, s1 + m, y1, y1 + m, esp + 0.04)]
     hojas = 2 if ab["ancho"] > 1.2 else 1
     w = ab["ancho"] / hojas
-    # Cada puerta con SU foto si el JSON la trae ("foto"); si no, la genérica. "espejo" la invierte
-    # (se usa cuando falta la foto de esa puerta y se toma la de otra del mismo tipo).
-    foto = "cartel:" + ab.get("foto", "puerta_aula" if hojas == 2 else "puerta_simple")
-    # Hojas ENTREABIERTAS: giradas 'abierta' grados desde cerradas (en el plano del muro) hacia la
-    # habitación. 70° deja ver la foto desde el pasillo y deja paso a los agentes.
-    th = np.radians(ab.get("abierta", 70.0))
+    # La hoja se ARMA con piezas, como la real (fotos de las puertas): tablero de madera con la
+    # textura del material (tablas verticales, sacada de las fotos), ventanita de VIDRIO de verdad
+    # (transparente, con marco) si la puerta la tiene, chapa y, si corresponde, el cartel de aforo.
+    ventana = ab.get("ventanita")        # [ancho, alto, altura del centro] en m, o None
+    th = np.radians(ab.get("abierta", 70.0))   # hojas ENTREABIERTAS hacia la habitación
     up = np.array([0.0, 1.0, 0.0])
+    e = 0.04                             # grosor de la hoja
     for k in range(hojas):
         bisagra = a2 + u * (s0 if k == 0 else s1)
         adentro = u if k == 0 else -u               # cerrada, la hoja va de la bisagra al centro del vano
         d = np.cos(th) * adentro + np.sin(th) * n * hacia   # dirección bisagra -> canto libre (x, z)
         d3 = np.array([d[0], 0.0, d[1]])
-        # Normal de la cara que mira al pasillo (perpendicular a d, del lado contrario a donde abre)
-        nc = np.array([-d[1], 0.0, d[0]])
+        nc = np.array([-d[1], 0.0, d[0]])           # normal de la cara que mira al pasillo
         if nc[0] * (-n[0] * hacia) + nc[2] * (-n[1] * hacia) < 0:
             nc = -nc
-        centro = np.array([bisagra[0], y1 / 2, bisagra[1]]) + d3 * (w / 2)
-        # Tablero de la hoja: caja (w, alto, 4 cm) con sus ejes x = d, y = arriba, z = nc
+        # Sistema LOCAL de la hoja: x = de la bisagra al canto libre, y = arriba, z = hacia el pasillo;
+        # origen en la bisagra, a nivel del piso. M = [d3 | up | nc | bisagra].
         T = np.eye(4)
-        T[:3, 0], T[:3, 1], T[:3, 2], T[:3, 3] = d3, up, nc, centro
-        piezas["madera"].append(trimesh.creation.box(extents=[w, y1 - 0.02, 0.04], transform=T))
-        # Foto en las dos caras. Visto desde el pasillo, la derecha es r = arriba x nc: si la bisagra
-        # queda a la izquierda, esta hoja es la mitad izquierda de la foto (u de 0 a 0.5).
-        r = np.cross(up, nc)
-        bisagra_izq = np.dot(r, d3) > 0
-        # La hoja derecha tiene a su izquierda el canto libre (u = 0.5 de la foto) y a su derecha la
-        # bisagra (u = 1): en ambos casos u crece de izquierda a derecha, como en la foto.
-        u_foto = ((0.0, 0.5) if bisagra_izq else (0.5, 1.0)) if hojas == 2 else (0.0, 1.0)
-        if ab.get("espejo"):
-            u_foto = (1.0 - u_foto[0], 1.0 - u_foto[1])
-        for lado in (1, -1):
-            piezas[foto].append(cuadro(centro + nc * lado * 0.0205, nc * lado, w - 0.02, y1 - 0.03,
-                                       *(u_foto if lado == 1 else u_foto[::-1])))
-        libre = centro + d3 * (w / 2 - 0.10)        # chapa junto al canto libre, en las dos caras
-        piezas["laton"].append(caja(libre[0] - 0.05, 0.95, libre[2] - 0.05, libre[0] + 0.05, 1.07, libre[2] + 0.05))
+        T[:3, 0], T[:3, 1], T[:3, 2], T[:3, 3] = d3, up, nc, [bisagra[0], 0.0, bisagra[1]]
+        def pieza(mat, x0, y0, z0, x1, y1_, z1):
+            c = caja(x0, y0, z0, x1, y1_, z1)
+            if c is not None:
+                c.apply_transform(T)
+                piezas[mat].append(c)
+        alto = y1 - 0.01
+        if ventana:
+            vw, vh, vy = ventana
+            vx0, vx1 = w / 2 - vw / 2, w / 2 + vw / 2         # centrada en la hoja
+            vy0, vy1 = vy - vh / 2, vy + vh / 2
+            pieza("madera_puerta", 0, 0.01, -e / 2, w, vy0, e / 2)          # abajo de la ventana
+            pieza("madera_puerta", 0, vy1, -e / 2, w, alto, e / 2)          # arriba
+            pieza("madera_puerta", 0, vy0, -e / 2, vx0, vy1, e / 2)         # a los lados
+            pieza("madera_puerta", vx1, vy0, -e / 2, w, vy1, e / 2)
+            pieza("vidrio", vx0, vy0, -0.004, vx1, vy1, 0.004)              # el vidrio
+            for lado in (1, -1):                                            # junquillo (marco) en las 2 caras
+                z0, z1 = (e / 2, e / 2 + 0.012) if lado > 0 else (-e / 2 - 0.012, -e / 2)
+                pieza("madera_oscura", vx0 - 0.02, vy0 - 0.02, z0, vx1 + 0.02, vy0, z1)
+                pieza("madera_oscura", vx0 - 0.02, vy1, z0, vx1 + 0.02, vy1 + 0.02, z1)
+                pieza("madera_oscura", vx0 - 0.02, vy0, z0, vx0, vy1, z1)
+                pieza("madera_oscura", vx1, vy0, z0, vx1 + 0.02, vy1, z1)
+        else:
+            pieza("madera_puerta", 0, 0.01, -e / 2, w, alto, e / 2)
+        # Chapas (fotos 150606-150624): cerrojo SOBREPUESTO dorado junto al canto libre a 1.05 m
+        # (caja de 0.13 x 0.09 x 0.035 con la foto de su frente) en la cara del pasillo y el cilindro
+        # de la llave del otro lado; en algunas, un cerrojo plateado más abajo (0.65 m).
+        def chapa(foto, xc, yc, ancho, alto):
+            pieza("laton" if foto == "chapa_dorada" else "aluminio",
+                  xc - ancho / 2, yc - alto / 2, e / 2, xc + ancho / 2, yc + alto / 2, e / 2 + 0.035)
+            centro = T[:3, :3] @ np.array([xc, yc, e / 2 + 0.0355]) + T[:3, 3]
+            piezas["cartel:" + foto].append(cuadro(centro, nc, ancho, alto))
+        if not (hojas == 2 and k == 1):            # en las dobles, la chapa va en una sola hoja
+            chapa("chapa_dorada", w - 0.09, 1.05, 0.13, 0.09)
+            pieza("laton", w - 0.11, 1.03, -e / 2 - 0.012, w - 0.07, 1.07, -e / 2)   # cilindro, otra cara
+            if ab.get("chapa_baja"):
+                chapa("chapa_plateada", w - 0.09, 0.65, 0.12, 0.07)
+        if hojas == 2:
+            # Pasador de latón arriba (150828) y manija empotrada al centro (151304), en el canto libre
+            pf = T[:3, :3] @ np.array([w - 0.06, alto - 0.12, e / 2 + 0.003]) + T[:3, 3]
+            piezas["cartel:pasador"].append(cuadro(pf, nc, 0.05, 0.16))
+            pm = T[:3, :3] @ np.array([w - 0.06, 1.0, e / 2 + 0.003]) + T[:3, 3]
+            piezas["cartel:manija_empotrada"].append(cuadro(pm, nc, 0.05, 0.13))
+        # Cartel de aforo (foto del cartel) en la cara del pasillo, solo en la primera hoja
+        if ab.get("aforo") and k == 0:
+            piezas["cartel:aforo"].append(cuadro(T[:3, :3] @ np.array([w / 2, 1.78, e / 2 + 0.002]) + T[:3, 3],
+                                                 nc, 0.24, 0.20))
+            ab["chapa_baja"] = True                 # las de aforo tienen también el cerrojo plateado
 
 
 def piezas_muro(m, zoc):

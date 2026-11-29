@@ -88,6 +88,29 @@ def correccion_brazo(arm, lado):
     return elevar(lado, -(ang - ANG_BRAZO_REF))
 
 
+# Grosor real del cuerpo de ESTE escaneo (fracciones de la estatura), medido en main():
+#   pecho_frente = del centro del pecho a la superficie de adelante; nuca = del centro de la cabeza
+#   a la superficie de atrás; muslo_arriba = del centro de la cadera a la cara de arriba del muslo.
+CUERPO = {"pecho_frente": 0.07, "nuca": 0.06}
+
+
+def medir_cuerpo(malla, arm):
+    """Mide en la malla en reposo cuánto sobresale el cuerpo delante del pecho y detrás de la cabeza.
+    Así el punto de la mano se pone FUERA de la piel (si no, la mano atraviesa el cuerpo)."""
+    import numpy as np
+    co = np.empty(len(malla.data.vertices) * 3)
+    malla.data.vertices.foreach_get("co", co)
+    V = co.reshape(-1, 3) @ np.array(malla.matrix_world)[:3, :3].T + np.array(malla.matrix_world)[:3, 3]
+    h = arm.data.bones["cabeza"].tail_local.z
+    pecho = arm.data.bones["pecho"].head_local
+    cabeza = arm.data.bones["cabeza"].head_local
+    franja = (np.abs(V[:, 2] - pecho.z) < 0.03 * h) & (np.abs(V[:, 0] - pecho.x) < 0.06 * h)
+    CUERPO["pecho_frente"] = float(pecho.y - V[franja, 1].min()) / h       # el frente es -Y
+    franja = (np.abs(V[:, 2] - (cabeza.z + 0.03 * h)) < 0.02 * h) & (np.abs(V[:, 0] - cabeza.x) < 0.04 * h)
+    CUERPO["nuca"] = float(V[franja, 1].max() - cabeza.y) / h              # atrás es +Y
+    print("cuerpo:", {k: round(v, 3) for k, v in CUERPO.items()})
+
+
 def aplicar_ik(arm, manos):
     """Cinemática INVERSA de los brazos: en vez de dar los ángulos del hombro y del codo, se dice
     DÓNDE va la mano y Blender calcula esos dos giros (constraint IK sobre el antebrazo con cadena de
@@ -257,7 +280,9 @@ def sentada(arm):
             p[f"mano_{s_}"] = flexion(-10 + 8 * tecla)
             p[f"dedos_{s_}"] = cerrar_dedos(20 + 15 * tecla)
         # Manos sobre el teclado: delante del pecho, separadas ~20 cm; la que teclea baja 1 cm.
-        manos = {s_: ("pecho", (0.06, -0.20, -0.17 - 0.006 * ((k + (0 if sg > 0 else 1)) % 2)), 1.0)
+        # Teclado a la altura del escritorio (0.75 m), bien delante del cuerpo: encima de los muslos.
+        manos = {s_: ("pecho", (0.07, -(CUERPO["pecho_frente"] + 0.17),
+                                -0.09 - 0.006 * ((k + (0 if sg > 0 else 1)) % 2)), 1.0)
                  for s_, sg in LADOS.items()}
         clave(arm, f, p, cadera=tuple(desplazar_cadera(arm, p)), manos=manos)
 
@@ -295,7 +320,7 @@ def reaccionar(arm):
     for f, intensidad in [(0, 0.0), (4, 1.0), (10, 0.9), (30, 0.35)]:
         p = pose_susto(intensidad)
         # Las manos van al pecho (gesto de susto), delante del esternón.
-        manos = {s_: ("pecho", (0.05, -0.09, -0.02), intensidad) for s_ in LADOS}
+        manos = {s_: ("pecho", (0.05, -(CUERPO["pecho_frente"] + 0.035), -0.02), intensidad) for s_ in LADOS}
         clave(arm, f, p, cadera=tuple(desplazar_cadera(arm, p)), manos=manos)
 
 
@@ -321,7 +346,7 @@ def agacharse(arm):
     for f, t in [(0, 0.0), (15, 0.5), (45, 1.0)]:
         p = pose_agachado(t)
         # Las manos cubren la nuca: detrás de la cabeza, a la altura de la base del cráneo.
-        manos = {s_: ("cabeza", (0.025, 0.055, 0.03), t) for s_ in LADOS}
+        manos = {s_: ("cabeza", (0.035, CUERPO["nuca"] + 0.03, 0.03), t) for s_ in LADOS}
         clave(arm, f, p, cadera=tuple(desplazar_cadera(arm, p)), manos=manos)
 
 
@@ -402,6 +427,7 @@ def main():
     arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     malla = comun.malla_avatar()
     altura = comun.caja(malla)[1].z
+    medir_cuerpo(malla, arm)
 
     for crear in (idle, caminar, lambda m: girar_90(m, "GirarIzq", 1), lambda m: girar_90(m, "GirarDer", -1),
                   reaccionar, agacharse, sentada):

@@ -13,7 +13,7 @@ from collections import defaultdict
 
 import numpy as np
 
-from geometria import caja, cilindro, cuadro, girada, tubo
+from geometria import caja, cilindro, cuadro, girada, prisma, rect_redondeado, tubo
 
 FRENTE = (0, 0, 1)   # normal de la cara visible de los objetos de pared
 
@@ -52,20 +52,50 @@ def modelo_tablero():
 
 
 def modelo_dispensador():
-    """Mesita de madera con repisa, bandeja naranja y dispensador de agua (IMG_..._151725/151729)."""
+    """Mesita de madera con repisa y bandeja naranja, y encima el dispensador de mesa Oster
+    (IMG_..._151725-151811), armado pieza por pieza (no es una foto pegada):
+      - cuerpo blanco de 0.30 x 0.32 x 0.40 m con esquinas redondeadas (radio 4 cm);
+      - arriba, la tapa con la boca donde se pone el bidón (en las fotos NO hay bidón);
+      - al frente, el nicho gris oscuro con los dos caños (rojo = caliente, azul = fría) y sus
+        palancas blancas, los dos focos indicadores y la rejilla de goteo;
+      - el logo y la etiqueta azul, recortados de la foto, como placas aparte."""
     p = defaultdict(list)
     zc = 0.26                                            # centro de la mesa (pegada a la pared)
     p["madera_clara"] += [caja(-0.28, 0.72, zc - 0.22, 0.28, 0.75, zc + 0.22),   # tablero
-                    caja(-0.26, 0.20, zc - 0.20, 0.26, 0.22, zc + 0.20)]   # repisa de abajo
+                          caja(-0.26, 0.20, zc - 0.20, 0.26, 0.22, zc + 0.20)]   # repisa de abajo
     for sx in (-0.25, 0.25):
         for sz in (zc - 0.19, zc + 0.19):
             p["madera_clara"].append(caja(sx - 0.02, 0, sz - 0.02, sx + 0.02, 0.72, sz + 0.02))
     p["naranja"].append(caja(-0.24, 0.75, zc - 0.19, 0.24, 0.77, zc + 0.19))   # bandeja
-    p["blanco"].append(caja(-0.15, 0.77, zc - 0.17, 0.15, 1.17, zc + 0.15))    # cuerpo
-    p["blanco"].append(cilindro(0, 1.17, zc - 0.01, 0.10, 0.04))               # boca de arriba
-    p["bidon"] += [cilindro(0, 1.21, zc - 0.01, 0.135, 0.40, 20),             # bidón azul de 20 L
-                   cilindro(0, 1.17, zc - 0.01, 0.05, 0.04, 12)]              # cuello (boca abajo)
-    p["cartel:dispensador"].append(cuadro([0, 0.97, zc + 0.151], FRENTE, 0.30, 0.37))
+    # Cuerpo: prisma de base redondeada (planta en x, z) entre y = 0.78 y 1.17
+    y0, y1, fondo = 0.78, 1.17, 0.32
+    zf = zc + fondo / 2                                  # cara de adelante
+    p["blanco"].append(prisma(rect_redondeado(0.30, fondo, 0.04, cz=zc, pasos=4), y0, y1))
+    p["blanco"].append(prisma(rect_redondeado(0.28, fondo - 0.02, 0.035, cz=zc, pasos=4), y1, y1 + 0.015))  # tapa
+    p["blanco"].append(cilindro(0, y1 + 0.015, zc, 0.10, 0.012, 32))              # anillo de la boca
+    p["negro"].append(cilindro(0, y1 + 0.016, zc, 0.065, 0.012, 32))             # agujero
+    # Nicho del frente (gris oscuro) con su borde blanco que sobresale
+    nx, ny0, ny1 = 0.105, 0.84, 1.03
+    p["gris_oscuro"].append(caja(-nx, ny0, zf - 0.002, nx, ny1, zf + 0.002))
+    p["blanco"] += [caja(-nx - 0.012, ny1, zf, nx + 0.012, ny1 + 0.012, zf + 0.012),
+                    caja(-nx - 0.012, ny0 - 0.012, zf, -nx, ny1, zf + 0.012),
+                    caja(nx, ny0 - 0.012, zf, nx + 0.012, ny1, zf + 0.012)]
+    # Caños: base de color (rojo / azul) y palanca blanca encima
+    for x, color in ((-0.05, "rojo"), (0.05, "bidon")):
+        p[color].append(tubo([x, 0.985, zf], [x, 0.985, zf + 0.045], 0.016, 16))
+        p["blanco"] += [tubo([x, 0.985, zf + 0.045], [x, 0.955, zf + 0.05], 0.010, 12),   # pico
+                        caja(x - 0.012, 1.0, zf + 0.02, x + 0.012, 1.01, zf + 0.06)]       # palanca
+    # Focos indicadores (rojo y verde)
+    p["rojo"].append(caja(-0.036, 1.105, zf, -0.024, 1.117, zf + 0.004))
+    p["verde"].append(caja(0.024, 1.105, zf, 0.036, 1.117, zf + 0.004))
+    # Rejilla de goteo: bandeja gris con ranuras negras, sobresale del nicho
+    p["aluminio"].append(caja(-0.10, 0.785, zf - 0.02, 0.10, 0.80, zf + 0.06))
+    for k in range(7):
+        x = -0.075 + k * 0.025
+        p["negro"].append(caja(x - 0.004, 0.80, zf - 0.005, x + 0.004, 0.801, zf + 0.05))
+    # Logo y etiqueta (recortes de la foto) pegados al frente
+    p["cartel:oster_logo"].append(cuadro([0, 1.08, zf + 0.001], FRENTE, 0.10, 0.03))
+    p["cartel:oster_etiqueta"].append(cuadro([0, 0.885, zf + 0.0025], FRENTE, 0.17, 0.065))
     return p
 
 

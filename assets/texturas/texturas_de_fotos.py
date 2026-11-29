@@ -32,6 +32,8 @@ MATERIALES = {
     "zocalo":   ("TERCER PISO/IMG_20261127_151020.jpg", (0.05, 0.62, 0.40, 0.85), (168, 164, 124)),   # verde oliva (video IMG_1933)
     "pared":    ("TERCER PISO/IMG_20261127_151142.jpg", (0.20, 0.20, 0.80, 0.80), (236, 229, 212)),
     # 28/11: concreto del parapeto de la terraza y tablas de la caseta del EFIN
+    # tablas barnizadas de las puertas (hoja izquierda de Info2, debajo de la ventanita)
+    "madera_puerta": ("TERCER PISO/IMG_20261127_151307.jpg", (0.04, 0.62, 0.40, 0.97), (112, 46, 26)),
     "concreto": ("TERCER PISO/IMG_1926.JPG", (0.20, 0.41, 0.60, 0.58), (209, 203, 180)),
     "madera_oscura": ("TERCER PISO/IMG_1887.JPG", (0.02, 0.60, 0.55, 0.98), (52, 34, 26)),
 }
@@ -57,6 +59,8 @@ CARTELES = {
     "placa_8":        ("TERCER PISO/IMG_20261127_151121.jpg", (0.08, 0.03, 0.85, 0.95), 160),  # XIV
     "plano_evacuacion": ("TERCER PISO/IMG_20261127_152231.jpg", (0.22, 0.14, 0.81, 0.70), 512),
     "dispensador":    ("TERCER PISO/IMG_20261127_151729.jpg", (0.10, 0.24, 0.86, 0.94), 256),
+    "oster_logo":     ("TERCER PISO/IMG_20261127_151729.jpg", (0.389, 0.359, 0.571, 0.429), 64),
+    "oster_etiqueta": ("TERCER PISO/IMG_20261127_151729.jpg", (0.267, 0.674, 0.708, 0.842), 128),
     "tablero":        ("TERCER PISO/IMG_20261127_151720.jpg", (0.29, 0.19, 0.62, 0.88), 256),
     "pizarra":        ("TERCER PISO/IMG_20261124_091256.jpg", (0.00, 0.15, 1.00, 0.70), 512),
     "puerta_aula":    ("TERCER PISO/IMG_20261125_190117.jpg", (0.10, 0.33, 0.89, 1.00), 512),
@@ -70,6 +74,11 @@ CARTELES = {
     "promo_jobs":     ("TERCER PISO/IMG_1902.JPG", (0.17, 0.00, 0.78, 0.87), 160),  # XI
     "promo_knuth":    ("TERCER PISO/IMG_1903.JPG", (0.12, 0.10, 0.88, 0.71), 160),  # XIII
     "aforo_674":      ("TERCER PISO/IMG_1900.JPG", (0.16, 0.10, 0.65, 0.53), 128),
+    # Chapas de las puertas (fotos 27/11): frente del cerrojo dorado, cerrojo plateado y pasador
+    "chapa_dorada":   ("TERCER PISO/IMG_20261127_150610.jpg", (0.25, 0.22, 0.67, 0.55), 256),
+    "chapa_plateada": ("TERCER PISO/IMG_20261127_150624.jpg", (0.31, 0.39, 0.67, 0.62), 256),
+    "pasador":        ("TERCER PISO/IMG_20261127_150828.jpg", (0.47, 0.08, 0.66, 0.72), 256),
+    "manija_empotrada": ("TERCER PISO/IMG_20261127_151304.jpg", (0.36, 0.25, 0.56, 0.78), 256),
     # foto de la fachada del ingreso (26/12/2024) guardada en docs/ (ruta absoluta: no está en FOTOS)
     "letrero_escuela": (os.path.join(DOCS, "fachada_ingreso_2024.webp"), (0.425, 0.212, 0.783, 0.318), 256),
 }

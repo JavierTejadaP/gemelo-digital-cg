@@ -1098,3 +1098,25 @@ animaciones_avatar.py): se da el punto de la mano relativo a un hueso ya posado 
 constraint IK de 2 huesos (brazo + antebrazo) calcula hombro y codo; el resultado se copia a la pose y
 el constraint se quita (el .glb solo tiene rotaciones). Susto: manos al pecho; agacharse: manos en la
 nuca; sentada: manos al teclado. Revisado en los 4 avatares (imagen en datos_privados/, tiene rostros).
+
+**Corrección 2 (misma sesión):** (1) las manos atravesaban el cuerpo: `medir_cuerpo` mide en cada malla
+cuánto sobresale el pecho y la nuca (Javier 0.070 h / 0.072 h, Jackeline 0.117 h / 0.111 h) y los
+puntos de IK se ponen fuera de la piel con un margen; sentada, las manos van encima de los muslos.
+(2) Puertas: ya NO se pega la foto de la puerta (aplanaba el vidrio, papeles y chapa). La hoja se arma
+con piezas: tablero de `madera_puerta` (textura repetible de tablas barnizadas recortada de la foto de
+Info2), ventanita de VIDRIO transparente con junquillo donde la puerta la tiene, chapa de latón y cartel
+de aforo (`"ventanita"`, `"aforo"` en el JSON; tabla `PUERTAS_PASILLO` en armar_json.py).
+
+**Corrección 3 (misma sesión):** chapas según las fotos de Javier (150606-150624, 150828, 151304):
+cerrojo sobrepuesto dorado (caja 0.13 x 0.09 x 0.035 m a 1.05 m con la foto de su frente) y cilindro
+en la otra cara; cerrojo plateado a 0.65 m en las puertas con aforo; en las dobles, pasador de latón
+arriba y manija empotrada al centro (carteles `chapa_dorada`, `chapa_plateada`, `pasador`,
+`manija_empotrada`). Puerta de la Secretaría (fotos 114615, 114622): estaba corrida hacia el Hall 321
+y abría hacia el pasaje (lo tapaba); ahora está al FONDO del pasaje 322, centrada, de 0.85 m, abre hacia
+dentro de la oficina, bisagra a la derecha vista desde el pasaje, con cartel de aforo.
+
+**Corrección 4 (misma sesión):** el dispensador era una caja con la foto pegada y un bidón facetado
+(en las fotos 151725-151811 es un Oster de mesa SIN bidón). `modelo_dispensador` ahora lo arma por
+piezas: cuerpo de planta redondeada (`prisma` + `rect_redondeado`), tapa con la boca, nicho gris oscuro
+con borde, caños rojo/azul con palanca y pico, focos rojo y verde, rejilla de goteo con ranuras, y el
+logo y la etiqueta como placas recortadas de la foto (`oster_logo`, `oster_etiqueta`).

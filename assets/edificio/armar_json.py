@@ -96,37 +96,36 @@ muros.append({"nombre": "MuroEFIN", "desde": [X(867), Z(YPD)], "hasta": [X(867),
               "espesor": 0.06, "material": "madera_oscura", "aberturas": [_ab(0.45, 0.85, "puerta", 0.0, 2.13)]})
 muros.append({"nombre": "MuroEFIN_Lado", "desde": [X(867), Z_EFIN], "hasta": [X(XFIN), Z_EFIN], "alto": 2.6,
               "espesor": 0.06, "material": "madera_oscura", "aberturas": []})
-# --- Foto propia de cada puerta del pasillo (fotos de campo enderezadas, ver texturas_de_fotos.py).
-# Fotos de frente que hay: Info2, Lab C, un laboratorio (IMG_1861), Comité de Calidad, puerta con
-# papel (IMG_1884), aforo 21 y dos del bloque (IMG_..._155317 y 155323). Donde falta la foto de una
-# puerta se usa la de otra del MISMO tipo, nunca al lado de la original (sin espejo: invertiría
-# el texto de los carteles).
-# Lab C: en la foto es de DOS hojas (~1.3 m), no simple como en el plano; se ensancha hacia -X
-# para no chocar con la pilastra de x = 10.55.
-FOTOS_PUERTAS = {   # (muro, x de inicio en el plano) -> (foto, espejo)
-    ("MuroPasilloDer", 7.03): ("puerta_155323", False),   # Hall 321 / Dirección de Escuela
-    ("MuroPasilloDer", 14.84): ("puerta_info2", False),   # Info2
-    ("MuroPasilloDer", 23.40): ("puerta_metales", False), # Info3 (falta foto: otra puerta doble)
-    ("MuroPasilloDer", 31.43): ("puerta_lab1861", False), # Info5 (la de IMG_..._190117 está cortada)
-    ("MuroPasilloDer", 38.91): ("puerta_labc", False),     # Laboratorio de Cómputo (falta foto)
-    ("MuroPasilloIzq", 42.52): ("puerta_papel", False),    # Cubículos 308
-    ("MuroPasilloIzq", 39.00): ("puerta_aforo21", False),  # Cubículos 309
-    ("MuroPasilloIzq", 37.64): ("puerta_comite", False),   # Cubículos 310-312
-    ("MuroPasilloIzq", 34.12): ("puerta_papel", False),   # Cubículos 310-312
-    ("MuroPasilloIzq", 30.61): ("puerta_aforo21", False), # Of. Laboratorio de Cómputo
-    ("MuroPasilloIzq", 27.09): ("puerta_comite", False),  # Laboratorio A
-    ("MuroPasilloIzq", 14.30): ("puerta_papel", False),    # Sala de Profesores
-    ("MuroPasilloIzq", 10.78): ("puerta_comite", False),   # Of. Secretaría 317
-    ("MuroPasilloIzq", 9.70): ("puerta_labc", False),     # Lab C (dos hojas)
+# --- Puertas del pasillo: cómo es cada una en las fotos (no se pega la foto: se arma la hoja con
+# madera texturizada y, si la tiene, una ventanita de VIDRIO transparente). Lab C es de DOS hojas
+# (~1.3 m) en su foto, no simple como en el plano: se ensancha hacia -X (pilastra en x = 10.55).
+VENT_AULA = [0.20, 0.32, 1.45]      # ventanita: ancho, alto, altura del centro (m), en cada hoja
+PUERTAS_PASILLO = {   # (muro, x de inicio en el plano) -> (ventanita, cartel de aforo)
+    ("MuroPasilloDer", 7.03): (True, False),    # Hall 321 / Dirección de Escuela
+    ("MuroPasilloDer", 14.84): (True, False),   # Info2 (foto IMG_..._151307)
+    ("MuroPasilloDer", 23.40): (True, False),   # Info3
+    ("MuroPasilloDer", 31.43): (True, False),   # Info5
+    ("MuroPasilloDer", 38.91): (True, False),   # Laboratorio de Cómputo
+    ("MuroPasilloIzq", 42.52): (False, False),  # Cubículos 308
+    ("MuroPasilloIzq", 39.00): (True, True),    # Cubículos 309 (como la de aforo 21)
+    ("MuroPasilloIzq", 37.64): (False, True),   # Cubículos 310-312 (como la del Comité)
+    ("MuroPasilloIzq", 34.12): (False, False),
+    ("MuroPasilloIzq", 30.61): (True, True),    # Of. Laboratorio de Cómputo
+    ("MuroPasilloIzq", 27.09): (False, True),   # Laboratorio A
+    ("MuroPasilloIzq", 14.30): (False, False),  # Sala de Profesores
+    ("MuroPasilloIzq", 10.78): (False, True),   # Of. Secretaría 317
+    ("MuroPasilloIzq", 9.70): (True, False),    # Lab C (dos hojas, foto IMG_..._152129)
 }
 for m in muros:
     for ab in m["aberturas"]:
         x = round(m["desde"][0] + ab["pos"], 2)
-        clave = next((k for k in FOTOS_PUERTAS if k[0] == m["nombre"] and abs(k[1] - x) < 0.05), None)
+        clave = next((k for k in PUERTAS_PASILLO if k[0] == m["nombre"] and abs(k[1] - x) < 0.05), None)
         if clave and ab["tipo"] == "puerta":
-            ab["foto"], esp = FOTOS_PUERTAS[clave]
-            if esp:
-                ab["espejo"] = True
+            ventanita, aforo = PUERTAS_PASILLO[clave]
+            if ventanita:
+                ab["ventanita"] = VENT_AULA
+            if aforo:
+                ab["aforo"] = True
             if clave == ("MuroPasilloIzq", 9.70):     # Lab C: dos hojas de 0.65 m
                 ab["pos"], ab["ancho"] = round(9.10 - m["desde"][0], 3), 1.30
 
@@ -150,7 +149,14 @@ for ab in muros[-1]["aberturas"]:
     ab["abre"] = -1.0                                    # abren hacia el depósito y el baño (-Z), no al pasaje
 muro_v("DivDeposito_Banio", 1618, Y_PASAJE1, YPD)
 muro_v("DivBanio_Hall", 1667, Y_PASAJE1, YPD)
-muro_v("DivHall_OfSecDireccion", 1695, YD, YPD, [(806, 826, "puerta")])
+muro_v("DivHall_OfSecDireccion", 1695, YD, YPD)
+# Puerta de la Secretaría (fotos 114615, 114622): AL FONDO del pasaje 322, centrada en su ancho, de
+# 0.85 m, abre hacia DENTRO de la oficina (-X) y con la bisagra a la derecha vista desde el pasaje
+# (lado -Z = s0). Lleva el cartel de aforo.
+_zp0, _zp1 = Z(Y_PASAJE1), Z(Y_PASAJE0)
+_m = muros[-1]
+_m["aberturas"].append({**_ab(round((_zp0 + _zp1) / 2 - 0.425 - _m["desde"][1], 3), 0.85, "puerta", 0.0, 2.13),
+                        "abre": -1.0, "aforo": True})
 muro_v("FachadaDerEsquina", XV, YD, YPD, [(740, 830, "ventana")], material="ladrillo")
 # --- Divisiones fila izquierda (cubículos, laboratorios, oficinas)
 for nombre, xp in (("Div308_309", 942), ("Div309_310", 1020), ("Div311_OfLab", 1173),
