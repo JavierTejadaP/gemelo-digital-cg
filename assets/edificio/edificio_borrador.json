@@ -3195,7 +3195,8 @@
         45.969,
         3.6,
         1.785
-      ]
+      ],
+      "material": "viga_gris"
     },
     {
       "nombre": "Viga_1",
@@ -3206,7 +3207,8 @@
         42.453,
         3.6,
         1.785
-      ]
+      ],
+      "material": "viga_gris"
     },
     {
       "nombre": "Viga_2",
@@ -3217,7 +3219,8 @@
         38.797,
         3.6,
         1.785
-      ]
+      ],
+      "material": "viga_gris"
     },
     {
       "nombre": "Viga_3",
@@ -3228,7 +3231,8 @@
         35.187,
         3.6,
         1.785
-      ]
+      ],
+      "material": "viga_gris"
     },
     {
       "nombre": "Viga_4",
@@ -3239,7 +3243,8 @@
         30.779,
         3.6,
         1.785
-      ]
+      ],
+      "material": "viga_gris"
     },
     {
       "nombre": "Viga_5",
@@ -3250,7 +3255,8 @@
         27.446,
         3.6,
         1.785
-      ]
+      ],
+      "material": "viga_gris"
     },
     {
       "nombre": "Viga_6",
@@ -3261,7 +3267,8 @@
         22.749,
         3.6,
         1.785
-      ]
+      ],
+      "material": "viga_gris"
     },
     {
       "nombre": "Viga_7",
@@ -3272,7 +3279,8 @@
         18.884,
         3.6,
         1.785
-      ]
+      ],
+      "material": "viga_gris"
     },
     {
       "nombre": "Viga_8",
@@ -3283,7 +3291,8 @@
         14.187,
         3.6,
         1.785
-      ]
+      ],
+      "material": "viga_gris"
     },
     {
       "nombre": "Viga_9",
@@ -3294,7 +3303,8 @@
         10.672,
         3.6,
         1.785
-      ]
+      ],
+      "material": "viga_gris"
     },
     {
       "nombre": "Viga_10",
@@ -3305,6 +3315,31 @@
         7.156,
         3.6,
         1.785
+      ],
+      "material": "viga_gris"
+    },
+    {
+      "nombre": "VigaLongitudinalDer",
+      "material": "viga_gris",
+      "caja": [
+        3.516,
+        3.2,
+        1.535,
+        45.844,
+        3.6,
+        1.785
+      ]
+    },
+    {
+      "nombre": "VigaLongitudinalIzq",
+      "material": "viga_gris",
+      "caja": [
+        3.516,
+        3.2,
+        -1.785,
+        45.844,
+        3.6,
+        -1.535
       ]
     },
     {
@@ -3591,7 +3626,8 @@
         49.449000000000005,
         3.75,
         9.699
-      ]
+      ],
+      "material": "techo"
     },
     {
       "nombre": "Torre_Techo",

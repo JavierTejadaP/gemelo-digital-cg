@@ -59,6 +59,7 @@ void aplicarApagon(Iluminacion& il)
     il.focal.encendida = false;
     il.emergencia = false;
     il.LaEscena = glm::vec3(0.03f);  // ambiental mínimo: se distinguen las siluetas
+    il.LaPiso = glm::vec3(0.0f);     // sin luces no hay rebote
 }
 
 LuzPuntual luzEmergencia(int i, float t)
@@ -99,6 +100,7 @@ void enviarLuces(GLuint p, const Iluminacion& il, const glm::vec3& ojo, float t)
 {
     uni(p, "uOjo", ojo);
     uni(p, "uLaEscena", il.LaEscena);
+    uni(p, "uLaPiso", il.LaPiso);
 
     const LuzDireccional& d = il.direccional;
     uni(p, "uDireccional.encendida", (int)d.encendida);

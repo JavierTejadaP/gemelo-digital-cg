@@ -1175,3 +1175,15 @@ esa pared, la cenefa azul tapa las ventanas altas del pasillo (`modelo_cenefa_az
 cortina junto a la reja. La otra secretaria queda en el rincón pasillo-fachada mirando hacia adentro, con
 la mesa del hervidor y el calendario detrás; armario y TV contra la pared del pasillo, frente a la reja;
 la fachada del frente tiene dos ventanas grandes con cortinas largas.
+
+## 2026-11-29 — Claude (Claude Opus 5.5) — Pasillo: techo blanco, vigas grises, luz rebotada
+
+**Qué se pidió:** mejorar el pasillo. Comparación cuadro a cuadro con el video IMG_1933 (6 puntos).
+
+**Diferencias y cambios:** el techo salía casi negro (las luces de techo no lo iluminan: N·L < 0). Se
+agregó luz ambiental HEMISFÉRICA en `iluminacion.frag`: `Ka·(La_escena + La_piso·max(-N.y, 0))`, la luz
+que rebota en el piso claro y sube (techos y caras de abajo de las vigas); `Iluminacion::LaPiso`, en el
+panel de luces y en 0 durante el apagón. Losa del techo blanca (`techo`), vigas gris claro (`viga_gris`)
+y vigas longitudinales sobre los dos muros del pasillo (como en el video); terrazo más pulido
+(rugosidad 0.3: más brillo de los fluorescentes). Comparación en
+`docs/comparaciones/pasillo_video_vs_app_techo.jpg`.

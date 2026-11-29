@@ -312,6 +312,13 @@ techos = [{"nombre": "TechoTerrazaIngreso", "rect": [X_SAL, Z_TER_I, X_ING, Z_TE
 Z_DER, Z_IZQ = Z(YPD) - T / 2, Z(YPI) + T / 2      # caras de los muros del pasillo (lado pasillo)
 vigas = [{"nombre": f"Viga_{i}", "caja": [round(X(xp) - 0.125, 3), FRANJA_VIDRIO[1], Z_IZQ, round(X(xp) + 0.125, 3), H, Z_DER]}
          for i, xp in enumerate(EJES_X)]
+# Videos del pasillo: las vigas son GRIS CLARO y, además de las que cruzan, corren vigas a lo largo
+# sobre cada muro del pasillo (0.25 m de ancho, desde 3.20 m hasta el techo).
+for v in vigas:
+    v["material"] = "viga_gris"
+for lado, zc in (("Der", Z_DER - 0.125), ("Izq", Z_IZQ + 0.125)):
+    vigas.append({"nombre": f"VigaLongitudinal{lado}", "material": "viga_gris",
+                  "caja": [X_ING, 3.20, round(zc - 0.125, 3), X(867), H, round(zc + 0.125, 3)]})
 
 # Detalles de las FOTOS DE CAMPO (27/11, carpeta TERCER PISO): posiciones ESTIMADAS con el orden en
 # que aparecen en las fotos al recorrer el pasillo; las medidas de cada objeto están en detalles.py.
@@ -664,7 +671,8 @@ vigas.append({"nombre": "FranjaFachadaFondo", "caja": [X(XFIN) + T / 2, H - 0.45
 
 # Losa del techo del 3er piso, sobre todo el cuerpo del edificio (no sobre la terraza ni la torre).
 # La app la oculta cuando la cámara está encima (nombre "TechoAzotea"), para ver la simulación.
-vigas.append({"nombre": "TechoAzotea", "caja": [X_ING, H, Z(YI) - T / 2, X(XFIN) + T / 2, H + 0.15, Z(YD) + T / 2]})
+vigas.append({"nombre": "TechoAzotea", "caja": [X_ING, H, Z(YI) - T / 2, X(XFIN) + T / 2, H + 0.15, Z(YD) + T / 2],
+              "material": "techo"})
 vigas.append({"nombre": "Torre_Techo", "caja": [X_SAL - T / 2, H, Z_TORRE - T / 2, X_ING, H + 0.15, Z_TER_I + T / 2]})
 # ----------------------------------------------------------------------------------------------
 # RUTA DE BAJADA (navegación por los 3 pisos). La simulación de emergencia (fuego, humo, choques)

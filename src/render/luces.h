@@ -47,6 +47,7 @@ static const int N_TECHO = 8;  // fluorescentes del 3er piso (pasillo y aulas)
 
 struct Iluminacion {
     glm::vec3 LaEscena{0.10f};  // ambiental general (no es de ninguna luz); en el shader: Ka·LaEscena
+    glm::vec3 LaPiso{0.55f, 0.54f, 0.50f};  // rebote del piso hacia techos y vigas: Ka·LaPiso·max(-N.y, 0)
     LuzDireccional direccional;
     LuzPuntual puntuales[2];
     LuzPuntual techo[N_TECHO];  // fluorescentes: luz blanca de alcance corto (~5 m)

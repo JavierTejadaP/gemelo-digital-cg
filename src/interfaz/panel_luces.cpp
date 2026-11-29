@@ -42,6 +42,7 @@ void dibujarPanelLuces(Iluminacion& il, OpcionesTextura& tex, Material* material
     ImGui::SameLine();
     if (ImGui::Button("Restaurar")) il = Iluminacion();
     ImGui::ColorEdit3("La de la escena", &il.LaEscena.x, RGB);
+    ImGui::ColorEdit3("La rebotada del piso (techos)", &il.LaPiso.x, RGB);
 
     // ---- Texturas ----
     if (ImGui::CollapsingHeader("Texturas", ImGuiTreeNodeFlags_DefaultOpen)) {

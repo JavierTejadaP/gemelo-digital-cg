@@ -37,7 +37,7 @@ MATERIALES = {
     "zocalo":   ([0.66, 0.64, 0.49, 1.0], 0.8, "zocalo", (1.5, 1.5)),
     "mayolica": ([0.93, 0.58, 0.12, 1.0], 0.3, "mayolica", (0.9, 0.9)),   # caja de escalera
     "ladrillo": ([0.68, 0.22, 0.15, 1.0], 0.95, "ladrillo", (1.2, 0.6)),
-    "granito":  ([0.80, 0.80, 0.78, 1.0], 0.6, "terrazo", (0.9, 0.9)),
+    "granito":  ([0.80, 0.80, 0.78, 1.0], 0.3, "terrazo", (0.9, 0.9)),   # terrazo pulido: brilla (videos)
     "madera":   ([0.55, 0.25, 0.14, 1.0], 0.7, "madera", (0.43, 0.88)),
     "madera_puerta": ([0.50, 0.22, 0.12, 1.0], 0.5, "madera_puerta", (0.45, 1.10)),  # tablas barnizadas
     "negro":    ([0.08, 0.08, 0.08, 1.0], 0.5, None, None),
@@ -65,6 +65,8 @@ MATERIALES = {
     "pasto":    ([0.33, 0.45, 0.22, 1.0], 1.0, None, None),   # áreas verdes alrededor (vista aérea)
     "vereda":   ([0.62, 0.60, 0.56, 1.0], 0.9, None, None),   # veredas de concreto
     "madera_oscura": ([0.20, 0.12, 0.08, 1.0], 0.6, "madera_oscura", (0.8, 1.0)),  # tablas de la caseta del EFIN
+    "techo":    ([0.93, 0.93, 0.91, 1.0], 0.9, None, None),  # losa del techo, pintada de blanco (videos)
+    "viga_gris": ([0.74, 0.75, 0.76, 1.0], 0.8, None, None), # vigas del pasillo, gris claro (videos)
     "gris_oscuro": ([0.22, 0.23, 0.24, 1.0], 0.4, None, None),  # nicho del dispensador
     "gris_metal": ([0.42, 0.45, 0.47, 1.0], 0.45, None, None),  # armario y archivadores (Secretaría)
     "azul_oscuro": ([0.08, 0.13, 0.25, 1.0], 0.9, None, None),  # cortinas y mantel de la Secretaría
@@ -608,7 +610,7 @@ def armar_piso(escena, raiz, piso, elevacion, datos, pre, hechas):
             "zocalo": [caja(cx - l, 0, cz - l, cx + l, zoc, cz + l)],
             "pared": [caja(cx - l, zoc, cz - l, cx + l, c["alto"], cz + l)]})
     for v in datos.get("vigas", []):
-        agregar("Vigas", v["nombre"], {"pared": [caja(*v["caja"])]})
+        agregar("Vigas", v["nombre"], {v.get("material", "pared"): [caja(*v["caja"])]})
     for o in datos.get("obstaculos", []):
         (cx, cz), (sx, sy, sz) = o["centro"], o["tam"]
         agregar("Obstaculos", o["nombre"],

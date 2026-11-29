@@ -49,6 +49,7 @@ const int MAX_PUNTUALES = 16;
 uniform vec3 uOjo;          // posición de la cámara en mundo
 uniform Material uMaterial; // material del objeto que se está dibujando
 uniform vec3 uLaEscena;     // ambiental general de la escena (no pertenece a ninguna luz)
+uniform vec3 uLaPiso;       // luz que REBOTA en el piso claro y sube: ilumina lo que mira hacia abajo
 uniform LuzDireccional uDireccional;
 uniform LuzPuntual uPuntuales[MAX_PUNTUALES];
 uniform int uNumPuntuales;  // solo las encendidas (la CPU las acomoda al inicio del arreglo)
@@ -111,7 +112,9 @@ void main()
     // triángulo, su normal apunta lejos de nosotros; se invierte para iluminarla bien.
     if (!gl_FrontFacing) N = -N;
     vec3 V = normalize(uOjo - vPosMundo);
-    vec3 color = Ka * uLaEscena;
+    // Ambiental hemisférica: la parte "de abajo" pesa según cuánto mira la superficie hacia abajo
+    // (-N.y): un techo (N = -Y) la recibe entera; una pared (N.y = 0) y un piso (N.y = 1), nada.
+    vec3 color = Ka * (uLaEscena + uLaPiso * max(-N.y, 0.0));
 
     // Direccional (sol): sin posición ni atenuación; L es el opuesto de hacia donde viaja.
     if (uDireccional.encendida) {
