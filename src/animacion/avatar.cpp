@@ -35,24 +35,31 @@ static glm::mat4 aGlm(const aiMatrix4x4& m)
 static glm::quat aGlm(const aiQuaternion& q) { return glm::quat(q.w, q.x, q.y, q.z); }
 static glm::vec3 aGlm(const aiVector3D& v) { return glm::vec3(v.x, v.y, v.z); }
 
-std::string rutaRigDesdeConfig(const std::string& rutaConfig, std::string& mensaje)
+std::vector<std::string> rutasRigDesdeConfig(const std::string& rutaConfig, std::string& mensaje)
 {
+    std::vector<std::string> rutas;
     std::ifstream f(rutaConfig);
     if (!f) {
         mensaje = "No hay config_local.json: la app sigue sin avatar.";
-        return "";
+        return rutas;
     }
     nlohmann::json d = nlohmann::json::parse(f, nullptr, false);
     if (d.is_discarded() || !d.contains("avatar_motor")) {
         mensaje = "config_local.json sin \"avatar_motor\": la app sigue sin avatar.";
-        return "";
+        return rutas;
     }
-    std::string nombre = d["avatar_motor"].get<std::string>();
-    if (!d["avatares"].contains(nombre) || !d["avatares"][nombre].contains("rig")) {
-        mensaje = "config_local.json sin avatares." + nombre + ".rig: la app sigue sin avatar.";
-        return "";
+    // "avatar_motor": un nombre, o una lista de nombres (el primero es el avatar principal).
+    std::vector<std::string> nombres;
+    if (d["avatar_motor"].is_array()) for (const auto& n : d["avatar_motor"]) nombres.push_back(n.get<std::string>());
+    else nombres.push_back(d["avatar_motor"].get<std::string>());
+    for (const std::string& nombre : nombres) {
+        if (!d["avatares"].contains(nombre) || !d["avatares"][nombre].contains("rig")) {
+            mensaje = "config_local.json sin avatares." + nombre + ".rig: se omite ese avatar.";
+            continue;
+        }
+        rutas.push_back(d["avatares"][nombre]["rig"].get<std::string>());
     }
-    return d["avatares"][nombre]["rig"].get<std::string>();
+    return rutas;
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-﻿{
+{
   "_nota": "Copiar como config_local.json (ignorado por git) y poner rutas reales. Los modelos van en una carpeta PRIVADA fuera del repo.",
   "avatares": {
     "charlie": {
@@ -6,7 +6,8 @@
       "rig": "C:/ruta/a/avatares_PRIVADO/Charlie/charlie_rig.glb"
     }
   },
-  "avatar_motor": "charlie",
+  "_nota_avatares": "avatar_motor: un nombre o una lista; el primero es el avatar principal y los agentes usan todos en orden",
+  "avatar_motor": ["charlie"],
   "voz": {
     "whisper_modelo": "modelos_ia/ggml-base.bin",
     "piper_exe": "modelos_ia/piper/piper.exe",

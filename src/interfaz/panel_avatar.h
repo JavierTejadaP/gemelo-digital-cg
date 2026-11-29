@@ -8,7 +8,7 @@
 #include "animacion/avatar.h"
 
 struct EstadoPanelAvatar {
-    int cadaN = 3;            // 1 de cada N agentes usa el avatar (el resto, cápsulas)
+    int cadaN = 1;            // 1 de cada N agentes usa un avatar (el resto, cápsulas); 1 = todos
     bool verPrueba = true;    // avatar de prueba parado en el pasillo, frente a la cámara inicial
     int clip = 0;             // animación del avatar de prueba
     bool bucle = true;

@@ -19,6 +19,7 @@ import os
 import sys
 
 import bpy
+from mathutils import Matrix
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import comun_avatar as comun  # noqa: E402
@@ -78,7 +79,9 @@ def reducir_malla(obj, objetivo):
 def escalar_y_ubicar(obj, altura, girar_grados):
     """3) Gira (si se pidió), escala a la estatura y deja los pies en el suelo, centrado."""
     if girar_grados:
-        obj.rotation_euler.z += math.radians(girar_grados)
+        # Se gira con la MATRIZ (M = R_z · M): el importador de glTF deja los objetos en modo
+        # cuaternión y entonces rotation_euler no tiene efecto.
+        obj.matrix_world = Matrix.Rotation(math.radians(girar_grados), 4, "Z") @ obj.matrix_world
         aplicar_transformaciones(obj)
     mn, mx = comun.caja(obj)
     alto = mx.z - mn.z                       # en Blender la altura es el eje Z

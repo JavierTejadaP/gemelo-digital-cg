@@ -1036,3 +1036,27 @@ camina solo hasta la escalera), `escenarios.cpp` (el sismo bloquea una salida de
 principal y 91.1 m por el hall lateral; "bloquea la escalera" se rechaza (dejaría el piso sin salida);
 incendio en la escalera: 38 de 50 atrapados (realista con una sola escalera). No se regeneraron los CSV
 de evacuación/incendio/sismo de `pruebas/`.
+
+## 2026-11-28 — Claude (Claude Opus 5.5) — Bloque 5 (avatares): los 3 integrantes y una invitada
+
+**Qué se pidió:** usar los escaneos que Javier subió (4 zip en `Proyecto Final/avatares`).
+
+**Qué había:** 3 `.glb` y 1 `.obj` de una app de escaneo: Javier (OBJ con el disco del piso),
+Pesantes ("ANDER 15"), Kytzia y una señora que NO es integrante; Javier confirmó que tiene su
+autorización y que se usa. Estaturas de Javier: 1.72, Pesantes 1.62, Kytzia 1.63 (invitada 1.58,
+estimada). Los modelos venían en escalas arbitrarias y girados (Kytzia medía 2.73 "m").
+
+**Qué se hizo (todo en `avatares_PRIVADO/`, fuera del repo):**
+- Javier: se quitó el disco del piso (caras bajas y lejanas + componente conexa mayor por posición).
+- `preparar_avatar.py`: `--girar` ahora gira con la matriz (el importador glTF deja cuaterniones y
+  `rotation_euler` no tenía efecto). Se usó `--triangulos 200000` (sin reducir): el Decimate
+  destrozaba las texturas de Kytzia y de la invitada (UV en muchas islas).
+- Pasos 2 y 3 sin cambios: 22 huesos, pesos ≤ 4 por vértice que suman 1, 6 animaciones.
+- Motor: `"avatar_motor"` acepta una lista (`rutasRigDesdeConfig`); `main.cpp` carga todos
+  (`modelosAvatar`), el primero es el avatar principal y los agentes se reparten en orden; cada
+  avatar dibujado usa la malla/textura de su modelo. Por defecto todos los agentes son avatares
+  (`cadaN = 1`, ajustable en el panel).
+
+**Verificación:** compila; la app carga 4 avatares (22 huesos y 6 animaciones cada uno; 46 190 a
+129 640 triángulos). Captura en `datos_privados/avatares_integrantes_en_app.jpg` (tiene rostros: no va al repo). No se midieron
+FPS con 50 avatares de alta resolución. Falta: visemas y animación facial (no existen aún).

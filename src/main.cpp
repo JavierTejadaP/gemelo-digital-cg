@@ -653,17 +653,26 @@ int main(int argc, char** argv)
     GLsizei nVerticesCilindro = 0;
     GLuint vaoCilindro = crearCilindro(16, nVerticesCilindro);
 
-    // Avatar con esqueleto: la ruta sale de config_local.json; si no hay, la app sigue sin avatar.
-    ModeloAvatar avatar;
+    // Avatares con esqueleto (los integrantes escaneados): rutas de config_local.json; si no hay,
+    // la app sigue sin avatar. modelosAvatar[0] es el principal; los agentes se reparten todos en orden.
+    std::vector<ModeloAvatar> modelosAvatar;
+    modelosAvatar.reserve(8);  // sin realojar: la referencia "avatar" de abajo sigue válida
     {
         std::string mensaje;
-        std::string rutaRig = rutaRigDesdeConfig(RUTA_CONFIG, mensaje);
-        if (rutaRig.empty()) avatar.mensaje = mensaje;
-        else cargarAvatar(rutaRig, avatar);
-        std::cout << avatar.mensaje << "\n";
+        for (const std::string& ruta : rutasRigDesdeConfig(RUTA_CONFIG, mensaje)) {
+            modelosAvatar.emplace_back();
+            cargarAvatar(ruta, modelosAvatar.back());
+            std::cout << modelosAvatar.back().mensaje << "\n";
+            if (!modelosAvatar.back().cargado) modelosAvatar.pop_back();
+        }
+        if (modelosAvatar.empty()) {
+            modelosAvatar.emplace_back();
+            modelosAvatar[0].mensaje = mensaje;
+            std::cout << mensaje << "\n";
+        }
     }
+    ModeloAvatar& avatar = modelosAvatar[0];  // el principal (y el de prueba del panel)
     const int CLIP_IDLE = buscarClip(avatar, "Idle"), CLIP_CAMINAR = buscarClip(avatar, "Caminar");
-    const int CLIP_REACCIONAR = buscarClip(avatar, "Reaccionar"), CLIP_AGACHARSE = buscarClip(avatar, "Agacharse");
     glUseProgram(programaPiel);
     glUniform1i(glGetUniformLocation(programaPiel, "uTextura"), 0);
     glUniform1i(glGetUniformLocation(programaPiel, "uMapeoPlanar"), 0);
@@ -682,7 +691,7 @@ int main(int argc, char** argv)
     Animador animPrueba;                                 // avatar de prueba (animación elegida en el panel)
     std::vector<glm::mat4> globalPrueba, pielPrueba;      // sus matrices de este cuadro (para el panel)
     // Avatares dibujados en este cuadro: matriz local -> mundo y matrices globales (para el esqueleto).
-    struct AvatarDibujado { glm::mat4 M; std::vector<glm::mat4> global, piel; };
+    struct AvatarDibujado { glm::mat4 M; std::vector<glm::mat4> global, piel; int modelo = 0; };
     std::vector<AvatarDibujado> avataresCuadro;
 
     // Vértice resaltado: UN punto blanco que pasa por el mismo shader (mismas M, V, P).
@@ -1004,16 +1013,22 @@ int main(int argc, char** argv)
                 const Agente& ag = sim.agentes[i];
                 VisualAgente& va = visual[i];
                 if (i % panelAvatar.cadaN != 0 || ag.estado == EstadoAgente::Evacuado) { va.previo = ag.estado; continue; }
+                // Modelo de este agente: los integrantes en orden (el primer agente dibujado usa el
+                // modelo 0, el siguiente el 1, ...). Las animaciones tienen los mismos nombres en todos.
+                int k = (int)((i / panelAvatar.cadaN) % modelosAvatar.size());
+                const ModeloAvatar& ma = modelosAvatar[k];
+                const int cRea = buscarClip(ma, "Reaccionar"), cCam = buscarClip(ma, "Caminar");
+                const int cAga = buscarClip(ma, "Agacharse"), cIdle = buscarClip(ma, "Idle");
                 // Estado -> animación. Al ENTRAR en Alerta, Reaccionar una vez; luego la del estado.
                 if (ag.estado == EstadoAgente::Alerta && va.previo != EstadoAgente::Alerta) {
-                    va.anim.reproducir(CLIP_REACCIONAR, false);
+                    va.anim.reproducir(cRea, false);
                     va.reaccionando = true;
                 }
-                if (va.reaccionando && va.anim.termino(avatar)) va.reaccionando = false;
+                if (va.reaccionando && va.anim.termino(ma)) va.reaccionando = false;
                 if (!va.reaccionando) {
-                    if (ag.estado == EstadoAgente::Evacuando) va.anim.reproducir(CLIP_CAMINAR, true);
-                    else if (ag.estado == EstadoAgente::Protegiendose) va.anim.reproducir(CLIP_AGACHARSE, false);
-                    else va.anim.reproducir(CLIP_IDLE, true);   // Normal, Alerta, Esperando
+                    if (ag.estado == EstadoAgente::Evacuando) va.anim.reproducir(cCam, true);
+                    else if (ag.estado == EstadoAgente::Protegiendose) va.anim.reproducir(cAga, false);
+                    else va.anim.reproducir(cIdle, true);   // Normal, Alerta, Esperando
                 }
                 va.previo = ag.estado;
                 va.anim.avanzar((float)dtSim);
@@ -1028,8 +1043,9 @@ int main(int argc, char** argv)
                 AvatarDibujado ad;
                 ad.M = glm::rotate(glm::translate(glm::mat4(1.0f), pisoAMundo(grafoNav, glm::vec3(ag.pos.x, 0.0f, ag.pos.y))),
                                    va.rumbo, glm::vec3(0.0f, 1.0f, 0.0f));   // M = T(p_mundo) · R_y(rumbo)
-                posesGlobales(avatar, va.anim.pose(avatar), ad.global);
-                matricesPiel(avatar, ad.global, ad.piel);
+                posesGlobales(ma, va.anim.pose(ma), ad.global);
+                matricesPiel(ma, ad.global, ad.piel);
+                ad.modelo = k;
                 avataresCuadro.push_back(std::move(ad));
             }
             // Avatar principal: camina (Caminar) o espera (Idle); mira hacia donde se movió.
@@ -1242,14 +1258,15 @@ int main(int argc, char** argv)
             enviarLuces(programaPiel, iluminacion, ocu.ojo, (float)t);
             enviarSombras(programaPiel);
             enviarMaterial(programaPiel, materialDeColor({1.0f, 1.0f, 1.0f}, 0.15f, 16.0f));  // Kd = 1: manda la textura
-            glUniform1i(glGetUniformLocation(programaPiel, "uUsarTextura"), avatar.textura ? 1 : 0);
-            glBindTexture(GL_TEXTURE_2D, avatar.textura);
-            glBindVertexArray(avatar.vao);
             for (const AvatarDibujado& ad : avataresCuadro) {
+                const ModeloAvatar& ma = modelosAvatar[ad.modelo];   // malla y textura de ESE integrante
+                glUniform1i(glGetUniformLocation(programaPiel, "uUsarTextura"), ma.textura ? 1 : 0);
+                glBindTexture(GL_TEXTURE_2D, ma.textura);
+                glBindVertexArray(ma.vao);
                 glUniformMatrix4fv(locPielM, 1, GL_FALSE, glm::value_ptr(ad.M));
                 glUniformMatrix3fv(locPielN, 1, GL_FALSE, glm::value_ptr(matrizNormal(ad.M)));
                 glUniformMatrix4fv(locPielHuesos, MAX_HUESOS_PIEL, GL_FALSE, glm::value_ptr(ad.piel[0]));
-                glDrawElements(GL_TRIANGLES, avatar.nIndices, GL_UNSIGNED_INT, nullptr);
+                glDrawElements(GL_TRIANGLES, ma.nIndices, GL_UNSIGNED_INT, nullptr);
             }
             glUseProgram(programaLuz);
             glUniform1i(locUsarTextura, 0);

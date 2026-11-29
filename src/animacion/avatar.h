@@ -61,7 +61,9 @@ struct ModeloAvatar {
 };
 
 // Lee la ruta del rig de config_local.json (avatares.<avatar_motor>.rig). "" si no hay.
-std::string rutaRigDesdeConfig(const std::string& rutaConfig, std::string& mensaje);
+// Rutas de los .glb con esqueleto de los avatares de "avatar_motor" (un nombre o una lista; el
+// primero es el avatar principal). Vacía si no hay config: la app sigue sin avatar.
+std::vector<std::string> rutasRigDesdeConfig(const std::string& rutaConfig, std::string& mensaje);
 
 // Carga malla, piel, esqueleto, textura y animaciones. Si falla, m.cargado = false y m.mensaje dice por qué.
 bool cargarAvatar(const std::string& ruta, ModeloAvatar& m);
