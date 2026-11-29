@@ -12,6 +12,7 @@
 #include "audio/audio.h"
 #include "stt/stt.h"
 #include "tts/tts.h"
+#include "visemas/visemas.h"
 #include "voz/ordenes.h"
 
 // Rutas de config_local.json -> "voz": { "whisper_modelo", "piper_exe", "piper_voz" }.
@@ -42,6 +43,11 @@ struct EstadoVoz {
     std::string enSintesis, pendiente, textoWav;  // texto del WAV actual (para repetir sin sintetizar)
     std::string carpeta;                     // datos_privados/ (ignorada por git)
     int respuestasLeidas = 0;
+    // Sincronización labial del WAV que suena (visemas/visemas.h)
+    PistaLabial pista;
+    bool sincronizarLabios = true;           // false: boca a 4 Hz fijos (para comparar)
+    std::chrono::steady_clock::time_point inicioAudio;  // para medir el desfase reloj - cursor
+    int visemaFijo = -1;                     // panel: forzar un visema en el avatar de prueba (-1 = no)
 };
 
 // "" si la transcripción se puede pasar al intérprete; si no, por qué se pide repetir
@@ -58,3 +64,5 @@ void borrarDatosVoz(EstadoVoz& v);    // borra los WAV y textos de datos_privado
 void atenderVoz(EstadoVoz& v, EstadoOrdenes& e, const Simulacion& s, const GrafoNav& g, const Iluminacion& il,
                 ColaComandos& cola, float t);
 void cerrarVoz(EstadoVoz& v);
+// Reproduce respuesta.wav y arma su pista de visemas con el texto que se sintetizó.
+bool reproducirRespuesta(EstadoVoz& v, std::string& error);

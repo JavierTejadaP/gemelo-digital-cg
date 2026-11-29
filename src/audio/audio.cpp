@@ -147,6 +147,13 @@ void detenerAudio(Altavoz& a)
 
 bool sonando(Altavoz& a) { return a.haySonido && ma_sound_is_playing(&a.sonido); }
 
+float segundosReproducidos(Altavoz& a)
+{
+    float s = 0.0f;
+    if (a.haySonido) ma_sound_get_cursor_in_seconds(&a.sonido, &s);
+    return s;
+}
+
 void cerrarAltavoz(Altavoz& a)
 {
     detenerAudio(a);

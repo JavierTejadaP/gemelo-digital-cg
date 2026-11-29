@@ -125,7 +125,7 @@ void repetirUltima(EstadoVoz& v, const EstadoOrdenes& e)
 {
     std::string error;
     if (!e.ultimaRespuesta.empty() && e.ultimaRespuesta == v.textoWav)  // ya está en el WAV: no se sintetiza
-        reproducirWav(v.altavoz, v.carpeta + "respuesta.wav", error);
+        reproducirRespuesta(v, error);
     else
         decir(v, e.ultimaRespuesta);
 }
@@ -200,7 +200,7 @@ void atenderVoz(EstadoVoz& v, EstadoOrdenes& e, const Simulacion& s, const Grafo
             v.estadoTts = err + " (la respuesta queda en texto)";
         } else {
             v.textoWav = v.enSintesis;
-            if (!v.cancelarLectura && !reproducirWav(v.altavoz, v.carpeta + "respuesta.wav", err)) v.estadoTts = err;
+            if (!v.cancelarLectura && !reproducirRespuesta(v, err)) v.estadoTts = err;
         }
         if (!v.pendiente.empty()) {
             std::string siguiente = v.pendiente;
@@ -208,6 +208,15 @@ void atenderVoz(EstadoVoz& v, EstadoOrdenes& e, const Simulacion& s, const Grafo
             empezarSintesis(v, siguiente);
         }
     }
+}
+
+bool reproducirRespuesta(EstadoVoz& v, std::string& error)
+{
+    std::string wav = v.carpeta + "respuesta.wav";
+    if (!prepararPista(v.textoWav, wav, v.pista, error)) v.pista = PistaLabial();  // sin pista: boca quieta
+    if (!reproducirWav(v.altavoz, wav, error)) return false;
+    v.inicioAudio = std::chrono::steady_clock::now();
+    return true;
 }
 
 void cerrarVoz(EstadoVoz& v)

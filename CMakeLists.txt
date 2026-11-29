@@ -48,6 +48,7 @@ add_executable(gemelo
     src/stt/stt.cpp
     src/tts/tts.cpp
     src/voz/voz.cpp
+    src/visemas/visemas.cpp
     src/ia/ia.cpp
 )
 

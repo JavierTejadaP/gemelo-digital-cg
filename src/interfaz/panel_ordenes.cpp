@@ -13,6 +13,34 @@ static const char* EJEMPLOS[] = {
     "Detente, cancela la orden anterior y dime tu posicion actual",
 };
 
+// Sincronización labial: con/sin sincronía, frase de prueba con todos los visemas, el visema que
+// suena y el desfase entre el reloj y el cursor del audio. Un visema fijo en el avatar de prueba.
+static void seccionVisemas(EstadoVoz& v)
+{
+    if (!ImGui::TreeNode("Visemas (sincronizacion labial)")) return;
+    ImGui::Checkbox("Sincronizar labios con el audio", &v.sincronizarLabios);
+    ImGui::SameLine();
+    ImGui::TextDisabled(v.sincronizarLabios ? "(visemas + energia)" : "(abre/cierra a 4 Hz fijos)");
+    if (ImGui::Button("Decir frase de prueba"))
+        decir(v, "Hola, buen día. Por favor, ve a la puerta fija y luego sube rápido, mucho ojo.");
+    if (sonando(v.altavoz)) {
+        float tc = segundosReproducidos(v.altavoz);
+        float tr = std::chrono::duration<float>(std::chrono::steady_clock::now() - v.inicioAudio).count();
+        FormaBoca f = bocaEn(v.pista, tc, v.sincronizarLabios);
+        ImGui::Text("t audio %.2f s | visema %s | mandibula %.0f%% | ancho %.2f", tc,
+                    nombreVisema(visemaEn(v.pista, tc)), 100 * f.apertura, f.ancho);
+        ImGui::Text("desfase reloj - cursor: %.0f ms", 1000 * (tr - tc));
+    }
+    ImGui::TextDisabled("%d marcas en %.2f s de audio (voz de %.2f a %.2f s)", (int)v.pista.marcas.size(),
+                        v.pista.duracion, v.pista.inicio, v.pista.fin);
+    const char* nombres[(int)Visema::Cantidad + 1];
+    nombres[0] = "(ninguno: el que suena)";
+    for (int k = 0; k < (int)Visema::Cantidad; k++) nombres[k + 1] = nombreVisema((Visema)k);
+    int sel = v.visemaFijo + 1;
+    if (ImGui::Combo("Visema fijo (avatar de prueba)", &sel, nombres, (int)Visema::Cantidad + 1)) v.visemaFijo = sel - 1;
+    ImGui::TreePop();
+}
+
 // Sección de voz: hablar/cancelar, nivel del micrófono, transcripción y confianza, lectura en voz alta.
 static void seccionVoz(EstadoVoz& v, const EstadoOrdenes& e)
 {
@@ -37,6 +65,7 @@ static void seccionVoz(EstadoVoz& v, const EstadoOrdenes& e)
     if (ImGui::Button("Borrar datos de voz")) borrarDatosVoz(v);
     ImGui::SameLine();
     ImGui::TextDisabled("(el audio del microfono solo vive en memoria)");
+    seccionVisemas(v);
 }
 
 void dibujarPanelOrdenes(EstadoOrdenes& e, EstadoVoz& v, const Simulacion& s, const GrafoNav& g, const Iluminacion& il,

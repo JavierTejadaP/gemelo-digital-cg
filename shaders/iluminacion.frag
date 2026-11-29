@@ -21,6 +21,7 @@
 in vec3 vPosMundo;
 in vec3 vNormalMundo;
 in vec2 vUV;
+in float vBocaOscura;   // 0..1: interior de la boca abierta (visemas, piel.vert)
 out vec4 FragColor;
 
 uniform sampler2D uTextura;  // unidad de textura 0
@@ -106,6 +107,9 @@ void main()
     vec3 colorTextura = uUsarTextura ? texture(uTextura, uv).rgb : vec3(1.0);
     Kd = uMaterial.Kd * colorTextura;
     Ka = uMaterial.Ka * colorTextura;
+    // Boca abierta: el escaneo no tiene hueco dentro de la boca; la franja entre los labios se oscurece.
+    Kd *= 1.0 - 0.85 * vBocaOscura;
+    Ka *= 1.0 - 0.85 * vBocaOscura;
 
     vec3 N = normalize(vNormalMundo);
     // Materiales de dos caras (muros delgados, vidrio): si vemos la cara de atrás del

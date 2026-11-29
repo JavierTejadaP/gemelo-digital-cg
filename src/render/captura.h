@@ -13,6 +13,7 @@ struct VistaCaptura {
     glm::vec3 ojo;    // posición de la cámara (mundo)
     glm::vec3 mira;   // punto al que mira (mundo)
     float fovY;       // apertura vertical en grados
+    int visema = -1;  // opcional: visema fijo en el avatar de prueba (para fotografiar la boca)
 };
 
 // Lee [{"nombre", "ojo": [x,y,z], "mira": [x,y,z], "fov_v": grados}, ...]

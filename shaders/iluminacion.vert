@@ -13,6 +13,7 @@ uniform mat3 uN;  // matriz normal = (M^-1)^T, calculada en la CPU: normal local
 out vec3 vPosMundo;     // para calcular L, V y la distancia a cada luz
 out vec3 vNormalMundo;
 out vec2 vUV;           // la GPU la interpola entre los 3 vértices del triángulo
+out float vBocaOscura;  // solo la usa piel.vert (labios); aquí siempre 0
 
 void main()
 {
@@ -20,5 +21,6 @@ void main()
     vPosMundo = p_mundo.xyz;
     vNormalMundo = uN * aNormal;  // se normaliza en el fragment (la interpolación la acorta)
     vUV = aUV;
+    vBocaOscura = 0.0;
     gl_Position = uP * uV * p_mundo;
 }

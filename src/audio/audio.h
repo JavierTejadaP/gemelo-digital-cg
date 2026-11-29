@@ -57,6 +57,9 @@ bool abrirAltavoz(Altavoz& a, std::string& error);
 bool reproducirWav(Altavoz& a, const std::string& ruta, std::string& error);
 void detenerAudio(Altavoz& a);   // cancelar lo que suena
 bool sonando(Altavoz& a);
+// Segundos ya reproducidos del sonido actual (cursor de miniaudio). Es el reloj de los visemas: si
+// el audio se atrasa o se corta, la boca lo sigue.
+float segundosReproducidos(Altavoz& a);
 void cerrarAltavoz(Altavoz& a);
 
 // Lee un WAV a 16 kHz mono float (miniaudio convierte formato y frecuencia). Para las pruebas.

@@ -46,6 +46,7 @@
 #include "voz/ordenes.h"
 #include "interfaz/panel_ordenes.h"
 #include "voz/voz.h"
+#include "visemas/visemas.h"
 
 // Lee un archivo de texto completo (el código GLSL) a un string.
 static std::string leerArchivo(const std::string& ruta)
@@ -458,11 +459,107 @@ static int probarVoz(bool conIA)
     return 0;
 }
 
+// Prueba de sincronización labial sin ventana: gemelo.exe --probar-visemas
+// Piper dice 3 frases; para cada una se arma la pista de visemas y se compara la apertura de la boca
+// con la energía del audio (correlación de Pearson con desfases de -300 a +300 ms) en tres modos:
+// texto + energía (el de la app), solo texto, y abrir/cerrar a 4 Hz fijos. El mejor desfase dice
+// cuánto se adelanta (+) o atrasa (-) la boca respecto del audio. Escribe pruebas/visemas_*.csv.
+static int probarVisemas()
+{
+    ConfigVoz c = leerConfigVoz(RUTA_CONFIG);
+    TTSPiper tts(c.piperExe, c.piperVoz, RUTA_PRIVADOS);
+    std::filesystem::create_directories(RUTA_PRIVADOS);
+    const char* frases[] = {
+        "Hola, buen día. Por favor, ve a la puerta fija y luego sube rápido, mucho ojo.",
+        "Ruta calculada hacia la salida principal: veintidós metros, evita la escalera bloqueada.",
+        "Simulé un incendio cerca del laboratorio; tres agentes no pueden evacuar.",
+    };
+    std::string wav = std::string(RUTA_PRIVADOS) + "prueba_visemas.wav", error;
+    std::ofstream marcas(std::string(RUTA_PRUEBAS) + "visemas_marcas.csv");
+    std::ofstream curva(std::string(RUTA_PRUEBAS) + "visemas_curva.csv");
+    std::ofstream res(std::string(RUTA_PRUEBAS) + "visemas_resultados.csv");
+    marcas << "frase,t_s,visema\n";
+    curva << "frase,t_s,energia,apertura_sinc,apertura_solo_texto,apertura_fija\n";
+    res << "frase,modo,r_desfase0,mejor_r,mejor_desfase_ms,visemas,duracion_s\n";
+    // Correlación de Pearson entre a(k) y e(k + L).
+    auto pearson = [](const std::vector<float>& a, const std::vector<float>& e, int L) {
+        double sa = 0, se = 0, saa = 0, see = 0, sae = 0;
+        int n = 0;
+        for (int k = 0; k < (int)a.size(); k++) {
+            int j = k + L;
+            if (j < 0 || j >= (int)e.size()) continue;
+            sa += a[k]; se += e[j]; saa += a[k] * a[k]; see += e[j] * e[j]; sae += a[k] * e[j]; n++;
+        }
+        double va = saa - sa * sa / n, ve = see - se * se / n;
+        return (va <= 0 || ve <= 0) ? 0.0 : (sae - sa * se / n) / std::sqrt(va * ve);
+    };
+    for (int f = 0; f < 3; f++) {
+        PistaLabial p;
+        if (!tts.sintetizar(frases[f], wav, error) || !prepararPista(frases[f], wav, p, error)) {
+            std::cout << error << "\n";
+            return 1;
+        }
+        for (const MarcaVisema& m : p.marcas) marcas << f << "," << m.t << "," << nombreVisema(m.v) << "\n";
+        std::vector<float> e, modos[3];
+        for (int k = 0; k < (int)p.rms.size(); k++) {
+            float t = (k + 0.5f) * DT_RMS;
+            e.push_back(energiaEn(p, t));
+            modos[0].push_back(bocaEn(p, t, true).apertura);
+            modos[1].push_back(bocaEn(p, t, true, false).apertura);
+            modos[2].push_back(bocaEn(p, t, false).apertura);
+            curva << f << "," << t << "," << e.back() << "," << modos[0].back() << "," << modos[1].back() << ","
+                  << modos[2].back() << "\n";
+        }
+        std::cout << "> \"" << frases[f] << "\"\n  " << p.marcas.size() << " marcas, audio " << p.duracion
+                  << " s (voz de " << p.inicio << " a " << p.fin << " s), " << p.anclas
+                  << " pausas ancladas a silencios reales\n";
+        const char* nombres[] = { "texto+energia", "solo texto", "fijo 4 Hz" };
+        for (int m = 0; m < 3; m++) {
+            int mejorL = 0;
+            double mejor = -2;
+            for (int L = -30; L <= 30; L++) {   // ±300 ms
+                double r = pearson(modos[m], e, L);
+                if (r > mejor) { mejor = r; mejorL = L; }
+            }
+            double r0 = pearson(modos[m], e, 0);
+            // L > 0: la boca se parece más a la energía de DESPUÉS -> la boca va adelantada.
+            std::cout << "  " << nombres[m] << ": r(0) = " << r0 << ", mejor r = " << mejor << " con desfase "
+                      << mejorL * 10 << " ms\n";
+            res << f << "," << nombres[m] << "," << r0 << "," << mejor << "," << mejorL * 10 << ","
+                << p.marcas.size() << "," << p.duracion << "\n";
+        }
+        // Desfase REAL al reproducir (solo la 1.a frase): reloj desde que se pidió sonar - cursor del
+        // audio, cada 50 ms. Es lo que la boca iría atrasada si usara el reloj en vez del cursor.
+        if (f == 0) {
+            Altavoz alt;
+            if (abrirAltavoz(alt, error) && reproducirWav(alt, wav, error)) {
+                auto t0 = std::chrono::steady_clock::now();
+                double suma = 0, maximo = 0;
+                int n = 0;
+                while (sonando(alt)) {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+                    double d = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() -
+                               segundosReproducidos(alt);
+                    suma += d; maximo = std::max(maximo, d); n++;
+                }
+                std::cout << "  reproduciendo: desfase reloj - cursor medio " << 1000 * suma / std::max(1, n)
+                          << " ms, maximo " << 1000 * maximo << " ms (" << n << " muestras)\n";
+                res << f << ",reloj-cursor," << suma / std::max(1, n) << "," << maximo << ",," << n << ","
+                    << p.duracion << "\n";
+            }
+            cerrarAltavoz(alt);
+        }
+    }
+    std::filesystem::remove(wav);
+    return 0;
+}
+
 int main(int argc, char** argv)
 {
     bool sinIA = argc > 2 && std::string(argv[2]) == "--sin-ia";  // compara con el intérprete de prueba
     if (argc > 1 && std::string(argv[1]) == "--probar-ordenes") return probarOrdenes(!sinIA);
     if (argc > 1 && std::string(argv[1]) == "--probar-voz") return probarVoz(!sinIA);
+    if (argc > 1 && std::string(argv[1]) == "--probar-visemas") return probarVisemas();
     // --captura vistas.json carpeta: guarda una imagen por vista y se cierra (ver render/captura.h)
     std::vector<VistaCaptura> capVistas;
     std::string capCarpeta;
@@ -535,6 +632,11 @@ int main(int argc, char** argv)
     GLint locPielP = glGetUniformLocation(programaPiel, "uP");
     GLint locPielN = glGetUniformLocation(programaPiel, "uN");
     GLint locPielHuesos = glGetUniformLocation(programaPiel, "uHuesos");
+    GLint locPielBocaCentro = glGetUniformLocation(programaPiel, "uBocaCentro");
+    GLint locPielBocaRadio = glGetUniformLocation(programaPiel, "uBocaRadio");
+    GLint locPielBocaZCara = glGetUniformLocation(programaPiel, "uBocaZCara");
+    GLint locPielLabios = glGetUniformLocation(programaPiel, "uLabios");
+    GLint locPielBocaApertura = glGetUniformLocation(programaPiel, "uBocaApertura");
     // Sombras del sol: programa de solo profundidad y mapa de 4096 x 4096 (render/sombras.h).
     GLuint programaSombra = crearPrograma(std::string(RUTA_SHADERS) + "sombra.vert",
                                           std::string(RUTA_SHADERS) + "sombra.frag");
@@ -686,6 +788,8 @@ int main(int argc, char** argv)
         personas.push_back({ p, (int)modelosAvatar.size() - 1, Animador() });
     }
     ModeloAvatar& avatar = modelosAvatar[0];  // el principal (y el de prueba del panel)
+    std::vector<BocaAvatar> bocas;            // dónde está la boca de cada modelo (visemas)
+    for (const ModeloAvatar& ma : modelosAvatar) bocas.push_back(medirBoca(ma));
     const int CLIP_IDLE = buscarClip(avatar, "Idle"), CLIP_CAMINAR = buscarClip(avatar, "Caminar");
     glUseProgram(programaPiel);
     glUniform1i(glGetUniformLocation(programaPiel, "uTextura"), 0);
@@ -706,7 +810,7 @@ int main(int argc, char** argv)
     Animador animPrueba;                                 // avatar de prueba (animación elegida en el panel)
     std::vector<glm::mat4> globalPrueba, pielPrueba;      // sus matrices de este cuadro (para el panel)
     // Avatares dibujados en este cuadro: matriz local -> mundo y matrices globales (para el esqueleto).
-    struct AvatarDibujado { glm::mat4 M; std::vector<glm::mat4> global, piel; int modelo = 0; };
+    struct AvatarDibujado { glm::mat4 M; std::vector<glm::mat4> global, piel; int modelo = 0; FormaBoca boca; };
     std::vector<AvatarDibujado> avataresCuadro;
 
     // Vértice resaltado: UN punto blanco que pasa por el mismo shader (mismas M, V, P).
@@ -832,6 +936,7 @@ int main(int argc, char** argv)
             camara.tipo = TipoCamara::Libre;
             camara.perspectiva = true;
             camara.fovY = cv.fovY;
+            voz.visemaFijo = cv.visema;
             camara.posLibre = cv.ojo;
             camara.fLibre = glm::normalize(cv.mira - cv.ojo);
             glm::vec3 arriba(0.0f, 1.0f, 0.0f);  // u = arriba sin su parte a lo largo de f (Gram-Schmidt)
@@ -1013,6 +1118,9 @@ int main(int argc, char** argv)
             pulsarParaHablar(voz);
         }
         atenderVoz(voz, ordenes, sim, grafoNav, iluminacion, colaComandos, (float)t);  // no espera a nadie
+        // Boca del que habla: el reloj es el CURSOR del audio (lo que ya sonó), no el reloj del cuadro.
+        FormaBoca bocaVoz;
+        if (sonando(voz.altavoz)) bocaVoz = bocaEn(voz.pista, segundosReproducidos(voz.altavoz), voz.sincronizarLabios);
 
         // ---- Animación de los avatares (sigue al tiempo SIMULADO: se congela en pausa, va x4 a x4) ----
         avataresCuadro.clear();
@@ -1087,7 +1195,10 @@ int main(int argc, char** argv)
                 AvatarDibujado ad;
                 ad.M = glm::rotate(glm::translate(glm::mat4(1.0f), pisoAMundo(grafoNav, glm::vec3(av.pos.x, 0.0f, av.pos.y))),
                                    rumboPrincipal, glm::vec3(0.0f, 1.0f, 0.0f));  // M = T(p_mundo) · R_y(rumbo)
-                posesGlobales(avatar, animPrincipal.pose(avatar), ad.global);
+                std::vector<TRS> pose = animPrincipal.pose(avatar);
+                abrirMandibula(avatar, bocas[0], pose, bocaVoz.apertura);   // habla el principal
+                posesGlobales(avatar, pose, ad.global);
+                ad.boca = bocaVoz;
                 matricesPiel(avatar, ad.global, ad.piel);
                 avataresCuadro.push_back(std::move(ad));
             }
@@ -1108,7 +1219,11 @@ int main(int argc, char** argv)
             animPrueba.reproducir(panelAvatar.clip, panelAvatar.bucle);
             animPrueba.bucle = panelAvatar.bucle;
             animPrueba.avanzar(dt);
-            posesGlobales(avatar, animPrueba.pose(avatar), globalPrueba);
+            // También habla (o muestra el visema fijo del panel), para verlo de cerca.
+            FormaBoca bocaPrueba = voz.visemaFijo >= 0 ? formaDe((Visema)voz.visemaFijo) : bocaVoz;
+            std::vector<TRS> posePrueba = animPrueba.pose(avatar);
+            abrirMandibula(avatar, bocas[0], posePrueba, bocaPrueba.apertura);
+            posesGlobales(avatar, posePrueba, globalPrueba);
             matricesPiel(avatar, globalPrueba, pielPrueba);
             if (panelAvatar.verPrueba) {
                 AvatarDibujado ad;
@@ -1116,6 +1231,7 @@ int main(int argc, char** argv)
                                    -1.5707963f, glm::vec3(0.0f, 1.0f, 0.0f));
                 ad.global = globalPrueba;
                 ad.piel = pielPrueba;
+                ad.boca = bocaPrueba;
                 avataresCuadro.push_back(std::move(ad));
             }
         }
@@ -1304,6 +1420,14 @@ int main(int argc, char** argv)
                 glUniformMatrix4fv(locPielM, 1, GL_FALSE, glm::value_ptr(ad.M));
                 glUniformMatrix3fv(locPielN, 1, GL_FALSE, glm::value_ptr(matrizNormal(ad.M)));
                 glUniformMatrix4fv(locPielHuesos, MAX_HUESOS_PIEL, GL_FALSE, glm::value_ptr(ad.piel[0]));
+                // Labios (visemas): zona de la boca de ESE modelo y su forma en este cuadro.
+                const BocaAvatar& bo = bocas[ad.modelo];
+                bool hayBoca = bo.nodo >= 0;
+                glUniform3fv(locPielBocaCentro, 1, glm::value_ptr(bo.centro));
+                glUniform2f(locPielBocaRadio, hayBoca ? bo.radio.x : 1.0f, hayBoca ? bo.radio.y : 1.0f);
+                glUniform1f(locPielBocaZCara, bo.zCara);
+                glUniform1f(locPielBocaApertura, hayBoca ? ad.boca.apertura : 0.0f);
+                glUniform2f(locPielLabios, hayBoca ? ad.boca.ancho : 1.0f, hayBoca ? ad.boca.adelante * ADELANTE_LABIOS_M : 0.0f);
                 glDrawElements(GL_TRIANGLES, ma.nIndices, GL_UNSIGNED_INT, nullptr);
             }
             glUseProgram(programaLuz);

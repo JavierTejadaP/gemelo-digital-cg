@@ -1187,3 +1187,17 @@ panel de luces y en 0 durante el apagón. Losa del techo blanca (`techo`), vigas
 y vigas longitudinales sobre los dos muros del pasillo (como en el video); terrazo más pulido
 (rugosidad 0.3: más brillo de los fluorescentes). Comparación en
 `docs/comparaciones/pasillo_video_vs_app_techo.jpg`.
+
+## 2026-11-29 — Claude (Claude Opus 5.5) — Visemas y sincronización labial
+
+**Qué se pidió:** "haz lo que falta" del enunciado; primer bloque: sincronización labial (9.3).
+
+**Qué se hizo:** módulo `src/visemas/` con 11 visemas del castellano escrito, alineación estimada
+(reparto por pesos + pausas ancladas a silencios reales del WAV) y forma de la boca interpolada con
+smoothstep y modulada por la energía del audio. El reloj es el cursor de miniaudio
+(`segundosReproducidos`). Mandíbula: giro del hueso `mandibula` (eje X del modelo pasado al sistema
+local del hueso). Labios: deformación de la malla en reposo en `piel.vert` (ancho y adelanto dentro de
+una elipse alrededor de la boca) y oscurecido de la franja entre labios en `iluminacion.frag`. Panel
+con/sin sincronía (4 Hz fijos), visema fijo para el avatar de prueba y desfase reloj − cursor. Prueba
+`--probar-visemas` con resultados en `pruebas/visemas_*.csv` y `docs/visemas.md`. Sin dependencias
+nuevas. Las capturas de la boca (cara de Javier) quedaron en `datos_privados/boca/`.
