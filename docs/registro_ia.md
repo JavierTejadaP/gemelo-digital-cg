@@ -1090,3 +1090,11 @@ huesos; la "invitada" es la secretaria, Srta. Jackeline: modelarla en su oficina
 **Verificación:** compila sin advertencias; 4 rigs con 25 huesos y 7 animaciones; capturas con
 `--captura` (Secretaría, Lab de Cómputo, pasillo, aulas). Pendiente: el escaneo de Pesantes se rasga
 un poco entre las piernas al caminar (malla del escaneo unida); visemas.
+
+**Corrección (misma sesión):** Javier mostró Reaccionar, Agacharse y Sentada: brazos abiertos y
+antebrazos hacia afuera (los giros escritos ángulo por ángulo no llevaban la mano a su sitio en estos
+escaneos). Ahora los brazos de esas 3 animaciones usan CINEMÁTICA INVERSA (`aplicar_ik` en
+animaciones_avatar.py): se da el punto de la mano relativo a un hueso ya posado (pecho o cabeza) y un
+constraint IK de 2 huesos (brazo + antebrazo) calcula hombro y codo; el resultado se copia a la pose y
+el constraint se quita (el .glb solo tiene rotaciones). Susto: manos al pecho; agacharse: manos en la
+nuca; sentada: manos al teclado. Revisado en los 4 avatares (imagen en datos_privados/, tiene rostros).

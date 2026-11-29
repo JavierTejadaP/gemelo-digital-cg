@@ -88,9 +88,51 @@ def correccion_brazo(arm, lado):
     return elevar(lado, -(ang - ANG_BRAZO_REF))
 
 
-def clave(arm, frame, pose, cadera=(0.0, 0.0, 0.0)):
+def aplicar_ik(arm, manos):
+    """Cinemática INVERSA de los brazos: en vez de dar los ángulos del hombro y del codo, se dice
+    DÓNDE va la mano y Blender calcula esos dos giros (constraint IK sobre el antebrazo con cadena de
+    2 huesos: brazo + antebrazo). Luego se copia el resultado a la pose y se quita el constraint, así
+    en el .glb quedan rotaciones normales (el motor no necesita saber de IK).
+    manos = {lado: (hueso_ref, (x, y, z), mezcla)}: el punto es un desplazamiento desde la cabeza del
+    hueso de referencia en EJES DEL CUERPO, en fracciones de la estatura (x hacia afuera de ese lado,
+    y hacia atrás, z arriba), que se mueve con ese hueso ya posado. mezcla: 0 = la mano queda donde la
+    deja la pose de ángulos; 1 = llega al punto."""
+    capa = bpy.context.view_layer
+    capa.update()
+    h = arm.data.bones["cabeza"].tail_local.z
+    objetivos, vacios = {}, []
+    for lado, (ref, off, mezcla) in manos.items():
+        pr = arm.pose.bones[ref]
+        p_reposo = pr.bone.head_local + Vector((off[0] * LADOS[lado], off[1], off[2])) * h
+        p_objetivo = pr.matrix @ pr.bone.matrix_local.inverted() @ p_reposo   # se mueve con el hueso
+        mano_actual = arm.pose.bones[f"antebrazo_{lado}"].tail
+        objetivos[lado] = mano_actual.lerp(p_objetivo, mezcla)
+    for lado, punto in objetivos.items():
+        vacio = bpy.data.objects.new(f"objetivo_{lado}", None)
+        bpy.context.scene.collection.objects.link(vacio)
+        vacio.location = arm.matrix_world @ punto
+        c = arm.pose.bones[f"antebrazo_{lado}"].constraints.new("IK")
+        c.target, c.chain_count = vacio, 2
+        vacios.append((vacio, c, lado))
+    capa.update()
+    finales = {}
+    for _, _, lado in vacios:
+        for hueso in (f"brazo_{lado}", f"antebrazo_{lado}"):
+            finales[hueso] = arm.pose.bones[hueso].matrix.copy()
+    for vacio, c, lado in vacios:
+        arm.pose.bones[f"antebrazo_{lado}"].constraints.remove(c)
+        bpy.data.objects.remove(vacio)
+    for hueso in sorted(finales, key=lambda n: n.startswith("antebrazo")):   # primero el padre
+        arm.pose.bones[hueso].matrix = finales[hueso]
+        capa.update()
+
+
+def clave(arm, frame, pose, cadera=(0.0, 0.0, 0.0), manos=None):
     """Pone la pose (dict hueso -> giros) y graba un keyframe de TODOS los huesos en 'frame'.
-    'cadera' = desplazamiento de la raíz en ejes del cuerpo (m)."""
+    'cadera' = desplazamiento de la raíz en ejes del cuerpo (m). 'manos': ver aplicar_ik."""
+    accion = arm.animation_data.action
+    slot = getattr(arm.animation_data, "action_slot", None)
+    arm.animation_data.action = None        # sin acción: al actualizar no pisa la pose que se arma
     pose = dict(pose)
     for lado in LADOS:
         pose[f"brazo_{lado}"] = correccion_brazo(arm, lado) + pose.get(f"brazo_{lado}", [])
@@ -100,6 +142,11 @@ def clave(arm, frame, pose, cadera=(0.0, 0.0, 0.0)):
         pb.location = (0.0, 0.0, 0.0)
     raiz = arm.pose.bones["cadera"]
     raiz.location = raiz.bone.matrix_local.to_3x3().inverted() @ Vector(cadera)
+    if manos:
+        aplicar_ik(arm, manos)
+    arm.animation_data.action = accion
+    if slot is not None:
+        arm.animation_data.action_slot = slot
     for pb in arm.pose.bones:
         pb.keyframe_insert("rotation_quaternion", frame=frame)
         pb.keyframe_insert("location", frame=frame)
@@ -209,7 +256,10 @@ def sentada(arm):
             tecla = (k + (0 if sg > 0 else 1)) % 2       # las manos se turnan
             p[f"mano_{s_}"] = flexion(-10 + 8 * tecla)
             p[f"dedos_{s_}"] = cerrar_dedos(20 + 15 * tecla)
-        clave(arm, f, p, cadera=tuple(desplazar_cadera(arm, p)))
+        # Manos sobre el teclado: delante del pecho, separadas ~20 cm; la que teclea baja 1 cm.
+        manos = {s_: ("pecho", (0.06, -0.20, -0.17 - 0.006 * ((k + (0 if sg > 0 else 1)) % 2)), 1.0)
+                 for s_, sg in LADOS.items()}
+        clave(arm, f, p, cadera=tuple(desplazar_cadera(arm, p)), manos=manos)
 
 
 def girar_90(arm, nombre, signo):
@@ -244,7 +294,9 @@ def reaccionar(arm):
 
     for f, intensidad in [(0, 0.0), (4, 1.0), (10, 0.9), (30, 0.35)]:
         p = pose_susto(intensidad)
-        clave(arm, f, p, cadera=tuple(desplazar_cadera(arm, p)))
+        # Las manos van al pecho (gesto de susto), delante del esternón.
+        manos = {s_: ("pecho", (0.05, -0.09, -0.02), intensidad) for s_ in LADOS}
+        clave(arm, f, p, cadera=tuple(desplazar_cadera(arm, p)), manos=manos)
 
 
 def agacharse(arm):
@@ -268,7 +320,9 @@ def agacharse(arm):
 
     for f, t in [(0, 0.0), (15, 0.5), (45, 1.0)]:
         p = pose_agachado(t)
-        clave(arm, f, p, cadera=tuple(desplazar_cadera(arm, p)))
+        # Las manos cubren la nuca: detrás de la cabeza, a la altura de la base del cráneo.
+        manos = {s_: ("cabeza", (0.025, 0.055, 0.03), t) for s_ in LADOS}
+        clave(arm, f, p, cadera=tuple(desplazar_cadera(arm, p)), manos=manos)
 
 
 # ---------------------------------------------------------------------------------------------
