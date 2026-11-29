@@ -62,6 +62,33 @@ std::vector<std::string> rutasRigDesdeConfig(const std::string& rutaConfig, std:
     return rutas;
 }
 
+std::string rutaRigDe(const std::string& rutaConfig, const std::string& nombre)
+{
+    std::ifstream f(rutaConfig);
+    if (!f) return "";
+    nlohmann::json d = nlohmann::json::parse(f, nullptr, false);
+    if (d.is_discarded() || !d.contains("avatares") || !d["avatares"].contains(nombre)) return "";
+    return d["avatares"][nombre].value("rig", "");
+}
+
+std::vector<PersonaFija> leerPersonas(const std::string& rutaJsonEdificio)
+{
+    std::vector<PersonaFija> v;
+    std::ifstream f(rutaJsonEdificio);
+    if (!f) return v;
+    nlohmann::json d = nlohmann::json::parse(f, nullptr, false);
+    if (d.is_discarded()) return v;
+    for (const auto& p : d.value("personas", nlohmann::json::array())) {
+        PersonaFija q;
+        q.avatar = p["avatar"].get<std::string>();
+        q.animacion = p.value("animacion", "Idle");
+        q.pos = { p["pos"][0].get<float>(), p["pos"][1].get<float>() };
+        q.rumbo = p.value("rumbo", 0.0f);
+        v.push_back(q);
+    }
+    return v;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Carga
 // ---------------------------------------------------------------------------------------------

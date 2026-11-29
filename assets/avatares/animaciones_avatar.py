@@ -8,7 +8,8 @@ Entrada: <avatar>_esqueleto.blend (de esqueleto_avatar.py). Salidas en la carpet
     <avatar>_rig.blend             lo mismo, para abrirlo y corregir en Blender
     <avatar>_vista_animaciones.png una pose de cada animación, renderizada desde el .glb RELEÍDO
 
-Acciones: Idle (respiración, 2 s, en bucle), Caminar (ciclo en el sitio, 1 s, en bucle),
+Acciones: Idle (respira y cambia el peso de pie, 4 s, en bucle), Caminar (marcha talón-punta, 1 s,
+en bucle), Sentada (escribiendo, 2 s, en bucle),
 GirarIzq / GirarDer (90° en 1 s), Reaccionar (sobresalto, 1 s), Agacharse (protegerse en un
 sismo, 1.5 s, termina agachado).
 
@@ -44,6 +45,9 @@ def rodilla(g):         return [(X, g)]    # pierna hacia atrás (doblar la rodi
 def inclinar(g):        return [(X, g)]    # columna / cabeza hacia adelante (negativo = atrás)
 def girar(g):           return [(Z, g)]    # alrededor del eje vertical (+ = a la izquierda)
 def elevar(lado, g):    return [(Y, -LADOS[lado] * g)]  # clavícula arriba / brazo hacia afuera
+def ladear(g):          return [(Y, g)]    # inclinar de costado (+ = hacia su derecha)
+def abrir_boca(g):      return [(X, g)]    # mandíbula hacia abajo (hueso de la boca)
+def cerrar_dedos(g):    return [(X, -g)]   # dedos hacia la palma
 
 
 def giro_local(pb, giros):
@@ -71,9 +75,25 @@ def desplazar_cadera(arm, pose):
     return (muslo + pierna) - (Rm @ muslo + Rp @ pierna)
 
 
+ANG_BRAZO_REF = 17.0   # grados: abertura de los brazos (postura A) con la que se ajustaron las poses
+
+
+def correccion_brazo(arm, lado):
+    """Cada escaneo tiene los brazos más o menos abiertos (11° a 31° desde la vertical). Las poses se
+    escribieron para ANG_BRAZO_REF: a cada brazo se le suma primero un giro que lo lleva a esa
+    abertura, así la misma pose se ve igual en todos los avatares."""
+    b = arm.data.bones[f"brazo_{lado}"]
+    d = b.tail_local - b.head_local
+    ang = math.degrees(math.atan2(abs(d.x), -d.z))
+    return elevar(lado, -(ang - ANG_BRAZO_REF))
+
+
 def clave(arm, frame, pose, cadera=(0.0, 0.0, 0.0)):
     """Pone la pose (dict hueso -> giros) y graba un keyframe de TODOS los huesos en 'frame'.
     'cadera' = desplazamiento de la raíz en ejes del cuerpo (m)."""
+    pose = dict(pose)
+    for lado in LADOS:
+        pose[f"brazo_{lado}"] = correccion_brazo(arm, lado) + pose.get(f"brazo_{lado}", [])
     for pb in arm.pose.bones:
         pb.rotation_mode = "QUATERNION"
         pb.rotation_quaternion = giro_local(pb, pose.get(pb.name, []))
@@ -107,37 +127,89 @@ def piernas_agachado(muslo, rodilla_g):
 # Las 6 animaciones
 # ---------------------------------------------------------------------------------------------
 def idle(arm):
-    """Respiración: el pecho sube y baja cada 2 s (keys en 0, 30 y 60; la última = la primera)."""
+    """Reposo NATURAL de 4 s (en bucle): respira 2 veces, pasa el peso de un pie al otro (la cadera
+    se corre y se inclina hacia la pierna de apoyo), mira un poco a los lados y los dedos quedan
+    semicerrados, como una mano relajada. Keys cada 0.5 s; la última = la primera."""
     nueva_accion(arm, "Idle")
-    reposo = {"brazo_izq": elevar("izq", -3), "brazo_der": elevar("der", -3)}
-    inhalar = dict(reposo)
-    inhalar.update({"pecho": inclinar(-2), "columna2": inclinar(-1), "cabeza": inclinar(1),
-                    "clavicula_izq": elevar("izq", 2), "clavicula_der": elevar("der", 2)})
-    clave(arm, 0, reposo)
-    clave(arm, 30, inhalar, cadera=(0, 0, 0.004))
-    clave(arm, 60, reposo)
+    frames = [0, 15, 30, 45, 60, 75, 90, 105, 120]
+    respira = [0, 1, 0, 1, 0, 1, 0, 1, 0]                     # 1 = pecho lleno
+    peso = [0.0, 0.4, 1.0, 0.6, 0.0, -0.4, -1.0, -0.6, 0.0]   # +1 = carga en el pie izquierdo
+    mirar = [0, 4, 8, 4, -2, -8, -6, -2, 0]                    # giro de la cabeza (°)
+    for k, f in enumerate(frames):
+        r, w = respira[k], peso[k]
+        pose = {"pecho": inclinar(-2 * r), "columna2": inclinar(-1 * r) + ladear(1.5 * w),
+                "cadera": ladear(-2.5 * w), "cabeza": girar(mirar[k]) + inclinar(2 - r),
+                "cuello": ladear(-1.0 * w)}
+        for s_, sg in LADOS.items():
+            apoyo = max(0.0, w * sg)          # esta pierna carga el peso
+            libre = max(0.0, -w * sg)         # la otra se relaja: rodilla un poco doblada
+            pose[f"muslo_{s_}"] = flexion(3 * libre) + elevar(s_, -2 * apoyo)
+            pose[f"pierna_{s_}"] = rodilla(7 * libre)
+            pose[f"pie_{s_}"] = [(X, -4 * libre)]
+            pose[f"clavicula_{s_}"] = elevar(s_, 1.5 * r)
+            pose[f"brazo_{s_}"] = elevar(s_, -4) + flexion(4 + 2 * r)
+            pose[f"antebrazo_{s_}"] = flexion(12)
+            pose[f"dedos_{s_}"] = cerrar_dedos(25)
+        clave(arm, f, pose, cadera=(0.012 * w, 0, 0.003 * r))
 
 
 def caminar(arm):
-    """Ciclo de paso en el sitio de 1 s: contacto izq (0), paso (8), contacto der (15), paso (23)."""
+    """Ciclo de marcha de 1 s con 8 poses (contacto, carga, apoyo medio, despegue por pierna):
+      - pie: entra con el TALÓN (punta arriba) y sale empujando con la PUNTA (hueso 'punta');
+      - cadera: baja en el contacto y sube en el apoyo medio (2 veces por ciclo), se corre y se
+        inclina hacia la pierna de apoyo, y gira hacia la pierna adelantada;
+      - torso: gira al revés que la cadera (contrarrotación) y la cabeza mira al frente;
+      - brazos: opuestos a su pierna, con el codo algo doblado y el antebrazo un poco atrasado.
+    Largo de paso ≈ 0.6 m: a 1 ciclo/s camina ~1.2 m/s (el motor ajusta la velocidad de la animación)."""
     nueva_accion(arm, "Caminar")
-    frames = [0, 8, 15, 23, 30]
-    muslo = {"izq": [25, 0, -20, 5, 25], "der": [-20, 5, 25, 0, -20]}
-    rod = {"izq": [5, 5, 10, 45, 5], "der": [10, 45, 5, 5, 10]}
-    pie = {"izq": [-10, 0, 10, 0, -10], "der": [10, 0, -10, 0, 10]}
-    brazo = {"izq": [-15, 0, 15, 0, -15], "der": [15, 0, -15, 0, 15]}  # opuesto a su pierna
-    antebrazo = {"izq": [10, 15, 25, 15, 10], "der": [25, 15, 10, 15, 25]}
-    giro_cadera = [4, 0, -4, 0, 4]                # la pelvis gira hacia la pierna adelantada
-    altura = [-0.015, 0.01, -0.015, 0.01, -0.015]  # baja en el contacto, sube al pasar
+    frames = [0, 4, 8, 11, 15, 19, 23, 26, 30]
+    # Pierna izquierda (la derecha es la misma curva desfasada medio ciclo = 4 poses)
+    muslo = [25, 20, 5, -10, -20, -10, 15, 30, 25]
+    rod   = [3, 15, 8, 5, 25, 55, 35, 5, 3]
+    pie   = [-15, 0, 0, 5, 10, -5, -10, -18, -15]   # - = punta arriba (talón), + = punta abajo
+    punta = [0, 0, 0, 10, 25, 5, 0, 0, 0]          # empuje con los dedos al despegar
+    def desf(lista):                               # la otra pierna: medio ciclo después
+        n = len(lista) - 1
+        return [lista[(k + n // 2) % n] for k in range(n)] + [lista[n // 2]]
+    altura = [-0.020, -0.025, 0.005, 0.015, -0.020, -0.025, 0.005, 0.015, -0.020]
+    lado   = [0.010, 0.020, 0.025, 0.015, -0.010, -0.020, -0.025, -0.015, 0.010]  # + = hacia la izq.
+    giro_c = [5, 3, 0, -3, -5, -3, 0, 3, 5]
+    brazo  = [-18, -12, 0, 12, 18, 12, 0, -12, -18]   # izquierdo (el derecho, al revés)
     for k, f in enumerate(frames):
-        pose = {"cadera": girar(giro_cadera[k]), "pecho": girar(-giro_cadera[k])}
-        for s in LADOS:
-            pose[f"muslo_{s}"] = flexion(muslo[s][k])
-            pose[f"pierna_{s}"] = rodilla(rod[s][k])
-            pose[f"pie_{s}"] = [(X, pie[s][k])]
-            pose[f"brazo_{s}"] = flexion(brazo[s][k]) + elevar(s, -3)
-            pose[f"antebrazo_{s}"] = flexion(antebrazo[s][k])
-        clave(arm, f, pose, cadera=(0, 0, altura[k]))
+        pose = {"cadera": girar(giro_c[k]) + ladear(-3 * lado[k] / 0.025),
+                "columna2": girar(-0.6 * giro_c[k]), "pecho": girar(-0.6 * giro_c[k]),
+                "cabeza": girar(0.2 * giro_c[k]) + inclinar(2)}
+        for s_, cur in (("izq", None), ("der", None)):
+            m = muslo if s_ == "izq" else desf(muslo)
+            r = rod if s_ == "izq" else desf(rod)
+            pi = pie if s_ == "izq" else desf(pie)
+            pu = punta if s_ == "izq" else desf(punta)
+            b = brazo[k] if s_ == "izq" else -brazo[k]
+            pose[f"muslo_{s_}"] = flexion(m[k])
+            pose[f"pierna_{s_}"] = rodilla(r[k])
+            pose[f"pie_{s_}"] = [(X, pi[k])]
+            pose[f"punta_{s_}"] = [(X, -pu[k])]
+            pose[f"brazo_{s_}"] = flexion(-b) + elevar(s_, -5)
+            pose[f"antebrazo_{s_}"] = flexion(15 + max(0.0, b) * 0.8)
+            pose[f"dedos_{s_}"] = cerrar_dedos(30)
+        clave(arm, f, pose, cadera=(lado[k], 0, altura[k]))
+
+
+def sentada(arm):
+    """Sentada escribiendo en la computadora (para la secretaria): muslos y rodillas a 90°, el pie
+    plano, torso un poco adelante y antebrazos hacia el teclado; los dedos teclean (2 s en bucle).
+    La cadera baja y va atrás lo que dicta la pierna, así los pies no se mueven."""
+    nueva_accion(arm, "Sentada")
+    for k, f in enumerate([0, 10, 20, 30, 40, 50, 60]):
+        p = piernas_agachado(88, 92)
+        p.update({"columna1": inclinar(-5), "pecho": inclinar(8), "cabeza": inclinar(10) + girar([0, 2, 0, -2, 0, 2, 0][k])})
+        for s_, sg in LADOS.items():
+            p[f"brazo_{s_}"] = elevar(s_, -8) + flexion(25)
+            p[f"antebrazo_{s_}"] = flexion(70)
+            tecla = (k + (0 if sg > 0 else 1)) % 2       # las manos se turnan
+            p[f"mano_{s_}"] = flexion(-10 + 8 * tecla)
+            p[f"dedos_{s_}"] = cerrar_dedos(20 + 15 * tecla)
+        clave(arm, f, p, cadera=tuple(desplazar_cadera(arm, p)))
 
 
 def girar_90(arm, nombre, signo):
@@ -251,8 +323,8 @@ def verificar_y_vista(ruta_glb, ruta_png, altura):
             "animaciones": acciones, "fps": bpy.context.scene.render.fps}
 
     # Una pose representativa de cada animación, de frente.
-    tomas_def = [("Idle", 30), ("Caminar", 0), ("Caminar", 15), ("GirarIzq", 30), ("GirarDer", 30),
-                 ("Reaccionar", 4), ("Agacharse", 45), ("Agacharse", 45)]
+    tomas_def = [("Idle", 30), ("Caminar", 0), ("Caminar", 8), ("Caminar", 15), ("GirarIzq", 30),
+                 ("Reaccionar", 4), ("Agacharse", 45), ("Sentada", 20), ("Caminar", 8)]
     comun.preparar_render("TEXTURE")
     cam = comun.camara_ortografica(altura)
     frente = ((0.0, -5.0, altura / 2), (math.radians(90), 0.0, 0.0))
@@ -278,7 +350,7 @@ def main():
     altura = comun.caja(malla)[1].z
 
     for crear in (idle, caminar, lambda m: girar_90(m, "GirarIzq", 1), lambda m: girar_90(m, "GirarDer", -1),
-                  reaccionar, agacharse):
+                  reaccionar, agacharse, sentada):
         crear(arm)
     arm.animation_data.action = bpy.data.actions["Idle"]   # al abrir el .blend se ve el Idle
     bpy.ops.wm.save_as_mainfile(filepath=r["rig_blend"])
@@ -290,8 +362,8 @@ def main():
         print(f"{k}: {v}")
     print(f"guardado: {os.path.basename(r['rig_glb'])} ({os.path.getsize(r['rig_glb']) / 1e6:.1f} MB), "
           f"{os.path.basename(r['rig_blend'])}, {os.path.basename(r['vista_animaciones'])}")
-    print("vista: Idle | Caminar f0 | Caminar f15 | GirarIzq final | GirarDer final | Reaccionar f4 | "
-          "Agacharse final (frente) | Agacharse final (perfil)")
+    print("vista: Idle | Caminar f0 | Caminar f8 | Caminar f15 | GirarIzq final | Reaccionar f4 | "
+          "Agacharse final | Sentada | Caminar f8 (perfil)")
 
 
 main()

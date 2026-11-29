@@ -9,6 +9,7 @@ struct OpcionesTextura {
     bool repetir = true;   // true: GL_REPEAT; false: GL_CLAMP_TO_EDGE
     bool lineal = true;    // true: GL_LINEAR; false: GL_NEAREST
     bool mipmaps = true;   // al alejarse, usar las versiones reducidas de la imagen
+    float anisotropia = 16.0f;  // muestras extra en superficies muy inclinadas (pisos, pasillos); 1 = apagada
     float tamBaldosa = 0.30f;  // m por baldosa en el mapeo planar del granito (PROVISIONAL: medir)
 };
 

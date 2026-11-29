@@ -15,7 +15,7 @@ layout(location = 3) in vec2 aUV;
 layout(location = 4) in ivec4 aHuesos;  // índices de hasta 4 huesos (enteros)
 layout(location = 5) in vec4 aPesos;    // sus pesos (suman 1)
 
-const int MAX_HUESOS = 22;
+const int MAX_HUESOS = 32;
 uniform mat4 uHuesos[MAX_HUESOS];       // P_j = M_pose_j · B_j^-1 (modelo en reposo -> modelo en pose)
 
 uniform mat4 uM;  // local -> mundo

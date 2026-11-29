@@ -1060,3 +1060,33 @@ estimada). Los modelos venían en escalas arbitrarias y girados (Kytzia medía 2
 **Verificación:** compila; la app carga 4 avatares (22 huesos y 6 animaciones cada uno; 46 190 a
 129 640 triángulos). Captura en `datos_privados/avatares_integrantes_en_app.jpg` (tiene rostros: no va al repo). No se midieron
 FPS con 50 avatares de alta resolución. Falta: visemas y animación facial (no existen aún).
+
+## 2026-11-28 — Claude (Claude Opus 5.5) — Secretaría, Lab de Cómputo, texturas HD y animaciones naturales
+
+**Qué se pidió:** texturas de mayor calidad y más texturas; avatares y animaciones más naturales, más
+huesos; la "invitada" es la secretaria, Srta. Jackeline: modelarla en su oficina con las fotos nuevas
+(zip de 17 fotos del 19/11: Lab de Cómputo y Oficina de la Secretaría).
+
+**Qué se hizo:**
+- Oficina de la Secretaría: escritorio con ala en L, armario metálico, 2 archivadores con mantel rojo,
+  bidón, estante con archivadores, mesa con TV, ventiladores de pie y de techo, cortinas azules con
+  cenefa (`"cortina"` en la ventana). Laboratorio de Cómputo: 12 puestos con computadora, pizarra y
+  proyector. Modelos nuevos en `detalles.py`. Los muebles pueden declarar `"huella"` (ancho, fondo,
+  corrimiento) y la navegación los esquiva (`grafo_nav.cpp`).
+- Jackeline: avatar renombrado (`jackeline`); `"personas"` en el JSON del edificio (avatar, posición,
+  rumbo, animación): `leerPersonas` y `rutaRigDe` (avatar.cpp); la app la carga aparte de los agentes
+  (los agentes usan solo los integrantes de `avatar_motor`). Está sentada escribiendo en su escritorio.
+- Texturas: materiales a 1024 px (antes 512) conservando 25 % de la variación natural (manchas,
+  desgaste); carteles x2; puertas 512 px por hoja x 1280; nuevas texturas de foto para el concreto del
+  parapeto y la madera del EFIN; filtrado ANISOTRÓPICO 16x (`aplicarOpciones`, GL 4.6).
+- Esqueleto: 22 -> 25 huesos (mandíbula con pesos por geometría bajo la línea de la boca, para los
+  visemas; dedos en cada mano). `MAX_HUESOS` 32 en piel.vert y avatar.h.
+- Animaciones: Idle de 4 s (cambio de peso, mirada, dedos relajados); Caminar con 8 poses (talón-punta,
+  rebote y vaivén de la cadera, contrarrotación del torso, braceo con codo); nueva Sentada (tecleando);
+  corrección automática de la abertura de brazos de cada escaneo (11° a 31°, se lleva a 17°).
+  En la app la velocidad de Caminar se ajusta a la rapidez del agente (sin patinar) y cada agente
+  tiene su propia fase.
+
+**Verificación:** compila sin advertencias; 4 rigs con 25 huesos y 7 animaciones; capturas con
+`--captura` (Secretaría, Lab de Cómputo, pasillo, aulas). Pendiente: el escaneo de Pesantes se rasga
+un poco entre las piernas al caminar (malla del escaneo unida); visemas.

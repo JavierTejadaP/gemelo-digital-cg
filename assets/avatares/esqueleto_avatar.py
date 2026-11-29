@@ -35,7 +35,7 @@ LADOS = {"izq": 1.0, "der": -1.0}  # el avatar mira a -Y en Blender: su izquierd
 MAX_HUESOS = 4
 MARGEN = 0.06       # m: ver limpiar_limitar_y_normalizar, regla b)
 PESO_PUNTA = 0.25   # la punta del pie conserva 1/4 de su peso automático
-EXTREMIDADES = {"brazo", "antebrazo", "mano", "muslo", "pierna", "pie", "punta"}
+EXTREMIDADES = {"brazo", "antebrazo", "mano", "dedos", "muslo", "pierna", "pie", "punta"}
 
 # (hueso, articulación cabeza, articulación cola, padre, conectado al padre)
 HUESOS = [
@@ -45,13 +45,16 @@ HUESOS = [
     ("pecho",    "torax",       "base_cuello", "columna2", True),
     ("cuello",   "base_cuello", "base_craneo", "pecho",   True),
     ("cabeza",   "base_craneo", "coronilla",   "cuello",  True),
+    # Mandíbula: de la articulación (delante de la oreja) al mentón. Para la boca (visemas).
+    ("mandibula", "atm",        "menton",      "cabeza",  False),
 ]
 for s in LADOS:
     HUESOS += [
         (f"clavicula_{s}", f"esternon_{s}",  f"hombro_{s}",     "pecho",            False),
         (f"brazo_{s}",     f"hombro_{s}",    f"codo_{s}",       f"clavicula_{s}",   True),
         (f"antebrazo_{s}", f"codo_{s}",      f"muneca_{s}",     f"brazo_{s}",       True),
-        (f"mano_{s}",      f"muneca_{s}",    f"punta_mano_{s}", f"antebrazo_{s}",   True),
+        (f"mano_{s}",      f"muneca_{s}",    f"nudillos_{s}",   f"antebrazo_{s}",   True),
+        (f"dedos_{s}",     f"nudillos_{s}",  f"punta_mano_{s}", f"mano_{s}",        True),
         (f"muslo_{s}",     f"cadera_{s}",    f"rodilla_{s}",    "cadera",           False),
         (f"pierna_{s}",    f"rodilla_{s}",   f"tobillo_{s}",    f"muslo_{s}",       True),
         (f"pie_{s}",       f"tobillo_{s}",   f"metatarso_{s}",  f"pierna_{s}",      True),
@@ -94,6 +97,13 @@ def calcular_articulaciones(obj):
         J[nombre] = Vector((x, y, f * h))
     xc, yc = centro_seccion(V, 0.95 * h, b)
     J["coronilla"] = Vector((xc, yc, h))
+    # Mandíbula: la articulación (ATM) a la altura de la oreja, en el centro de la cabeza; el mentón
+    # = vértice más adelantado (menor y) en la franja de 0.865-0.885 h (debajo de la boca).
+    cab = centro_seccion(V, 0.91 * h, b)
+    J["atm"] = Vector((cab[0], cab[1], 0.905 * h))
+    franja = (np.abs(V[:, 2] - 0.875 * h) < 0.01 * h) & (np.abs(V[:, 0] - cab[0]) < 0.03 * h)
+    i = np.where(franja)[0][np.argmin(V[franja, 1])]
+    J["menton"] = Vector((cab[0], V[i, 1], 0.868 * h))
 
     for s, signo in LADOS.items():
         lado = V[:, 0] * signo > 0
@@ -108,6 +118,7 @@ def calcular_articulaciones(obj):
         J[f"codo_{s}"] = hombro.lerp(punta, 0.186 / 0.44)
         J[f"muneca_{s}"] = hombro.lerp(punta, 0.332 / 0.44)
         J[f"punta_mano_{s}"] = punta
+        J[f"nudillos_{s}"] = J[f"muneca_{s}"].lerp(punta, 0.55)   # palma ~55 % del largo de la mano
         # Pierna: centro de la sección de esa pierna a la altura de cada articulación.
         pierna = lado & (np.abs(V[:, 0]) < 0.11 * h)   # sin las manos (en postura A quedan más afuera)
         for nombre, f, f_seccion in [("cadera", 0.53, 0.45), ("rodilla", 0.285, 0.285), ("tobillo", 0.05, 0.09)]:
@@ -230,6 +241,23 @@ def limpiar_limitar_y_normalizar(malla, arm):
         pie, punta = col[f"pie_{s}"], col[f"punta_{s}"]
         W[:, pie] += (1.0 - PESO_PUNTA) * W[:, punta]
         W[:, punta] *= PESO_PUNTA
+
+    # e) Mandíbula: el calor automático no la separa bien del cráneo. Se le da peso por GEOMETRÍA:
+    #    vértices de la cara delante de la articulación (ATM) y debajo de la línea de la boca. Su peso
+    #    pasa de 1 (debajo de la boca) a 0 (encima) en una franja de 1 % de la altura; el resto es de
+    #    la cabeza. Todo lo demás pierde el peso de la mandíbula (se lo queda la cabeza).
+    mand, cab = col["mandibula"], col["cabeza"]
+    atm = np.array(arm.matrix_world @ arm.data.bones["mandibula"].head_local)
+    menton = np.array(arm.matrix_world @ arm.data.bones["mandibula"].tail_local)
+    h = (arm.matrix_world @ arm.data.bones["cabeza"].tail_local).z
+    W[:, cab] += W[:, mand]
+    W[:, mand] = 0.0
+    boca = menton[2] + 0.012 * h                                    # línea de la boca (aprox.)
+    t = np.clip((boca + 0.006 * h - V[:, 2]) / (0.012 * h), 0.0, 1.0)   # 1 abajo, 0 arriba
+    cara = ((V[:, 1] < atm[1]) & (np.abs(V[:, 0] - atm[0]) < 0.05 * h) &
+            (V[:, 2] > menton[2] - 0.025 * h) & (V[:, 2] < atm[2]) & (W[:, cab] > 0.3))
+    W[cara, mand] = t[cara] * W[cara, cab]
+    W[cara, cab] *= 1.0 - t[cara]
 
     recortados = int(((W > 1e-6).sum(axis=1) > MAX_HUESOS).sum())   # d)
     orden = np.argsort(-W, axis=1)

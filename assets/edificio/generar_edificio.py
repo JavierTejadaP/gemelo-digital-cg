@@ -43,7 +43,7 @@ MATERIALES = {
     "vidrio":   ([0.78, 0.86, 0.90, 0.22], 0.1, None, None),
     "verde":    ([0.10, 0.40, 0.30, 1.0], 0.6, None, None),
     "barro":    ([0.50, 0.30, 0.18, 1.0], 0.9, None, None),
-    "parapeto": ([0.82, 0.79, 0.68, 1.0], 0.9, None, None),
+    "parapeto": ([0.82, 0.79, 0.68, 1.0], 0.9, "concreto", (1.2, 0.5)),
     "reja":     ([0.10, 0.10, 0.10, 0.55], 0.5, None, None),
     "rojo":     ([0.75, 0.08, 0.06, 1.0], 0.4, None, None),
     "crema":    ([0.90, 0.85, 0.74, 1.0], 0.6, None, None),   # tablero y asiento de las carpetas
@@ -63,7 +63,10 @@ MATERIALES = {
     "calamina": ([0.80, 0.81, 0.82, 1.0], 0.35, None, None),  # techo metálico de la terraza
     "pasto":    ([0.33, 0.45, 0.22, 1.0], 1.0, None, None),   # áreas verdes alrededor (vista aérea)
     "vereda":   ([0.62, 0.60, 0.56, 1.0], 0.9, None, None),   # veredas de concreto
-    "madera_oscura": ([0.20, 0.12, 0.08, 1.0], 0.6, None, None),  # tablas de la caseta del EFIN
+    "madera_oscura": ([0.20, 0.12, 0.08, 1.0], 0.6, "madera_oscura", (0.8, 1.0)),  # tablas de la caseta del EFIN
+    "gris_metal": ([0.42, 0.45, 0.47, 1.0], 0.45, None, None),  # armario y archivadores (Secretaría)
+    "azul_oscuro": ([0.08, 0.13, 0.25, 1.0], 0.9, None, None),  # cortinas y mantel de la Secretaría
+    "amarillo": ([0.85, 0.70, 0.15, 1.0], 0.6, None, None),     # archivadores de palanca
 }
 _hechos = {}
 
@@ -245,9 +248,13 @@ def piezas_muro(m, zoc):
                           travesano=ab["y0"] + 0.65 * alto if alto > 1.0 else None)
             if mat == "ladrillo" and m["nombre"].startswith("Fachada"):   # cortinas recogidas, por dentro
                 d = lado_interior(a, b) * (esp / 2 + 0.06)
+                tela = ab.get("cortina", "cortina")     # color de la tela (la Secretaría las tiene azules)
                 for c0, c1 in ((s0 - 0.05, s0 + 0.40), (s1 - 0.40, s1 + 0.05)):
-                    piezas["cortina"].append(caja_en_muro(a, b, c0, c1, ab["y0"] - 0.10,
-                                                          min(ab["y1"] + 0.10, H), 0.04, d))
+                    piezas[tela].append(caja_en_muro(a, b, c0, c1, ab["y0"] - 0.10,
+                                                     min(ab["y1"] + 0.10, H), 0.04, d))
+                if "cortina" in ab:                      # cenefa: franja de tela sobre la ventana
+                    piezas[tela].append(caja_en_muro(a, b, s0 - 0.05, s1 + 0.05, ab["y1"] - 0.25,
+                                                     min(ab["y1"] + 0.10, H), 0.05, d))
         if ab["tipo"] == "puerta":
             puerta(piezas, a, b, ab, esp)
         cursor = max(cursor, s1)

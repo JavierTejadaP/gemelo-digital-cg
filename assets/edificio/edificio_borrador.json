@@ -703,7 +703,8 @@
           "ancho": 4.219,
           "y0": 1.3,
           "y1": 2.76,
-          "tipo": "ventana"
+          "tipo": "ventana",
+          "cortina": "azul_oscuro"
         }
       ]
     },
@@ -905,7 +906,8 @@
           "ancho": 2.109,
           "y0": 1.3,
           "y1": 2.76,
-          "tipo": "ventana"
+          "tipo": "ventana",
+          "cortina": "azul_oscuro"
         }
       ]
     },
@@ -2719,6 +2721,287 @@
       ],
       "y": 0.0,
       "rumbo": 90
+    },
+    {
+      "nombre": "EscritorioSecretaria",
+      "tipo": "escritorio_secretaria",
+      "pos": [
+        5.156,
+        7.519
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        1.95,
+        1.75,
+        0.35
+      ]
+    },
+    {
+      "nombre": "ArmarioSecretaria",
+      "tipo": "armario_metal",
+      "pos": [
+        6.691,
+        3.565
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        0.9,
+        0.45,
+        0.225
+      ]
+    },
+    {
+      "nombre": "ArchivadorSec_1",
+      "tipo": "archivador",
+      "pos": [
+        3.906,
+        8.899
+      ],
+      "y": 0.0,
+      "rumbo": 180,
+      "huella": [
+        0.47,
+        0.62,
+        0.31
+      ]
+    },
+    {
+      "nombre": "ArchivadorSec_2",
+      "tipo": "archivador",
+      "pos": [
+        4.406,
+        8.899
+      ],
+      "y": 0.0,
+      "rumbo": 180,
+      "huella": [
+        0.47,
+        0.62,
+        0.31
+      ]
+    },
+    {
+      "nombre": "EstanteSecretaria",
+      "tipo": "estante_archivos",
+      "pos": [
+        6.581,
+        8.519
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        0.8,
+        0.35,
+        0.175
+      ]
+    },
+    {
+      "nombre": "MesaTV",
+      "tipo": "mesa_tv",
+      "pos": [
+        4.056,
+        3.265
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        0.8,
+        0.6,
+        0.0
+      ]
+    },
+    {
+      "nombre": "PuestoLab_1_1",
+      "tipo": "puesto_computo",
+      "pos": [
+        41.062,
+        3.2
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        1.2,
+        1.15,
+        0.27
+      ]
+    },
+    {
+      "nombre": "PuestoLab_1_2",
+      "tipo": "puesto_computo",
+      "pos": [
+        41.062,
+        4.4
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        1.2,
+        1.15,
+        0.27
+      ]
+    },
+    {
+      "nombre": "PuestoLab_1_3",
+      "tipo": "puesto_computo",
+      "pos": [
+        41.062,
+        6.9
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        1.2,
+        1.15,
+        0.27
+      ]
+    },
+    {
+      "nombre": "PuestoLab_1_4",
+      "tipo": "puesto_computo",
+      "pos": [
+        41.062,
+        8.1
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        1.2,
+        1.15,
+        0.27
+      ]
+    },
+    {
+      "nombre": "PuestoLab_2_1",
+      "tipo": "puesto_computo",
+      "pos": [
+        43.062,
+        3.2
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        1.2,
+        1.15,
+        0.27
+      ]
+    },
+    {
+      "nombre": "PuestoLab_2_2",
+      "tipo": "puesto_computo",
+      "pos": [
+        43.062,
+        4.4
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        1.2,
+        1.15,
+        0.27
+      ]
+    },
+    {
+      "nombre": "PuestoLab_2_3",
+      "tipo": "puesto_computo",
+      "pos": [
+        43.062,
+        6.9
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        1.2,
+        1.15,
+        0.27
+      ]
+    },
+    {
+      "nombre": "PuestoLab_2_4",
+      "tipo": "puesto_computo",
+      "pos": [
+        43.062,
+        8.1
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        1.2,
+        1.15,
+        0.27
+      ]
+    },
+    {
+      "nombre": "PuestoLab_3_1",
+      "tipo": "puesto_computo",
+      "pos": [
+        45.062,
+        3.2
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        1.2,
+        1.15,
+        0.27
+      ]
+    },
+    {
+      "nombre": "PuestoLab_3_2",
+      "tipo": "puesto_computo",
+      "pos": [
+        45.062,
+        4.4
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        1.2,
+        1.15,
+        0.27
+      ]
+    },
+    {
+      "nombre": "PuestoLab_3_3",
+      "tipo": "puesto_computo",
+      "pos": [
+        45.062,
+        6.9
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        1.2,
+        1.15,
+        0.27
+      ]
+    },
+    {
+      "nombre": "PuestoLab_3_4",
+      "tipo": "puesto_computo",
+      "pos": [
+        45.062,
+        8.1
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        1.2,
+        1.15,
+        0.27
+      ]
+    }
+  ],
+  "personas": [
+    {
+      "avatar": "jackeline",
+      "pos": [
+        5.156,
+        7.939
+      ],
+      "rumbo": 180,
+      "animacion": "Sentada"
     }
   ],
   "vigas": [
@@ -3861,6 +4144,66 @@
       ],
       "y": 0.0,
       "rumbo": 90
+    },
+    {
+      "nombre": "BidonSecretaria",
+      "tipo": "bidon_bandejas",
+      "pos": [
+        4.156,
+        8.899
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "VentiladorPieSec",
+      "tipo": "ventilador_pie",
+      "pos": [
+        4.906,
+        3.165
+      ],
+      "y": 0.0,
+      "rumbo": 135
+    },
+    {
+      "nombre": "VentiladorTechoSec",
+      "tipo": "ventilador_techo",
+      "pos": [
+        5.274,
+        5.742
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "FluorescenteSec",
+      "tipo": "fluorescente",
+      "pos": [
+        5.274,
+        3.465
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Pizarra_LabComputo",
+      "tipo": "pizarra",
+      "pos": [
+        38.762,
+        5.7
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Proyector_LabComputo",
+      "tipo": "proyector",
+      "pos": [
+        41.762,
+        5.7
+      ],
+      "y": 0.0,
+      "rumbo": 0
     },
     {
       "nombre": "Pizarra_Info2",
@@ -5281,7 +5624,8 @@
               "ancho": 2.109,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "cortina": "azul_oscuro"
             },
             {
               "pos": 27.228,

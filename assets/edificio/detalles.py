@@ -216,6 +216,124 @@ def modelo_sofa():
     return p
 
 
+def modelo_puesto_computo():
+    """Puesto del Laboratorio de Cómputo (fotos 19/11, IMG_..._095903-095921): mesa blanca de
+    1.20 x 0.60 m a 0.75 m, monitor negro, teclado, CPU debajo y silla negra. Mira a -Z local."""
+    p = defaultdict(list)
+    p["blanco"] += [caja(-0.60, 0.72, -0.30, 0.60, 0.75, 0.30)]                       # tablero
+    p["metal"] += [caja(sx - 0.02, 0.0, sz - 0.02, sx + 0.02, 0.72, sz + 0.02)
+                   for sx in (-0.56, 0.56) for sz in (-0.26, 0.26)]                      # patas
+    p["negro"] += [caja(-0.26, 0.82, -0.24, 0.26, 1.13, -0.22),                          # pantalla
+                   caja(-0.03, 0.75, -0.25, 0.03, 0.83, -0.20), caja(-0.10, 0.75, -0.27, 0.10, 0.76, -0.17),
+                   caja(-0.22, 0.75, -0.08, 0.22, 0.77, 0.07),                            # teclado
+                   caja(0.36, 0.0, -0.25, 0.54, 0.42, 0.20),                              # CPU
+                   caja(-0.23, 0.44, 0.38, 0.23, 0.49, 0.80),                             # silla
+                   caja(-0.23, 0.52, 0.80, 0.23, 0.90, 0.84)]
+    p["luz"].append(caja(-0.24, 0.84, -0.219, 0.24, 1.11, -0.218))                       # imagen encendida
+    p["metal"] += [tubo([sx, 0.0, sz], [sx, 0.44, sz], 0.012) for sx in (-0.2, 0.2) for sz in (0.41, 0.78)]
+    return p
+
+
+def modelo_escritorio_secretaria():
+    """Escritorio de la secretaria (IMG_..._114919, 114931): madera con cajonera, 1.40 x 0.70 m, y
+    un ala negra en L de 1.00 x 0.50 m a la derecha; monitor, impresora, papeles y silla giratoria.
+    Quien lo usa mira a -Z local (hacia la puerta)."""
+    p = defaultdict(list)
+    p["madera"] += [caja(-0.70, 0.72, -0.35, 0.70, 0.76, 0.35),                          # tablero
+                    caja(-0.70, 0.0, -0.35, -0.67, 0.72, 0.35), caja(0.67, 0.0, -0.35, 0.70, 0.72, 0.35),
+                    caja(-0.67, 0.08, -0.35, 0.67, 0.72, -0.32),                          # frente
+                    caja(0.25, 0.0, -0.32, 0.67, 0.72, 0.30)]                              # cajonera
+    p["laton"] += [caja(0.42, y, 0.30, 0.50, y + 0.02, 0.32) for y in (0.20, 0.42, 0.62)]  # jaladores
+    p["negro"] += [caja(0.70, 0.70, -0.35, 1.20, 0.74, 0.65),                             # ala en L
+                   caja(1.16, 0.0, -0.35, 1.20, 0.70, 0.65),
+                   caja(-0.25, 0.84, -0.25, 0.25, 1.16, -0.23), caja(-0.03, 0.76, -0.26, 0.03, 0.84, -0.20),
+                   caja(-0.22, 0.76, -0.05, 0.22, 0.78, 0.10),                            # teclado
+                   caja(0.78, 0.74, -0.25, 1.15, 0.95, 0.15),                             # impresora
+                   caja(-0.25, 0.40, 0.55, 0.25, 0.50, 1.00), caja(-0.25, 0.50, 0.97, 0.25, 1.05, 1.03)]  # silla
+    p["metal"].append(cilindro(0.0, 0.0, 0.78, 0.28, 0.03, 10))                           # base de la silla
+    p["metal"].append(cilindro(0.0, 0.03, 0.78, 0.03, 0.37, 8))
+    p["blanco"] += [caja(-0.60, 0.76, 0.05, -0.32, 0.77, 0.30),                           # papeles
+                    caja(0.80, 0.95, -0.22, 1.13, 0.96, 0.10)]
+    p["luz"].append(caja(-0.23, 0.86, -0.229, 0.23, 1.14, -0.228))
+    return p
+
+
+def modelo_armario_metal():
+    """Armario metálico gris de 2 puertas (IMG_..._114927): 0.90 x 0.45 x 1.85 m, con 2 hojas pegadas."""
+    p = defaultdict(list)
+    p["gris_metal"].append(caja(-0.45, 0.0, 0.0, 0.45, 1.85, 0.45))
+    p["negro"].append(caja(-0.005, 0.05, 0.45, 0.005, 1.80, 0.452))                      # junta de las puertas
+    p["blanco"] += [caja(-0.38, 1.05, 0.451, -0.08, 1.45, 0.453), caja(0.02, 1.00, 0.451, 0.34, 1.45, 0.453)]
+    return p
+
+
+def modelo_mesa_tv():
+    """Mesita con mantel azul oscuro y televisor de tubo negro (IMG_..._114915)."""
+    p = defaultdict(list)
+    p["azul_oscuro"].append(caja(-0.40, 0.0, -0.30, 0.40, 0.70, 0.30))
+    p["negro"] += [caja(-0.30, 0.70, -0.25, 0.30, 1.15, 0.20), caja(-0.25, 0.75, 0.20, 0.25, 1.10, 0.21)]
+    return p
+
+
+def modelo_ventilador_pie():
+    """Ventilador de pie gris (IMG_..._114915): base, tubo y rejilla de 0.50 m a 1.15 m de alto."""
+    p = defaultdict(list)
+    p["gris_metal"] += [cilindro(0, 0.0, 0, 0.25, 0.04, 12), tubo([0, 0.04, 0], [0, 1.00, 0], 0.02)]
+    p["blanco"] += [tubo([0, 1.15, -0.10], [0, 1.15, 0.05], 0.25, 20), tubo([0, 1.15, 0.05], [0, 1.15, 0.18], 0.07, 10)]
+    return p
+
+
+def modelo_archivador():
+    """Archivador metálico de 4 cajones con mantel rojo encima (IMG_..._114927, 114940): 0.47 x 0.62 x 1.32."""
+    p = defaultdict(list)
+    p["gris_metal"].append(caja(-0.235, 0.0, 0.0, 0.235, 1.32, 0.62))
+    for k in range(4):
+        y = 0.05 + k * 0.32
+        p["negro"].append(caja(-0.215, y + 0.28, 0.62, 0.215, y + 0.29, 0.622))          # rendija del cajón
+        p["laton"].append(caja(-0.06, y + 0.18, 0.62, 0.06, y + 0.20, 0.64))             # jalador
+    p["rojo"] += [caja(-0.26, 1.32, -0.02, 0.26, 1.335, 0.64), caja(-0.26, 1.15, 0.63, 0.26, 1.335, 0.645)]
+    return p
+
+
+def modelo_bidon_bandejas():
+    """Encima del archivador: bidón de agua de 20 L y bandejas de papeles (IMG_..._114940)."""
+    p = defaultdict(list)
+    p["bidon"] += [cilindro(0.10, 1.335, 0.30, 0.13, 0.42, 20), cilindro(0.10, 1.755, 0.30, 0.05, 0.05, 10)]
+    p["negro"] += [caja(-0.22, 1.335 + k * 0.08, 0.10, -0.02, 1.345 + k * 0.08, 0.45) for k in range(3)]
+    return p
+
+
+def modelo_estante_archivos():
+    """Estante de melamina con archivadores de palanca de colores (IMG_..._114940): 0.80 x 0.35 x 2.00."""
+    p = defaultdict(list)
+    p["madera_clara"] += [caja(-0.40, 0.0, 0.0, -0.38, 2.0, 0.35), caja(0.38, 0.0, 0.0, 0.40, 2.0, 0.35),
+                          caja(-0.40, 0.0, 0.0, 0.40, 2.0, 0.02)]
+    colores = ["amarillo", "azul_oscuro", "rojo", "verde", "blanco", "amarillo", "negro"]
+    for k, y in enumerate((0.05, 0.45, 0.85, 1.25, 1.65)):
+        p["madera_clara"].append(caja(-0.38, y - 0.03, 0.02, 0.38, y, 0.35))
+        for j in range(9):
+            x = -0.35 + j * 0.08
+            p[colores[(j + k) % len(colores)]].append(caja(x, y, 0.05, x + 0.07, y + 0.33, 0.32))
+    return p
+
+
+def modelo_ventilador_techo():
+    """Ventilador de techo de 3 aspas (IMG_..._114924), colgado a 2.75 m."""
+    p = defaultdict(list)
+    p["blanco"] += [tubo([0, 3.0, 0], [0, 2.80, 0], 0.02), cilindro(0, 2.70, 0, 0.10, 0.10, 12)]
+    for k in range(3):
+        a = np.radians(120 * k)
+        d = np.array([np.cos(a), 0, np.sin(a)])
+        q = np.array([-d[2], 0, d[0]])
+        c = d * 0.45
+        v = [c - d * 0.35 - q * 0.06, c + d * 0.35 - q * 0.06, c + d * 0.35 + q * 0.06, c - d * 0.35 + q * 0.06]
+        import trimesh
+        m = trimesh.Trimesh([[x[0], 2.74, x[2]] for x in v] + [[x[0], 2.75, x[2]] for x in v],
+                            [[0, 1, 2], [0, 2, 3], [4, 6, 5], [4, 7, 6], [0, 4, 5], [0, 5, 1], [2, 6, 7], [2, 7, 3]])
+        p["blanco"].append(m)
+    return p
+
+
 def modelo_mesa_reuniones():
     """Mesa larga de la Sala de Profesores con mantel marrón y 8 sillas (IMG_..._151329)."""
     p = defaultdict(list)
@@ -266,6 +384,15 @@ MODELOS = {
     "ventilador": modelo_ventilador,
     "fluorescente": modelo_fluorescente,
     "tuberia": modelo_tuberia,
+    "puesto_computo": modelo_puesto_computo,
+    "escritorio_secretaria": modelo_escritorio_secretaria,
+    "armario_metal": modelo_armario_metal,
+    "mesa_tv": modelo_mesa_tv,
+    "ventilador_pie": modelo_ventilador_pie,
+    "archivador": modelo_archivador,
+    "bidon_bandejas": modelo_bidon_bandejas,
+    "estante_archivos": modelo_estante_archivos,
+    "ventilador_techo": modelo_ventilador_techo,
     "sofa": modelo_sofa,
     "plafon": modelo_plafon,
     "mesa_reuniones": modelo_mesa_reuniones,

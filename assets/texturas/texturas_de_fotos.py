@@ -20,6 +20,7 @@ from PIL import Image, ImageFilter, ImageOps
 
 FOTOS = sys.argv[1] if len(sys.argv) > 1 else "."
 DOCS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs")
+LADO_MATERIAL = 1024   # px de los materiales repetibles (antes 512)
 SALIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fotos")
 
 # nombre: (archivo en TERCER PISO / SEGUNDO PISO, caja (x0, y0, x1, y1), color medio RGB 0-255)
@@ -30,6 +31,9 @@ MATERIALES = {
     "ladrillo": ("SEGUNDO PISO/IMG_20261127_155859.jpg", (0.00, 0.38, 0.42, 0.55), (150, 58, 42)),
     "zocalo":   ("TERCER PISO/IMG_20261127_151020.jpg", (0.05, 0.62, 0.40, 0.85), (168, 164, 124)),   # verde oliva (video IMG_1933)
     "pared":    ("TERCER PISO/IMG_20261127_151142.jpg", (0.20, 0.20, 0.80, 0.80), (236, 229, 212)),
+    # 28/11: concreto del parapeto de la terraza y tablas de la caseta del EFIN
+    "concreto": ("TERCER PISO/IMG_1926.JPG", (0.20, 0.41, 0.60, 0.58), (209, 203, 180)),
+    "madera_oscura": ("TERCER PISO/IMG_1887.JPG", (0.02, 0.60, 0.55, 0.98), (52, 34, 26)),
 }
 
 # nombre: (archivo, caja, alto máximo en px)
@@ -73,7 +77,7 @@ CARTELES = {
 
 # Puertas: cada una con SU foto, enderezada con una homografía (OpenCV, solo para preparar archivos).
 # Esquinas de las hojas en fracciones de la foto: (arriba-izq, arriba-der, abajo-der, abajo-izq).
-# "dobles" salen de 512 x 640 (dos hojas) y las simples de 256 x 640.
+# "dobles" salen de 1024 x 1280 (dos hojas) y las simples de 512 x 1280.
 PUERTAS = {
     "puerta_info2":   ("TERCER PISO/IMG_20261127_151307.jpg", [(0.00, 0.255), (0.925, 0.255), (0.925, 1.0), (0.00, 1.0)], 2),
     "puerta_labc":    ("TERCER PISO/IMG_20261127_152129.jpg", [(0.11, 0.245), (0.885, 0.29), (0.89, 1.0), (0.10, 1.0)], 2),
@@ -91,7 +95,7 @@ def puerta(nombre, rel, esquinas, hojas):
     im = np.asarray(ImageOps.exif_transpose(Image.open(os.path.join(FOTOS, rel))).convert("RGB"))
     h, w = im.shape[:2]
     origen = np.float32([[x * w, y * h] for x, y in esquinas])
-    W, H = 256 * hojas, 640
+    W, H = 512 * hojas, 1280
     destino = np.float32([[0, 0], [W, 0], [W, H], [0, H]])
     M = cv2.getPerspectiveTransform(origen, destino)   # homografía 3x3: foto -> rectángulo
     recta = cv2.warpPerspective(im, M, (W, H), flags=cv2.INTER_AREA)
@@ -116,18 +120,24 @@ def sin_costuras(a):
 
 
 def material(nombre, rel, caja, color):
-    im = abrir(rel, caja).resize((512, 512), Image.LANCZOS)
+    im = abrir(rel, caja).resize((LADO_MATERIAL, LADO_MATERIAL), Image.LANCZOS)
     a = np.asarray(im, float)
     # Se quita la variación LENTA (luz y sombra de la foto: la imagen muy borrosa) y queda solo el
     # detalle fino (granos, juntas, vetas) alrededor del color del material.
-    lenta = np.asarray(im.filter(ImageFilter.GaussianBlur(48)), float)
-    a = a - lenta + np.array(color, float)
+    lenta = np.asarray(im.filter(ImageFilter.GaussianBlur(LADO_MATERIAL / 10)), float)
+    # Se quita el 75 % de la variación lenta (no el 100 %): queda algo de manchas y desgaste reales,
+    # que hacen que la pared o el piso no se vean "de plástico".
+    media = lenta.mean(axis=(0, 1))
+    a = a - 0.75 * (lenta - media) - media + np.array(color, float)
     a = sin_costuras(a)
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(os.path.join(SALIDA, nombre + ".jpg"), quality=88)
 
 
 def cartel(nombre, rel, caja, alto):
     im = abrir(rel, caja)
+    # Alta resolución (x2), salvo las placas con nombres de personas (privacidad: no se deben leer).
+    if not nombre.startswith(("placa_", "promo_", "aforo")):
+        alto *= 2
     im.thumbnail((alto * 4, alto), Image.LANCZOS)
     im.save(os.path.join(SALIDA, nombre + ".jpg"), quality=88)
 

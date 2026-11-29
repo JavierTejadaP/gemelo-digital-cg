@@ -384,6 +384,49 @@ for i, z in enumerate((-4.0, -7.5)):
     det(f"Fluorescente_SalaProf_{i}", "fluorescente", (xs0 + xs1) / 2, z, 90)
 
 # ----------------------------------------------------------------------------------------------
+# Oficina de la Secretaría de Dirección (fotos 19/11, IMG_..._114915-114940). Se entra desde el Hall
+# 321; ventanas grandes con cortinas azules hacia el frente (x = 3.5) y la fachada (z = 9.6).
+# Posiciones estimadas por foto. Los muebles grandes van en "mobiliario" con su "huella" (ancho,
+# fondo, corrimiento del centro en z local) para que los agentes los esquiven.
+SX0, SX1, SZ0, SZ1 = X_ING + T / 2, X(1695) - T / 2, Z(YPD) + T / 2, Z(YD) - T / 2   # caras interiores
+def mueble(nombre, tipo, x, z, rumbo, huella=None, y=0.0):
+    m = {"nombre": nombre, "tipo": tipo, "pos": [round(x, 3), round(z, 3)], "y": y, "rumbo": rumbo}
+    if huella:
+        m["huella"] = huella
+    return m
+secretaria = [
+    mueble("EscritorioSecretaria", "escritorio_secretaria", SX0 + 1.55, SZ1 - 2.0, 0, [1.95, 1.75, 0.35]),
+    mueble("ArmarioSecretaria", "armario_metal", SX1 - 0.25, SZ0 + 1.6, -90, [0.90, 0.45, 0.225]),
+    mueble("ArchivadorSec_1", "archivador", SX0 + 0.3, SZ1 - 0.62, 180, [0.47, 0.62, 0.31]),
+    mueble("ArchivadorSec_2", "archivador", SX0 + 0.8, SZ1 - 0.62, 180, [0.47, 0.62, 0.31]),
+    mueble("EstanteSecretaria", "estante_archivos", SX1 - 0.36, SZ1 - 1.0, -90, [0.80, 0.35, 0.175]),
+    mueble("MesaTV", "mesa_tv", SX0 + 0.45, SZ0 + 1.3, 90, [0.80, 0.60, 0.0]),
+]
+det("BidonSecretaria", "bidon_bandejas", SX0 + 0.55, SZ1 - 0.62, 180)
+det("VentiladorPieSec", "ventilador_pie", SX0 + 1.3, SZ0 + 1.2, 135)
+det("VentiladorTechoSec", "ventilador_techo", (SX0 + SX1) / 2, (SZ0 + SZ1) / 2, 0)
+det("FluorescenteSec", "fluorescente", (SX0 + SX1) / 2, SZ0 + 1.5, 90)
+for m in muros:                                      # cortinas azules en sus ventanas
+    if m["nombre"] in ("FachadaDerEsquina", "FachadaDer"):
+        for ab in m["aberturas"]:
+            x0 = m["desde"][0] + ab["pos"]
+            if ab["tipo"] == "ventana" and (m["nombre"] == "FachadaDerEsquina" or x0 < SX1):
+                ab["cortina"] = "azul_oscuro"
+# Jackeline (secretaria; autorizó su escaneo): sentada detrás de su escritorio, mirando a la puerta.
+personas = [{"avatar": "jackeline", "pos": [round(SX0 + 1.55, 3), round(SZ1 - 2.0 + 0.42, 3)], "rumbo": 180,
+             "animacion": "Sentada"}]                 # sentada en su silla, escribiendo en la computadora
+
+# Laboratorio de Cómputo (fotos 19/11, IMG_..._095903-095921): pizarra y écran en la pared del lado
+# del ingreso (x = 38.7) y puestos con computadora en 3 filas mirando a ella, con un pasillo al centro.
+LX0 = X(1020) + T / 2
+lab_computo = []
+for f, x in enumerate((LX0 + 2.3, LX0 + 4.3, LX0 + 6.3)):
+    for k, z in enumerate((3.2, 4.4, 6.9, 8.1)):
+        lab_computo.append(mueble(f"PuestoLab_{f + 1}_{k + 1}", "puesto_computo", x, z, 90, [1.20, 1.15, 0.27]))
+det("Pizarra_LabComputo", "pizarra", LX0, 5.7, 90)
+det("Proyector_LabComputo", "proyector", LX0 + 3.0, 5.7)
+
+# ----------------------------------------------------------------------------------------------
 # Tarima y mobiliario de Info2, Info3 e Info5 (fotos y wincha 2026-11-18).
 # La pared de la pizarra es la del lado del ingreso (X menor); los alumnos miran hacia -X.
 # Tarima (solo Info2 e Info5): 17.5 cm de alto, 7.21 m de ancho, 1.105 m de fondo. Va pegada a la
@@ -640,7 +683,7 @@ datos = {
     "alto_piso": H, "espesor_muro": T, "alto_zocalo": ZOC,
     "ambientes": ambientes, "muros": muros, "barandas": barandas,
     "escaleras": escaleras, "columnas": columnas, "obstaculos": obstaculos,
-    "tarimas": tarimas, "mobiliario": mobiliario, "vigas": vigas, "detalles": detalles_, "techos": techos,
+    "tarimas": tarimas, "mobiliario": mobiliario + secretaria + lab_computo, "personas": personas, "vigas": vigas, "detalles": detalles_, "techos": techos,
     "pisos_inferiores": pisos_inferiores,
     "bajada": bajada,
     # Alrededor (vista aérea): áreas verdes y una vereda de concreto de 3 m frente al ingreso.

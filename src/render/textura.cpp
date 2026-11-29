@@ -1,5 +1,6 @@
 #include "textura.h"
 
+#include <algorithm>
 #include <iostream>
 
 #define STB_IMAGE_IMPLEMENTATION  // el código de stb_image se compila SOLO en este archivo
@@ -74,4 +75,11 @@ void aplicarOpciones(GLuint textura, const OpcionesTextura& op)
     if (op.mipmaps) min = op.lineal ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_NEAREST;
     else            min = op.lineal ? GL_LINEAR : GL_NEAREST;
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, min);
+
+    // Filtrado anisotrópico (OpenGL 4.6): un píxel de un piso visto de costado cubre una zona
+    // ALARGADA de la textura; el mipmap la toma como un cuadrado grande y se ve borrosa. Con
+    // anisotropía la GPU toma varias muestras a lo largo de esa zona: el piso se ve nítido a lo lejos.
+    GLfloat maximo = 1.0f;
+    glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY, &maximo);
+    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY, std::min(op.anisotropia, maximo));
 }

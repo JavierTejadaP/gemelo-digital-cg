@@ -671,6 +671,20 @@ int main(int argc, char** argv)
             std::cout << mensaje << "\n";
         }
     }
+    // Los agentes usan SOLO los modelos de "avatar_motor" (los integrantes).
+    const size_t nModelosAgentes = modelosAvatar.size();
+    // Personas fijas del edificio (p. ej. la secretaria): su modelo se carga por nombre y se suma.
+    struct PersonaDibujo { PersonaFija p; int modelo; Animador anim; };
+    std::vector<PersonaDibujo> personas;
+    for (const PersonaFija& p : leerPersonas(std::string(RUTA_ASSETS) + "edificio/edificio_borrador.json")) {
+        std::string ruta = rutaRigDe(RUTA_CONFIG, p.avatar);
+        if (ruta.empty() || modelosAvatar.size() >= 8) continue;
+        modelosAvatar.emplace_back();
+        cargarAvatar(ruta, modelosAvatar.back());
+        if (!modelosAvatar.back().cargado) { modelosAvatar.pop_back(); continue; }
+        std::cout << "Persona fija: " << p.avatar << "\n";
+        personas.push_back({ p, (int)modelosAvatar.size() - 1, Animador() });
+    }
     ModeloAvatar& avatar = modelosAvatar[0];  // el principal (y el de prueba del panel)
     const int CLIP_IDLE = buscarClip(avatar, "Idle"), CLIP_CAMINAR = buscarClip(avatar, "Caminar");
     glUseProgram(programaPiel);
@@ -683,6 +697,7 @@ int main(int argc, char** argv)
         bool reaccionando = false;
         float rumbo = 0.0f;          // ángulo alrededor de Y: el modelo mira a +Z; R_y(rumbo)·(0,0,1) = dirección
         glm::vec2 posPrevia{ 0.0f };
+        float fase = 0.0f;           // 0..1: desfase de su animación (no todos respiran a la vez)
     };
     std::vector<VisualAgente> visual;
     double tSimPrevio = 0.0;
@@ -1005,7 +1020,10 @@ int main(int argc, char** argv)
             double dtSim = sim.tiempo - tSimPrevio;
             if (visual.size() != sim.agentes.size() || dtSim < 0.0) {  // Reiniciar: estado visual nuevo
                 visual.assign(sim.agentes.size(), VisualAgente());
-                for (size_t i = 0; i < visual.size(); i++) visual[i].posPrevia = sim.agentes[i].pos;
+                for (size_t i = 0; i < visual.size(); i++) {
+                    visual[i].posPrevia = sim.agentes[i].pos;
+                    visual[i].fase = (float)((i * 37) % 100) / 100.0f;  // cada uno en otro momento del ciclo
+                }
                 dtSim = 0.0;
             }
             tSimPrevio = sim.tiempo;
@@ -1015,7 +1033,7 @@ int main(int argc, char** argv)
                 if (i % panelAvatar.cadaN != 0 || ag.estado == EstadoAgente::Evacuado) { va.previo = ag.estado; continue; }
                 // Modelo de este agente: los integrantes en orden (el primer agente dibujado usa el
                 // modelo 0, el siguiente el 1, ...). Las animaciones tienen los mismos nombres en todos.
-                int k = (int)((i / panelAvatar.cadaN) % modelosAvatar.size());
+                int k = (int)((i / panelAvatar.cadaN) % nModelosAgentes);
                 const ModeloAvatar& ma = modelosAvatar[k];
                 const int cRea = buscarClip(ma, "Reaccionar"), cCam = buscarClip(ma, "Caminar");
                 const int cAga = buscarClip(ma, "Agacharse"), cIdle = buscarClip(ma, "Idle");
@@ -1031,7 +1049,14 @@ int main(int argc, char** argv)
                     else va.anim.reproducir(cIdle, true);   // Normal, Alerta, Esperando
                 }
                 va.previo = ag.estado;
-                va.anim.avanzar((float)dtSim);
+                // Velocidad de la animación: el ciclo de Caminar avanza ~1.2 m por segundo de animación;
+                // si el agente va a otra rapidez, la animación se acelera o frena en la misma proporción
+                // (así los pies no patinan). Al empezar un clip se corre su fase propia.
+                float rapidezAnim = 1.0f;
+                if (va.anim.clip == cCam && dtSim > 0.0)
+                    rapidezAnim = std::clamp(glm::length(ag.pos - va.posPrevia) / (float)dtSim / 1.2f, 0.3f, 2.0f);
+                if (va.anim.t == 0.0f) va.anim.t = va.fase * 2.0f;
+                va.anim.avanzar((float)dtSim * rapidezAnim);
                 // Rumbo: hacia donde se movió, girando suave (no de golpe) hacia ese ángulo.
                 glm::vec2 d = ag.pos - va.posPrevia;
                 va.posPrevia = ag.pos;
@@ -1064,6 +1089,19 @@ int main(int argc, char** argv)
                                    rumboPrincipal, glm::vec3(0.0f, 1.0f, 0.0f));  // M = T(p_mundo) · R_y(rumbo)
                 posesGlobales(avatar, animPrincipal.pose(avatar), ad.global);
                 matricesPiel(avatar, ad.global, ad.piel);
+                avataresCuadro.push_back(std::move(ad));
+            }
+            // Personas fijas: en su lugar, con su animación en bucle. M = T(p_mundo) · R_y(rumbo).
+            for (PersonaDibujo& pd : personas) {
+                const ModeloAvatar& ma = modelosAvatar[pd.modelo];
+                pd.anim.reproducir(buscarClip(ma, pd.p.animacion), true);
+                pd.anim.avanzar(dt);
+                AvatarDibujado ad;
+                ad.M = glm::rotate(glm::translate(glm::mat4(1.0f), pisoAMundo(grafoNav, glm::vec3(pd.p.pos.x, 0.0f, pd.p.pos.y))),
+                                   glm::radians(pd.p.rumbo), glm::vec3(0.0f, 1.0f, 0.0f));
+                posesGlobales(ma, pd.anim.pose(ma), ad.global);
+                matricesPiel(ma, ad.global, ad.piel);
+                ad.modelo = pd.modelo;
                 avataresCuadro.push_back(std::move(ad));
             }
             // Avatar de prueba: en el pasillo, mirando hacia -X (hacia la cámara inicial). Tiempo REAL.

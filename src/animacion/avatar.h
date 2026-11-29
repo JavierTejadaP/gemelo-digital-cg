@@ -13,7 +13,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-const int MAX_HUESOS_PIEL = 22;   // igual que el arreglo uHuesos[22] de shaders/piel.vert
+const int MAX_HUESOS_PIEL = 32;   // igual que MAX_HUESOS de shaders/piel.vert (hoy se usan 25)
 const float T_MEZCLA = 0.2f;      // s de transición suave entre dos animaciones
 
 // Transformación local de un nodo separada en traslación, rotación y escala: M = T · R · S.
@@ -64,6 +64,18 @@ struct ModeloAvatar {
 // Rutas de los .glb con esqueleto de los avatares de "avatar_motor" (un nombre o una lista; el
 // primero es el avatar principal). Vacía si no hay config: la app sigue sin avatar.
 std::vector<std::string> rutasRigDesdeConfig(const std::string& rutaConfig, std::string& mensaje);
+
+// Ruta del .glb con esqueleto de UN avatar por su nombre en config_local.json ("" si no está).
+std::string rutaRigDe(const std::string& rutaConfig, const std::string& nombre);
+
+// Persona fija del edificio (JSON del edificio, "personas"): un avatar que está siempre en su
+// lugar, p. ej. la secretaria en su oficina. pos = (x, z) del piso; rumbo en grados (R_y).
+struct PersonaFija {
+    std::string avatar, animacion;
+    glm::vec2 pos{ 0.0f };
+    float rumbo = 0.0f;
+};
+std::vector<PersonaFija> leerPersonas(const std::string& rutaJsonEdificio);
 
 // Carga malla, piel, esqueleto, textura y animaciones. Si falla, m.cargado = false y m.mensaje dice por qué.
 bool cargarAvatar(const std::string& ruta, ModeloAvatar& m);

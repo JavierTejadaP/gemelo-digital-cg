@@ -187,7 +187,8 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
     for (const json& m : d.value("mobiliario", json::array())) {
         std::string tipo = m["tipo"].get<std::string>();
         bool esCarpeta = tipo == "carpeta";
-        if (!esCarpeta && tipo != "escritorio_profesor") {
+        bool propia = m.contains("huella");  // [ancho, fondo, corrimiento del centro en z local]
+        if (!esCarpeta && tipo != "escritorio_profesor" && !propia) {
             std::cerr << "Mueble de tipo desconocido (sin huella): " << tipo << "\n";
             continue;
         }
@@ -200,6 +201,12 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
         h.medioAncho = (esCarpeta ? CARPETA_ANCHO : ESCRITORIO_ANCHO) / 2.0f;
         h.medioFondo = (esCarpeta ? CARPETA_FONDO : ESCRITORIO_FONDO) / 2.0f;
         h.centro = pos + (esCarpeta ? CARPETA_CENTRO_Z : ESCRITORIO_CENTRO_Z) * h.v;
+        if (propia) {
+            const json& hj = m["huella"];
+            h.medioAncho = hj[0].get<float>() / 2.0f;
+            h.medioFondo = hj[1].get<float>() / 2.0f;
+            h.centro = pos + hj[2].get<float>() * h.v;
+        }
         h.esCarpeta = esCarpeta;
         g.huellas.push_back(h);
         int amb = ambienteEn(g, h.centro.x, h.centro.y);
