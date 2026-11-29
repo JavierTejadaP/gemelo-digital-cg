@@ -39,6 +39,8 @@
 #include "interfaz/panel_navegacion.h"
 #include "simulacion/simulacion.h"
 #include "simulacion/comandos.h"
+#include "metricas/metricas.h"
+#include "metricas/rendimiento.h"
 #include "interfaz/panel_simulacion.h"
 #include "render/cilindro.h"
 #include "animacion/avatar.h"
@@ -459,6 +461,50 @@ static int probarVoz(bool conIA)
     return 0;
 }
 
+// Experimentos sin ventana: gemelo.exe --experimentos [semillas]
+// Los 3 escenarios (evacuación, incendio con foco al azar, sismo) con 50 agentes y semillas 1..N
+// (5 por defecto). Cada corrida usa un grafo recién cargado (el fuego y el sismo lo modifican),
+// avanza con el MISMO paso fijo de 1/60 s hasta que todos salen o quedan atrapados (tope 900 s
+// simulados) y mide cuánto tarda la CPU por paso. Semilla 1: CSV completos (<escenario>_n50_s1_*).
+// Todas: una fila en pruebas/experimentos_resumen.csv.
+static int correrExperimentos(int semillas)
+{
+    std::ofstream res(std::string(RUTA_PRUEBAS) + "experimentos_resumen.csv");
+    res << "escenario,semilla,terminada,tiempo_total_s,evacuados,atrapados,tiempo_medio_s,tiempo_max_s,"
+           "contactos,salidas,bloqueos,exposicion_humo_media_s,us_por_paso,pasos\n";
+    const Comando inicio[3] = { cmdIniciarEvacuacion(), cmdIniciarIncendio(-1, 45.0f, 0.5f), cmdIniciarSismo(15.0f, 3, 4) };
+    for (int esc = 0; esc < 3; esc++) {
+        for (unsigned sem = 1; sem <= (unsigned)semillas; sem++) {
+            GrafoNav g;
+            if (!cargarGrafoNav(std::string(RUTA_ASSETS) + "edificio/edificio_borrador.json", g)) return 1;
+            Simulacion s;
+            reiniciarSimulacion(s, g, 50, sem);
+            ColaComandos cola;
+            cola.encolar(inicio[esc]);
+            auto t0 = std::chrono::steady_clock::now();
+            ResumenMetricas r;
+            for (int k = 0; k < 900 * 60; k++) {
+                actualizarSimulacion(s, g, cola, DT_SIM);
+                if (k % 60 == 0 && (r = calcularMetricas(s, g)).terminada) break;
+            }
+            r = calcularMetricas(s, g);
+            double us = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count() /
+                        std::max<long long>(1, (long long)s.pasos);
+            std::string salidas, bloqueos;
+            for (const auto& p : r.porSalida) salidas += (salidas.empty() ? "" : " ") + p.first + "=" + std::to_string(p.second);
+            for (const std::string& b : r.bloqueos) bloqueos += (bloqueos.empty() ? "" : " ") + b;
+            res << r.escenario << "," << sem << "," << r.terminada << "," << r.tiempoTotal << "," << r.evacuados << ","
+                << r.sinRuta << "," << r.tiempoMedio << "," << r.tiempoMax << "," << r.contactos << ",\"" << salidas
+                << "\",\"" << bloqueos << "\"," << r.exposicionMedia << "," << us << "," << s.pasos << "\n";
+            std::cout << r.escenario << " s" << sem << ": " << r.evacuados << "/50 evacuados, " << r.sinRuta
+                      << " atrapados, total " << r.tiempoTotal << " s, medio " << r.tiempoMedio << " s, " << us
+                      << " us/paso | " << salidas << (bloqueos.empty() ? "" : " | bloqueos: " + bloqueos) << "\n";
+            if (sem == 1) exportarCSV(s, g, nombreBaseCSV(s, RUTA_PRUEBAS));
+        }
+    }
+    return 0;
+}
+
 // Prueba de sincronización labial sin ventana: gemelo.exe --probar-visemas
 // Piper dice 3 frases; para cada una se arma la pista de visemas y se compara la apertura de la boca
 // con la energía del audio (correlación de Pearson con desfases de -300 a +300 ms) en tres modos:
@@ -560,6 +606,7 @@ int main(int argc, char** argv)
     if (argc > 1 && std::string(argv[1]) == "--probar-ordenes") return probarOrdenes(!sinIA);
     if (argc > 1 && std::string(argv[1]) == "--probar-voz") return probarVoz(!sinIA);
     if (argc > 1 && std::string(argv[1]) == "--probar-visemas") return probarVisemas();
+    if (argc > 1 && std::string(argv[1]) == "--experimentos") return correrExperimentos(argc > 2 ? std::atoi(argv[2]) : 5);
     // --captura vistas.json carpeta: guarda una imagen por vista y se cierra (ver render/captura.h)
     std::vector<VistaCaptura> capVistas;
     std::string capCarpeta;
@@ -568,6 +615,9 @@ int main(int argc, char** argv)
         capCarpeta = argv[3];
     }
     size_t capIndice = 0;
+    // --medir-fps segundos: sin vsync, inicia la evacuación y guarda FPS cada 1 s en
+    // pruebas/rendimiento.csv; se cierra al cumplir el tiempo.
+    float medirFps = (argc > 2 && std::string(argv[1]) == "--medir-fps") ? (float)std::atof(argv[2]) : 0.0f;
     int capCuadros = 0;
     if (!glfwInit()) {
         std::cerr << "No se pudo iniciar GLFW\n";
@@ -906,11 +956,36 @@ int main(int argc, char** argv)
     glfwGetCursorPos(ventana, &xAnterior, &yAnterior);
     double tAnterior = glfwGetTime();
 
+    MedidorFPS medidor;
+    std::ofstream csvFps;
+    double tInicioMedicion = 0.0;
+    if (medirFps > 0.0f) {
+        glfwSwapInterval(0);   // sin esperar al refresco del monitor: se mide lo que da la GPU
+        colaComandos.encolar(cmdIniciarEvacuacion());
+#ifdef NDEBUG
+        const std::string build = "release";   // compilado optimizado
+#else
+        const std::string build = "debug";     // sin optimizar (el que se usa para depurar)
+#endif
+        csvFps.open(std::string(RUTA_PRUEBAS) + "rendimiento_" + build + ".csv");
+        csvFps << "# GPU: " << glGetString(GL_RENDERER) << " | OpenGL " << glGetString(GL_VERSION)
+               << " | ventana 1280x720 | build " << build << "\n";
+        csvFps << "t_s,fps,ms_medio,ms_peor,agentes_en_piso,triangulos_edificio\n";
+        tInicioMedicion = glfwGetTime();
+    }
     while (!glfwWindowShouldClose(ventana)) {
         // Tiempo entre cuadros (dt) y movimiento del mouse desde el cuadro anterior
         double t = glfwGetTime();
         float dt = (float)(t - tAnterior);
         tAnterior = t;
+        registrarCuadro(medidor, dt);
+        if (medirFps > 0.0f && medidor.nuevo) {
+            int enPiso = 0;
+            for (const Agente& a : sim.agentes) enPiso += a.estado != EstadoAgente::Evacuado;
+            csvFps << t - tInicioMedicion << "," << medidor.fps << "," << medidor.msMedio << "," << medidor.msPeor << ","
+                   << enPiso << "," << edificio.totalTriangulos << "\n";
+            if (t - tInicioMedicion > medirFps) glfwSetWindowShouldClose(ventana, 1);
+        }
         if (cambioCamara) {
             actualizarTitulo(ventana);
             cambioCamara = false;
@@ -1281,6 +1356,12 @@ int main(int argc, char** argv)
         dibujarPanelSimulacion(panelSim, sim, grafoNav, colaComandos);
         dibujarPanelAvatar(panelAvatar, avatar, animPrueba, globalPrueba, pielPrueba);
         dibujarPanelOrdenes(ordenes, voz, sim, grafoNav, iluminacion, colaComandos, (float)t);
+        // Rendimiento: FPS y ms por cuadro (promedio y peor de cada segundo).
+        ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 230.0f, 10.0f), ImGuiCond_FirstUseEver);
+        ImGui::Begin("Rendimiento", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
+        ImGui::Text("%.0f FPS | %.1f ms (peor %.1f ms)", medidor.fps, medidor.msMedio, medidor.msPeor);
+        ImGui::TextDisabled("%d triangulos del edificio", edificio.totalTriangulos);
+        ImGui::End();
         // Wrap y filtrado son estado de la textura en la GPU: se cambian solo si el panel los cambió.
         if (opcionesTex.repetir != opcionesTexAplicadas.repetir || opcionesTex.lineal != opcionesTexAplicadas.lineal ||
             opcionesTex.mipmaps != opcionesTexAplicadas.mipmaps) {

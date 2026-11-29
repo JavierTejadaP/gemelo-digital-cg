@@ -1213,3 +1213,15 @@ calcula la tangente de cada triángulo (Cramer + Gram-Schmidt + signo w), la man
 fragment shader arma la base TBN en mundo. Casilla para apagarlo en el panel de luces; en el inspector,
 T (rojo), B (verde) y N (azul) de cada triángulo de la malla elegida con el picking. La captura acepta
 `"normales": 0/1` para comparar. Sin dependencias nuevas. Ver `docs/normal_mapping.md`.
+
+## 2026-11-29 — Claude (Claude Opus 5.5) — Experimentos y FPS con el edificio nuevo
+
+**Qué se pidió:** volver a correr los experimentos (evacuación, incendio, sismo) con el edificio de 3
+pisos y medir el rendimiento.
+
+**Qué se hizo:** modo `--experimentos N` (3 escenarios × N semillas, sin ventana, mismo paso fijo) y
+`--medir-fps S` (evacuación con la ventana, sin vsync, CSV por segundo), más la ventana "Rendimiento"
+(`metricas/rendimiento.h`). Al correrlo apareció un error: agentes sin ruta en el Laboratorio de Cómputo
+y la Secretaría (nacían entre escritorios sin ver un nodo). Se corrigió con una rejilla de nodos/puestos
+libres en las salas con muebles sin carpetas. Resultados y hallazgos (vía única de escape del 3er piso)
+en `docs/experimentos.md`.

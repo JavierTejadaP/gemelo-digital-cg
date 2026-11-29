@@ -1,0 +1,31 @@
+escenario,semilla,terminada,tiempo_total_s,evacuados,atrapados,tiempo_medio_s,tiempo_max_s,contactos,salidas,bloqueos,exposicion_humo_media_s,us_por_paso,pasos
+evacuacion,1,1,77.901,50,0,54.3158,77.901,151,"SALIDA Puerta principal (1er piso)=50","",0,61.3265,3241
+evacuacion,2,1,79.4613,50,0,56.0606,79.4613,125,"SALIDA Puerta principal (1er piso)=50","",0,58.1818,3361
+evacuacion,3,1,77.4982,50,0,54.9579,77.4982,90,"SALIDA Puerta principal (1er piso)=50","",0,57.2386,3301
+evacuacion,4,1,76.7817,50,0,56.0447,76.7817,144,"SALIDA Puerta principal (1er piso)=50","",0,59.9077,3241
+evacuacion,5,1,80.2533,50,0,57.5967,80.2533,130,"SALIDA Puerta principal (1er piso)=50","",0,64.5637,3361
+evacuacion,6,1,76.875,50,0,53.642,76.875,95,"SALIDA Puerta principal (1er piso)=50","",0,61.1636,3181
+evacuacion,7,1,75.7424,50,0,55.6756,75.7424,113,"SALIDA Puerta principal (1er piso)=50","",0,59.3005,3301
+evacuacion,8,1,77.2523,50,0,54.8386,77.2523,122,"SALIDA Puerta principal (1er piso)=50","",0,61.71,3361
+evacuacion,9,1,82.6828,50,0,60.4214,82.6828,163,"SALIDA Puerta principal (1er piso)=50","",0,66.7069,3601
+evacuacion,10,1,78.2284,50,0,56.3512,78.2284,150,"SALIDA Puerta principal (1er piso)=50","",0,67.8529,3241
+incendio,1,1,76.3811,50,0,54.0998,76.3811,147,"SALIDA Puerta principal (1er piso)=50","MuroPasilloIzq/puerta7",0.0332114,63.6811,3181
+incendio,2,1,79.4779,50,0,56.0019,79.4779,127,"SALIDA Puerta principal (1er piso)=50","PasajeDireccion/puerta2",0.00571749,59.8806,3421
+incendio,3,1,77.5982,50,0,55.0249,77.5982,101,"SALIDA Puerta principal (1er piso)=50","MuroPasilloIzq/puerta6",0.0155368,58.7964,3301
+incendio,4,1,75.8218,50,0,55.846,75.8218,130,"SALIDA Puerta principal (1er piso)=50","DivOf317_Of316/puerta1",0.0175869,72.4655,3241
+incendio,5,1,80.2867,50,0,57.6144,80.2867,130,"SALIDA Puerta principal (1er piso)=50","MuroPasilloDer/puerta1",0.0169777,79.827,3421
+incendio,6,1,77.0416,50,0,53.7123,77.0416,103,"SALIDA Puerta principal (1er piso)=50","MuroPasilloDer/puerta3",0.0724958,78.6947,3181
+incendio,7,1,79.7276,50,0,55.641,79.7276,115,"SALIDA Puerta principal (1er piso)=50","DivHall_OfSecDireccion/puerta1",0.00952675,79.7521,3361
+incendio,8,1,78.2044,50,0,54.5903,78.2044,106,"SALIDA Puerta principal (1er piso)=50","MuroPasilloDer/puerta4",0.13369,77.7689,3301
+incendio,9,1,83.0028,50,0,61.004,83.0028,176,"SALIDA Puerta principal (1er piso)=50","MuroPasilloIzq/puerta9 DivOf317_Of316/puerta1",0.200644,84.3479,3661
+incendio,10,1,78.4451,50,0,56.4022,78.4451,145,"SALIDA Puerta principal (1er piso)=50","MuroPasilloIzq/puerta6",0.00922876,83.4844,3241
+sismo,1,1,0,0,50,0,0,0,"","MamparaIngreso/vano1 MuroPasilloIzq/puerta10 MuroPasilloDer/puerta3 Puerta principal",0,12.2626,1201
+sismo,2,1,90.8279,42,8,68.1261,90.8279,86,"SALIDA Puerta principal (1er piso)=42","MuroPasilloIzq/puerta3 MuroPasilloDer/puerta1 MuroPasilloIzq/puerta6 Vidriera del hall lateral",0,59.1256,4021
+sismo,3,1,89.4871,43,7,68.3285,89.4871,68,"SALIDA Puerta principal (1er piso)=43","MuroEFIN/puerta1 MuroPasilloIzq/puerta1 MuroPasilloIzq/puerta8 Mampara de la pasarela",0,61.3682,4021
+sismo,4,1,124.695,47,3,101.808,124.695,120,"SALIDA Hall lateral (1er piso)=47","DivOf317_Of316/puerta1 MuroPasilloIzq/vano5 MuroPasilloIzq/puerta6 Puerta principal",0,63.1398,4141
+sismo,5,1,0,0,50,0,0,0,"","MuroPasilloDer/puerta1 MamparaIngreso/vano1 MuroPasilloIzq/vano5 Vidriera del hall lateral",0,8.07627,1201
+sismo,6,1,0,0,50,0,0,0,"","MuroPasilloDer/puerta5 MuroPasilloIzq/puerta3 MamparaIngreso/vano1 Mampara de la pasarela",0,10.7394,1201
+sismo,7,1,90.6755,42,8,68.2555,90.6755,54,"SALIDA Puerta principal (1er piso)=42","MuroPasilloIzq/vano5 MuroPasilloIzq/puerta3 MuroPasilloIzq/puerta7 Vidriera del hall lateral",0,60.0662,4021
+sismo,8,1,0,0,50,0,0,0,"","MuroPasilloIzq/puerta1 PasajeDeposito_Banio/puerta1 Torre_LadoTerraza/reja1 Vidriera del hall lateral",0,8.93322,1201
+sismo,9,1,95.7359,45,5,74.9367,95.7359,164,"SALIDA Puerta principal (1er piso)=45","PasajeDeposito_Banio/puerta1 MuroPasilloIzq/puerta1 DivOf317_Of316/puerta1 Vidriera del hall lateral",0,70.2097,4321
+sismo,10,1,92.4617,46,4,70.7854,92.4617,129,"SALIDA Puerta principal (1er piso)=46","MuroEFIN/puerta1 PasajeDireccion/puerta1 MuroPasilloIzq/puerta1 Vidriera del hall lateral",0,66.7709,4141

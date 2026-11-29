@@ -254,6 +254,26 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
         }
     }
 
+    // 1e) Salas con muebles pero SIN carpetas (laboratorio de cómputo, oficinas): una rejilla de
+    //     puntos libres cada 1 m (a 0.5 m de los muros, sin pisar muebles). Cada punto es un nodo
+    //     (para rodear los muebles) y un puesto (donde puede estar alguien al empezar). Sin esto,
+    //     quien empezaba entre dos filas de escritorios no veía ningún nodo y quedaba sin ruta.
+    for (int a = 0; a < (int)g.ambientes.size(); a++) {
+        AmbienteNav& amb = g.ambientes[a];
+        bool conPuestos = false;
+        for (const PuestoNav& p : g.puestos) conPuestos |= p.ambiente == a;
+        if (!amb.amueblado || conPuestos) continue;
+        int k = 0;
+        for (float x = amb.x0 + 0.5f; x <= amb.x1 - 0.5f; x += 1.0f)
+            for (float z = amb.z0 + 0.5f; z <= amb.z1 - 0.5f; z += 1.0f) {
+                glm::vec2 q(x, z);
+                if (!puntoLibre(g, q, MARGEN_LIBRE)) continue;
+                amb.nodos.push_back(agregarNodo(g, amb.nombre + " rejilla " + std::to_string(++k), { x, 0.0f, z },
+                                                TipoNodoNav::Ambiente));
+                g.puestos.push_back({ q, a });
+            }
+    }
+
     // 2) Un nodo en el centro de cada puerta, vano o reja que llega al suelo (y0 = 0).
     //    Las ventanas y las rejas altas no se pueden cruzar caminando.
     for (const json& m : muros) {
