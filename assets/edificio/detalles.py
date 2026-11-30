@@ -78,6 +78,43 @@ def modelo_vitrina_informatica():
     return p
 
 
+def _vitrina_corrediza(fondo, W, H, yc, marco, cruce=-0.01):
+    """Vitrina de marco de aluminio (o pintado de negro) con DOS VIDRIOS CORREDIZOS (fotos
+    vitrina_escuela.jpg y vitrina_bienestar.jpg), armada por piezas:
+      - marco perimetral de 9.5 cm de fondo: 4 cm a los lados, 3 cm arriba y 6 cm abajo (el riel);
+      - fondo: la foto ENDEREZADA (<fondo>.jpg), 1 mm delante del tablero;
+      - dos vidrios en DOS rieles (uno detrás del otro, 1 cm de separación) que se cruzan en 'cruce',
+        cada uno con su perfil vertical en el borde donde se cruzan (los dos perfiles de la foto);
+      - el canal del riel abajo y la chapa al centro del marco inferior."""
+    def modelo():
+        p = defaultdict(list)
+        y0, y1 = yc - H / 2, yc + H / 2
+        lado, sup, inf, zf = 0.04, 0.03, 0.06, 0.095
+        xi, yi0, yi1 = W / 2 - lado, y0 + inf, y1 - sup      # borde del hueco
+        # Tablero de fondo y marco perimetral (de z = 1.2 cm hasta el frente, z = 9.5 cm)
+        p[marco] += [caja(-W / 2, y0, 0.0, W / 2, y1, 0.012),
+                     caja(-W / 2, yi1, 0.012, W / 2, y1, zf), caja(-W / 2, y0, 0.012, W / 2, yi0, zf),
+                     caja(-W / 2, yi0, 0.012, -xi, yi1, zf), caja(xi, yi0, 0.012, W / 2, yi1, zf)]
+        p["cartel:" + fondo].append(cuadro([0, (yi0 + yi1) / 2, 0.013], FRENTE, 2 * xi, yi1 - yi0))
+        # Vidrios: el izquierdo en el riel de atrás, el derecho en el de adelante. Sus bordes de
+        # arriba, abajo y de afuera quedan metidos 5 mm en el marco (no se ven).
+        m, a, s = 0.005, 0.0225, 0.014       # metido en el marco, medio cruce, ancho del perfil
+        for x_a, x_b, perfil, (za, zb) in ((-xi - m, cruce + a, (cruce + a - s, cruce + a), (0.068, 0.076)),
+                                           (cruce - a, xi + m, (cruce - a, cruce - a + s), (0.080, 0.088))):
+            p["vidrio"].append(caja(x_a, yi0 - m, za + 0.002, x_b, yi1 + m, zb - 0.002))
+            p[marco].append(caja(perfil[0], yi0 - m, za, perfil[1], yi1 + m, zb))
+        # Canal del riel: perfil de 1.2 cm sobre el marco de abajo (1 mm más angosto que el hueco,
+        # para que sus costados no queden en el mismo plano que los del marco: z-fighting)
+        p[marco].append(caja(-xi + 0.001, yi0, 0.062, xi - 0.001, yi0 + 0.012, 0.064))
+        p[marco].append(caja(-xi + 0.001, yi0, 0.090, xi - 0.001, yi0 + 0.012, 0.092))
+        # Chapa redonda al centro del marco de abajo, con su ojo de llave
+        yc_chapa = y0 + inf / 2
+        p["aluminio"].append(tubo([cruce, yc_chapa, zf], [cruce, yc_chapa, zf + 0.008], 0.011, 12))
+        p["negro"].append(tubo([cruce, yc_chapa, zf + 0.008], [cruce, yc_chapa, zf + 0.009], 0.003, 6))
+        return p
+    return modelo
+
+
 def _vitrina(nombre, ancho, alto, yc, marco="aluminio"):
     """Vitrina de pared: caja de 8 cm de fondo; la foto ya trae el marco, el fondo y el vidrio."""
     def modelo():
@@ -563,7 +600,7 @@ MODELOS = {
     "aforo_674": _con_placa("aforo_674", 0.30, 0.20, 1.95, "blanco", 0.004),
     "calendario_unt": _con_placa("calendario_unt", 0.42, 0.60, 1.55, "blanco", 0.003),
     "corcho": modelo_corcho,
-    "vitrina_escuela": _vitrina("vitrina_escuela", 1.30, 1.07, 1.50),
+    "vitrina_escuela": _vitrina_corrediza("vitrina_escuela_fondo", 1.30, 1.07, 1.50, "aluminio"),
     "vitrina_informatica": modelo_vitrina_informatica,
-    "vitrina_bienestar": _vitrina("vitrina_bienestar", 1.20, 0.81, 1.50, "negro"),
+    "vitrina_bienestar": _vitrina_corrediza("vitrina_bienestar_fondo", 1.20, 0.81, 1.50, "negro"),
 }

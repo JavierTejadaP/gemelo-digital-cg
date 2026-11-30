@@ -113,6 +113,8 @@ PUERTAS = {
 # Esquinas en PÍXELES de ese recorte: (arriba-izq, abajo-izq, abajo-der, arriba-der), y tamaño final.
 FONDOS_VITRINA = {
     "vitrina_informatica_fondo": ("vitrina_informatica", (205, 115, 210, 935, 1400, 885, 1407, 128), (1520, 1000)),
+    "vitrina_escuela_fondo":     ("vitrina_escuela", (52, 38, 52, 945, 1210, 968, 1213, 35), (1280, 1010)),
+    "vitrina_bienestar_fondo":   ("vitrina_bienestar", (35, 58, 35, 975, 1490, 975, 1490, 58), (1520, 960)),
 }
 
 
