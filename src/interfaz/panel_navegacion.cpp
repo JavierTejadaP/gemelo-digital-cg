@@ -38,10 +38,6 @@ void alternarBloqueo(EstadoNav& e, const GrafoNav& g, ColaComandos& cola, const 
 
 void dibujarPanelNavegacion(EstadoNav& e, const GrafoNav& g, ColaComandos& cola)
 {
-    ImGuiIO& io = ImGui::GetIO();
-    ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 420.0f, io.DisplaySize.y - 330.0f), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(410.0f, 320.0f), ImGuiCond_FirstUseEver);
-    ImGui::Begin("Navegacion (A* vs Dijkstra)");
 
     ImGui::Text("Grafo: %d nodos, %d aristas (edificio BORRADOR)", (int)g.nodos.size(), g.nAristas);
     ImGui::TextUnformatted("Clic izquierdo:");
@@ -101,5 +97,4 @@ void dibujarPanelNavegacion(EstadoNav& e, const GrafoNav& g, ColaComandos& cola)
         ImGui::TextColored(ImVec4(1.0f, 0.3f, 0.3f, 1.0f), "%s", n.nombre.c_str());
     }
     if (!e.mensaje.empty()) ImGui::TextWrapped("%s", e.mensaje.c_str());
-    ImGui::End();
 }

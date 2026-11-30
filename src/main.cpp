@@ -1439,9 +1439,18 @@ int main(int argc, char** argv)
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
-        if (dibujarInspector(inspector, camara, modoGizmo, trSel, nombreSel, nombresCubos, modelos, N_CUBOS,
-                             edificio, ocu, V, P, ancho, alto))
-            cambioCamara = true;
+        // UNA sola ventana a la izquierda con pestañas: cada panel dibuja solo su contenido y aquí se
+        // elige cuál se ve. Así la escena no queda tapada por 6 ventanas sueltas.
+        ImGui::SetNextWindowPos(ImVec2(10.0f, 10.0f), ImGuiCond_FirstUseEver);
+        ImGui::SetNextWindowSize(ImVec2(520.0f, ImGui::GetIO().DisplaySize.y - 20.0f), ImGuiCond_FirstUseEver);
+        bool panelAbierto = ImGui::Begin("Panel");   // false si la ventana está plegada
+        bool pestanas = panelAbierto && ImGui::BeginTabBar("pestanas", ImGuiTabBarFlags_FittingPolicyScroll);
+        if (pestanas && ImGui::BeginTabItem("Camara")) {
+            if (dibujarInspector(inspector, camara, modoGizmo, trSel, nombreSel, nombresCubos, modelos, N_CUBOS,
+                                 edificio, ocu, V, P, ancho, alto))
+                cambioCamara = true;
+            ImGui::EndTabItem();
+        }
         // Material editable: el de la malla tocada del edificio, o el del cubo (los 5 cubos).
         Material* matSel = nullptr;
         std::string nombreMat;
@@ -1453,14 +1462,34 @@ int main(int argc, char** argv)
             matSel = &materiales[sel];
             nombreMat = nombresCubos[sel];
         }
-        dibujarPanelLuces(iluminacion, opcionesTex, matSel, nombreMat.c_str());
-        dibujarPanelNavegacion(nav, grafoNav, colaComandos);
-        dibujarPanelSimulacion(panelSim, sim, grafoNav, colaComandos);
-        dibujarPanelAvatar(panelAvatar, avatar, animPrueba, globalPrueba, pielPrueba);
-        dibujarPanelOrdenes(ordenes, voz, sim, grafoNav, iluminacion, colaComandos, (float)t);
-        // Rendimiento: FPS y ms por cuadro (promedio y peor de cada segundo).
-        ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 230.0f, 10.0f), ImGuiCond_FirstUseEver);
-        ImGui::Begin("Rendimiento", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
+        if (pestanas && ImGui::BeginTabItem("Simulacion")) {
+            dibujarPanelSimulacion(panelSim, sim, grafoNav, colaComandos);
+            ImGui::EndTabItem();
+        }
+        if (pestanas && ImGui::BeginTabItem("Ordenes")) {
+            dibujarPanelOrdenes(ordenes, voz, sim, grafoNav, iluminacion, colaComandos, (float)t);
+            ImGui::EndTabItem();
+        }
+        if (pestanas && ImGui::BeginTabItem("Navegacion")) {
+            dibujarPanelNavegacion(nav, grafoNav, colaComandos);
+            ImGui::EndTabItem();
+        }
+        if (pestanas && ImGui::BeginTabItem("Iluminacion")) {
+            dibujarPanelLuces(iluminacion, opcionesTex, matSel, nombreMat.c_str());
+            ImGui::EndTabItem();
+        }
+        if (pestanas && ImGui::BeginTabItem("Avatar")) {
+            dibujarPanelAvatar(panelAvatar, avatar, animPrueba, globalPrueba, pielPrueba);
+            ImGui::EndTabItem();
+        }
+        if (pestanas) ImGui::EndTabBar();
+        ImGui::End();                                 // End va siempre, aunque esté plegada
+        // Rendimiento: FPS y ms por cuadro (promedio y peor de cada segundo). Etiqueta fija arriba a
+        // la derecha, sin barra de título, para que siempre se vea.
+        ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 10.0f, 10.0f), ImGuiCond_Always, ImVec2(1.0f, 0.0f));
+        ImGui::SetNextWindowBgAlpha(0.6f);
+        ImGui::Begin("Rendimiento", nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoDecoration |
+                                             ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoFocusOnAppearing);
         ImGui::Text("%.0f FPS | %.1f ms (peor %.1f ms)", medidor.fps, medidor.msMedio, medidor.msPeor);
         ImGui::TextDisabled("%d triangulos del edificio", edificio.totalTriangulos);
         ImGui::End();

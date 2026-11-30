@@ -27,14 +27,9 @@ static void textoCuaternion(const char* nombre, const glm::quat& q)
 void dibujarPanelAvatar(EstadoPanelAvatar& e, const ModeloAvatar& m, Animador& prueba,
                         const std::vector<glm::mat4>& global, const std::vector<glm::mat4>& piel)
 {
-    ImGuiIO& io = ImGui::GetIO();
-    ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 470.0f, 40.0f), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(460.0f, 560.0f), ImGuiCond_FirstUseEver);
-    ImGui::Begin("Avatar (skinning)");
     ImGui::TextWrapped("%s", m.mensaje.c_str());
     if (!m.cargado) {
         ImGui::TextDisabled("Los agentes se dibujan como capsulas.");
-        ImGui::End();
         return;
     }
 
@@ -85,5 +80,4 @@ void dibujarPanelAvatar(EstadoPanelAvatar& e, const ModeloAvatar& m, Animador& p
     } else {
         ImGui::TextDisabled("Este hueso no tiene keyframes de rotacion en la animacion actual.");
     }
-    ImGui::End();
 }

@@ -25,10 +25,6 @@ Comando comandoIniciarEscenario(const EstadoPanelSim& e)
 
 void dibujarPanelSimulacion(EstadoPanelSim& e, const Simulacion& s, const GrafoNav& g, ColaComandos& cola)
 {
-    ImGuiIO& io = ImGui::GetIO();
-    ImGui::SetNextWindowPos(ImVec2(10.0f, io.DisplaySize.y - 520.0f), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(440.0f, 510.0f), ImGuiCond_FirstUseEver);
-    ImGui::Begin("Simulacion (escenarios)");
 
     // ---- Escenario y sus parámetros (se envían dentro del comando al iniciar) ----
     const char* escenarios[] = { "Evacuacion general", "Incendio", "Sismo" };
@@ -128,5 +124,4 @@ void dibujarPanelSimulacion(EstadoPanelSim& e, const Simulacion& s, const GrafoN
         }
         if (!e.mensaje.empty()) ImGui::TextWrapped("%s", e.mensaje.c_str());
     }
-    ImGui::End();
 }

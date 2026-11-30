@@ -113,9 +113,6 @@ bool dibujarInspector(EstadoInspector& estado, Camara& camara, ModoGizmo& modo,
                       const glm::mat4& V, const glm::mat4& P, int ancho, int alto)
 {
     bool cambio = false;
-    ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(560, 680), ImGuiCond_FirstUseEver);
-    ImGui::Begin("Inspector de vertices");
 
     // ---- Cámara y proyección (lo que cambia V y P) ----
     if (ImGui::CollapsingHeader("Camara y proyeccion", ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -356,6 +353,5 @@ bool dibujarInspector(EstadoInspector& estado, Camara& camara, ModoGizmo& modo,
         }
     }
 
-    ImGui::End();
     return cambio;
 }

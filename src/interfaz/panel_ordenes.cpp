@@ -72,11 +72,7 @@ void dibujarPanelOrdenes(EstadoOrdenes& e, EstadoVoz& v, const Simulacion& s, co
                          ColaComandos& cola, float t)
 {
     static char caja[256] = "";
-    // Abajo a la izquierda (el de navegación está abajo a la derecha), con espacio para la respuesta.
-    ImGuiIO& io = ImGui::GetIO();
-    ImGui::SetNextWindowPos(ImVec2(10.0f, io.DisplaySize.y - 430.0f), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(600.0f, 420.0f), ImGuiCond_FirstUseEver);
-    ImGui::Begin("Ordenes");
+    // Solo el contenido: la ventana (pestaña "Ordenes" del panel único) la abre main.cpp.
     seccionVoz(v, e);
     ImGui::Separator();
     // Intérprete: IA (Ollama) o el de prueba; el checkbox permite comparar en vivo.
@@ -102,13 +98,11 @@ void dibujarPanelOrdenes(EstadoOrdenes& e, EstadoVoz& v, const Simulacion& s, co
     ImGui::Text("Avatar: (%.1f, %.1f) m  %s", av.pos.x, av.pos.y, av.orden.empty() ? "sin orden" : av.orden.c_str());
     if (!e.aviso.empty()) ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.3f, 1.0f), "Aviso: %s", e.aviso.c_str());
     if (e.texto.empty()) {
-        ImGui::End();
         return;
     }
     ImGui::TextWrapped("Texto reconocido: %s", e.texto.c_str());
     if (e.interpretando) {
         ImGui::Text("La IA esta interpretando...");
-        ImGui::End();
         return;
     }
     ImGui::Text("Interprete: %s (%.0f ms)", e.interprete.c_str(), e.msIA);
@@ -144,5 +138,4 @@ void dibujarPanelOrdenes(EstadoOrdenes& e, EstadoVoz& v, const Simulacion& s, co
         ImGui::TextWrapped("Respuesta: %s", e.respuesta.c_str());
     }
     ImGui::TextDisabled("Registro: pruebas/ordenes.csv");
-    ImGui::End();
 }

@@ -27,9 +27,6 @@ static void controlesAtenuacion(float& kc, float& kl, float& kq)
 
 void dibujarPanelLuces(Iluminacion& il, OpcionesTextura& tex, Material* materialSel, const char* nombreSel)
 {
-    ImGui::SetNextWindowPos(ImVec2(900, 10), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(370, 600), ImGuiCond_FirstUseEver);
-    ImGui::Begin("Iluminacion");
 
     ImGui::TextWrapped("Por luz: Ka*La + [Kd*Ld*max(N.L,0) + Ks*Ls*max(N.H,0)^brillo] * atenuacion * foco");
 
@@ -112,5 +109,4 @@ void dibujarPanelLuces(Iluminacion& il, OpcionesTextura& tex, Material* material
     }
     ImGui::PopID();
 
-    ImGui::End();
 }
