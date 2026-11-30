@@ -201,7 +201,9 @@ def puerta(piezas, a, b, ab, esp):
     m = 0.06                                         # ancho del marco
     piezas["madera"] += [caja_en_muro(a, b, s0 - m, s0, 0, y1 + m, esp + 0.04),
                          caja_en_muro(a, b, s1, s1 + m, 0, y1 + m, esp + 0.04),
-                         caja_en_muro(a, b, s0 - m, s1 + m, y1, y1 + m, esp + 0.04)]
+                         # cabezal 1 cm más abajo que y1: así su cara de abajo no coincide con la de la
+                         # viga del pasillo (que empieza en y1) y no hay z-fighting
+                         caja_en_muro(a, b, s0 - m, s1 + m, y1 - 0.01, y1 + m, esp + 0.04)]
     # Encima de la puerta (fotos 151307, IMG_1879 y la del Comité): si el vano es más alto que la hoja
     # ("alto_hoja"), sobre ella va un travesaño de madera y un VIDRIO superior de 2 paños con parante al
     # centro, todo dentro del mismo marco (que ya llega a y1, el alto del vano).
@@ -313,8 +315,8 @@ def piezas_muro(m, zoc):
         for p0, p1 in altas + [(largo, largo)]:
             if p0 - cursor > 0.3:
                 marco_ventana(piezas, a, b, cursor, p0, y0, y1, 1.2)
-            elif p0 > cursor:
-                piezas["pared"].append(caja_en_muro(a, b, cursor, p0, y0, y1, esp))
+            elif p0 > cursor:                       # 1 cm dentro del marco de la puerta (z-fighting)
+                piezas["pared"].append(caja_en_muro(a, b, cursor, p0 - 0.01, y0, y1, esp))
             cursor = max(cursor, p1 + 0.06)
         piezas["pared"].append(caja_en_muro(a, b, 0, largo, y1, H, esp + 0.07))   # viga del muro
         return piezas
@@ -327,12 +329,16 @@ def piezas_muro(m, zoc):
     cursor = 0.0
     for ab in sorted(m["aberturas"], key=lambda o: o["pos"]):
         s0, s1 = ab["pos"], ab["pos"] + ab["ancho"]
-        if s0 > cursor:                                    # muro lleno antes del vano
-            lleno(cursor, s0, 0.0, H)
+        # En las puertas el muro se mete 1 cm DENTRO del marco: si terminara justo en s0 (o s1, o y1),
+        # su cara quedaría en el mismo plano que la cara interior del marco y el z-buffer no sabría
+        # cuál dibujar (z-fighting: las dos se alternan y "parpadean").
+        h = 0.01 if ab["tipo"] == "puerta" else 0.0
+        if s0 - h > cursor:                                # muro lleno antes del vano
+            lleno(cursor, s0 - h, 0.0, H)
         if ab["y0"] > 0:                                   # antepecho (debajo del vano)
             lleno(s0, s1, 0.0, ab["y0"])
-        if ab["y1"] < H:                                   # dintel (encima del vano)
-            lleno(s0, s1, ab["y1"], H)
+        if ab["y1"] + h < H:                               # dintel (encima del vano)
+            lleno(s0 - h, s1 + h, ab["y1"] + h, H)
         if ab["tipo"] == "reja":                          # reja metálica (semitransparente)
             piezas["reja"].append(caja_en_muro(a, b, s0, s1, ab["y0"], ab["y1"], 0.03))
         if ab["tipo"] in ("ventana", "ventana_alta"):      # vidrio con marco de aluminio
@@ -368,7 +374,7 @@ def piezas_muro(m, zoc):
                                                          ab["y0"] + (k + 1) * alto_f, 0.03))
         if ab["tipo"] == "puerta":
             puerta(piezas, a, b, ab, esp)
-        cursor = max(cursor, s1)
+        cursor = max(cursor, s1 + h)
     if cursor < largo:
         lleno(cursor, largo, 0.0, H)
     if mat == "ladrillo" and m["nombre"].startswith("Fachada"):

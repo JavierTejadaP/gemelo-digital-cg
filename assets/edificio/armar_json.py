@@ -721,8 +721,9 @@ bajada = {"nodos": [
 escaleras[0]["baja_a"] = "Llegada 2do piso"           # el descanso de la Escalera 01 sigue hacia abajo
 
 # Letrero "Escuela Profesional de Informática - UNT" en el frente del parapeto de la terraza del
-# 3ro, mirando hacia afuera (-X); en la foto baja hasta la franja de la losa.
-det("LetreroEscuela", "letrero_escuela", XB0 - 0.09, 0.0, -90)
+# 3ro, mirando hacia afuera (-X); en la foto baja hasta la franja de la losa. Va 1 cm DELANTE de la
+# franja (que sale hasta XB0 - 0.12): si su placa quedara en ese mismo plano habría z-fighting.
+det("LetreroEscuela", "letrero_escuela", XB0 - 0.13, 0.0, -90)
 
 DEL_TECHO = {"fluorescente", "proyector", "ventilador_techo", "plafon", "tuberia"}
 for d_ in detalles_ + [x for p in pisos_inferiores for x in p.get("detalles", [])]:
