@@ -115,16 +115,6 @@ def _vitrina_corrediza(fondo, W, H, yc, marco, cruce=-0.01):
     return modelo
 
 
-def _vitrina(nombre, ancho, alto, yc, marco="aluminio"):
-    """Vitrina de pared: caja de 8 cm de fondo; la foto ya trae el marco, el fondo y el vidrio."""
-    def modelo():
-        p = defaultdict(list)
-        p[marco].append(caja(-ancho / 2, yc - alto / 2, 0, ancho / 2, yc + alto / 2, 0.08))
-        _cartel(p, nombre, ancho, alto, yc, 0.081)
-        return p
-    return modelo
-
-
 def modelo_tablero():
     """Tablero eléctrico gris empotrado-saliente (IMG_..._151720): 45 x 125 cm, 12 cm de fondo."""
     p = defaultdict(list)
