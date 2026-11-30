@@ -12,6 +12,7 @@ las carpetas (tablero de 55 cm); los carteles conservan la proporción de su rec
 from collections import defaultdict
 
 import numpy as np
+import trimesh
 
 from geometria import caja, cilindro, cuadro, girada, prisma, rect_redondeado, tubo
 
@@ -29,6 +30,47 @@ def _con_placa(nombre, ancho, alto, yc, fondo="negro", grosor=0.01):
         p = defaultdict(list)
         p[fondo].append(caja(-ancho / 2, yc - alto / 2, 0, ancho / 2, yc + alto / 2, grosor))
         _cartel(p, nombre, ancho, alto, yc, grosor + 0.001)
+        return p
+    return modelo
+
+
+def _disco_con_foto(centro, r, uv_centro, uv_radio, lados=24):
+    """Disco plano que mira a +Z (abanico de triángulos desde el centro) con su trozo de foto:
+    el vértice en el ángulo t toma (u, v) = uv_centro + uv_radio · (cos t, sin t)."""
+    t = np.linspace(0, 2 * np.pi, lados, endpoint=False)
+    v = np.vstack([centro, np.c_[centro[0] + r * np.cos(t), centro[1] + r * np.sin(t), np.full(lados, centro[2])]])
+    caras = [[0, 1 + i, 1 + (i + 1) % lados] for i in range(lados)]   # antihorario visto desde +Z
+    m = trimesh.Trimesh(vertices=v, faces=caras, process=False)
+    (uc, vc), (ru, rv) = uv_centro, uv_radio
+    m.metadata["uv"] = np.vstack([[uc, vc], np.c_[uc + ru * np.cos(t), vc + rv * np.sin(t)]])
+    return m
+
+
+def _placa_egresados(nombre, ancho, alto, yc, tramos=((0.0, 1.0),), medallon=None):
+    """Placa de promoción (fotos placa_1..8): lámina de granito negro de 1 cm SEPARADA 2 cm de la
+    pared por 4 tornillos separadores de cabeza plateada (uno en cada esquina, como en las fotos).
+    'tramos' = qué parte de la foto (u0, u1) es cada panel. La placa doble (XXVI "Tim Berners-Lee")
+    tiene 2 tramos: entre ellos, en la foto, se ve la pared, y en 3D queda ese mismo hueco.
+    'medallon' = (u, v, radio en m): disco de 6 mm encima de los paneles, con su trozo de foto."""
+    def modelo():
+        p = defaultdict(list)
+        z0, z1 = 0.02, 0.03                 # cara de atrás y de adelante de la lámina
+        for u0, u1 in tramos:
+            w = (u1 - u0) * ancho                        # ancho del panel
+            xc = -ancho / 2 + (u0 + u1) / 2 * ancho      # su centro (la foto va de -ancho/2 a +ancho/2)
+            p["negro"].append(caja(xc - w / 2, yc - alto / 2, z0, xc + w / 2, yc + alto / 2, z1))
+            p["cartel:" + nombre].append(cuadro([xc, yc, z1 + 0.0005], FRENTE, w, alto, u0, u1))
+            # Separadores: vástago de la pared a la lámina y cabeza plateada delante de la foto
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    x, y = xc + sx * (w / 2 - 0.035), yc + sy * (alto / 2 - 0.035)
+                    p["aluminio"].append(tubo([x, y, 0.0], [x, y, z0], 0.005, 8))
+                    p["aluminio"].append(tubo([x, y, z1 + 0.001], [x, y, z1 + 0.007], 0.011, 12))
+        if medallon:
+            u, v, r = medallon
+            x, y = -ancho / 2 + u * ancho, yc - alto / 2 + v * alto
+            p["negro"].append(tubo([x, y, z1 + 0.001], [x, y, z1 + 0.006], r, 24))
+            p["cartel:" + nombre].append(_disco_con_foto([x, y, z1 + 0.0065], r, (u, v), (r / ancho, r / alto)))
         return p
     return modelo
 
@@ -568,14 +610,15 @@ MODELOS = {
     "silencio": _con_placa("silencio", 0.60, 0.26, 1.85, "blanco", 0.002),
     "malla": _con_placa("malla", 1.90, 1.09, 1.55, "blanco", 0.015),
     "plano_evacuacion": _con_placa("plano_evacuacion", 0.70, 0.50, 1.50, "blanco", 0.01),
-    "placa_1": _con_placa("placa_1", 0.45, 0.62, 1.55),
-    "placa_2": _con_placa("placa_2", 0.42, 0.62, 1.55),
-    "placa_3": _con_placa("placa_3", 0.45, 0.45, 1.55),
-    "placa_4": _con_placa("placa_4", 0.42, 0.59, 1.55),
-    "placa_5": _con_placa("placa_5", 0.95, 0.56, 1.55),
-    "placa_6": _con_placa("placa_6", 0.45, 0.61, 1.55),
-    "placa_7": _con_placa("placa_7", 0.40, 0.54, 1.55),
-    "placa_8": _con_placa("placa_8", 0.40, 0.64, 1.55),
+    "placa_1": _placa_egresados("placa_1", 0.39, 0.58, 1.55),
+    "placa_2": _placa_egresados("placa_2", 0.39, 0.59, 1.55),
+    "placa_3": _placa_egresados("placa_3", 0.33, 0.44, 1.55),
+    "placa_4": _placa_egresados("placa_4", 0.31, 0.44, 1.55),
+    "placa_5": _placa_egresados("placa_5", 0.77, 0.47, 1.55,
+                                tramos=((0.0, 0.494), (0.512, 1.0)), medallon=(0.508, 0.40, 0.072)),
+    "placa_6": _placa_egresados("placa_6", 0.39, 0.55, 1.55),
+    "placa_7": _placa_egresados("placa_7", 0.33, 0.52, 1.55),
+    "placa_8": _placa_egresados("placa_8", 0.355, 0.535, 1.55),
     # placas de promociones del ingreso (fotos 28/11, IMG_1894-1903): alto 0.75 m (Steve Jobs 1.10),
     # ancho = alto x proporción del recorte
     "promo_minsky": _con_placa("promo_minsky", 0.61, 0.75, 1.55),
@@ -590,7 +633,7 @@ MODELOS = {
     "aforo_674": _con_placa("aforo_674", 0.30, 0.20, 1.95, "blanco", 0.004),
     "calendario_unt": _con_placa("calendario_unt", 0.42, 0.60, 1.55, "blanco", 0.003),
     "corcho": modelo_corcho,
-    "vitrina_escuela": _vitrina_corrediza("vitrina_escuela_fondo", 1.30, 1.07, 1.50, "aluminio"),
+    "vitrina_escuela": _vitrina_corrediza("vitrina_escuela_fondo", 1.20, 0.99, 1.50, "aluminio"),
     "vitrina_informatica": modelo_vitrina_informatica,
     "vitrina_bienestar": _vitrina_corrediza("vitrina_bienestar_fondo", 1.20, 0.81, 1.50, "negro"),
 }

@@ -49,14 +49,14 @@ CARTELES = {
     "vitrina_escuela": ("TERCER PISO/IMG_20261127_152158.jpg", (0.12, 0.06, 0.93, 0.95), 512),
     "vitrina_informatica": ("TERCER PISO/IMG_20261127_151150.jpg", (0.01, 0.10, 0.81, 0.83), 512),
     "vitrina_bienestar": ("TERCER PISO/IMG_20261127_150704.jpg", (0.10, 0.11, 0.78, 0.72), 512),
-    "placa_1":        ("TERCER PISO/IMG_20261127_151425.jpg", (0.08, 0.03, 1.00, 0.99), 160),
-    "placa_2":        ("TERCER PISO/IMG_20261127_151113.jpg", (0.10, 0.06, 0.88, 0.92), 160),
-    "placa_3":        ("TERCER PISO/IMG_20261127_151125.jpg", (0.12, 0.03, 0.99, 0.68), 160),
-    "placa_4":        ("TERCER PISO/IMG_20261127_150956.jpg", (0.03, 0.00, 0.97, 0.99), 160),  # XXVII
-    "placa_5":        ("TERCER PISO/IMG_20261127_151010.jpg", (0.00, 0.04, 1.00, 0.83), 160),  # XXVI (doble)
-    "placa_6":        ("TERCER PISO/IMG_20261127_151434.jpg", (0.08, 0.04, 1.00, 0.97), 160),  # XVII
-    "placa_7":        ("TERCER PISO/IMG_20261127_151437.jpg", (0.18, 0.11, 0.84, 0.78), 160),  # XXV
-    "placa_8":        ("TERCER PISO/IMG_20261127_151121.jpg", (0.08, 0.03, 0.85, 0.95), 160),  # XIV
+    "placa_1":        ("TERCER PISO/IMG_20261127_151425.jpg", (0.080, 0.049, 0.878, 0.947), 160),
+    "placa_2":        ("TERCER PISO/IMG_20261127_151113.jpg", (0.116, 0.078, 0.837, 0.900), 160),
+    "placa_3":        ("TERCER PISO/IMG_20261127_151125.jpg", (0.131, 0.038, 0.772, 0.677), 160),
+    "placa_4":        ("TERCER PISO/IMG_20261127_150956.jpg", (0.161, 0.047, 0.859, 0.783), 160),  # XXVII
+    "placa_5":        ("TERCER PISO/IMG_20261127_151010.jpg", (0.056, 0.083, 0.870, 0.751), 160),  # XXVI (doble)
+    "placa_6":        ("TERCER PISO/IMG_20261127_151434.jpg", (0.092, 0.080, 0.893, 0.924), 160),  # XVII
+    "placa_7":        ("TERCER PISO/IMG_20261127_151437.jpg", (0.221, 0.123, 0.766, 0.765), 160),  # XXV
+    "placa_8":        ("TERCER PISO/IMG_20261127_151121.jpg", (0.094, 0.048, 0.777, 0.817), 160),  # XIV
     "plano_evacuacion": ("TERCER PISO/IMG_20261127_152231.jpg", (0.22, 0.14, 0.81, 0.70), 512),
     "dispensador":    ("TERCER PISO/IMG_20261127_151729.jpg", (0.10, 0.24, 0.86, 0.94), 256),
     "oster_logo":     ("TERCER PISO/IMG_20261127_151729.jpg", (0.389, 0.359, 0.571, 0.429), 64),

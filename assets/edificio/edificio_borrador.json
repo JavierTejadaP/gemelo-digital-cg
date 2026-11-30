@@ -3686,7 +3686,7 @@
       "nombre": "VitrinaEscuela",
       "tipo": "vitrina_escuela",
       "pos": [
-        9.76,
+        9.74,
         1.785
       ],
       "y": 0.0,
@@ -3696,7 +3696,7 @@
       "nombre": "PlanoEvacuacion",
       "tipo": "plano_evacuacion",
       "pos": [
-        8.75,
+        8.72,
         1.785
       ],
       "y": 0.0,

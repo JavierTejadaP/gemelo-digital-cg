@@ -340,8 +340,10 @@ der("TableroElectrico", "tablero", 13.40)
 der("Dispensador", "dispensador", 12.85)
 der("MallaCurricular", "malla", 11.64)
 det("ZonaSegura_0", "zona_segura", X(1620), Z(YPD) - 0.15 - PILAR / 2, 180)   # en la cara de la pilastra
-der("VitrinaEscuela", "vitrina_escuela", 9.76)
-der("PlanoEvacuacion", "plano_evacuacion", 8.75)
+# La vitrina (1.20 m) va centrada entre el plano (hasta x = 9.07) y la pilastra (desde x = 10.415),
+# con ~7 cm libres a cada lado: si toca la pilastra (que sale 27 cm del muro), esta la tapa al mirarla.
+der("VitrinaEscuela", "vitrina_escuela", 9.74)
+der("PlanoEvacuacion", "plano_evacuacion", 8.72)
 det("Maceta_1", "maceta", 9.0, Z_DER - 0.35)
 # Reloj digital rojo: cuelga de la cara de la viga del eje x = 14.06, en el centro del pasillo,
 # mirando al ingreso (video IMG_1933, 22-25 s). El modelo del reloj tiene su panel a 2.00-2.13 m.
