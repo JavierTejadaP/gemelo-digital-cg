@@ -108,7 +108,7 @@ def modelo_maceta():
                                [0.20 * np.cos(t), 0.0, 0.20 * np.sin(t)], 0.006, 6))
     p["negro"].append(tubo([0.13, 0.25, 0], [-0.13, 0.25, 0], 0.006, 6))
     p["barro"] += [cilindro(0, 0.25, 0, 0.14, 0.06), cilindro(0, 0.31, 0, 0.17, 0.24)]
-    p["tierra"].append(cilindro(0, 0.54, 0, 0.155, 0.01))
+    p["tierra"].append(cilindro(0, 0.55, 0, 0.155, 0.003))   # 3 mm SOBRE la maceta (no en su mismo plano)
     hoja = caja(-0.035, -0.004, 0, 0.035, 0.004, 0.55)   # hoja larga y angosta
     for k in range(11):                                  # hojas en abanico, inclinadas hacia afuera
         p["hoja"].append(girada(hoja, grados_y=k * 360 / 11 + 7 * (k % 3), grados_x=-(30 + 12 * (k % 3)),

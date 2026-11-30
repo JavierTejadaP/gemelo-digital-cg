@@ -485,14 +485,21 @@ def techo_metalico(t):
     return piezas
 
 
+SOBRE_PISO = 0.005   # la cara de arriba de la losa sube 5 mm sobre y = 0 (ver piso_con_hueco)
+
+
 def piso_con_hueco(rect, huecos):
-    """Losa de un ambiente; si un hueco (de escalera) cae dentro, se arma con 4 tiras a su alrededor."""
+    """Losa de un ambiente; si un hueco (de escalera) cae dentro, se arma con 4 tiras a su alrededor.
+    Su cara de arriba queda 5 mm SOBRE y = 0: los muros, columnas y plafones del piso de abajo
+    terminan justo en y = 0 de este piso, y si las dos caras estuvieran en el mismo plano el
+    z-buffer no sabría cuál dibujar (z-fighting: el piso "parpadea" al mover la cámara)."""
     x0, z0, x1, z1 = rect
+    y1 = SOBRE_PISO
     for hx0, hz0, hx1, hz1 in huecos:
         if x0 <= hx0 and hx1 <= x1 and z0 <= hz0 and hz1 <= z1:
-            return [caja(x0, -0.1, z0, hx0, 0.0, z1), caja(hx1, -0.1, z0, x1, 0.0, z1),
-                    caja(hx0, -0.1, z0, hx1, 0.0, hz0), caja(hx0, -0.1, hz1, hx1, 0.0, z1)]
-    return [caja(x0, -0.1, z0, x1, 0.0, z1)]
+            return [caja(x0, -0.1, z0, hx0, y1, z1), caja(hx1, -0.1, z0, x1, y1, z1),
+                    caja(hx0, -0.1, z0, hx1, y1, hz0), caja(hx0, -0.1, hz1, hx1, y1, z1)]
+    return [caja(x0, -0.1, z0, x1, y1, z1)]
 
 
 def piezas_escalera(es):
