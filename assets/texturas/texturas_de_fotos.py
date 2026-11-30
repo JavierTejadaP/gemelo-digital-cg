@@ -108,6 +108,20 @@ PUERTAS = {
 }
 
 
+# Fondos de vitrina: la vitrina se MODELA por piezas (marco, vidrio, cresta en detalles.py) y la foto
+# solo pone lo de adentro. Se endereza el fondo del recorte de la vitrina (fotos/<cartel>.jpg).
+# Esquinas en PÍXELES de ese recorte: (arriba-izq, abajo-izq, abajo-der, arriba-der), y tamaño final.
+FONDOS_VITRINA = {
+    "vitrina_informatica_fondo": ("vitrina_informatica", (205, 115, 210, 935, 1400, 885, 1407, 128), (1520, 1000)),
+}
+
+
+def fondo_vitrina(nombre, cartel, esquinas, tam):
+    im = Image.open(os.path.join(SALIDA, cartel + ".jpg"))
+    # QUAD: cada punto del rectángulo de salida se busca dentro del cuadrilátero de la foto
+    im.transform(tam, Image.QUAD, esquinas, Image.BICUBIC).save(os.path.join(SALIDA, nombre + ".jpg"), quality=92)
+
+
 def puerta(nombre, rel, esquinas, hojas):
     import cv2                                       # solo aquí: preparar archivos
     im = np.asarray(ImageOps.exif_transpose(Image.open(os.path.join(FOTOS, rel))).convert("RGB"))
@@ -198,6 +212,8 @@ if __name__ == "__main__":
         material(n, rel, caja, color)
     for n, (rel, caja, alto) in CARTELES.items():
         cartel(n, rel, caja, alto)
+    for n, (cartel_base, esquinas, tam) in FONDOS_VITRINA.items():   # después de los carteles
+        fondo_vitrina(n, cartel_base, esquinas, tam)
     for n, lineas in PLACAS_GENERADAS.items():
         placa_generada(n, lineas)
     for n, (rel, esquinas, hojas) in PUERTAS.items():

@@ -68,6 +68,7 @@ MATERIALES = {
     "techo":    ([0.93, 0.93, 0.91, 1.0], 0.9, None, None),  # losa del techo, pintada de blanco (videos)
     "viga_gris": ([0.74, 0.75, 0.76, 1.0], 0.8, None, None), # vigas del pasillo, gris claro (videos)
     "gris_oscuro": ([0.22, 0.23, 0.24, 1.0], 0.4, None, None),  # nicho del dispensador
+    "gris_vitrina": ([0.45, 0.51, 0.55, 1.0], 0.6, None, None),  # madera pintada de las vitrinas (fotos)
     "gris_metal": ([0.42, 0.45, 0.47, 1.0], 0.45, None, None),  # armario y archivadores (Secretaría)
     "azul_oscuro": ([0.08, 0.13, 0.25, 1.0], 0.9, None, None),  # cortinas y mantel de la Secretaría
     "amarillo": ([0.85, 0.70, 0.15, 1.0], 0.6, None, None),     # archivadores de palanca

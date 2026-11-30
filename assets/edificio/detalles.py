@@ -33,6 +33,51 @@ def _con_placa(nombre, ancho, alto, yc, fondo="negro", grosor=0.01):
     return modelo
 
 
+def modelo_vitrina_informatica():
+    """Vitrina "INFORMATICA" (foto vitrina_informatica.jpg) armada por PIEZAS, como la real:
+    gabinete de madera pintada gris azulado, puerta de 4 listones con moldura, vidrio de verdad,
+    fondo rojo con los papeles (la foto ENDEREZADA: vitrina_informatica_fondo.jpg), cresta
+    ondulada arriba, 2 bisagras y la chapa. Medidas sacadas de la foto (1 px ≈ 1 mm)."""
+    p = defaultdict(list)
+    W, H, yc = 1.40, 0.94, 1.50          # gabinete: ancho, alto y altura del centro
+    y0, y1 = yc - H / 2, yc + H / 2
+    pintura = "gris_vitrina"
+    # 1) Gabinete: tablero de fondo (z 0..1.2 cm) y 4 costados de 2 cm (z 1.2..7 cm)
+    t = 0.02
+    p[pintura] += [caja(-W / 2, y0, 0.0, W / 2, y1, 0.012),
+                   caja(-W / 2, y1 - t, 0.012, W / 2, y1, 0.07), caja(-W / 2, y0, 0.012, W / 2, y0 + t, 0.07),
+                   caja(-W / 2, y0 + t, 0.012, -W / 2 + t, y1 - t, 0.07),
+                   caja(W / 2 - t, y0 + t, 0.012, W / 2, y1 - t, 0.07)]
+    # 2) Puerta: listones de 7.5 cm a los lados y 6 cm arriba y abajo (z 7..9.5 cm)
+    rs, rt, z0, z1 = 0.075, 0.06, 0.07, 0.095
+    xi, yi0, yi1 = W / 2 - rs, y0 + rt, y1 - rt    # borde del hueco que deja ver el fondo
+    p[pintura] += [caja(-W / 2, yi1, z0, W / 2, y1, z1), caja(-W / 2, y0, z0, W / 2, yi0, z1),
+                   caja(-W / 2, yi0, z0, -xi, yi1, z1), caja(xi, yi0, z0, W / 2, yi1, z1)]
+    # 3) Moldura de 1.2 cm alrededor del hueco, sobre los listones (da el relieve del marco)
+    b, zm = 0.012, 0.103
+    p[pintura] += [caja(-xi - b, yi1, z1, xi + b, yi1 + b, zm), caja(-xi - b, yi0 - b, z1, xi + b, yi0, zm),
+                   caja(-xi - b, yi0, z1, -xi, yi1, zm), caja(xi, yi0, z1, xi + b, yi1, zm)]
+    # 4) Vidrio de 4 mm, metido 1 cm dentro de los listones (sus bordes no se ven)
+    p["vidrio"].append(caja(-xi - 0.01, yi0 - 0.01, 0.081, xi + 0.01, yi1 + 0.01, 0.085))
+    # 5) Fondo: la foto enderezada, 1 mm delante del tablero, del tamaño del hueco de la puerta
+    p["cartel:vitrina_informatica_fondo"].append(cuadro([0, yc, 0.013], FRENTE, 2 * xi, yi1 - yi0))
+    # 6) Cresta ondulada sobre el gabinete (3 lomas). La curva es NO convexa, así que se arma con
+    #    tiras verticales (cada una un trapecio convexo). Cada tira se hace con prisma() en el plano
+    #    XZ y se gira -90° en X: (x, y, z) -> (x, z, -y); así su altura queda en Y y su grosor en Z.
+    wc = 0.92 * W
+    alto_cresta = lambda x: 0.022 + 0.03 * (0.5 + 0.5 * np.cos(2 * np.pi * x / (wc / 3)))
+    xs = np.linspace(-wc / 2, wc / 2, 37)
+    for xa, xb in zip(xs, xs[1:]):
+        tira = prisma([[xa, 0.0], [xb, 0.0], [xb, alto_cresta(xb)], [xa, alto_cresta(xa)]], -0.025, 0.0)
+        p[pintura].append(girada(tira, grados_x=-90, mover=(0, y1, 0)))
+    # 7) Bisagras (arriba, sobre el listón) y chapa redonda al centro del listón de abajo
+    for xb in (-0.38, 0.42):
+        p["aluminio"].append(caja(xb - 0.035, y1 - 0.016, z1, xb + 0.035, y1 - 0.004, z1 + 0.004))
+    p["laton"].append(tubo([0, y0 + rt / 2, z1], [0, y0 + rt / 2, z1 + 0.008], 0.011, 12))
+    p["negro"].append(tubo([0, y0 + rt / 2, z1 + 0.008], [0, y0 + rt / 2, z1 + 0.009], 0.003, 6))
+    return p
+
+
 def _vitrina(nombre, ancho, alto, yc, marco="aluminio"):
     """Vitrina de pared: caja de 8 cm de fondo; la foto ya trae el marco, el fondo y el vidrio."""
     def modelo():
@@ -519,6 +564,6 @@ MODELOS = {
     "calendario_unt": _con_placa("calendario_unt", 0.42, 0.60, 1.55, "blanco", 0.003),
     "corcho": modelo_corcho,
     "vitrina_escuela": _vitrina("vitrina_escuela", 1.30, 1.07, 1.50),
-    "vitrina_informatica": _vitrina("vitrina_informatica", 1.40, 0.96, 1.50),
+    "vitrina_informatica": modelo_vitrina_informatica,
     "vitrina_bienestar": _vitrina("vitrina_bienestar", 1.20, 0.81, 1.50, "negro"),
 }
