@@ -70,7 +70,7 @@ def _placa_egresados(nombre, ancho, alto, yc, tramos=((0.0, 1.0),), medallon=Non
             u, v, r = medallon
             x, y = -ancho / 2 + u * ancho, yc - alto / 2 + v * alto
             p["negro"].append(tubo([x, y, z1 + 0.001], [x, y, z1 + 0.006], r, 24))
-            p["cartel:" + nombre].append(_disco_con_foto([x, y, z1 + 0.0065], r, (u, v), (r / ancho, r / alto)))
+            p["cartel:" + nombre].append(_disco_con_foto([x, y, z1 + 0.007], r, (u, v), (r / ancho, r / alto)))
         return p
     return modelo
 
