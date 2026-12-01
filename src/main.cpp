@@ -332,7 +332,7 @@ static void esperarOrden(EstadoOrdenes& e, Simulacion& s, GrafoNav& g, Iluminaci
 // Modo de prueba sin ventana: gemelo.exe --probar-ordenes [--sin-ia]
 // Corre los 5 comandos de 9.4 (y el ejemplo de la documentación) por el mismo camino que el
 // panel: intérprete (IA o prueba) -> validador -> cola -> simulación -> respuesta -> ordenes.csv.
-static int probarOrdenes(bool conIA)
+static int probarOrdenes(bool conIA, const char* archivoFrases = nullptr)
 {
     GrafoNav g;
     if (!cargarGrafoNav(std::string(RUTA_ASSETS) + "edificio/edificio_borrador.json", g)) return 1;
@@ -357,8 +357,18 @@ static int probarOrdenes(bool conIA)
         "Vuela hasta la luna",   // sin intención: debe rechazarse
         "repite",
     };
+    // Con un archivo (una frase por línea) se prueban esas frases en vez de las de arriba
+    // (p. ej. las del protocolo de pruebas/prueba_stt.py, para ver si el intérprete las entiende).
+    std::vector<std::string> frases(std::begin(ordenes), std::end(ordenes));
+    if (archivoFrases) {
+        frases.clear();
+        std::ifstream f(archivoFrases);
+        for (std::string linea; std::getline(f, linea);)
+            if (!linea.empty()) frases.push_back(linea);
+    }
     float t = 0.0f;
-    for (const char* texto : ordenes) {
+    for (const std::string& frase : frases) {
+        const char* texto = frase.c_str();
         enviarOrden(e, texto, s, g, il, cola, t);
         esperarOrden(e, s, g, il, cola, t);
         std::cout << "> " << texto << "\n  interprete: " << e.interprete
@@ -707,7 +717,8 @@ static int ensayoFinal(unsigned semilla)
 int main(int argc, char** argv)
 {
     bool sinIA = argc > 2 && std::string(argv[2]) == "--sin-ia";  // compara con el intérprete de prueba
-    if (argc > 1 && std::string(argv[1]) == "--probar-ordenes") return probarOrdenes(!sinIA);
+    if (argc > 1 && std::string(argv[1]) == "--probar-ordenes")
+        return probarOrdenes(!sinIA, argc > 3 ? argv[3] : nullptr);    // --probar-ordenes --sin-ia frases.txt
     if (argc > 1 && std::string(argv[1]) == "--probar-voz") return probarVoz(!sinIA);
     if (argc > 1 && std::string(argv[1]) == "--probar-visemas") return probarVisemas();
     if (argc > 1 && std::string(argv[1]) == "--ensayo-final") return ensayoFinal(argc > 2 ? (unsigned)std::atoi(argv[2]) : 3);
