@@ -1355,3 +1355,15 @@ muestran abierto el paso bajo la viga. Se amplió el vano a ambos tramos en el s
 llevó el giro de la ruta al rellano, separado de la baranda. Las capturas de OpenGL y la geometría
 del GLB confirmaron el paso para un agente de 0,50 m de diámetro y 1,70 m de alto.
 Evacuación e incendio dieron 50/50 en cada una de las diez semillas.
+
+## 2026-12-01 — Codex — Escalera a la derecha de la pasarela
+
+Se usaron IMG_2007, IMG_2537 y los planos de ambos pisos para continuar el tramo del
+pabellón II. La pasarela conserva su longitud estimada de 20 m. El tramo parte de la mampara
+del segundo piso, gira a la derecha en el muro de ladrillo y baja por dos tramos hasta la
+galería y la vereda del patio. Se exporta como GLB independiente y se inserta también en el
+edificio. Las medidas y el empalme se estimaron a partir del material de referencia.
+
+Se comprobó el paso en OpenGL y se muestreó el recorrido sobre el GLB. Con las otras dos salidas
+bloqueadas, los 50 agentes recorrieron ambos tramos y llegaron al patio en cada una de las diez
+semillas. La corrida normal de diez semillas dio 50/50 por semilla en evacuación e incendio.

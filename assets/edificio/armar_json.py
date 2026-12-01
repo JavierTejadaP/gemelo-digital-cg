@@ -9,6 +9,8 @@ import json
 
 import numpy as np
 
+from pabellon2_tramo import LARGO, puntos_bajada
+
 S_PX_M = 80 / 3.75   # px/m: el pasillo mide 80 px en el plano y 3.75 m con wincha (2026-11-18)
 X_MAMPARA = 1845     # x (px) del FRENTE del saliente del ingreso en la foto del plano (origen x = 0)
 Y_EJE = 908          # y (px) del eje del pasillo
@@ -892,16 +894,9 @@ for m in P2.muros:
 # 2do piso: el hall central da a la PASARELA exterior (lado -Z) que va a los otros pabellones
 # (videos IMG_2007 y VID_..._155912; vista aérea: perpendicular al edificio, ~20 m, ~3.5 m de ancho).
 H2_X0, H2_X1 = X_HALL0 + T / 2, X_HALL1 - T / 2
-L_PASARELA, Z_FACH_I = 20.0, Z(YI)
-Z_FIN_PAS = round(Z_FACH_I - L_PASARELA, 3)
-bar_p2 = [{"nombre": "BarandaPasarela_A", "desde": [H2_X0, Z_FACH_I], "hasta": [H2_X0, Z_FIN_PAS]},
-          {"nombre": "BarandaPasarela_B", "desde": [H2_X1, Z_FACH_I], "hasta": [H2_X1, Z_FIN_PAS]}]
-# losa de la pasarela (30 cm) y columnas cada ~6.7 m hasta el suelo (y = -H en el sistema del 2do piso)
-vig_p2 = [{"nombre": "LosaPasarela", "caja": [H2_X0, -0.40, Z_FIN_PAS, H2_X1, -0.10, Z_FACH_I]}]
-for k, z in enumerate((Z_FACH_I - 6.7, Z_FACH_I - 13.4, Z_FIN_PAS + 0.3)):
-    for lado, x in (("A", H2_X0 + 0.2), ("B", H2_X1 - 0.2)):
-        vig_p2.append({"nombre": f"ColumnaPasarela_{k}{lado}", "caja": [x - 0.15, -H, z - 0.15, x + 0.15, -0.40, z + 0.15]})
-amb_pasarela = [{"nombre": "Pasarela", "rect": [H2_X0, Z_FIN_PAS, H2_X1, Z_FACH_I]}]
+centro_pasarela = round((H2_X0 + H2_X1) / 2, 3)
+tramo_pabellon_ii = {"origen": [centro_pasarela, Z(YI)], "ancho": round(H2_X1 - H2_X0, 3),
+                    "largo": LARGO, "alto": H}
 
 HALL = {"nombre": "HallBloqueIngreso", "rect": [XB0, ZB0, XB1, ZB1]}
 
@@ -936,9 +931,9 @@ def detalles_pasillo_p2(piso):
 CONSERVAR = ["Torre_Frente", "Torre_Fondo", "CajaEscalera01"]   # la caja de la Escalera 01 es la misma
 pisos_inferiores = [
     {"nombre": "Piso2", "nivel": 2, "elevacion": H, "escalera": True, "hay_piso_abajo": True,
-     "conservar": CONSERVAR, "ambientes": [HALL] + P2.ambientes + amb_pasarela,
-     "muros": bloque_ingreso(2) + P2.muros, "barandas": bar_p2, "columnas": COL_12,
-     "vigas": VIG_12 + FRANJA + vig_p2,
+     "conservar": CONSERVAR, "ambientes": [HALL] + P2.ambientes,
+     "muros": bloque_ingreso(2) + P2.muros, "columnas": COL_12,
+     "vigas": VIG_12 + FRANJA,
      "detalles": detalles_pasillo_inferior() + detalles_pasillo_p2(P2)},
     {"nombre": "Piso1", "nivel": 1, "elevacion": 0.0, "escalera": False, "hay_piso_abajo": False,
      "conservar": CONSERVAR, "ambientes": [HALL] + P1.ambientes,
@@ -1031,7 +1026,7 @@ vigas.append({"nombre": "Torre_Techo", "caja": [X_SAL - T / 2, H, Z_TORRE - T / 
 # corre en el 3er piso. Los agentes recorren la Escalera 01 y siguen por estos nodos
 # (sistema del 3er piso: y = -H en el 2do, y = -2H en el 1ro) hasta una de
 # las 3 SALIDAS REALES del edificio. Así hay rutas alternativas: si se bloquea la puerta principal,
-# se sale por la pasarela del 2do piso o por la vidriera del hall lateral del 1ro.
+# se sale hacia el patio del pabellón II tras bajar su escalera, o por la vidriera del hall lateral.
 # Tipos: "paso" (bloqueable), "salida" (fin de la ruta), "lugar" (punto de paso no bloqueable).
 XA = round(CAJA_ESC[0] + ESC_W / 2, 3)             # carril del tramo A (baja desde cada piso)
 XB = round(CAJA_ESC[2] - ESC_W / 2, 3)             # carril del tramo B (llega a cada piso)
@@ -1048,7 +1043,6 @@ bajada = {"nodos": [
     nb("Pasillo 2do piso (ingreso)", "lugar", X_ING + 1.5, -H, 0.0),
     nb("Pasillo 2do piso (hall pasarela)", "lugar", X_P2, -H, 0.0),
     nb("Mampara de la pasarela", "paso", X_P2, -H, Z(YI)),
-    nb("SALIDA Pasarela (2do piso)", "salida", X_P2, -H, Z_FIN_PAS + 0.5),
     nb("Escalera 2do a 1er piso", "paso", XA, -H, Z_HUECO),
     nb("Fin tramo A hacia 1er piso", "lugar", XA, -H - BAJA_TRAMO, Z_BORDE),
     nb("Vano escalera 1er piso", "paso", 0.75, -2 * H, Z_TER_I),
@@ -1064,7 +1058,7 @@ bajada = {"nodos": [
     ["Llegada 2do piso", "Vano escalera 2do piso"], ["Vano escalera 2do piso", "Hall de ingreso 2do piso"],
     ["Hall de ingreso 2do piso", "Pasillo 2do piso (ingreso)"],
     ["Pasillo 2do piso (ingreso)", "Pasillo 2do piso (hall pasarela)"],
-    ["Pasillo 2do piso (hall pasarela)", "Mampara de la pasarela"], ["Mampara de la pasarela", "SALIDA Pasarela (2do piso)"],
+    ["Pasillo 2do piso (hall pasarela)", "Mampara de la pasarela"],
     ["Llegada 2do piso", "Escalera 2do a 1er piso"], ["Escalera 2do a 1er piso", "Fin tramo A hacia 1er piso"],
     ["Llegada 1er piso", "Vano escalera 1er piso"], ["Vano escalera 1er piso", "Hall de ingreso 1er piso"],
     ["Hall de ingreso 1er piso", "Puerta principal"], ["Puerta principal", "Inicio de vereda"],
@@ -1089,6 +1083,16 @@ def agregar_tramo_b(piso, y_inicio, y_llegada, z_giro):
 
 escaleras[0]["baja_a"] = agregar_tramo_b("2do piso", 0.0, -H, Z_GIRO_2)
 bajada["aristas"].append(["Fin tramo A hacia 1er piso", agregar_tramo_b("1er piso", -H, -2 * H, Z_GIRO)])
+
+# La ruta usa los mismos puntos de giro que la geometría del tramo. Maqueta local -> piso 3.
+puntos_ii = puntos_bajada(tramo_pabellon_ii["ancho"], tramo_pabellon_ii["largo"], H)
+x_ii, z_ii = tramo_pabellon_ii["origen"]
+anterior = "Mampara de la pasarela"
+for nombre, (x, y, z) in puntos_ii:
+    tipo = "salida" if nombre.startswith("SALIDA ") else "lugar"
+    bajada["nodos"].append(nb(nombre, tipo, x + x_ii, round(y - 2 * H, 3), z + z_ii))
+    bajada["aristas"].append([anterior, nombre])
+    anterior = nombre
 
 # Letrero "Escuela Profesional de Informática - UNT" en el frente del parapeto de la terraza del
 # 3ro, mirando hacia afuera (-X); en la foto baja hasta la franja de la losa. Va 1 cm DELANTE de la
@@ -1154,7 +1158,7 @@ datos = {
     "escaleras": escaleras, "columnas": columnas, "obstaculos": obstaculos,
     "tarimas": tarimas + tarimas_lab_a + tarimas_lab_c + tarimas_lab_b, "mobiliario": mobiliario + secretaria + lab_computo + lab_a + lab_c + cubiculos + efin + sala_prof + muebles_detalle, "personas": personas, "vigas": vigas, "detalles": detalles_, "techos": techos,
     "pisos_inferiores": pisos_inferiores,
-    "bajada": bajada,
+    "bajada": bajada, "tramo_pabellon_ii": tramo_pabellon_ii,
     # Alrededor (vista aérea): áreas verdes y una vereda de concreto de 3 m frente al ingreso.
     "terreno": [{"nombre": "Terreno_Pasto", "rect": [-40.0, -45.0, 90.0, 40.0], "material": "pasto"},
                 {"nombre": "Terreno_Vereda", "rect": [-12.0, -4.0, 0.0, 2.0], "material": "vereda", "y": -0.11, "paño": 0.92},

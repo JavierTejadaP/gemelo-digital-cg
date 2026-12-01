@@ -8840,15 +8840,6 @@
             42.33,
             1.875
           ]
-        },
-        {
-          "nombre": "Pasarela",
-          "rect": [
-            38.762,
-            -29.609,
-            42.239999999999995,
-            -9.609
-          ]
         }
       ],
       "muros": [
@@ -10832,30 +10823,6 @@
           "aberturas": []
         }
       ],
-      "barandas": [
-        {
-          "nombre": "BarandaPasarela_A",
-          "desde": [
-            38.762,
-            -9.609
-          ],
-          "hasta": [
-            38.762,
-            -29.609
-          ]
-        },
-        {
-          "nombre": "BarandaPasarela_B",
-          "desde": [
-            42.239999999999995,
-            -9.609
-          ],
-          "hasta": [
-            42.239999999999995,
-            -29.609
-          ]
-        }
-      ],
       "columnas": [
         {
           "nombre": "Pilastra_Der_0",
@@ -12049,83 +12016,6 @@
             0.12,
             3.6,
             1.995
-          ]
-        },
-        {
-          "nombre": "LosaPasarela",
-          "caja": [
-            38.762,
-            -0.4,
-            -29.609,
-            42.239999999999995,
-            -0.1,
-            -9.609
-          ]
-        },
-        {
-          "nombre": "ColumnaPasarela_0A",
-          "caja": [
-            38.812000000000005,
-            -3.6,
-            -16.459,
-            39.112,
-            -0.4,
-            -16.159000000000002
-          ]
-        },
-        {
-          "nombre": "ColumnaPasarela_0B",
-          "caja": [
-            41.88999999999999,
-            -3.6,
-            -16.459,
-            42.18999999999999,
-            -0.4,
-            -16.159000000000002
-          ]
-        },
-        {
-          "nombre": "ColumnaPasarela_1A",
-          "caja": [
-            38.812000000000005,
-            -3.6,
-            -23.159,
-            39.112,
-            -0.4,
-            -22.859
-          ]
-        },
-        {
-          "nombre": "ColumnaPasarela_1B",
-          "caja": [
-            41.88999999999999,
-            -3.6,
-            -23.159,
-            42.18999999999999,
-            -0.4,
-            -22.859
-          ]
-        },
-        {
-          "nombre": "ColumnaPasarela_2A",
-          "caja": [
-            38.812000000000005,
-            -3.6,
-            -29.459,
-            39.112,
-            -0.4,
-            -29.159000000000002
-          ]
-        },
-        {
-          "nombre": "ColumnaPasarela_2B",
-          "caja": [
-            41.88999999999999,
-            -3.6,
-            -29.459,
-            42.18999999999999,
-            -0.4,
-            -29.159000000000002
           ]
         },
         {
@@ -16504,15 +16394,6 @@
         ]
       },
       {
-        "nombre": "SALIDA Pasarela (2do piso)",
-        "tipo": "salida",
-        "pos": [
-          40.501,
-          -3.6,
-          -29.109
-        ]
-      },
-      {
         "nombre": "Escalera 2do a 1er piso",
         "tipo": "paso",
         "pos": [
@@ -16718,6 +16599,114 @@
           -7.2,
           -3.253
         ]
+      },
+      {
+        "nombre": "Giro a la derecha en la pasarela",
+        "tipo": "lugar",
+        "pos": [
+          40.501,
+          -3.6,
+          -26.199
+        ]
+      },
+      {
+        "nombre": "Inicio Escalera Pabellon II",
+        "tipo": "lugar",
+        "pos": [
+          42.24,
+          -3.6,
+          -26.199
+        ]
+      },
+      {
+        "nombre": "Fin tramo A Pabellon II",
+        "tipo": "lugar",
+        "pos": [
+          45.32,
+          -5.4,
+          -26.199
+        ]
+      },
+      {
+        "nombre": "Descanso A Pabellon II",
+        "tipo": "lugar",
+        "pos": [
+          46.06,
+          -5.4,
+          -26.199
+        ]
+      },
+      {
+        "nombre": "Descanso B Pabellon II",
+        "tipo": "lugar",
+        "pos": [
+          46.06,
+          -5.4,
+          -27.879
+        ]
+      },
+      {
+        "nombre": "Inicio tramo B Pabellon II",
+        "tipo": "lugar",
+        "pos": [
+          45.32,
+          -5.4,
+          -27.879
+        ]
+      },
+      {
+        "nombre": "Pie Escalera Pabellon II",
+        "tipo": "lugar",
+        "pos": [
+          42.24,
+          -7.2,
+          -27.879
+        ]
+      },
+      {
+        "nombre": "Galeria Pabellon II",
+        "tipo": "lugar",
+        "pos": [
+          41.04,
+          -7.2,
+          -27.879
+        ]
+      },
+      {
+        "nombre": "Giro al patio Pabellon II",
+        "tipo": "lugar",
+        "pos": [
+          41.04,
+          -7.2,
+          -29.439
+        ]
+      },
+      {
+        "nombre": "Umbral patio Pabellon II",
+        "tipo": "lugar",
+        "pos": [
+          39.96,
+          -7.2,
+          -29.439
+        ]
+      },
+      {
+        "nombre": "Vereda Pabellon II",
+        "tipo": "lugar",
+        "pos": [
+          39.58,
+          -7.31,
+          -29.439
+        ]
+      },
+      {
+        "nombre": "SALIDA Patio Pabellon II (1er piso)",
+        "tipo": "salida",
+        "pos": [
+          38.24,
+          -7.31,
+          -29.439
+        ]
       }
     ],
     "aristas": [
@@ -16740,10 +16729,6 @@
       [
         "Pasillo 2do piso (hall pasarela)",
         "Mampara de la pasarela"
-      ],
-      [
-        "Mampara de la pasarela",
-        "SALIDA Pasarela (2do piso)"
       ],
       [
         "Llegada 2do piso",
@@ -16832,8 +16817,65 @@
       [
         "Fin tramo A hacia 1er piso",
         "Descanso lado A hacia 1er piso"
+      ],
+      [
+        "Mampara de la pasarela",
+        "Giro a la derecha en la pasarela"
+      ],
+      [
+        "Giro a la derecha en la pasarela",
+        "Inicio Escalera Pabellon II"
+      ],
+      [
+        "Inicio Escalera Pabellon II",
+        "Fin tramo A Pabellon II"
+      ],
+      [
+        "Fin tramo A Pabellon II",
+        "Descanso A Pabellon II"
+      ],
+      [
+        "Descanso A Pabellon II",
+        "Descanso B Pabellon II"
+      ],
+      [
+        "Descanso B Pabellon II",
+        "Inicio tramo B Pabellon II"
+      ],
+      [
+        "Inicio tramo B Pabellon II",
+        "Pie Escalera Pabellon II"
+      ],
+      [
+        "Pie Escalera Pabellon II",
+        "Galeria Pabellon II"
+      ],
+      [
+        "Galeria Pabellon II",
+        "Giro al patio Pabellon II"
+      ],
+      [
+        "Giro al patio Pabellon II",
+        "Umbral patio Pabellon II"
+      ],
+      [
+        "Umbral patio Pabellon II",
+        "Vereda Pabellon II"
+      ],
+      [
+        "Vereda Pabellon II",
+        "SALIDA Patio Pabellon II (1er piso)"
       ]
     ]
+  },
+  "tramo_pabellon_ii": {
+    "origen": [
+      40.501,
+      -9.609
+    ],
+    "ancho": 3.478,
+    "largo": 20.0,
+    "alto": 3.6
   },
   "terreno": [
     {

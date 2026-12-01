@@ -24,6 +24,7 @@ from collections import defaultdict
 import numpy as np
 import trimesh
 from exterior import paños_vereda
+from pabellon2_tramo import agregar_tramo
 from PIL import Image
 from trimesh.visual.material import PBRMaterial
 
@@ -865,6 +866,8 @@ def construir(datos):
     for p in datos.get("pisos_inferiores", []):
         armar_piso(escena, raiz, p["nombre"], p["elevacion"], datos_otro_piso(datos, p),
                    p["nombre"] + "_", hechas)
+    if "tramo_pabellon_ii" in datos:
+        agregar_tramo(escena, raiz, datos["tramo_pabellon_ii"], malla_de)
     return escena
 
 
