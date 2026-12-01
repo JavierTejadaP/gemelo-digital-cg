@@ -10058,14 +10058,9 @@
               "y1": 2.95,
               "tipo": "puerta",
               "alto_hoja": 2.13,
-              "hojas": 2,
-              "sobre": "reja",
+              "hojas": 1,
               "abierta": 75.0,
-              "ventanita": [
-                0.14,
-                0.3,
-                1.55
-              ]
+              "sobre": "persiana"
             },
             {
               "pos": 57.476,
@@ -10075,13 +10070,14 @@
               "tipo": "puerta",
               "alto_hoja": 2.13,
               "hojas": 2,
-              "sobre": "reja",
               "abierta": 75.0,
+              "sobre": "reja",
               "ventanita": [
-                0.14,
-                0.3,
+                0.16,
+                0.36,
                 1.55
-              ]
+              ],
+              "aforo": true
             },
             {
               "pos": 55.691,
@@ -10091,8 +10087,8 @@
               "tipo": "puerta",
               "alto_hoja": 2.13,
               "hojas": 1,
-              "sobre": "persiana",
-              "abierta": 75.0
+              "abierta": 75.0,
+              "sobre": "persiana"
             },
             {
               "pos": 46.82,
@@ -10102,13 +10098,14 @@
               "tipo": "puerta",
               "alto_hoja": 2.13,
               "hojas": 2,
-              "sobre": "reja",
               "abierta": 75.0,
+              "sobre": "persiana",
               "ventanita": [
-                0.14,
-                0.3,
+                0.16,
+                0.36,
                 1.55
-              ]
+              ],
+              "aforo": true
             },
             {
               "pos": 29.054,
@@ -10118,13 +10115,14 @@
               "tipo": "puerta",
               "alto_hoja": 2.13,
               "hojas": 2,
-              "sobre": "reja",
               "abierta": 75.0,
+              "sobre": "reja",
               "ventanita": [
-                0.14,
-                0.3,
+                0.16,
+                0.36,
                 1.55
-              ]
+              ],
+              "aforo": true
             },
             {
               "pos": 22.033,
@@ -10133,14 +10131,9 @@
               "y1": 2.95,
               "tipo": "puerta",
               "alto_hoja": 2.13,
-              "hojas": 2,
-              "sobre": "reja",
+              "hojas": 1,
               "abierta": 75.0,
-              "ventanita": [
-                0.14,
-                0.3,
-                1.55
-              ]
+              "sobre": "persiana"
             },
             {
               "pos": 15.283,
@@ -10149,14 +10142,9 @@
               "y1": 2.95,
               "tipo": "puerta",
               "alto_hoja": 2.13,
-              "hojas": 2,
-              "sobre": "reja",
+              "hojas": 1,
               "abierta": 75.0,
-              "ventanita": [
-                0.14,
-                0.3,
-                1.55
-              ]
+              "sobre": "persiana"
             },
             {
               "pos": 9.775,
@@ -10166,8 +10154,8 @@
               "tipo": "puerta",
               "alto_hoja": 2.13,
               "hojas": 1,
-              "sobre": "persiana",
-              "abierta": 75.0
+              "abierta": 75.0,
+              "sobre": "persiana"
             },
             {
               "pos": 4.536,
@@ -10177,13 +10165,14 @@
               "tipo": "puerta",
               "alto_hoja": 2.13,
               "hojas": 2,
-              "sobre": "reja",
               "abierta": 75.0,
+              "sobre": "reja",
               "ventanita": [
-                0.14,
-                0.3,
+                0.16,
+                0.36,
                 1.55
-              ]
+              ],
+              "aforo": true
             }
           ]
         },
@@ -10372,8 +10361,8 @@
               "tipo": "puerta",
               "alto_hoja": 2.13,
               "hojas": 1,
-              "sobre": "persiana",
-              "abierta": 75.0
+              "abierta": 75.0,
+              "sobre": "persiana"
             },
             {
               "pos": 31.916,
@@ -10383,8 +10372,8 @@
               "tipo": "puerta",
               "alto_hoja": 2.13,
               "hojas": 1,
-              "sobre": "persiana",
-              "abierta": 75.0
+              "abierta": 75.0,
+              "sobre": "persiana"
             },
             {
               "pos": 25.597,
@@ -10394,13 +10383,14 @@
               "tipo": "puerta",
               "alto_hoja": 2.13,
               "hojas": 2,
-              "sobre": "reja",
               "abierta": 75.0,
+              "sobre": "persiana",
               "ventanita": [
-                0.14,
-                0.3,
+                0.16,
+                0.36,
                 1.55
-              ]
+              ],
+              "aforo": true
             },
             {
               "pos": 22.195,
@@ -10410,13 +10400,14 @@
               "tipo": "puerta",
               "alto_hoja": 2.13,
               "hojas": 2,
-              "sobre": "reja",
               "abierta": 75.0,
+              "sobre": "persiana",
               "ventanita": [
-                0.14,
-                0.3,
+                0.16,
+                0.36,
                 1.55
-              ]
+              ],
+              "aforo": true
             },
             {
               "pos": 18.253,
@@ -10426,8 +10417,8 @@
               "tipo": "puerta",
               "alto_hoja": 2.13,
               "hojas": 1,
-              "sobre": "persiana",
-              "abierta": 75.0
+              "abierta": 75.0,
+              "sobre": "persiana"
             },
             {
               "pos": 8.154,
@@ -10437,13 +10428,14 @@
               "tipo": "puerta",
               "alto_hoja": 2.13,
               "hojas": 2,
-              "sobre": "reja",
               "abierta": 75.0,
+              "sobre": "reja",
               "ventanita": [
-                0.14,
-                0.3,
+                0.16,
+                0.36,
                 1.55
-              ]
+              ],
+              "aforo": true
             },
             {
               "pos": 2.484,
@@ -10453,8 +10445,8 @@
               "tipo": "puerta",
               "alto_hoja": 2.13,
               "hojas": 1,
-              "sobre": "persiana",
-              "abierta": 75.0
+              "abierta": 75.0,
+              "sobre": "persiana"
             }
           ]
         },
@@ -10565,14 +10557,9 @@
               "y1": 2.95,
               "tipo": "puerta",
               "alto_hoja": 2.13,
-              "hojas": 2,
-              "sobre": "reja",
+              "hojas": 1,
               "abierta": 75.0,
-              "ventanita": [
-                0.14,
-                0.3,
-                1.55
-              ]
+              "sobre": "persiana"
             },
             {
               "pos": 18.662,
@@ -10582,13 +10569,14 @@
               "tipo": "puerta",
               "alto_hoja": 2.13,
               "hojas": 2,
-              "sobre": "reja",
               "abierta": 75.0,
+              "sobre": "reja",
               "ventanita": [
-                0.14,
-                0.3,
+                0.16,
+                0.36,
                 1.55
-              ]
+              ],
+              "aforo": true
             },
             {
               "pos": 4.598,
@@ -10598,13 +10586,14 @@
               "tipo": "puerta",
               "alto_hoja": 2.13,
               "hojas": 2,
-              "sobre": "reja",
               "abierta": 75.0,
+              "sobre": "persiana",
               "ventanita": [
-                0.14,
-                0.3,
+                0.16,
+                0.36,
                 1.55
-              ]
+              ],
+              "aforo": true
             }
           ]
         },
@@ -12551,6 +12540,15 @@
           ],
           "y": 0.0,
           "rumbo": 0
+        },
+        {
+          "nombre": "SalidaSobreFICBA",
+          "tipo": "cartel_salida",
+          "pos": [
+            16.0,
+            -1.785
+          ],
+          "rumbo": 0
         }
       ],
       "personas": [
@@ -12893,6 +12891,20 @@
             0.264,
             0.18,
             0.09
+          ]
+        },
+        {
+          "nombre": "PanelFeriaFICBA",
+          "tipo": "panel_feria_ficba",
+          "pos": [
+            16.25,
+            -1.785
+          ],
+          "rumbo": 0,
+          "huella": [
+            2.13,
+            0.17,
+            0.085
           ]
         }
       ]
@@ -13343,8 +13355,13 @@
               "pos": 1.075,
               "ancho": 1.6,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.91,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "sobre": "reja",
+              "abierta": 90.0,
+              "abre": 1.0
             },
             {
               "pos": 3.875,
@@ -14207,29 +14224,45 @@
               "pos": 22.183,
               "ancho": 1.485,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.86,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "abierta": 75.0,
+              "sobre": "reja"
             },
             {
               "pos": 11.488,
               "ancho": 1.782,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.86,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "abierta": 75.0,
+              "sobre": "reja"
             },
             {
               "pos": 9.507,
               "ancho": 0.99,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.86,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 1,
+              "abierta": 75.0,
+              "sobre": "persiana"
             },
             {
               "pos": 5.051,
               "ancho": 1.485,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.86,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "abierta": 75.0,
+              "sobre": "reja"
             }
           ]
         },
@@ -14337,36 +14370,56 @@
               "pos": 32.373,
               "ancho": 1.537,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.86,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "abierta": 75.0,
+              "sobre": "reja"
             },
             {
               "pos": 22.538,
               "ancho": 1.537,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.86,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "abierta": 75.0,
+              "sobre": "reja"
             },
             {
               "pos": 18.85,
               "ancho": 2.254,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.86,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "abierta": 75.0,
+              "sobre": "reja"
             },
             {
               "pos": 11.986,
               "ancho": 1.127,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.86,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 1,
+              "abierta": 75.0,
+              "sobre": "persiana"
             },
             {
               "pos": 1.229,
               "ancho": 1.537,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.86,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "abierta": 75.0,
+              "sobre": "reja"
             }
           ]
         },
@@ -14497,36 +14550,56 @@
               "pos": 33.77,
               "ancho": 0.99,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.86,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 1,
+              "abierta": 75.0,
+              "sobre": "persiana"
             },
             {
               "pos": 25.352,
               "ancho": 1.485,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.86,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "abierta": 75.0,
+              "sobre": "reja"
             },
             {
               "pos": 15.251,
               "ancho": 1.188,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.86,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 1,
+              "abierta": 75.0,
+              "sobre": "persiana"
             },
             {
               "pos": 11.488,
               "ancho": 1.485,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.86,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "abierta": 75.0,
+              "sobre": "reja"
             },
             {
               "pos": 5.546,
               "ancho": 0.99,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.86,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 1,
+              "abierta": 75.0,
+              "sobre": "persiana"
             }
           ]
         },
@@ -14634,22 +14707,34 @@
               "pos": 28.685,
               "ancho": 1.23,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.86,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "abierta": 75.0,
+              "sobre": "reja"
             },
             {
               "pos": 18.953,
               "ancho": 1.229,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.86,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "abierta": 75.0,
+              "sobre": "reja"
             },
             {
               "pos": 8.196,
               "ancho": 1.229,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.86,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "abierta": 75.0,
+              "sobre": "reja"
             }
           ]
         },

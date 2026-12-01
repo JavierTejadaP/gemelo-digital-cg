@@ -849,7 +849,9 @@ def muro_bloque(nombre, desde, hasta, aberturas=(), material="ladrillo"):
 
 def bloque_ingreso(piso):
     if piso == 1:
-        frente = [_ab(S_PUERTA, 1.60, "puerta", 0.0, 2.13), _ab(S_ANGOSTA, 0.45, "reja", 0.60, 2.70)]
+        frente = [dict(_ab(S_PUERTA, 1.60, "puerta", 0.0, 2.91),
+                       alto_hoja=2.13, hojas=2, sobre="reja", abierta=90.0, abre=1.0),
+                  _ab(S_ANGOSTA, 0.45, "reja", 0.60, 2.70)]
     else:
         frente = [_ab(S_PUERTA - 0.20, 2.00, "ventana", 0.90, 2.60), _ab(S_ANGOSTA, 0.45, "ventana", 0.60, 2.70)]
     # El descanso comunica con el hall en todo el ancho, debajo de la viga.
@@ -878,18 +880,26 @@ import pisos12
 from pisos12 import X_HALL0, X_HALL1
 COL_12, VIG_12 = pisos12.columnas_y_vigas()
 P2, P1 = pisos12.piso2(), pisos12.piso1()
-# Puertas del pasillo del 2do piso (fotos de SEGUNDO PISO, IMG_2419-2465): hoja de 2.13 m de madera
-# y encima un vidrio hasta ~2.95 m. Las anchas (>= 1 m) son DOBLES, con ventanita en cada hoja y
-# barrotes blancos sobre el vidrio; las angostas, simples con persiana blanca.
-for m in P2.muros:
-    if m["nombre"].startswith("MuroPasillo"):
-        for ab in m["aberturas"]:
-            if ab["tipo"] == "puerta":
-                doble = ab["ancho"] >= 1.0
-                ab.update({"alto_hoja": 2.13, "y1": 2.95, "hojas": 2 if doble else 1,
-                           "sobre": "reja" if doble else "persiana", "abierta": 75.0})
-                if doble:
-                    ab["ventanita"] = [0.14, 0.30, 1.55]
+# Fotos IMG_2419–2465: madera de tablas, vidrio superior con reja o persiana
+# y, en las dobles del segundo piso, una mirilla por hoja. Se conserva el vano del plano.
+for nivel, distribucion in ((1, P1), (2, P2)):
+    for muro in distribucion.muros:
+        if not muro["nombre"].startswith("MuroPasillo"):
+            continue
+        for ab in muro["aberturas"]:
+            if ab["tipo"] != "puerta":
+                continue
+            doble = ab["ancho"] >= 1.20
+            ab.update(alto_hoja=2.13, y1=2.86 if nivel == 1 else 2.95,
+                      hojas=2 if doble else 1, abierta=75.0,
+                      sobre="reja" if doble else "persiana")
+            if nivel == 2 and doble:
+                # IMG_2451 y 2462 muestran puertas dobles con vidrio de lamas.
+                x = muro["desde"][0] + ab["pos"]
+                if 25 < x < 31 or 45 < x < 53:
+                    ab["sobre"] = "persiana"
+                ab["ventanita"] = [0.16, 0.36, 1.55]
+                ab["aforo"] = True
 # 2do piso: el hall central da a la PASARELA exterior (lado -Z) que va a los otros pabellones
 # (videos IMG_2007 y VID_..._155912; vista aérea: perpendicular al edificio, ~20 m, ~3.5 m de ancho).
 H2_X0, H2_X1 = X_HALL0 + T / 2, X_HALL1 - T / 2
@@ -925,6 +935,11 @@ def detalles_pasillo_p2(piso):
             else:
                 x += 0.25
     lista.append({"nombre": "Letrero2doPiso", "tipo": "letrero_piso2_fm", "pos": [X_ING + 0.45, Z_IZQ], "y": 0.0, "rumbo": 0})
+    # IMG_2442: panel FICBA apoyado contra el muro, debajo de la señal de salida.
+    lista.extend([
+        {"nombre": "PanelFeriaFICBA", "tipo": "panel_feria_ficba", "pos": [16.25, Z_IZQ], "rumbo": 0},
+        {"nombre": "SalidaSobreFICBA", "tipo": "cartel_salida", "pos": [16.0, Z_IZQ], "rumbo": 0},
+    ])
     return lista
 
 CONSERVAR = ["Torre_Frente", "Torre_Fondo", "CajaEscalera01"]   # la caja de la Escalera 01 es la misma
@@ -1130,6 +1145,7 @@ HUELLAS_DETALLE = {
     "dispensador": [0.56, 0.44, 0.26], "extintor": [0.264, 0.18, 0.09],
     "jardinera": [3.40, 0.60, 0.30], "maceta": [0.42, 0.42, 0.0],
     "malla": [1.90, 0.016, 0.008], "muebles_guardados": [0.75, 0.58, 0.29],
+    "panel_feria_ficba": [2.13, 0.17, 0.085],
     "pizarra": [3.46, 0.13, 0.065], "tablero": [0.45, 0.121, 0.0605],
     "tacho": [0.40, 0.40, 0.0], "varillas": [0.28, 0.28, 0.0],
     "ventilador_pie": [0.50, 0.50, 0.0], "vitrina_bienestar": [1.20, 0.104, 0.052],

@@ -1432,3 +1432,7 @@ voluntarios con micrófono.
 La consulta breve por voz llegó al motor con qwen2.5:3b activo en 5,46 s. En el ensayo
 con el puerto desconectado, el intérprete local resolvió el ejemplo de emergencia.
 Evacuación e incendio siguieron dando 50/50 en las diez semillas de la prueba estándar.
+
+## 2026-12-01 — Codex — Puertas y panel de feria en los pisos bajos
+
+Javier priorizó las referencias de los pisos 1 y 2 y del exterior. Se revisaron las fotos de campo y el video IMG_2442. Se modelaron las puertas bajas con marcos, vidrios, rejas y lamas. El panel FICBA es una placa inclinada con el frente rectificado del fotograma de los 12 s. Su escala y el tramo de pasillo son estimados. Compilación Release con VS 2022, cuatro capturas OpenGL y 50/50 agentes evacuados en cada una de las diez semillas de evacuación e incendio.

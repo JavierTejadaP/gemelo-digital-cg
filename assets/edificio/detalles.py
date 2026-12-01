@@ -902,7 +902,23 @@ def modelo_corcho():
     return p
 
 
+def modelo_panel_feria_ficba():
+    """Panel rígido de la feria. La imagen es el frente rectificado de IMG_2442 (12 s)."""
+    w, h = 2.13, 1.43
+    p = {
+        "negro": [caja(-w / 2, 0, 0, w / 2, h, 0.018)],
+        "cartel:feria_ficba": [cuadro([0, h / 2, 0.019], FRENTE, w, h)],
+    }
+    inclinacion = trimesh.transformations.rotation_matrix(np.radians(-5), [1, 0, 0])
+    for mallas in p.values():
+        for malla in mallas:
+            malla.apply_transform(inclinacion)
+            malla.apply_translation([0, 0, 0.13])
+    return p
+
+
 MODELOS = {
+    "panel_feria_ficba": modelo_panel_feria_ficba,
     "tablero": modelo_tablero,
     "dispensador": modelo_dispensador,
     "maceta": modelo_maceta,
