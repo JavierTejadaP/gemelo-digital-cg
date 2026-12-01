@@ -797,6 +797,7 @@ MODELOS = {
     "muebles_guardados": modelo_muebles_guardados,
     "camara_seguridad": modelo_camara_seguridad,
     "jardinera": modelo_jardinera,
+    "letrero_piso2": _con_placa("letrero_piso2", 0.30, 0.38, 1.75, "blanco", 0.004),
     "carteles_efin": _con_placa("carteles_efin", 0.72, 0.80, 1.45, "madera_oscura", 0.004),
     "varillas": modelo_varillas,
     "escritorio_cubiculo": modelo_escritorio_cubiculo,

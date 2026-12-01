@@ -751,13 +751,42 @@ for k, z in enumerate((Z_FACH_I - 6.7, Z_FACH_I - 13.4, Z_FIN_PAS + 0.3)):
 amb_pasarela = [{"nombre": "Pasarela", "rect": [H2_X0, Z_FIN_PAS, H2_X1, Z_FACH_I]}]
 
 HALL = {"nombre": "HallBloqueIngreso", "rect": [XB0, ZB0, XB1, ZB1]}
+
+def detalles_pasillo_p2(piso):
+    """Pasillo del 2do piso (212 fotos de SEGUNDO PISO, 27-30/11): extintores con su cartel, flechas de
+    SALIDA hacia la Escalera 01 o la 02 (la más cercana), luces de emergencia y tachos rojos, cada ~7 m,
+    en los tramos de muro LIBRES (sin puerta ni pilastra) de los muros del pasillo; el letrero
+    "2° PISO" junto al ingreso (IMG_2535)."""
+    lista, k = [], 0
+    for m in piso.muros:
+        if not m["nombre"].startswith("MuroPasillo"):
+            continue
+        der = m["desde"][1] > 0
+        z, rumbo = (Z_DER, 180) if der else (Z_IZQ, 0)
+        ocupado = [(m["desde"][0] + o["pos"] - 0.15, m["desde"][0] + o["pos"] + o["ancho"] + 0.15) for o in m["aberturas"]]
+        ocupado += [(e - 0.35, e + 0.35) for e in pisos12.EJES]
+        x0, x1 = m["desde"][0] + 1.0, m["hasta"][0] - 1.0
+        libres = lambda a, b: all(b < u or a > v for u, v in ocupado)
+        x = x0
+        while x < x1:
+            if libres(x - 0.40, x + 0.40):
+                tipo = ("extintor", "cartel_salida", "luz_emergencia", "tacho")[k % 4]
+                zz = z - (0.25 if der else -0.25) if tipo == "tacho" else z
+                lista.append({"nombre": f"P2_{tipo}_{k}", "tipo": tipo, "pos": [round(x, 3), round(zz, 3)], "y": 0.0, "rumbo": rumbo})
+                k += 1
+                x += 7.0
+            else:
+                x += 0.25
+    lista.append({"nombre": "Letrero2doPiso", "tipo": "letrero_piso2", "pos": [X_ING + 0.6, Z_IZQ], "y": 0.0, "rumbo": 0})
+    return lista
+
 CONSERVAR = ["Torre_Frente", "Torre_Fondo", "CajaEscalera01"]   # la caja de la Escalera 01 es la misma
 pisos_inferiores = [
     {"nombre": "Piso2", "nivel": 2, "elevacion": H, "escalera": True, "hay_piso_abajo": True,
      "conservar": CONSERVAR, "ambientes": [HALL] + P2.ambientes + amb_pasarela,
      "muros": bloque_ingreso(2) + P2.muros, "barandas": bar_p2, "columnas": COL_12,
      "vigas": VIG_12 + FRANJA + vig_p2,
-     "detalles": detalles_pasillo_inferior()},
+     "detalles": detalles_pasillo_inferior() + detalles_pasillo_p2(P2)},
     {"nombre": "Piso1", "nivel": 1, "elevacion": 0.0, "escalera": False, "hay_piso_abajo": False,
      "conservar": CONSERVAR, "ambientes": [HALL] + P1.ambientes,
      "muros": bloque_ingreso(1) + P1.muros, "columnas": COL_12, "vigas": VIG_12 + FRANJA,

@@ -10633,6 +10633,196 @@
           ],
           "y": 0.6,
           "rumbo": 0
+        },
+        {
+          "nombre": "P2_extintor_0",
+          "tipo": "extintor",
+          "pos": [
+            4.516,
+            1.785
+          ],
+          "y": 0.0,
+          "rumbo": 180
+        },
+        {
+          "nombre": "P2_cartel_salida_1",
+          "tipo": "cartel_salida",
+          "pos": [
+            11.516,
+            1.785
+          ],
+          "y": 0.0,
+          "rumbo": 180
+        },
+        {
+          "nombre": "P2_luz_emergencia_2",
+          "tipo": "luz_emergencia",
+          "pos": [
+            22.016,
+            1.785
+          ],
+          "y": 0.0,
+          "rumbo": 180
+        },
+        {
+          "nombre": "P2_tacho_3",
+          "tipo": "tacho",
+          "pos": [
+            29.016,
+            1.535
+          ],
+          "y": 0.0,
+          "rumbo": 180
+        },
+        {
+          "nombre": "P2_extintor_4",
+          "tipo": "extintor",
+          "pos": [
+            36.016,
+            1.785
+          ],
+          "y": 0.0,
+          "rumbo": 180
+        },
+        {
+          "nombre": "P2_cartel_salida_5",
+          "tipo": "cartel_salida",
+          "pos": [
+            43.266,
+            1.785
+          ],
+          "y": 0.0,
+          "rumbo": 180
+        },
+        {
+          "nombre": "P2_luz_emergencia_6",
+          "tipo": "luz_emergencia",
+          "pos": [
+            53.766,
+            1.785
+          ],
+          "y": 0.0,
+          "rumbo": 180
+        },
+        {
+          "nombre": "P2_tacho_7",
+          "tipo": "tacho",
+          "pos": [
+            64.266,
+            1.535
+          ],
+          "y": 0.0,
+          "rumbo": 180
+        },
+        {
+          "nombre": "P2_extintor_8",
+          "tipo": "extintor",
+          "pos": [
+            71.266,
+            1.785
+          ],
+          "y": 0.0,
+          "rumbo": 180
+        },
+        {
+          "nombre": "P2_cartel_salida_9",
+          "tipo": "cartel_salida",
+          "pos": [
+            4.516,
+            -1.785
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "P2_luz_emergencia_10",
+          "tipo": "luz_emergencia",
+          "pos": [
+            15.016,
+            -1.785
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "P2_tacho_11",
+          "tipo": "tacho",
+          "pos": [
+            23.266,
+            -1.535
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "P2_extintor_12",
+          "tipo": "extintor",
+          "pos": [
+            32.516,
+            -1.785
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "P2_cartel_salida_13",
+          "tipo": "cartel_salida",
+          "pos": [
+            43.33,
+            -1.785
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "P2_luz_emergencia_14",
+          "tipo": "luz_emergencia",
+          "pos": [
+            50.33,
+            -1.785
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "P2_tacho_15",
+          "tipo": "tacho",
+          "pos": [
+            57.33,
+            -1.535
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "P2_extintor_16",
+          "tipo": "extintor",
+          "pos": [
+            64.33,
+            -1.785
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "P2_cartel_salida_17",
+          "tipo": "cartel_salida",
+          "pos": [
+            71.33,
+            -1.785
+          ],
+          "y": 0.0,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Letrero2doPiso",
+          "tipo": "letrero_piso2",
+          "pos": [
+            4.116,
+            -1.785
+          ],
+          "y": 0.0,
+          "rumbo": 0
         }
       ]
     },
