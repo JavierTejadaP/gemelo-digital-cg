@@ -135,7 +135,9 @@ class Piso:
         ]
         self.ambientes += [
             {"nombre": "Pasillo", "rect": [X_ING, ZP_I, X_OESTE, ZP_D]},
-            {"nombre": "Escalera02", "rect": [X_ESC02, Z_ESC02, X_OESTE, ZP_I]},
+            # "CajaEscalera02" y no "Escalera02": así se llama la escalera, y en el grafo de escena dos
+            # nodos con el mismo nombre se pisan (se perdía la losa o los peldaños: quedaba un hueco)
+            {"nombre": "CajaEscalera02", "rect": [X_ESC02, Z_ESC02, X_OESTE, ZP_I]},
             {"nombre": "HallCentral", "rect": [X_HALL0, ZF_I if hall_i else ZP_I, X_HALL1, ZF_D if hall_d else ZP_D]},
         ]
 
@@ -209,7 +211,7 @@ def piso2():
     s.v("Cub205", 1255, 970, yI)
     s.v("Cub207", 1319, yi, 950)
     s.v("Cub206", 1319, 970, yI)
-    s.v("Oficina203", 1450, yi, 952)
+    s.v("Oficina203_E", 1450, yi, 952)
     s.h("Oficina203_S", 952, 1450, 1517, [(1457, 1473)])
     s.h("LabComputo_N", 972, 1385, 1517, [(1400, 1415)])
     s.h("Taller202_S", 952, 1517, 1583)
@@ -249,7 +251,7 @@ def piso1():
         s.div(nombre, x, "D")
     s.h("Lab103_S", 477, 342, 414)
     s.v("Hall118_E", 370, 485, yd)
-    s.h("Ascensor118", 487, 370, 414)
+    s.h("Ascensor118_N", 487, 370, 414)
     s.h("Almacen101_S", 471, 591, 629, [(605, 618)])
     s.v("Almacen101_E", 629, yD, 471)
     s.h("Subestacion_S", 474, 837, 876)
@@ -285,7 +287,7 @@ def piso1():
     s.v("Cuarto114_O", 697, 590, yI)
     s.v("Cuarto114_E", 735, 590, yI)
     s.h("Cuarto114_N", 590, 697, 735, [(705, 718)])
-    s.v("Sala116", 912, 595, yI)
+    s.v("Sala116_E", 912, 595, yI)
     s.h("Sala116_N", 595, 877, 912, [(890, 902)])
     for nombre, xa, ya, xb, yb in (
             ("LabFisicaMolecular", 240, yi, 287, yI), ("LabFisicaMolecular_Cub", 287, yi, 307, yI),

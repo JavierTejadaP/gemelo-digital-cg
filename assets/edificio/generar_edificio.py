@@ -631,8 +631,16 @@ def armar_piso(escena, raiz, piso, elevacion, datos, pre, hechas):
               "Mobiliario", "Detalles"):
         escena.graph.update(frame_from=piso, frame_to=pre + g)
 
+    usados = set()
+
     def agregar(grupo, nombre, piezas):
         nombre = pre + nombre
+        # En el grafo de escena cada nodo tiene un nombre ÚNICO: si dos piezas se llamaran igual, la
+        # segunda pisaría a la primera y esa geometría desaparecería sin aviso (así salió un hueco
+        # en la Escalera 02). Por eso se detiene aquí.
+        if nombre in usados:
+            raise ValueError(f"Nombre repetido en el piso '{piso}': {nombre}")
+        usados.add(nombre)
         escena.graph.update(frame_from=pre + grupo, frame_to=nombre)
         for mat, lista in piezas.items():
             malla = malla_de(lista, mat)

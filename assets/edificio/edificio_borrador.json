@@ -6659,7 +6659,7 @@
           ]
         },
         {
-          "nombre": "Escalera02",
+          "nombre": "CajaEscalera02",
           "rect": [
             74.135,
             -7.77,
@@ -7806,7 +7806,7 @@
           "aberturas": []
         },
         {
-          "nombre": "Oficina203",
+          "nombre": "Oficina203_E",
           "desde": [
             10.59,
             -1.875
@@ -10655,7 +10655,7 @@
           ]
         },
         {
-          "nombre": "Escalera02",
+          "nombre": "CajaEscalera02",
           "rect": [
             74.135,
             -7.77,
@@ -10927,7 +10927,7 @@
           "aberturas": []
         },
         {
-          "nombre": "Ascensor118",
+          "nombre": "Ascensor118_N",
           "desde": [
             60.975,
             4.487
@@ -11501,7 +11501,7 @@
           ]
         },
         {
-          "nombre": "Sala116",
+          "nombre": "Sala116_E",
           "desde": [
             6.883,
             -5.99
