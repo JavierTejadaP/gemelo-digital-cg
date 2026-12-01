@@ -450,27 +450,40 @@ def mueble(nombre, tipo, x, z, rumbo, huella=None, y=0.0):
 #    la mesa del hervidor detrás bajo la ventana grande y el calendario. Su silla vacía (sin escaneo).
 #  - Contra la pared del pasillo: el armario gris y, delante de la ventana con reja, el TV; el ventilador
 #    de pie delante (fotos 15, 18, 19).
-ESC_X, ESC_Z = 5.75, 4.45
+# Distribución (60 fotos de SECRETARIA, video IMG_2334 y correcciones de Javier, 01/12):
+#  - Pared de la PUERTA (x = 7.03): ventilador de pie, botiquín, puerta, ARMARIO GRIS 1, mesa blanca con
+#    silla de madera y, en la esquina con la fachada, la MESITA PLATEADA 1 (2290-2295, 2316-2318).
+#  - FACHADA (z = 9.6): archivadores grises con tela roja y bidón, y los estantes metálicos con
+#    archivadores; el segundo estante dobla en la esquina con el frente (2282-2287).
+#  - FRENTE (x = 3.5): armario de madera con el trofeo y el calendario a su derecha; en la esquina con el
+#    pasillo, la MESITA PLATEADA 2 (2302-2313). Las dos mesitas quedan en esquinas opuestas (diagonal).
+#  - Jackeline: escritorio en L delante del armario de madera, de frente a la puerta (+X). La otra
+#    secretaria: escritorio negro delante de la mesita 2.
+#  - PASILLO (z = 1.875): la TV bajo la ventanita con reja y, a su lado, el ARMARIO GRIS 2 (2296-2300).
+ESC_X, ESC_Z = 5.0, 6.0
 secretaria = [
     mueble("EscritorioSecretaria", "escritorio_secretaria", ESC_X, ESC_Z, -90, [1.95, 1.75, 0.35]),
-    mueble("ArchivadorSec_1", "archivador", SX0, 4.55, 90, [0.47, 0.62, 0.31]),
-    mueble("ArchivadorSec_2", "archivador", SX0, 5.05, 90, [0.47, 0.62, 0.31]),
-    mueble("EstanteSecretaria", "estante_metalico", SX0, 3.95, 90, [0.90, 0.35, 0.175]),
-    mueble("EscritorioSecretaria2", "escritorio_negro", 4.95, 3.15, 180, [1.20, 1.25, 0.30]),
-    mueble("MesaHervidor", "mesa_hervidor", SX0, 2.45, 90, [0.62, 0.52, 0.25]),
-    # armario alto de madera con el trofeo, contra la fachada del fondo (video, 20-21 y 48 s)
-    mueble("ArmarioMaderaSec", "armario_madera", 6.40, SZ1, 180, [0.90, 0.45, 0.225]),
-    mueble("ArmarioSecretaria", "armario_metal", 5.35, SZ0, 0, [0.90, 0.45, 0.225]),
-    mueble("MesaTV", "mesa_tv", 6.55, SZ0 + 0.35, 0, [0.80, 0.60, 0.0]),
-    mueble("MesaBlancaSec", "mesa_blanca", SX0 + 0.35, 6.3, 90, [1.20, 0.60, 0.0]),
+    mueble("ArmarioMaderaSec", "armario_madera", SX0, 6.45, 90, [0.90, 0.45, 0.225]),
+    mueble("EscritorioSecretaria2", "escritorio_negro", 4.75, 3.05, -90, [1.20, 1.25, 0.30]),
+    mueble("MesaHervidor", "mesa_hervidor", SX0, 2.35, 90, [0.62, 0.52, 0.25]),            # mesita 2
+    mueble("MesaHervidor2", "mesa_hervidor", SX1, 8.95, -90, [0.62, 0.52, 0.25]),          # mesita 1
+    # gris 1: DE CANTO junto a la puerta, como biombo (tapa la vista desde la puerta); su espalda con
+    # los afiches mira a la puerta y su frente a la oficina
+    mueble("ArmarioSecretaria", "armario_afiches", SX1 - 0.47, 4.95, 0, [0.90, 0.45, 0.225]),
+    mueble("ArmarioSecretaria2", "armario_metal", 5.25, SZ0, 0, [0.90, 0.45, 0.225]),      # gris 2
+    mueble("MesaTV", "mesa_tv", 6.25, SZ0 + 0.35, 0, [0.80, 0.60, 0.0]),
+    mueble("MesaBlancaSec", "mesa_blanca", SX1 - 0.375, 7.0, -90, [1.55, 1.30, 0.20]),
+    mueble("ArchivadorSec_1", "archivador", 6.10, SZ1, 180, [0.47, 0.62, 0.31]),
+    mueble("ArchivadorSec_2", "archivador", 5.62, SZ1, 180, [0.47, 0.62, 0.31]),
+    mueble("EstanteSecretaria", "estante_metalico", 4.60, SZ1, 180, [0.90, 0.35, 0.175]),
+    mueble("EstanteSecretaria2", "estante_metalico", SX0, 8.85, 90, [0.90, 0.35, 0.175]),
 ]
-det("BidonSecretaria", "bidon_bandejas", SX0, 4.8, 90)
-# Ventiladores de PARED (video, 13, 46, 52 y 65 s): sobre la puerta (pared del hall) y en la pared del
-# pasillo; botiquín junto a la puerta (63 s)
-det("VentiladorSec_1", "ventilador", SX1, 5.6, -90, 0.2)
-det("VentiladorSec_2", "ventilador", 4.3, SZ0, 0, 0.2)
-det("BotiquinSec", "botiquin", SX1, 3.4, -90)
-det("CalendarioSec", "calendario_unt", SX0, 3.2, 90)
+det("BidonSecretaria", "bidon_bandejas", 5.86, SZ1, 180)
+det("CalendarioSec", "calendario_unt", SX0, 5.55, 90)
+det("VentiladorPieSec", "ventilador_pie", 6.55, 3.35, -120)
+det("BotiquinSec", "botiquin", SX1, 3.65, -90)
+det("VentiladorSec_1", "ventilador", SX1, 4.47, -90, 0.2)                 # sobre la puerta
+det("VentiladorSec_2", "ventilador", 4.2, SZ0, 0, 0.2)
 det("VentiladorTechoSec", "ventilador_techo", (SX0 + SX1) / 2, (SZ0 + SZ1) / 2, 0)
 det("FluorescenteSec", "fluorescente", (SX0 + SX1) / 2, SZ0 + 1.5, 90)
 # Ventanas de la Secretaría (fotos de Javier; por la ventana angosta con reja se ve la placa de la

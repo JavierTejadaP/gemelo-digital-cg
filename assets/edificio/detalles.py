@@ -677,12 +677,25 @@ def modelo_escritorio_negro():
 
 
 def modelo_mesa_blanca():
-    """Mesa blanca de 1.20 x 0.60 m con patas metálicas, al fondo de la Secretaría (IMG_..._114940)."""
+    """Mesa de la Secretaría (foto IMG_2292): tablero blanco de 1.55 x 0.75 m con canto de madera, patas
+    cuadradas y faldón de madera rojiza, y su silla de madera. Centrada en el origen; la silla queda en
+    +Z local (quien se sienta mira a -Z)."""
     p = defaultdict(list)
-    p["blanco"].append(caja(-0.60, 0.72, -0.30, 0.60, 0.75, 0.30))
-    p["metal"] += [caja(sx - 0.02, 0.0, sz - 0.02, sx + 0.02, 0.72, sz + 0.02) for sx in (-0.56, 0.56) for sz in (-0.26, 0.26)]
+    W, D, yt = 1.55, 0.75, 0.76
+    p["blanco"].append(caja(-W / 2 + 0.01, yt - 0.005, -D / 2 + 0.01, W / 2 - 0.01, yt, D / 2 - 0.01))
+    p["madera"] += [caja(-W / 2, yt - 0.035, -D / 2, W / 2, yt - 0.005, D / 2)]                 # canto y base
+    p["madera"] += [caja(sx * (W / 2 - 0.08) - 0.03, 0.0, sz * (D / 2 - 0.07) - 0.03,
+                         sx * (W / 2 - 0.08) + 0.03, yt - 0.035, sz * (D / 2 - 0.07) + 0.03)
+                    for sx in (-1, 1) for sz in (-1, 1)]                                       # patas
+    p["madera"] += [caja(-W / 2 + 0.05, yt - 0.15, D / 2 - 0.10, W / 2 - 0.05, yt - 0.035, D / 2 - 0.08),
+                    caja(-W / 2 + 0.05, yt - 0.15, -D / 2 + 0.08, W / 2 - 0.05, yt - 0.035, -D / 2 + 0.10)]  # faldón
+    # silla de madera: asiento, respaldo alto lleno y 4 patas
+    x, z = -0.35, D / 2 + 0.05
+    p["madera_oscura"] += [caja(x - 0.21, 0.44, z, x + 0.21, 0.47, z + 0.40),
+                           caja(x - 0.21, 0.47, z + 0.38, x + 0.21, 1.00, z + 0.41)]
+    p["madera_oscura"] += [caja(x + sx * 0.18 - 0.02, 0.0, z + sz - 0.02, x + sx * 0.18 + 0.02, 0.44, z + sz + 0.02)
+                           for sx in (-1, 1) for sz in (0.03, 0.38)]
     return p
-
 
 def modelo_mesa_hervidor():
     """Mesita junto al escritorio negro (video IMG_2334, 36-38 s): 0.60 x 0.50 m con MANTEL PLATEADO
@@ -760,7 +773,16 @@ def modelo_armario_metal():
     p = defaultdict(list)
     p["gris_metal"].append(caja(-0.45, 0.0, 0.0, 0.45, 1.85, 0.45))
     p["negro"].append(caja(-0.005, 0.05, 0.45, 0.005, 1.80, 0.452))                      # junta de las puertas
-    p["blanco"] += [caja(-0.38, 1.05, 0.451, -0.08, 1.45, 0.453), caja(0.02, 1.00, 0.451, 0.34, 1.45, 0.453)]
+    p["laton"].append(caja(0.03, 0.95, 0.452, 0.06, 1.05, 0.47))                            # chapa
+    return p
+
+
+def modelo_armario_afiches():
+    """El mismo armario gris, pero con los afiches pegados en la ESPALDA (video IMG_2334, 61-62 s):
+    en la Secretaría está de canto junto a la puerta, como biombo, con la espalda hacia la puerta."""
+    p = modelo_armario_metal()
+    p["blanco"] += [caja(-0.40, 1.00, -0.003, -0.08, 1.45, 0.0), caja(0.0, 0.95, -0.003, 0.34, 1.45, 0.0)]
+    p["amarillo"].append(caja(-0.37, 1.30, -0.004, -0.11, 1.40, -0.003))
     return p
 
 
@@ -898,6 +920,7 @@ MODELOS = {
     "muebles_guardados": modelo_muebles_guardados,
     "camara_seguridad": modelo_camara_seguridad,
     "jardinera": modelo_jardinera,
+    "armario_afiches": modelo_armario_afiches,
     "escritorio_negro": modelo_escritorio_negro,
     "armario_madera": modelo_armario_madera,
     "botiquin": modelo_botiquin,
