@@ -12553,7 +12553,213 @@
           "rumbo": 0
         }
       ],
+      "personas": [
+        {
+          "avatar": "javier",
+          "animacion": "Sentada",
+          "pos": [
+            6.292,
+            5.042
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "pesantes",
+          "animacion": "Sentada",
+          "pos": [
+            7.652,
+            5.042
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "kytzia",
+          "animacion": "Sentada",
+          "pos": [
+            6.292,
+            6.682
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "jackeline",
+          "animacion": "Sentada",
+          "pos": [
+            7.652,
+            6.682
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "javier",
+          "animacion": "Sentada",
+          "pos": [
+            22.223,
+            5.042
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "pesantes",
+          "animacion": "Sentada",
+          "pos": [
+            23.583,
+            5.042
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "kytzia",
+          "animacion": "Sentada",
+          "pos": [
+            22.223,
+            6.682
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "jackeline",
+          "animacion": "Sentada",
+          "pos": [
+            23.583,
+            6.682
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "javier",
+          "animacion": "Sentada",
+          "pos": [
+            48.736,
+            5.042
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "pesantes",
+          "animacion": "Sentada",
+          "pos": [
+            50.096,
+            5.042
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "kytzia",
+          "animacion": "Sentada",
+          "pos": [
+            48.736,
+            6.682
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "jackeline",
+          "animacion": "Sentada",
+          "pos": [
+            50.096,
+            6.682
+          ],
+          "rumbo": 180.0
+        }
+      ],
       "mobiliario": [
+        {
+          "nombre": "Carpeta_LabMateriales241_1",
+          "tipo": "carpeta",
+          "pos": [
+            6.292,
+            4.922
+          ]
+        },
+        {
+          "nombre": "Carpeta_LabMateriales241_2",
+          "tipo": "carpeta",
+          "pos": [
+            7.652,
+            4.922
+          ]
+        },
+        {
+          "nombre": "Carpeta_LabMateriales241_3",
+          "tipo": "carpeta",
+          "pos": [
+            6.292,
+            6.562
+          ]
+        },
+        {
+          "nombre": "Carpeta_LabMateriales241_4",
+          "tipo": "carpeta",
+          "pos": [
+            7.652,
+            6.562
+          ]
+        },
+        {
+          "nombre": "Carpeta_LabElectronica237_1",
+          "tipo": "carpeta",
+          "pos": [
+            22.223,
+            4.922
+          ]
+        },
+        {
+          "nombre": "Carpeta_LabElectronica237_2",
+          "tipo": "carpeta",
+          "pos": [
+            23.583,
+            4.922
+          ]
+        },
+        {
+          "nombre": "Carpeta_LabElectronica237_3",
+          "tipo": "carpeta",
+          "pos": [
+            22.223,
+            6.562
+          ]
+        },
+        {
+          "nombre": "Carpeta_LabElectronica237_4",
+          "tipo": "carpeta",
+          "pos": [
+            23.583,
+            6.562
+          ]
+        },
+        {
+          "nombre": "Carpeta_LabOpticaTeorica229_1",
+          "tipo": "carpeta",
+          "pos": [
+            48.736,
+            4.922
+          ]
+        },
+        {
+          "nombre": "Carpeta_LabOpticaTeorica229_2",
+          "tipo": "carpeta",
+          "pos": [
+            50.096,
+            4.922
+          ]
+        },
+        {
+          "nombre": "Carpeta_LabOpticaTeorica229_3",
+          "tipo": "carpeta",
+          "pos": [
+            48.736,
+            6.562
+          ]
+        },
+        {
+          "nombre": "Carpeta_LabOpticaTeorica229_4",
+          "tipo": "carpeta",
+          "pos": [
+            50.096,
+            6.562
+          ]
+        },
         {
           "nombre": "P2_extintor_0",
           "tipo": "extintor",
@@ -16312,7 +16518,213 @@
           "rumbo": -90
         }
       ],
+      "personas": [
+        {
+          "avatar": "javier",
+          "animacion": "Sentada",
+          "pos": [
+            6.253,
+            -4.633
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "pesantes",
+          "animacion": "Sentada",
+          "pos": [
+            7.612,
+            -4.633
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "kytzia",
+          "animacion": "Sentada",
+          "pos": [
+            6.253,
+            -2.993
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "jackeline",
+          "animacion": "Sentada",
+          "pos": [
+            7.612,
+            -2.993
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "javier",
+          "animacion": "Sentada",
+          "pos": [
+            17.096,
+            5.042
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "pesantes",
+          "animacion": "Sentada",
+          "pos": [
+            18.456,
+            5.042
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "kytzia",
+          "animacion": "Sentada",
+          "pos": [
+            17.096,
+            6.682
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "jackeline",
+          "animacion": "Sentada",
+          "pos": [
+            18.456,
+            6.682
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "javier",
+          "animacion": "Sentada",
+          "pos": [
+            45.235,
+            5.042
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "pesantes",
+          "animacion": "Sentada",
+          "pos": [
+            46.595,
+            5.042
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "kytzia",
+          "animacion": "Sentada",
+          "pos": [
+            45.235,
+            6.682
+          ],
+          "rumbo": 180.0
+        },
+        {
+          "avatar": "jackeline",
+          "animacion": "Sentada",
+          "pos": [
+            46.595,
+            6.682
+          ],
+          "rumbo": 180.0
+        }
+      ],
       "mobiliario": [
+        {
+          "nombre": "Carpeta_LabProduccion110_1",
+          "tipo": "carpeta",
+          "pos": [
+            6.253,
+            -4.753
+          ]
+        },
+        {
+          "nombre": "Carpeta_LabProduccion110_2",
+          "tipo": "carpeta",
+          "pos": [
+            7.612,
+            -4.753
+          ]
+        },
+        {
+          "nombre": "Carpeta_LabProduccion110_3",
+          "tipo": "carpeta",
+          "pos": [
+            6.253,
+            -3.113
+          ]
+        },
+        {
+          "nombre": "Carpeta_LabProduccion110_4",
+          "tipo": "carpeta",
+          "pos": [
+            7.612,
+            -3.113
+          ]
+        },
+        {
+          "nombre": "Carpeta_Lab103_Fotonica_1",
+          "tipo": "carpeta",
+          "pos": [
+            17.096,
+            4.922
+          ]
+        },
+        {
+          "nombre": "Carpeta_Lab103_Fotonica_2",
+          "tipo": "carpeta",
+          "pos": [
+            18.456,
+            4.922
+          ]
+        },
+        {
+          "nombre": "Carpeta_Lab103_Fotonica_3",
+          "tipo": "carpeta",
+          "pos": [
+            17.096,
+            6.562
+          ]
+        },
+        {
+          "nombre": "Carpeta_Lab103_Fotonica_4",
+          "tipo": "carpeta",
+          "pos": [
+            18.456,
+            6.562
+          ]
+        },
+        {
+          "nombre": "Carpeta_Laboratorio_E_1",
+          "tipo": "carpeta",
+          "pos": [
+            45.235,
+            4.922
+          ]
+        },
+        {
+          "nombre": "Carpeta_Laboratorio_E_2",
+          "tipo": "carpeta",
+          "pos": [
+            46.595,
+            4.922
+          ]
+        },
+        {
+          "nombre": "Carpeta_Laboratorio_E_3",
+          "tipo": "carpeta",
+          "pos": [
+            45.235,
+            6.562
+          ]
+        },
+        {
+          "nombre": "Carpeta_Laboratorio_E_4",
+          "tipo": "carpeta",
+          "pos": [
+            46.595,
+            6.562
+          ]
+        },
         {
           "nombre": "MesaExterior_1",
           "tipo": "mesa_exterior",

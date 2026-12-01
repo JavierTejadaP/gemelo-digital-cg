@@ -12,6 +12,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <map>
 #include <memory>
 #include <random>
 #include <sstream>
@@ -1012,15 +1013,25 @@ int main(int argc, char** argv)
     // Avatares con esqueleto (los integrantes escaneados): rutas de config_local.json; si no hay,
     // la app sigue sin avatar. modelosAvatar[0] es el principal; los agentes se reparten todos en orden.
     std::vector<ModeloAvatar> modelosAvatar;
-    modelosAvatar.reserve(8);  // sin realojar: la referencia "avatar" de abajo sigue válida
+    std::map<std::string, int> indicesRig;
+    auto cargarRig = [&](const std::string& ruta) {
+        auto it = indicesRig.find(ruta);
+        if (it != indicesRig.end()) return it->second;
+        int indice = (int)modelosAvatar.size();
+        modelosAvatar.emplace_back();
+        cargarAvatar(ruta, modelosAvatar.back());
+        std::cout << modelosAvatar.back().mensaje << "\n";
+        if (!modelosAvatar.back().cargado) {
+            modelosAvatar.pop_back();
+            indice = -1;
+        }
+        indicesRig.emplace(ruta, indice);
+        return indice;
+    };
     {
         std::string mensaje;
-        for (const std::string& ruta : rutasRigDesdeConfig(RUTA_CONFIG, mensaje)) {
-            modelosAvatar.emplace_back();
-            cargarAvatar(ruta, modelosAvatar.back());
-            std::cout << modelosAvatar.back().mensaje << "\n";
-            if (!modelosAvatar.back().cargado) modelosAvatar.pop_back();
-        }
+        for (const std::string& ruta : rutasRigDesdeConfig(RUTA_CONFIG, mensaje))
+            cargarRig(ruta);
         if (modelosAvatar.empty()) {
             modelosAvatar.emplace_back();
             modelosAvatar[0].mensaje = mensaje;
@@ -1029,18 +1040,22 @@ int main(int argc, char** argv)
     }
     // Los agentes usan SOLO los modelos de "avatar_motor" (los integrantes).
     const size_t nModelosAgentes = modelosAvatar.size();
-    // Personas fijas del edificio (p. ej. la secretaria): su modelo se carga por nombre y se suma.
+    // Personas fijas: comparten la malla y el esqueleto, cada una tiene su propio reproductor.
     struct PersonaDibujo { PersonaFija p; int modelo; Animador anim; };
     std::vector<PersonaDibujo> personas;
     for (const PersonaFija& p : leerPersonas(std::string(RUTA_ASSETS) + "edificio/edificio_borrador.json")) {
         std::string ruta = rutaRigDe(RUTA_CONFIG, p.avatar);
-        if (ruta.empty() || modelosAvatar.size() >= 8) continue;
-        modelosAvatar.emplace_back();
-        cargarAvatar(ruta, modelosAvatar.back());
-        if (!modelosAvatar.back().cargado) { modelosAvatar.pop_back(); continue; }
-        std::cout << "Persona fija: " << p.avatar << "\n";
-        personas.push_back({ p, (int)modelosAvatar.size() - 1, Animador() });
+        if (ruta.empty()) continue;
+        int modelo = cargarRig(ruta);
+        if (modelo < 0) continue;
+        int clip = buscarClip(modelosAvatar[modelo], p.animacion);
+        if (clip < 0) continue;
+        Animador anim;
+        anim.reproducir(clip, true);
+        anim.t = 0.23f * (float)(personas.size() % 7);  // evita que todos escriban al mismo tiempo
+        personas.push_back({ p, modelo, anim });
     }
+    std::cout << "Personas fijas: " << personas.size() << "\n";
     ModeloAvatar& avatar = modelosAvatar[0];  // el principal (y el de prueba del panel)
     std::vector<BocaAvatar> bocas;            // dónde está la boca de cada modelo (visemas)
     for (const ModeloAvatar& ma : modelosAvatar) bocas.push_back(medirBoca(ma));
@@ -1492,10 +1507,10 @@ int main(int argc, char** argv)
             // Personas fijas: en su lugar, con su animación en bucle. M = T(p_mundo) · R_y(rumbo).
             for (PersonaDibujo& pd : personas) {
                 const ModeloAvatar& ma = modelosAvatar[pd.modelo];
-                pd.anim.reproducir(buscarClip(ma, pd.p.animacion), true);
                 pd.anim.avanzar(dt);
                 AvatarDibujado ad;
-                ad.M = glm::rotate(glm::translate(glm::mat4(1.0f), pisoAMundo(grafoNav, glm::vec3(pd.p.pos.x, 0.0f, pd.p.pos.y))),
+                glm::vec3 pMundo(pd.p.pos.x, pd.p.elevacion, pd.p.pos.y);
+                ad.M = glm::rotate(glm::translate(glm::mat4(1.0f), pMundo),
                                    glm::radians(pd.p.rumbo), glm::vec3(0.0f, 1.0f, 0.0f));
                 posesGlobales(ma, pd.anim.pose(ma), ad.global);
                 matricesPiel(ma, ad.global, ad.piel);
@@ -2061,15 +2076,17 @@ int main(int argc, char** argv)
         // Articulación en mundo = M_avatar · M_global(hueso) · (0, 0, 0, 1).
         if (panelAvatar.verEsqueleto && !avataresCuadro.empty()) {
             std::vector<float> lineas;
-            for (const AvatarDibujado& ad : avataresCuadro)
-                for (int nodo : avatar.huesoNodo) {
-                    int padre = avatar.nodos[nodo].padre;
-                    if (padre < 0 || avatar.nodos[padre].hueso < 0) continue;
+            for (const AvatarDibujado& ad : avataresCuadro) {
+                const ModeloAvatar& ma = modelosAvatar[ad.modelo];
+                for (int nodo : ma.huesoNodo) {
+                    int padre = ma.nodos[nodo].padre;
+                    if (padre < 0 || ma.nodos[padre].hueso < 0) continue;
                     glm::vec3 a = glm::vec3(ad.M * ad.global[padre] * glm::vec4(0, 0, 0, 1));
                     glm::vec3 b = glm::vec3(ad.M * ad.global[nodo] * glm::vec4(0, 0, 0, 1));
                     agregarVertice(lineas, a, {0.1f, 1.0f, 0.2f});
                     agregarVertice(lineas, b, {0.1f, 1.0f, 0.2f});
                 }
+            }
             glm::mat4 identidad(1.0f);
             glUniformMatrix4fv(locM, 1, GL_FALSE, glm::value_ptr(identidad));
             glDisable(GL_DEPTH_TEST);

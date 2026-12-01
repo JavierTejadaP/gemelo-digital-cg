@@ -829,7 +829,7 @@ def armar_piso(escena, raiz, piso, elevacion, datos, pre, hechas):
 def datos_otro_piso(datos, p):
     """Piso 1 o 2: su propia distribución (planos de los pisos 1 y 2, ver pisos12.py) más lo que
     comparte con el 3ro. p["conservar"] = nombres de muros y ambientes del 3ro que se repiten (la
-    caja de la Escalera 01); el resto es propio del piso. Sin mobiliario de aulas ni tarimas."""
+    caja de la Escalera 01); el resto es propio del piso."""
     dentro = set(p.get("conservar", []))
     base = lambda clave: [o for o in datos.get(clave, []) if o["nombre"] in dentro]
     return {

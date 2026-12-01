@@ -78,14 +78,21 @@ std::vector<PersonaFija> leerPersonas(const std::string& rutaJsonEdificio)
     if (!f) return v;
     nlohmann::json d = nlohmann::json::parse(f, nullptr, false);
     if (d.is_discarded()) return v;
-    for (const auto& p : d.value("personas", nlohmann::json::array())) {
-        PersonaFija q;
-        q.avatar = p["avatar"].get<std::string>();
-        q.animacion = p.value("animacion", "Idle");
-        q.pos = { p["pos"][0].get<float>(), p["pos"][1].get<float>() };
-        q.rumbo = p.value("rumbo", 0.0f);
-        v.push_back(q);
-    }
+    auto agregarPersonas = [&](const nlohmann::json& piso, float elevacion) {
+        if (!piso.contains("personas")) return;
+        for (const auto& p : piso["personas"]) {
+            PersonaFija q;
+            q.avatar = p["avatar"].get<std::string>();
+            q.animacion = p.value("animacion", "Idle");
+            q.pos = { p["pos"][0].get<float>(), p["pos"][1].get<float>() };
+            q.elevacion = elevacion;
+            q.rumbo = p.value("rumbo", 0.0f);
+            v.push_back(q);
+        }
+    };
+    agregarPersonas(d, d.value("piso", nlohmann::json::object()).value("elevacion", 0.0f));
+    for (const auto& piso : d.value("pisos_inferiores", nlohmann::json::array()))
+        agregarPersonas(piso, piso.value("elevacion", 0.0f));
     return v;
 }
 

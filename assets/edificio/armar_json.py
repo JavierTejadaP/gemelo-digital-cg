@@ -940,6 +940,25 @@ pisos_inferiores = [
      "detalles": detalles_pasillo_inferior()},
 ]
 
+# Puestos en los espacios de enseñanza de los planos. Dos filas de dos, con paso a los lados.
+salas_con_estudiantes = (
+    ("LabMateriales241", "LabElectronica237", "LabOpticaTeorica229"),
+    ("LabProduccion110", "Lab103_Fotonica", "Laboratorio_E"),
+)
+modelos_estudiantes = ("javier", "pesantes", "kytzia", "jackeline")
+for piso, salas in zip(pisos_inferiores, salas_con_estudiantes):
+    piso["personas"] = []
+    piso["mobiliario"] = []
+    for sala in salas:
+        x0, z0, x1, z1 = next(a["rect"] for a in piso["ambientes"] if a["nombre"] == sala)
+        cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+        for i, (dx, dz) in enumerate(((-0.68, -0.82), (0.68, -0.82), (-0.68, 0.82), (0.68, 0.82))):
+            x, z = round(cx + dx, 3), round(cz + dz, 3)
+            piso["mobiliario"].append({"nombre": f"Carpeta_{sala}_{i + 1}", "tipo": "carpeta", "pos": [x, z]})
+            # Los pies van detrás del tablero. El clip Sentada mueve la cadera hacia el asiento.
+            piso["personas"].append({"avatar": modelos_estudiantes[i], "animacion": "Sentada",
+                                     "pos": [x, round(z + 0.12, 3)], "rumbo": 180.0})
+
 # La caja de la escalera termina en el 3er piso (el edificio tiene 3 pisos, sin 4to ni caseta en el
 # techo): se tapa con una losa a la altura del techo. Solo en el 3ro ("quitar" en los pisos 1 y 2,
 # porque ahí esa losa taparía el hueco de la escalera del piso de arriba).
@@ -1129,7 +1148,8 @@ def separar_muebles(detalles):
 
 muebles_detalle, detalles_ = separar_muebles(detalles_)
 for p in pisos_inferiores:
-    p["mobiliario"], p["detalles"] = separar_muebles(p.get("detalles", []))
+    muebles, p["detalles"] = separar_muebles(p.get("detalles", []))
+    p["mobiliario"].extend(muebles)
 
 # Mesas bajo los dos cobertizos de la fachada este, a la derecha del ingreso.
 # Posiciones estimadas desde IMG_20261130_162916. La vereda del desalojo queda libre.

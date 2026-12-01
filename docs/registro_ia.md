@@ -1386,3 +1386,12 @@ tenía un tabique con vano angosto frente al tramo que baja. Los dos pisos compa
 el paso bajo la viga y los agentes hacen el giro una vez dentro del hall.
 Las capturas y el GLB confirmaron el paso en ambos pisos con un agente de 0,50 m por 1,70 m.
 Evacuación e incendio dieron 50/50 en cada una de las diez semillas.
+
+## 2026-12-01 — Codex — Estudiantes de los pisos 1 y 2
+
+Se añadieron doce estudiantes sentados por piso en tres salas de enseñanza de los planos.
+Cada puesto usa la carpeta unipersonal que ya tiene el modelo. El motor coloca la persona
+según la elevación de su piso y comparte la malla y el esqueleto entre instancias del mismo
+avatar. Cada estudiante reproduce su propia animación. Las capturas confirmaron el mobiliario
+y las poses en ambas plantas.
+Evacuación e incendio volvieron a dar 50/50 por semilla en diez corridas.

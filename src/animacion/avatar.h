@@ -68,11 +68,12 @@ std::vector<std::string> rutasRigDesdeConfig(const std::string& rutaConfig, std:
 // Ruta del .glb con esqueleto de UN avatar por su nombre en config_local.json ("" si no está).
 std::string rutaRigDe(const std::string& rutaConfig, const std::string& nombre);
 
-// Persona fija del edificio (JSON del edificio, "personas"): un avatar que está siempre en su
-// lugar, p. ej. la secretaria en su oficina. pos = (x, z) del piso; rumbo en grados (R_y).
+// Persona fija de la lista "personas" de cada piso. pos = (x, z) del piso,
+// elevacion = altura del piso en el edificio, rumbo en grados (R_y).
 struct PersonaFija {
     std::string avatar, animacion;
     glm::vec2 pos{ 0.0f };
+    float elevacion = 0.0f;
     float rumbo = 0.0f;
 };
 std::vector<PersonaFija> leerPersonas(const std::string& rutaJsonEdificio);
