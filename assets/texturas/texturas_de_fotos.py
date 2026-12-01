@@ -25,7 +25,6 @@ SALIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fotos")
 
 # nombre: (archivo en TERCER PISO / SEGUNDO PISO, caja (x0, y0, x1, y1), color medio RGB 0-255)
 MATERIALES = {
-    "terrazo":  ("TERCER PISO/IMG_20261127_152247.jpg", (0.10, 0.05, 0.90, 0.60), (196, 194, 188)),
     "mayolica": ("TERCER PISO/IMG_20261127_154029.jpg", (0.00, 0.00, 0.75, 0.50), (232, 150, 40)),
     "madera":   ("TERCER PISO/IMG_20261125_190117.jpg", (0.12, 0.70, 0.32, 0.98), (110, 48, 28)),
     "ladrillo": ("SEGUNDO PISO/IMG_20261127_155859.jpg", (0.00, 0.38, 0.42, 0.55), (150, 58, 42)),
@@ -210,6 +209,36 @@ def con_juntas(nombre, n=2, ancho_junta=4, color_junta=(132, 130, 124)):
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(ruta, quality=88)
 
 
+BALDOSA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fuentes", "baldosa_terrazo.jpg")
+
+
+def terrazo_de_baldosa(lado=1024):
+    """Textura del piso desde la foto de UNA baldosa de terrazo (fuentes/baldosa_terrazo.jpg, 01/12):
+    1) se endereza la baldosa entre sus dos juntas (la foto está un poco en perspectiva);
+    2) se quita la mancha de luz de la foto (la variación lenta), igual que en material();
+    3) se arma un bloque de 2 x 2 con la MISMA baldosa girada 0°, 90°, 180° y 270° (así no se nota
+       que se repite) y con_juntas() dibuja las juntas. La imagen cubre 0.80 m."""
+    im = Image.open(BALDOSA).convert("RGB")
+    # esquinas de la baldosa (px): arriba-izq, abajo-izq, abajo-der, arriba-der
+    m = lado // 2
+    # (unos px hacia adentro de las juntas: el borde biselado de la foto no debe entrar)
+    b = im.transform((m, m), Image.QUAD, (200, 20, 250, 970, 1055, 970, 1080, 20), Image.BICUBIC)
+    a = np.asarray(b, float)
+    # Toda la variación lenta se quita (100 %): si quedara, al girar la baldosa sus manchas
+    # formarían un dibujo en X que el piso real no tiene.
+    # El desenfoque se calcula sobre la baldosa extendida EN ESPEJO: así el borde no se aclara ni
+    # se oscurece (sin el espejo, el borde se mezcla con negro y quedan franjas).
+    r = m // 4
+    espejo = Image.fromarray(np.pad(np.asarray(b), ((r, r), (r, r), (0, 0)), mode="reflect"))
+    lenta = np.asarray(espejo.filter(ImageFilter.GaussianBlur(m / 12)), float)[r:-r, r:-r]
+    a = a - (lenta - lenta.mean(axis=(0, 1)))
+    bloque = np.zeros((lado, lado, 3))
+    for k, (i, j) in enumerate(((0, 0), (0, 1), (1, 1), (1, 0))):
+        bloque[i * m:(i + 1) * m, j * m:(j + 1) * m] = np.rot90(a, k)
+    Image.fromarray(np.clip(bloque, 0, 255).astype(np.uint8)).save(os.path.join(SALIDA, "terrazo.jpg"), quality=90)
+    con_juntas("terrazo")
+
+
 def material(nombre, rel, caja, color):
     im = abrir(rel, caja).resize((LADO_MATERIAL, LADO_MATERIAL), Image.LANCZOS)
     a = np.asarray(im, float)
@@ -277,7 +306,7 @@ if __name__ == "__main__":
     os.makedirs(SALIDA, exist_ok=True)
     for n, (rel, caja, color) in MATERIALES.items():
         hacer(material, n, rel, caja, color)
-    con_juntas("terrazo")                             # piso: baldosas de 40 x 40 cm (fotos del Lab A)
+    terrazo_de_baldosa()                              # piso: baldosas de 40 x 40 cm (foto de Javier)
     for n, (rel, caja, alto) in CARTELES.items():
         hacer(cartel, n, rel, caja, alto)
     for n, (cartel_base, esquinas, tam) in FONDOS_VITRINA.items():   # después de los carteles
