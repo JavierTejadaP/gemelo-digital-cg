@@ -13,6 +13,7 @@ static const ImVec4 COLOR_ESTADO[N_ESTADOS] = {
     { 0.95f, 0.85f, 0.20f, 1 },  // Alerta: amarillo
     { 0.30f, 0.55f, 1.00f, 1 },  // Evacuando: azul
     { 1.00f, 0.45f, 0.10f, 1 },  // Esperando: naranja
+    { 0.28f, 0.78f, 0.90f, 1 },  // Bajando: celeste
     { 0.60f, 0.60f, 0.60f, 1 },  // Evacuado: gris (ya no se dibuja)
 };
 

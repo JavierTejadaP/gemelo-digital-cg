@@ -480,7 +480,7 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
     }
 
     // 4b) Ruta de BAJADA por los pisos 2 y 1 (JSON "bajada"): nodos con su posición en el sistema
-    //     del 3er piso (y = -3 en el 2do, -6 en el 1ro) y aristas entre ellos; el peso de cada arista
+    //     del 3er piso (y = -H en el 2do, -2H en el 1ro) y aristas entre ellos; el peso de cada arista
     //     es la distancia 3D, así A* y Dijkstra comparan rutas completas hasta las salidas reales.
     if (d.contains("bajada")) {
         std::map<std::string, int> indice;

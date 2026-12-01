@@ -19,7 +19,6 @@ static const float K_ESQUIVAR = 1.0f;     // m/s: cuánto se corre al lado libre
 static const float ALCANCE_ESQUIVAR = 2.5f;  // m: empieza a esquivar un escombro a esta distancia
 
 static bool seMueve(EstadoAgente e) { return e == EstadoAgente::Evacuando || e == EstadoAgente::Esperando; }
-static bool presente(EstadoAgente e) { return e != EstadoAgente::Evacuado; }
 
 const char* nombreEstado(EstadoAgente e)
 {
@@ -29,6 +28,7 @@ const char* nombreEstado(EstadoAgente e)
     case EstadoAgente::Alerta:    return "Alerta";
     case EstadoAgente::Evacuando: return "Evacuando";
     case EstadoAgente::Esperando: return "Esperando";
+    case EstadoAgente::Bajando:   return "Bajando";
     default:                      return "Evacuado";
     }
 }
@@ -157,6 +157,36 @@ static bool puertaLlena(const Simulacion& s, const GrafoNav& g, int i, int nodo,
     return ocupan >= capacidad;
 }
 
+static void registrarSalida(Agente& a, float tiempoDesdeAlarma)
+{
+    a.estado = EstadoAgente::Evacuado;
+    a.salida = a.ruta.back();
+    a.tiempoEvacuacion = tiempoDesdeAlarma;
+}
+
+// Bajo el piso 3 se recorre la ruta 3D. Los contactos y el humo se calculan en el piso de origen.
+static void pasoBajada(Agente& a, const GrafoNav& g, float dt, float tiempoDesdeAlarma)
+{
+    glm::vec3 p = a.posicionEnPiso();
+    float disponible = a.velocidadDeseada * dt;
+    while (a.siguiente < (int)a.ruta.size()) {
+        glm::vec3 destino = g.nodos[a.ruta[a.siguiente]].pos;
+        glm::vec3 hacia = destino - p;
+        float distancia = glm::length(hacia);
+        if (distancia > disponible) {
+            p += hacia * (disponible / distancia);
+            break;
+        }
+        p = destino;
+        disponible -= distancia;
+        a.siguiente++;
+    }
+    a.pos = {p.x, p.z};
+    a.altura = p.y;
+    if (a.siguiente == (int)a.ruta.size())
+        registrarSalida(a, tiempoDesdeAlarma - disponible / a.velocidadDeseada);
+}
+
 // ---- Avatar principal ----
 
 bool rutaAPunto(const GrafoNav& g, glm::vec2 desde, glm::vec2 hasta, std::vector<glm::vec2>& puntos,
@@ -221,7 +251,7 @@ static void pasoAvatar(Simulacion& s, const GrafoNav& g, float dt)
     AvatarPrincipal& av = s.avatar;
     if (av.modo == ModoAvatar::Siguiendo) {
         const Agente& a = s.agentes[av.agenteSeguido];
-        if (a.estado == EstadoAgente::Evacuado) {
+        if (!enPisoInicial(a.estado)) {
             av.aviso = "El agente " + std::to_string(av.agenteSeguido) + " ya salio del piso; deje de seguirlo.";
             anularOrdenAvatar(av);
             return;
@@ -385,7 +415,7 @@ static bool aplicarOrden(Simulacion& s, GrafoNav& g, const Comando& c, std::stri
         av.modo = ModoAvatar::Quieto;  // la orden sigue anotada: Cancelar la anula
         return true;
     case TipoComando::Seguir:
-        if (s.agentes[c.entero].estado == EstadoAgente::Evacuado) {
+        if (!enPisoInicial(s.agentes[c.entero].estado)) {
             nota = "el agente ya salio del piso";
             return false;
         }
@@ -546,6 +576,8 @@ void pasoSimulacion(Simulacion& s, GrafoNav& g, float dt)
     // 0) Escenario: el incendio avanza (fuego, humo y bloqueos) antes de mover a nadie.
     actualizarIncendio(s, g, dt);
     pasoAvatar(s, g, dt);  // el avatar principal camina su ruta (órdenes de voz/texto)
+    for (Agente& a : s.agentes)
+        if (a.estado == EstadoAgente::Bajando) pasoBajada(a, g, dt, (float)(s.tiempo - s.tAlarma));
 
     // 1) Protegiendose -> Alerta cuando deja de temblar; Alerta -> Evacuando cuando pasa su
     //    tiempo de reacción, contado desde tInicioReaccion (o Esperando si no hay salida).
@@ -559,7 +591,7 @@ void pasoSimulacion(Simulacion& s, GrafoNav& g, float dt)
     // Exposición al humo de los que siguen en el piso.
     if (s.incendio.activo)
         for (Agente& a : s.agentes)
-            if (presente(a.estado)) a.exposicionHumo += humoEn(s, g, a.pos) * dt;
+            if (enPisoInicial(a.estado)) a.exposicionHumo += humoEn(s, g, a.pos) * dt;
 
     // 2) Velocidad deseada: hacia el siguiente nodo de la ruta a su rapidez, o 0 si espera.
     //    Aquí se decide Evacuando <-> Esperando.
@@ -600,7 +632,7 @@ void pasoSimulacion(Simulacion& s, GrafoNav& g, float dt)
         if (!seMueve(a.estado)) continue;
         glm::vec2 sep(0.0f), esquivar(0.0f);
         for (int j = 0; j < N; j++) {
-            if (j == i || !presente(s.agentes[j].estado)) continue;
+            if (j == i || !enPisoInicial(s.agentes[j].estado)) continue;
             glm::vec2 dif = a.pos - s.agentes[j].pos;
             float d = glm::length(dif);
             if (d < D_SEPARACION && d > 1e-6f) sep += (D_SEPARACION - d) / D_SEPARACION * (dif / d);
@@ -632,10 +664,10 @@ void pasoSimulacion(Simulacion& s, GrafoNav& g, float dt)
     //    que empiezan a tocarse; deja de contar cuando se alejan 5 cm.
     for (int i = 0; i < N; i++) {
         Agente& a = s.agentes[i];
-        if (!presente(a.estado)) continue;
+        if (!enPisoInicial(a.estado)) continue;
         for (int j = i + 1; j < N; j++) {
             Agente& b = s.agentes[j];
-            if (!presente(b.estado) || (!seMueve(a.estado) && !seMueve(b.estado))) continue;
+            if (!enPisoInicial(b.estado) || (!seMueve(a.estado) && !seMueve(b.estado))) continue;
             glm::vec2 dif = a.pos - b.pos;
             float d = glm::length(dif);
             if (d >= 2.0f * RADIO_AGENTE) {
@@ -684,7 +716,7 @@ void pasoSimulacion(Simulacion& s, GrafoNav& g, float dt)
     }
 
     // 7) Llegada: al punto de cruce (termina de cruzar la puerta) o al nodo actual (pasa al
-    //    siguiente de la ruta). Si el nodo era la escalera, sale del piso. Basta estar a 0.6 m
+    //    siguiente de la ruta). En la escalera empieza el recorrido en 3D. Basta estar a 0.6 m
     //    de una puerta: si varios se agolpan, nadie lograría pisar su centro.
     for (int i = 0; i < N; i++) {
         Agente& a = s.agentes[i];
@@ -697,16 +729,10 @@ void pasoSimulacion(Simulacion& s, GrafoNav& g, float dt)
         TipoNodoNav t = g.nodos[nodo].tipo;
         float umbral = (t == TipoNodoNav::Ambiente) ? 0.5f : 0.6f;
         if (glm::length(posNodo(g, nodo) - a.pos) >= umbral) continue;
-        if (t == TipoNodoNav::Escalera || a.siguiente + 1 >= (int)a.ruta.size()) {
-            // Sale del 3er piso. Su ruta sigue escaleras abajo hasta una salida del edificio: se
-            // registra esa salida y el tiempo suma la bajada = largo que le falta / su rapidez
-            // (simplificación declarada: abajo no se simulan choques, colas ni humo).
-            float resto = 0.0f;
-            for (size_t k = a.siguiente; k + 1 < a.ruta.size(); k++)
-                resto += glm::length(g.nodos[a.ruta[k + 1]].pos - g.nodos[a.ruta[k]].pos);
-            a.estado = EstadoAgente::Evacuado;
-            a.salida = a.ruta.back();
-            a.tiempoEvacuacion = (float)(s.tiempo - s.tAlarma) + resto / a.velocidadDeseada;
+        if (t == TipoNodoNav::Escalera) {
+            a.estado = EstadoAgente::Bajando;
+        } else if (a.siguiente + 1 >= (int)a.ruta.size()) {
+            registrarSalida(a, (float)(s.tiempo - s.tAlarma));
         } else {
             avanzar(s, g, i);
         }

@@ -2,7 +2,7 @@
 // salida. Corre con PASO FIJO (DT_SIM = 1/60 s) separado del render: el bucle principal le
 // pasa el tiempo real de cada cuadro y la simulación lo consume en pasos iguales.
 //
-// Todas las posiciones son (x, z) en el sistema del PISO (y = 0 = suelo del piso 3).
+// Las posiciones se expresan en el sistema del piso 3. Su suelo es y = 0.
 // Para dibujar: p_mundo = M_piso · p_piso, con M_piso = T(0, elevacion, 0).
 #pragma once
 #include <random>
@@ -19,14 +19,22 @@ const float ALTO_AGENTE = 1.70f;    // m (solo para dibujar)
 
 // Normal --(alarma)--> Alerta --(pasa su tiempo de reacción)--> Evacuando
 // Normal --(sismo)--> Protegiendose --(termina el temblor)--> Alerta
-// Evacuando <--> Esperando (puerta llena / sin ruta) ; Evacuando --(llega a la escalera)--> Evacuado
-enum class EstadoAgente { Normal, Protegiendose, Alerta, Evacuando, Esperando, Evacuado };
-const int N_ESTADOS = 6;
+// Evacuando <--> Esperando (puerta llena / sin ruta)
+// Evacuando --(escalera)--> Bajando --(salida del edificio)--> Evacuado
+enum class EstadoAgente { Normal, Protegiendose, Alerta, Evacuando, Esperando, Bajando, Evacuado };
+const int N_ESTADOS = 7;
+
+inline bool enPisoInicial(EstadoAgente e)
+{
+    return e != EstadoAgente::Bajando && e != EstadoAgente::Evacuado;
+}
 
 enum class Escenario { Evacuacion, Incendio, Sismo };
 
 struct Agente {
-    glm::vec2 pos{ 0.0f };          // (x, z) en el sistema del piso
+    glm::vec2 pos{ 0.0f };          // (x, z) en el sistema del piso 3
+    float altura = 0.0f;            // y en ese mismo sistema, negativo durante la bajada
+    glm::vec3 posicionEnPiso() const { return {pos.x, altura, pos.y}; }
     EstadoAgente estado = EstadoAgente::Normal;
     float velocidadDeseada = 1.3f;  // m/s, sorteada alrededor de 1.3
     float tiempoReaccion = 0.0f;    // s desde la alarma hasta empezar a moverse (sorteado)
@@ -36,7 +44,7 @@ struct Agente {
     bool cruzando = false;          // acaba de llegar a una puerta: primero va al punto de cruce
     glm::vec2 cruce{ 0.0f };        // 0.6 m al otro lado de la puerta, perpendicular al muro
     bool sinRuta = false;           // todas las salidas bloqueadas: espera parado
-    int salida = -1;                // nodo Escalera por el que salió
+    int salida = -1;                // nodo Salida que alcanzó
     float tiempoEvacuacion = -1.0f; // s desde la alarma hasta salir
     int contactos = 0;              // veces que tocó a otro agente
     float exposicionHumo = 0.0f;    // ∫ humo dt mientras estuvo en el piso (s con humo = 1)

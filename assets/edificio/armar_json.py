@@ -296,7 +296,7 @@ Z_HUECO = round(CAJA_ESC[1] + ESC_D + ESC_N * ESC_H, 3)          # donde empieza
 escaleras = [
     {"nombre": "Escalera01_325", "forma": "U", "caja": CAJA_ESC, "descanso": ESC_D, "tramo_a": "x0",
      "hueco": [CAJA_ESC[0], CAJA_ESC[1], CAJA_ESC[2], Z_HUECO],
-     # Para la navegación: el agente entra al tramo A y "sale" al llegar al descanso
+     # El grafo crea el comienzo del tramo A y su llegada al descanso.
      "inicio": [round(CAJA_ESC[0] + ESC_W / 2, 3), Z_HUECO], "direccion": [0, -1], "ancho": ESC_W,
      "peldanos": ESC_N, "contrahuella": ESC_R, "huella": ESC_H, "salida": True,
      "nota": "única escalera interior del plano; todas las flechas de evacuación van hacia ella"},
@@ -1026,18 +1026,20 @@ for p_ in pisos_inferiores:                          # y en los pisos 1 y 2 (all
 vigas.append({"nombre": "Torre_Techo", "caja": [X_SAL - T / 2, H, Z_TORRE - T / 2, X_ING, H + 0.15, Z_TER_I + T / 2]})
 # ----------------------------------------------------------------------------------------------
 # RUTA DE BAJADA (navegación por los 3 pisos). La simulación de emergencia (fuego, humo, choques)
-# corre en el 3er piso; al entrar a la Escalera 01 el agente sale de ese piso, pero su ruta A*
-# sigue por estos nodos (sistema del 3er piso: y = -H en el 2do, y = -2H en el 1ro) hasta una de
+# corre en el 3er piso. Los agentes recorren la Escalera 01 y siguen por estos nodos
+# (sistema del 3er piso: y = -H en el 2do, y = -2H en el 1ro) hasta una de
 # las 3 SALIDAS REALES del edificio. Así hay rutas alternativas: si se bloquea la puerta principal,
 # se sale por la pasarela del 2do piso o por la vidriera del hall lateral del 1ro.
 # Tipos: "paso" (bloqueable), "salida" (fin de la ruta), "lugar" (punto de paso no bloqueable).
 XA = round(CAJA_ESC[0] + ESC_W / 2, 3)             # carril del tramo A (baja desde cada piso)
 XB = round(CAJA_ESC[2] - ESC_W / 2, 3)             # carril del tramo B (llega a cada piso)
 ZD = round(CAJA_ESC[1] + ESC_D / 2, 3)             # centro del descanso con ventana
+Z_BORDE = Z_HUECO - ESC_N * ESC_H                  # inicio del descanso en los dos tramos
+Z_GIRO = (Z_HUECO + CAJA_ESC[3]) / 2                # rellano al llegar a cada piso
+BAJA_TRAMO = ESC_N * ESC_R                         # desnivel de un tramo
 X_P2 = X_P1 = round((X_HALL0 + X_HALL1) / 2, 3)    # eje del hall central (pisos 1 y 2)
 def nb(nombre, tipo, x, y, z): return {"nombre": nombre, "tipo": tipo, "pos": [round(x, 3), y, round(z, 3)]}
 bajada = {"nodos": [
-    nb("Llegada 2do piso", "lugar", XB, -H, Z_HUECO + 0.35),
     nb("Vano escalera 2do piso", "paso", 0.75, -H, Z_TER_I),
     nb("Hall de ingreso 2do piso", "lugar", 1.75, -H, -0.6),
     nb("Pasillo 2do piso (ingreso)", "lugar", X_ING + 1.5, -H, 0.0),
@@ -1045,12 +1047,12 @@ bajada = {"nodos": [
     nb("Mampara de la pasarela", "paso", X_P2, -H, Z(YI)),
     nb("SALIDA Pasarela (2do piso)", "salida", X_P2, -H, Z_FIN_PAS + 0.5),
     nb("Escalera 2do a 1er piso", "paso", XA, -H, Z_HUECO),
-    nb("Descanso 2do-1er piso", "lugar", XA, -1.5 * H, ZD),
-    nb("Llegada 1er piso", "lugar", XB, -2 * H, Z_HUECO + 0.35),
+    nb("Fin tramo A hacia 1er piso", "lugar", XA, -H - BAJA_TRAMO, Z_BORDE),
     nb("Vano escalera 1er piso", "paso", 0.75, -2 * H, Z_TER_I),
     nb("Hall de ingreso 1er piso", "lugar", 1.75, -2 * H, -0.6),
     nb("Puerta principal", "paso", X_SAL, -2 * H, 0.0),
-    nb("SALIDA Puerta principal (1er piso)", "salida", X_SAL - 2.0, -2 * H, 0.0),
+    nb("Inicio de vereda", "lugar", X_SAL - 0.35, -2 * H - 0.11, 0.0),
+    nb("SALIDA Puerta principal (1er piso)", "salida", X_SAL - 2.0, -2 * H - 0.11, 0.0),
     nb("Pasillo 1er piso (ingreso)", "lugar", X_ING + 1.5, -2 * H, 0.0),
     nb("Pasillo 1er piso (hall lateral)", "lugar", X_P1, -2 * H, 0.0),
     nb("Vidriera del hall lateral", "paso", X_P1, -2 * H, Z(YD)),
@@ -1060,14 +1062,30 @@ bajada = {"nodos": [
     ["Hall de ingreso 2do piso", "Pasillo 2do piso (ingreso)"],
     ["Pasillo 2do piso (ingreso)", "Pasillo 2do piso (hall pasarela)"],
     ["Pasillo 2do piso (hall pasarela)", "Mampara de la pasarela"], ["Mampara de la pasarela", "SALIDA Pasarela (2do piso)"],
-    ["Llegada 2do piso", "Escalera 2do a 1er piso"], ["Escalera 2do a 1er piso", "Descanso 2do-1er piso"],
-    ["Descanso 2do-1er piso", "Llegada 1er piso"],
+    ["Llegada 2do piso", "Escalera 2do a 1er piso"], ["Escalera 2do a 1er piso", "Fin tramo A hacia 1er piso"],
     ["Llegada 1er piso", "Vano escalera 1er piso"], ["Vano escalera 1er piso", "Hall de ingreso 1er piso"],
-    ["Hall de ingreso 1er piso", "Puerta principal"], ["Puerta principal", "SALIDA Puerta principal (1er piso)"],
+    ["Hall de ingreso 1er piso", "Puerta principal"], ["Puerta principal", "Inicio de vereda"],
+    ["Inicio de vereda", "SALIDA Puerta principal (1er piso)"],
     ["Hall de ingreso 1er piso", "Pasillo 1er piso (ingreso)"],
     ["Pasillo 1er piso (ingreso)", "Pasillo 1er piso (hall lateral)"],
     ["Pasillo 1er piso (hall lateral)", "Vidriera del hall lateral"], ["Vidriera del hall lateral", "SALIDA Hall lateral (1er piso)"]]}
-escaleras[0]["baja_a"] = "Llegada 2do piso"           # el descanso de la Escalera 01 sigue hacia abajo
+def agregar_tramo_b(piso, y_inicio, y_llegada):
+    """Cruza el descanso, recorre el tramo B y gira en el rellano."""
+    yd = y_inicio - BAJA_TRAMO
+    nodos = [
+        nb(f"Descanso lado A hacia {piso}", "lugar", XA, yd, ZD),
+        nb(f"Descanso lado B hacia {piso}", "lugar", XB, yd, ZD),
+        nb(f"Inicio tramo B hacia {piso}", "lugar", XB, yd, Z_BORDE),
+        nb(f"Fin tramo B hacia {piso}", "lugar", XB, y_llegada, Z_HUECO),
+        nb(f"Giro en rellano {piso}", "lugar", XB, y_llegada, Z_GIRO),
+        nb(f"Llegada {piso}", "lugar", XA, y_llegada, Z_GIRO),
+    ]
+    bajada["nodos"].extend(nodos)
+    bajada["aristas"].extend([a["nombre"], b["nombre"]] for a, b in zip(nodos, nodos[1:]))
+    return nodos[0]["nombre"]
+
+escaleras[0]["baja_a"] = agregar_tramo_b("2do piso", 0.0, -H)
+bajada["aristas"].append(["Fin tramo A hacia 1er piso", agregar_tramo_b("1er piso", -H, -2 * H)])
 
 # Letrero "Escuela Profesional de Informática - UNT" en el frente del parapeto de la terraza del
 # 3ro, mirando hacia afuera (-X); en la foto baja hasta la franja de la losa. Va 1 cm DELANTE de la

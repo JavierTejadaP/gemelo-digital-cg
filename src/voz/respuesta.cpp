@@ -48,7 +48,7 @@ Pronostico pronosticar(Simulacion s, GrafoNav g)
     }
     for (const Agente& a : s.agentes) {
         if (a.estado == EstadoAgente::Evacuado) p.evacuados++;
-        else { p.enPiso++; p.atrapados += a.sinRuta; }
+        else if (enPisoInicial(a.estado)) { p.enPiso++; p.atrapados += a.sinRuta; }
     }
     p.tiempo = (float)(s.tiempo - s.tAlarma);
     return p;
@@ -126,7 +126,7 @@ static std::string responderUna(const OrdenValidada& o, const Ejecucion& e, cons
         const AmbienteNav& a = g.ambientes[c.entero2];
         int dentro = 0;
         for (const Agente& ag : s.agentes)
-            dentro += ag.estado != EstadoAgente::Evacuado && ambienteCercano(g, ag.pos) == c.entero2;
+            dentro += enPisoInicial(ag.estado) && ambienteCercano(g, ag.pos) == c.entero2;
         std::string bloqueadas;
         for (int n : a.nodos)
             if (g.nodos[n].bloqueado) bloqueadas += (bloqueadas.empty() ? "" : ", ") + g.nodos[n].nombre;
@@ -156,7 +156,7 @@ static std::string responderUna(const OrdenValidada& o, const Ejecucion& e, cons
     }
     case TipoComando::Evacuar: {
         int alerta = 0;
-        for (const Agente& a : s.agentes) alerta += a.estado != EstadoAgente::Evacuado && a.estado != EstadoAgente::Normal;
+        for (const Agente& a : s.agentes) alerta += enPisoInicial(a.estado) && a.estado != EstadoAgente::Normal;
         std::string r = f("Inicie el escenario %s", nombreEscenario(s.escenario));
         if (s.escenario == Escenario::Incendio && s.incendio.foco >= 0)
             r += " con el foco en " + s.incendio.celdas[s.incendio.foco].nombre;
@@ -188,7 +188,7 @@ static std::string responderUna(const OrdenValidada& o, const Ejecucion& e, cons
             if (!p.hayEscenario) {
                 int sinRuta = 0;
                 for (const Agente& a : s.agentes)
-                    if (a.estado != EstadoAgente::Evacuado &&
+                    if (enPisoInicial(a.estado) &&
                         !buscarRuta(g, glm::vec3(a.pos.x, 0.0f, a.pos.y), ambienteCercano(g, a.pos), true).hay) sinRuta++;
                 return f("No hay escenario en curso; ahora mismo %d agentes no tienen ruta a una salida.", sinRuta);
             }
@@ -219,11 +219,11 @@ static std::string responderUna(const OrdenValidada& o, const Ejecucion& e, cons
             std::vector<Riesgo> lista;
             for (int i = 0; i < (int)s.agentes.size(); i++) {
                 const Agente& a = s.agentes[i];
-                if (a.estado == EstadoAgente::Evacuado) continue;
+                if (!enPisoInicial(a.estado)) continue;
                 ResultadoRuta ruta = buscarRuta(g, glm::vec3(a.pos.x, 0.0f, a.pos.y), ambienteCercano(g, a.pos), true);
                 lista.push_back({ i, !ruta.hay, s.incendio.activo ? humoEn(s, g, a.pos) : 0.0f, ruta.longitud });
             }
-            if (lista.empty()) return "No queda nadie en el piso: todos evacuaron.";
+            if (lista.empty()) return "No quedan agentes en el tercer piso.";
             std::sort(lista.begin(), lista.end(), [](const Riesgo& x, const Riesgo& y) {
                 if (x.sinRuta != y.sinRuta) return x.sinRuta;
                 if (std::abs(x.humo - y.humo) > 0.05f) return x.humo > y.humo;

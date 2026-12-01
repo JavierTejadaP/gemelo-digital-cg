@@ -1147,7 +1147,7 @@ int main(int argc, char** argv)
         registrarCuadro(medidor, dt);
         if (medirFps > 0.0f && medidor.nuevo) {
             int enPiso = 0;
-            for (const Agente& a : sim.agentes) enPiso += a.estado != EstadoAgente::Evacuado;
+            for (const Agente& a : sim.agentes) enPiso += enPisoInicial(a.estado);
             csvFps << t - tInicioMedicion << "," << medidor.fps << "," << medidor.msMedio << "," << medidor.msPeor << ","
                    << enPiso << "," << edificio.totalTriangulos << "\n";
             if (t - tInicioMedicion > medirFps) glfwSetWindowShouldClose(ventana, 1);
@@ -1397,7 +1397,8 @@ int main(int argc, char** argv)
                 }
                 if (va.reaccionando && va.anim.termino(ma)) va.reaccionando = false;
                 if (!va.reaccionando) {
-                    if (ag.estado == EstadoAgente::Evacuando) va.anim.reproducir(cCam, true);
+                    if (ag.estado == EstadoAgente::Evacuando || ag.estado == EstadoAgente::Bajando)
+                        va.anim.reproducir(cCam, true);
                     else if (ag.estado == EstadoAgente::Protegiendose) va.anim.reproducir(cAga, false);
                     else va.anim.reproducir(cIdle, true);   // Normal, Alerta, Esperando
                 }
@@ -1419,7 +1420,7 @@ int main(int argc, char** argv)
                     va.rumbo += dif * std::min(1.0f, 10.0f * (float)dtSim);
                 }
                 AvatarDibujado ad;
-                ad.M = glm::rotate(glm::translate(glm::mat4(1.0f), pisoAMundo(grafoNav, glm::vec3(ag.pos.x, 0.0f, ag.pos.y))),
+                ad.M = glm::rotate(glm::translate(glm::mat4(1.0f), pisoAMundo(grafoNav, ag.posicionEnPiso())),
                                    va.rumbo, glm::vec3(0.0f, 1.0f, 0.0f));   // M = T(p_mundo) · R_y(rumbo)
                 posesGlobales(ma, va.anim.pose(ma), ad.global);
                 matricesPiel(ma, ad.global, ad.piel);
@@ -1664,18 +1665,18 @@ int main(int argc, char** argv)
         }
         glUniform1i(locUsarMapaNormales, 0);   // lo que sigue (agentes, escombros...) es liso
         // Agentes (opacos, antes de los transparentes): cilindro de radio 0.25 m y 1.7 m de alto.
-        // M = T(p_mundo) · S(r, alto, r): local -> mundo; p_mundo = M_piso · (x, 0, z) del piso.
+        // M = T(p_mundo) · S(r, alto, r): local -> mundo; p_mundo = M_piso · (x, y, z) del piso 3.
         glUniform1i(locUsarTextura, 0);
         glUniform1i(locMapeoPlanar, 0);
         glBindVertexArray(vaoCilindro);
         for (size_t i = 0; i < sim.agentes.size(); i++) {
             const Agente& ag = sim.agentes[i];
-            if (ag.estado == EstadoAgente::Evacuado) continue;  // ya salió del piso
+            if (ag.estado == EstadoAgente::Evacuado) continue;  // ya llegó a una salida
             if (avatar.cargado && i % panelAvatar.cadaN == 0) continue;  // este se dibuja con el avatar
-            // Normal, Protegiendose, Alerta, Evacuando, Esperando (mismos colores que el panel)
-            static const glm::vec3 COLOR[5] = { {0.30f, 0.80f, 0.30f}, {0.75f, 0.35f, 0.95f}, {0.95f, 0.85f, 0.20f},
-                                                {0.30f, 0.55f, 1.00f}, {1.00f, 0.45f, 0.10f} };
-            glm::vec3 pMundo = pisoAMundo(grafoNav, glm::vec3(ag.pos.x, 0.0f, ag.pos.y));
+            // Colores en el mismo orden que los estados del panel, hasta Bajando.
+            static const glm::vec3 COLOR[] = { {0.30f, 0.80f, 0.30f}, {0.75f, 0.35f, 0.95f}, {0.95f, 0.85f, 0.20f},
+                                               {0.30f, 0.55f, 1.00f}, {1.00f, 0.45f, 0.10f}, {0.28f, 0.78f, 0.90f} };
+            glm::vec3 pMundo = pisoAMundo(grafoNav, ag.posicionEnPiso());
             glm::mat4 M = glm::scale(glm::translate(glm::mat4(1.0f), pMundo),
                                      glm::vec3(RADIO_AGENTE, ALTO_AGENTE, RADIO_AGENTE));
             glUniformMatrix4fv(locLuzM, 1, GL_FALSE, glm::value_ptr(M));

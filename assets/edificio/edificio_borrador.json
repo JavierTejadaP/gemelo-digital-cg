@@ -1565,7 +1565,7 @@
       "huella": 0.28,
       "salida": true,
       "nota": "única escalera interior del plano; todas las flechas de evacuación van hacia ella",
-      "baja_a": "Llegada 2do piso"
+      "baja_a": "Descanso lado A hacia 2do piso"
     },
     {
       "nombre": "Escalera02",
@@ -16408,15 +16408,6 @@
   "bajada": {
     "nodos": [
       {
-        "nombre": "Llegada 2do piso",
-        "tipo": "lugar",
-        "pos": [
-          2.676,
-          -3.6,
-          -3.042
-        ]
-      },
-      {
         "nombre": "Vano escalera 2do piso",
         "tipo": "paso",
         "pos": [
@@ -16480,21 +16471,12 @@
         ]
       },
       {
-        "nombre": "Descanso 2do-1er piso",
+        "nombre": "Fin tramo A hacia 1er piso",
         "tipo": "lugar",
         "pos": [
           0.84,
-          -5.4,
-          -7.222
-        ]
-      },
-      {
-        "nombre": "Llegada 1er piso",
-        "tipo": "lugar",
-        "pos": [
-          2.676,
-          -7.2,
-          -3.042
+          -5.3995999999999995,
+          -6.472
         ]
       },
       {
@@ -16525,11 +16507,20 @@
         ]
       },
       {
+        "nombre": "Inicio de vereda",
+        "tipo": "lugar",
+        "pos": [
+          -0.35,
+          -7.3100000000000005,
+          0.0
+        ]
+      },
+      {
         "nombre": "SALIDA Puerta principal (1er piso)",
         "tipo": "salida",
         "pos": [
           -2.0,
-          -7.2,
+          -7.3100000000000005,
           0.0
         ]
       },
@@ -16568,6 +16559,114 @@
           -7.2,
           11.609
         ]
+      },
+      {
+        "nombre": "Descanso lado A hacia 2do piso",
+        "tipo": "lugar",
+        "pos": [
+          0.84,
+          -1.7995999999999999,
+          -7.222
+        ]
+      },
+      {
+        "nombre": "Descanso lado B hacia 2do piso",
+        "tipo": "lugar",
+        "pos": [
+          2.676,
+          -1.7995999999999999,
+          -7.222
+        ]
+      },
+      {
+        "nombre": "Inicio tramo B hacia 2do piso",
+        "tipo": "lugar",
+        "pos": [
+          2.676,
+          -1.7995999999999999,
+          -6.472
+        ]
+      },
+      {
+        "nombre": "Fin tramo B hacia 2do piso",
+        "tipo": "lugar",
+        "pos": [
+          2.676,
+          -3.6,
+          -3.392
+        ]
+      },
+      {
+        "nombre": "Giro en rellano 2do piso",
+        "tipo": "lugar",
+        "pos": [
+          2.676,
+          -3.6,
+          -3.253
+        ]
+      },
+      {
+        "nombre": "Llegada 2do piso",
+        "tipo": "lugar",
+        "pos": [
+          0.84,
+          -3.6,
+          -3.253
+        ]
+      },
+      {
+        "nombre": "Descanso lado A hacia 1er piso",
+        "tipo": "lugar",
+        "pos": [
+          0.84,
+          -5.3995999999999995,
+          -7.222
+        ]
+      },
+      {
+        "nombre": "Descanso lado B hacia 1er piso",
+        "tipo": "lugar",
+        "pos": [
+          2.676,
+          -5.3995999999999995,
+          -7.222
+        ]
+      },
+      {
+        "nombre": "Inicio tramo B hacia 1er piso",
+        "tipo": "lugar",
+        "pos": [
+          2.676,
+          -5.3995999999999995,
+          -6.472
+        ]
+      },
+      {
+        "nombre": "Fin tramo B hacia 1er piso",
+        "tipo": "lugar",
+        "pos": [
+          2.676,
+          -7.2,
+          -3.392
+        ]
+      },
+      {
+        "nombre": "Giro en rellano 1er piso",
+        "tipo": "lugar",
+        "pos": [
+          2.676,
+          -7.2,
+          -3.253
+        ]
+      },
+      {
+        "nombre": "Llegada 1er piso",
+        "tipo": "lugar",
+        "pos": [
+          0.84,
+          -7.2,
+          -3.253
+        ]
       }
     ],
     "aristas": [
@@ -16601,11 +16700,7 @@
       ],
       [
         "Escalera 2do a 1er piso",
-        "Descanso 2do-1er piso"
-      ],
-      [
-        "Descanso 2do-1er piso",
-        "Llegada 1er piso"
+        "Fin tramo A hacia 1er piso"
       ],
       [
         "Llegada 1er piso",
@@ -16621,6 +16716,10 @@
       ],
       [
         "Puerta principal",
+        "Inicio de vereda"
+      ],
+      [
+        "Inicio de vereda",
         "SALIDA Puerta principal (1er piso)"
       ],
       [
@@ -16638,6 +16737,50 @@
       [
         "Vidriera del hall lateral",
         "SALIDA Hall lateral (1er piso)"
+      ],
+      [
+        "Descanso lado A hacia 2do piso",
+        "Descanso lado B hacia 2do piso"
+      ],
+      [
+        "Descanso lado B hacia 2do piso",
+        "Inicio tramo B hacia 2do piso"
+      ],
+      [
+        "Inicio tramo B hacia 2do piso",
+        "Fin tramo B hacia 2do piso"
+      ],
+      [
+        "Fin tramo B hacia 2do piso",
+        "Giro en rellano 2do piso"
+      ],
+      [
+        "Giro en rellano 2do piso",
+        "Llegada 2do piso"
+      ],
+      [
+        "Descanso lado A hacia 1er piso",
+        "Descanso lado B hacia 1er piso"
+      ],
+      [
+        "Descanso lado B hacia 1er piso",
+        "Inicio tramo B hacia 1er piso"
+      ],
+      [
+        "Inicio tramo B hacia 1er piso",
+        "Fin tramo B hacia 1er piso"
+      ],
+      [
+        "Fin tramo B hacia 1er piso",
+        "Giro en rellano 1er piso"
+      ],
+      [
+        "Giro en rellano 1er piso",
+        "Llegada 1er piso"
+      ],
+      [
+        "Fin tramo A hacia 1er piso",
+        "Descanso lado A hacia 1er piso"
       ]
     ]
   },

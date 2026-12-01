@@ -152,7 +152,7 @@ static bool resolverAgente(const json& valor, const Simulacion& s, const GrafoNa
         float mayor = -1.0f;
         for (int i = 0; i < (int)s.agentes.size(); i++) {
             const Agente& a = s.agentes[i];
-            if (a.estado == EstadoAgente::Evacuado) continue;
+            if (!enPisoInicial(a.estado)) continue;
             ResultadoRuta r = buscarRuta(g, glm::vec3(a.pos.x, 0.0f, a.pos.y), ambienteCercano(g, a.pos), true);
             if (r.hay && r.longitud > mayor) { mayor = r.longitud; agente = i; }
         }
@@ -164,7 +164,7 @@ static bool resolverAgente(const json& valor, const Simulacion& s, const GrafoNa
     if (t == "mas_cercano") {
         float menor = 1e9f;
         for (int i = 0; i < (int)s.agentes.size(); i++) {
-            if (s.agentes[i].estado == EstadoAgente::Evacuado) continue;
+            if (!enPisoInicial(s.agentes[i].estado)) continue;
             float d = glm::length(s.agentes[i].pos - ctx.pos);
             if (d < menor) { menor = d; agente = i; }
         }
@@ -178,7 +178,7 @@ static bool resolverAgente(const json& valor, const Simulacion& s, const GrafoNa
     if (digitos.empty() || digitos.size() > 4) { motivo = "no se a que agente te refieres ('" + t + "')"; return false; }
     agente = std::stoi(digitos);
     if (agente >= (int)s.agentes.size()) { motivo = "no existe el agente " + digitos; return false; }
-    if (s.agentes[agente].estado == EstadoAgente::Evacuado) { motivo = "el agente " + digitos + " ya salio del piso"; return false; }
+    if (!enPisoInicial(s.agentes[agente].estado)) { motivo = "el agente " + digitos + " ya salio del piso"; return false; }
     return true;
 }
 

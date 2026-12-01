@@ -1317,3 +1317,17 @@ las aulas (écran desplegado, cortinas largas, ventiladores junto a las ventanas
 Escalera 01 (mayólica en todas sus caras interiores, peldaños beige) y el pasillo (más macetas y bancas).
 Lección: el pabellón II se había armado solo con planos de pared y una ubicación supuesta, sin comparar
 con imágenes del lugar; por eso no se parecía. Con 10 semillas: evacuación e incendio 500/500.
+
+## 2026-12-01 — Codex — Revisión del modelo y de la evacuación
+
+Javier pidió animar las hojas de las puertas, despejar las rejas de las escaleras, añadir huellas de
+colisión, reconocer la orden de abrir y mostrar a los agentes desde el tercer piso hasta la vereda.
+Se corrigieron primero los puestos aislados y las rutas que pasaban por huecos demasiado angostos.
+Luego se hizo un commit por cada pendiente. Se usaron el generador de Python, el grafo de navegación,
+la cola de comandos y las animaciones del proyecto.
+
+Se ejecutó gemelo.exe --experimentos 10 después de cada avance. Evacuación e incendio dieron 50/50
+en cada semilla. El modo sin IA aceptó las órdenes de abrir con una puerta identificada y rechazó las
+ambiguas. En la semilla 1 se comprobó el movimiento continuo en 3D hasta alcanzar la vereda.
+Las capturas de OpenGL confirmaron el cierre y la reapertura de Info 2, las rejas abiertas
+y los agentes en la escalera y en el exterior.

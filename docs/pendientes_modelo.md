@@ -39,17 +39,15 @@ Arreglos que Javier marcó en capturas de la app. Se harán después de revisar 
 - [x] **Puertas**: cada hoja gira alrededor de su bisagra en 0.5 s al bloquear o liberar la puerta
       (tecla B, orden de voz o bloqueo del escenario).
 - [x] **Rejas en las escaleras**: las hojas de los dos accesos se dibujan abiertas hacia la terraza.
-      La reja de la ventana sigue en su sitio.
 - [x] **Colisiones de objetos**: bancas, tachos, macetas, vitrinas y demás objetos rígidos dentro
       del alcance de los agentes llevan huellas. También se consideran los pilares, el ducto y las rejas abiertas.
 - [x] **Acciones de voz**: el intérprete local reconoce «abre», «abra», «ábreme» y «puedes abrir».
       El validador exige identificar una puerta con hoja.
-- [ ] **Evacuación hasta la calle**: hoy el agente del 3er piso "desaparece" al llegar a la escalera y su
-      ruta sigue solo como dato. Debe verse bajar las escaleras y salir por la puerta principal del 1er piso.
+- [x] **Evacuación hasta la calle**: los agentes recorren los tramos y descansos de la escalera
+      en 3D. Se registran como evacuados al alcanzar una salida. Por la puerta principal llegan a la vereda.
+      El humo, las colas y los contactos se calculan en el tercer piso.
 
-## Estado al dejarlo (01/12, noche)
-- Hechos SIN verificar todavía (la app estaba abierta y no se pudo enlazar el .exe):
-  nodos de acercamiento en las puertas (`grafo_nav.cpp`, paso 2) para que las rutas no vayan pegadas
-  al muro, y la rejilla de nodos de 0.5 m (paso 1e). Compilar y correr
-  `gemelo.exe --experimentos 10`: deben salir 500/500 en evacuación e incendio.
-- Los números de `docs/experimentos.md` y del informe experimental son de antes de estos cambios.
+## Verificación de la revisión
+
+- Evacuación e incendio dieron 50/50 agentes evacuados en cada una de las 10 semillas después de cada cambio.
+- docs/experimentos.md y el informe experimental recogen las mediciones de la revisión anterior.

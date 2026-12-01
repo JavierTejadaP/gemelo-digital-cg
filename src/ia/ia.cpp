@@ -191,9 +191,10 @@ std::string contextoEscena(const Simulacion& s, const GrafoNav& g, const Ilumina
         else if (n.bloqueado)
             bloqueadas += (bloqueadas.empty() ? "" : ", ") + n.nombre;
     }
-    int enPiso = 0, evacuados = 0, sinRuta = 0;
+    int enPiso = 0, bajando = 0, evacuados = 0, sinRuta = 0;
     for (const Agente& a : s.agentes) {
         if (a.estado == EstadoAgente::Evacuado) evacuados++;
+        else if (a.estado == EstadoAgente::Bajando) bajando++;
         else { enPiso++; sinRuta += a.sinRuta; }
     }
     int amb = ambienteCercano(g, s.avatar.pos);
@@ -204,7 +205,8 @@ std::string contextoEscena(const Simulacion& s, const GrafoNav& g, const Ilumina
     r += "Avatar (tu): en " + (amb >= 0 ? g.ambientes[amb].nombre : std::string("?")) + ", " +
          (s.avatar.orden.empty() ? std::string("sin orden") : s.avatar.orden) + ".\n";
     r += "Agentes: " + std::to_string(enPiso) + " en el piso (0 a " + std::to_string(s.agentes.size() - 1) + "), " +
-         std::to_string(evacuados) + " evacuados, " + std::to_string(sinRuta) + " sin ruta.\n";
+         std::to_string(bajando) + " bajando, " + std::to_string(evacuados) + " evacuados, " +
+         std::to_string(sinRuta) + " sin ruta.\n";
     r += std::string("Luces principales: ") + (il.direccional.encendida ? "encendidas" : "apagadas") +
          "; de emergencia: " + (il.emergencia ? "encendidas" : "apagadas") + ".\n";
     r += std::string("Escenario: ") + (s.alarma ? nombreEscenario(s.escenario) : "ninguno") + ".";
