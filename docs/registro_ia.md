@@ -1378,3 +1378,11 @@ y reposo según su desplazamiento. Las órdenes por voz o texto siguen usando el
 Se comprobó la cámara de personaje en OpenGL y se probó el movimiento, la pausa, el paso por
 puertas, los obstáculos y las órdenes de destino. Evacuación e incendio dieron 50/50 en cada una
 de las diez semillas.
+
+## 2026-12-01 — Codex — Paso de la escalera en los pisos 1 y 2
+
+Se contrastó la llegada de la Escalera 01 con IMG_1963 e IMG_2002. El primer piso todavía
+tenía un tabique con vano angosto frente al tramo que baja. Los dos pisos comparten ahora
+el paso bajo la viga y los agentes hacen el giro una vez dentro del hall.
+Las capturas y el GLB confirmaron el paso en ambos pisos con un agente de 0,50 m por 1,70 m.
+Evacuación e incendio dieron 50/50 en cada una de las diez semillas.

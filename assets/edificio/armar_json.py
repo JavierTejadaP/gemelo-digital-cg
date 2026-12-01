@@ -835,7 +835,7 @@ det("MueblesGuardados_Pasaje", "muebles_guardados", 14.062 - T / 2, (Z(Y_PASAJE0
 # De las fotos y videos del 28/11 se conserva lo que el plano no dibuja en detalle:
 #  - Bajo la terraza del 3ro está el BLOQUE DE INGRESO de ladrillo (foto de la fachada). 1er piso:
 #    puerta de madera de dos hojas y ventana angosta con reja; 2do: ventana angosta y ventana ancha.
-#    En el 2do el paso a la escalera ocupa todo el ancho bajo la viga (IMG_1942 e IMG_1963).
+#    En ambos pisos el paso de la escalera queda abierto bajo la viga (IMG_1963 e IMG_2002).
 #  - Tuberías bajo el techo del pasillo y plafones cuadrados en vez de fluorescentes.
 import copy
 XB0, XB1 = X_SAL, X_ING                                 # bloque de ingreso: debajo de la terraza
@@ -852,15 +852,14 @@ def bloque_ingreso(piso):
         frente = [_ab(S_PUERTA, 1.60, "puerta", 0.0, 2.13), _ab(S_ANGOSTA, 0.45, "reja", 0.60, 2.70)]
     else:
         frente = [_ab(S_PUERTA - 0.20, 2.00, "ventana", 0.90, 2.60), _ab(S_ANGOSTA, 0.45, "ventana", 0.60, 2.70)]
-    # En el segundo piso el hall da a los dos tramos bajo una sola viga.
-    paso = _ab(0.0, XB1 - XB0, "vano", 0.0, H - 0.45) if piso == 2 else _ab(0.15, 1.20, "vano", 0.0, 2.13)
+    # El descanso comunica con el hall en todo el ancho, debajo de la viga.
+    paso = _ab(0.0, XB1 - XB0, "vano", 0.0, H - 0.45)
     # Ladrillo por fuera y tarrajeo crema por dentro (IMG_2002 a los 100 s, IMG_1970 a los 112 s)
     return [dict(muro_bloque("BloqueIngreso_Frente", [XB0, ZB1], [XB0, ZB0], frente),
                  revestimiento="pared", lado_revestimiento=1.0),
             dict(muro_bloque("BloqueIngreso_Der", [XB0, ZB1], [XB1, ZB1]),
                  revestimiento="pared", lado_revestimiento=-1.0),
-            muro_bloque("BloqueIngreso_Izq", [XB0, ZB0], [XB1, ZB0], [paso],
-                        material="pared" if piso == 2 else "mayolica")]
+            muro_bloque("BloqueIngreso_Izq", [XB0, ZB0], [XB1, ZB0], [paso], material="pared")]
 
 # franja de concreto crema en el borde de la losa, alrededor del bloque (por fuera)
 FRANJA = [{"nombre": "BloqueIngreso_Franja", "caja": [XB0 - 0.12, H - 0.45, ZB0 - 0.12, XB0 + 0.12, H, ZB1 + 0.12]}]
@@ -1032,20 +1031,19 @@ XA = round(CAJA_ESC[0] + ESC_W / 2, 3)             # carril del tramo A (baja de
 XB = round(CAJA_ESC[2] - ESC_W / 2, 3)             # carril del tramo B (llega a cada piso)
 ZD = round(CAJA_ESC[1] + ESC_D / 2, 3)             # centro del descanso con ventana
 Z_BORDE = Z_HUECO - ESC_N * ESC_H                  # inicio del descanso en los dos tramos
-Z_GIRO = (Z_HUECO + CAJA_ESC[3]) / 2                # rellano del primer piso
-Z_GIRO_2 = Z_TER_I + 0.40                          # cruce por el hall, a distancia de la baranda
+Z_GIRO_HALL = Z_TER_I + 0.40                       # cruce por el hall, a distancia de la baranda
 BAJA_TRAMO = ESC_N * ESC_R                         # desnivel de un tramo
 X_P2 = X_P1 = round((X_HALL0 + X_HALL1) / 2, 3)    # eje del hall central (pisos 1 y 2)
 def nb(nombre, tipo, x, y, z): return {"nombre": nombre, "tipo": tipo, "pos": [round(x, 3), y, round(z, 3)]}
 bajada = {"nodos": [
-    nb("Vano escalera 2do piso", "paso", 0.75, -H, Z_GIRO_2 + 0.35),
+    nb("Vano escalera 2do piso", "paso", 0.75, -H, Z_GIRO_HALL + 0.35),
     nb("Hall de ingreso 2do piso", "lugar", 1.75, -H, -0.6),
     nb("Pasillo 2do piso (ingreso)", "lugar", X_ING + 1.5, -H, 0.0),
     nb("Pasillo 2do piso (hall pasarela)", "lugar", X_P2, -H, 0.0),
     nb("Mampara de la pasarela", "paso", X_P2, -H, Z(YI)),
     nb("Escalera 2do a 1er piso", "paso", XA, -H, Z_HUECO),
     nb("Fin tramo A hacia 1er piso", "lugar", XA, -H - BAJA_TRAMO, Z_BORDE),
-    nb("Vano escalera 1er piso", "paso", 0.75, -2 * H, Z_TER_I),
+    nb("Vano escalera 1er piso", "paso", 0.75, -2 * H, Z_GIRO_HALL + 0.35),
     nb("Hall de ingreso 1er piso", "lugar", 1.75, -2 * H, -0.6),
     nb("Puerta principal", "paso", X_SAL, -2 * H, 0.0),
     nb("Inicio de vereda", "lugar", X_SAL - 0.35, -2 * H - 0.11, 0.0),
@@ -1066,7 +1064,7 @@ bajada = {"nodos": [
     ["Hall de ingreso 1er piso", "Pasillo 1er piso (ingreso)"],
     ["Pasillo 1er piso (ingreso)", "Pasillo 1er piso (hall lateral)"],
     ["Pasillo 1er piso (hall lateral)", "Vidriera del hall lateral"], ["Vidriera del hall lateral", "SALIDA Hall lateral (1er piso)"]]}
-def agregar_tramo_b(piso, y_inicio, y_llegada, z_giro):
+def agregar_tramo_b(piso, y_inicio, y_llegada):
     """Cruza el descanso, recorre el tramo B y gira en el rellano."""
     yd = y_inicio - BAJA_TRAMO
     nodos = [
@@ -1074,15 +1072,15 @@ def agregar_tramo_b(piso, y_inicio, y_llegada, z_giro):
         nb(f"Descanso lado B hacia {piso}", "lugar", XB, yd, ZD),
         nb(f"Inicio tramo B hacia {piso}", "lugar", XB, yd, Z_BORDE),
         nb(f"Fin tramo B hacia {piso}", "lugar", XB, y_llegada, Z_HUECO),
-        nb(f"Giro en rellano {piso}", "lugar", XB, y_llegada, z_giro),
-        nb(f"Llegada {piso}", "lugar", XA, y_llegada, z_giro),
+        nb(f"Giro en rellano {piso}", "lugar", XB, y_llegada, Z_GIRO_HALL),
+        nb(f"Llegada {piso}", "lugar", XA, y_llegada, Z_GIRO_HALL),
     ]
     bajada["nodos"].extend(nodos)
     bajada["aristas"].extend([a["nombre"], b["nombre"]] for a, b in zip(nodos, nodos[1:]))
     return nodos[0]["nombre"]
 
-escaleras[0]["baja_a"] = agregar_tramo_b("2do piso", 0.0, -H, Z_GIRO_2)
-bajada["aristas"].append(["Fin tramo A hacia 1er piso", agregar_tramo_b("1er piso", -H, -2 * H, Z_GIRO)])
+escaleras[0]["baja_a"] = agregar_tramo_b("2do piso", 0.0, -H)
+bajada["aristas"].append(["Fin tramo A hacia 1er piso", agregar_tramo_b("1er piso", -H, -2 * H)])
 
 # La ruta usa los mismos puntos de giro que la geometría del tramo. Maqueta local -> piso 3.
 puntos_ii = puntos_bajada(tramo_pabellon_ii["ancho"], tramo_pabellon_ii["largo"], H)
