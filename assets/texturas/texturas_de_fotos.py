@@ -46,6 +46,9 @@ CARTELES = {
     # Carteles de papel de las puertas del pasaje de la Dirección (video IMG_1892). Del cubículo solo el
     # encabezado: abajo tiene los nombres de los docentes (privacidad).
     # Carteles de la puerta del Lab C (fotos de LAB C, 27/11): medidas COVID y horario del laboratorio
+    # Carteles pegados en el frente de la caseta del EFIN (FONDO (TECNICOS)/IMG_1887): botiquín,
+    # primeros auxilios, aviso y una hoja, sobre la madera
+    "carteles_efin":    ("FONDO (TECNICOS)/IMG_1887.JPG", (0.21, 0.19, 0.50, 0.62), 400),
     "cartel_covid":     ("LAB C/IMG_20261127_152137.jpg", (0.20, 0.10, 0.94, 0.76), 300),
     "horario_labc":     ("LAB C/IMG_20261127_152139.jpg", (0.22, 0.14, 0.99, 0.90), 300),
     "cartel_banos":     ("DIRECCION DE ESCUELA/IMG_1892.MOV@15.0", (0.19, 0.10, 0.71, 0.65), 400),

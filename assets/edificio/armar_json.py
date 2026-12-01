@@ -98,7 +98,9 @@ for m in muros:
 # a su izquierda (lado -Z) queda un paso de ~0.9 m; su puerta está del lado +Z.
 Z_EFIN = round(Z(YPI) + T / 2 + 0.90, 3)                 # costado -Z de la caseta
 muros.append({"nombre": "MuroEFIN", "desde": [X(867), Z(YPD)], "hasta": [X(867), Z_EFIN], "alto": 2.6,
-              "espesor": 0.06, "material": "madera_oscura", "aberturas": [_ab(0.45, 0.85, "puerta", 0.0, 2.13)]})
+              "espesor": 0.06, "material": "madera_oscura",
+              # la hoja abre hacia el PASILLO (fotos 150251-150302) y lleva el cartel de aforo
+              "aberturas": [{**_ab(0.45, 0.85, "puerta", 0.0, 2.13), "abre": -1.0, "abierta": 80.0, "aforo": True}]})
 muros.append({"nombre": "MuroEFIN_Lado", "desde": [X(867), Z_EFIN], "hasta": [X(XFIN), Z_EFIN], "alto": 2.6,
               "espesor": 0.06, "material": "madera_oscura", "aberturas": []})
 # --- Puertas del pasillo: cómo es cada una en las fotos (no se pega la foto: se arma la hoja con
@@ -649,6 +651,19 @@ for m in muros:
         if ab["tipo"] == "puerta" and num:
             ab["carteles_hoja"] = [["cartel_cub" + num, 0.30, 0.21, 1.55]]
 
+# Fondo: EFIN - Servicio Técnico (fotos de FONDO (TECNICOS), 27/11 y 30/11). En el frente de la caseta,
+# a la izquierda de la puerta, los carteles de botiquín, primeros auxilios, gel y COVID (una foto);
+# adentro, computadoras (foto 150302). Al final del paso de 0.9 m junto a la caseta hay otra puerta,
+# del Cubículo 308 (IMG_2366-2371: se ve abierta, con las computadoras del cubículo).
+det("CartelesEFIN", "carteles_efin", X(867) - 0.03, round((Z_EFIN + 0.575) / 2, 3), -90)
+der("ZonaSegura_EFIN", "zona_segura", 45.30)
+efin = [mueble("EscritorioEFIN_1", "escritorio_cubiculo", 47.30, Z(YPD) - T / 2 - 0.30, 180, HUELLA_ESC),
+        mueble("EscritorioEFIN_2", "escritorio_cubiculo", 48.55, Z(YPD) - T / 2 - 0.30, 180, HUELLA_ESC),
+        mueble("ArmarioEFIN", "armario_metal", X(XFIN) - T / 2, 0.0, -90, [0.90, 0.45, 0.225])]
+for m in muros:
+    if m["nombre"] == "MuroPasilloIzq":
+        m["aberturas"].append(_ab(48.25 - m["desde"][0], 0.75, "puerta", 0.0, 2.13))   # 308, fin del paso
+
 # Dirección de Escuela (fotos de DIRECCION DE ESCUELA y video IMG_1892, 30/11). Se entra por el Hall 321
 # al pasaje 322; a la derecha, las puertas de la Dirección y del Cubículo; a la izquierda, las del baño
 # de docentes y del depósito. La oficina del director no se ve en las fotos (puerta cerrada): no se
@@ -889,7 +904,7 @@ datos = {
     "alto_piso": H, "espesor_muro": T, "alto_zocalo": ZOC,
     "ambientes": ambientes, "muros": muros, "barandas": barandas,
     "escaleras": escaleras, "columnas": columnas, "obstaculos": obstaculos,
-    "tarimas": tarimas + tarimas_lab_a + tarimas_lab_c, "mobiliario": mobiliario + secretaria + lab_computo + lab_a + lab_c + cubiculos, "personas": personas, "vigas": vigas, "detalles": detalles_, "techos": techos,
+    "tarimas": tarimas + tarimas_lab_a + tarimas_lab_c, "mobiliario": mobiliario + secretaria + lab_computo + lab_a + lab_c + cubiculos + efin, "personas": personas, "vigas": vigas, "detalles": detalles_, "techos": techos,
     "pisos_inferiores": pisos_inferiores,
     "bajada": bajada,
     # Alrededor (vista aérea): áreas verdes y una vereda de concreto de 3 m frente al ingreso.
