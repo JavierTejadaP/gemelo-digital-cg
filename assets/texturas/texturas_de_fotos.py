@@ -199,7 +199,7 @@ def con_juntas(nombre, n=2, ancho_junta=4, color_junta=(132, 130, 124)):
     gen = np.random.default_rng(7)                    # semilla fija: siempre la misma textura
     for i in range(n):
         for j in range(n):
-            a[i * paso:(i + 1) * paso, j * paso:(j + 1) * paso] *= gen.uniform(0.96, 1.04)
+            a[i * paso:(i + 1) * paso, j * paso:(j + 1) * paso] *= gen.uniform(0.985, 1.015)   # más, y se ve un tablero
     m = ancho_junta // 2
     for k in range(n):
         c = k * paso
@@ -226,12 +226,13 @@ def terrazo_de_baldosa(lado=1024):
     a = np.asarray(b, float)
     # Toda la variación lenta se quita (100 %): si quedara, al girar la baldosa sus manchas
     # formarían un dibujo en X que el piso real no tiene.
-    # El desenfoque se calcula sobre la baldosa extendida EN ESPEJO: así el borde no se aclara ni
-    # se oscurece (sin el espejo, el borde se mezcla con negro y quedan franjas).
-    r = m // 4
+    # Solo quedan las PIEDRITAS: se resta todo lo que varía más lento que ~6 px (≈ 5 mm), calculado
+    # sobre la baldosa extendida en espejo (sin el espejo, los bordes se aclaran). Si quedaran manchas
+    # de luz, al girar la baldosa formarían líneas en X que parecen baldosas torcidas.
+    r = m // 8
     espejo = Image.fromarray(np.pad(np.asarray(b), ((r, r), (r, r), (0, 0)), mode="reflect"))
-    lenta = np.asarray(espejo.filter(ImageFilter.GaussianBlur(m / 12)), float)[r:-r, r:-r]
-    a = a - (lenta - lenta.mean(axis=(0, 1)))
+    lenta = np.asarray(espejo.filter(ImageFilter.GaussianBlur(6)), float)[r:-r, r:-r]
+    a = a - lenta + np.array([196.0, 194.0, 188.0])  # piedritas sobre el gris claro del terrazo (pasillo)
     bloque = np.zeros((lado, lado, 3))
     for k, (i, j) in enumerate(((0, 0), (0, 1), (1, 1), (1, 0))):
         bloque[i * m:(i + 1) * m, j * m:(j + 1) * m] = np.rot90(a, k)
