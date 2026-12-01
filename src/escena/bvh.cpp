@@ -45,6 +45,22 @@ void construirBVH(BVH& bvh, const GrafoEscena& g)
     if (!bvh.items.empty()) construir(bvh, g, 0, (int)bvh.items.size());
 }
 
+void reajustarBVH(BVH& bvh, const GrafoEscena& g)
+{
+    // Los hijos están después del padre en el vector, así sus cajas ya están al día.
+    for (auto it = bvh.nodos.rbegin(); it != bvh.nodos.rend(); ++it) {
+        NodoBVH& n = *it;
+        n.caja = AABB();
+        if (n.izq < 0) {
+            for (int i = n.inicio; i < n.inicio + n.cuenta; i++)
+                n.caja.agregar(g.instancias[bvh.items[i]].cajaMundo);
+        } else {
+            n.caja.agregar(bvh.nodos[n.izq].caja);
+            n.caja.agregar(bvh.nodos[n.der].caja);
+        }
+    }
+}
+
 // Prueba los triángulos de una instancia y actualiza el mejor impacto.
 static void probarInstancia(const GrafoEscena& g, int ins, const Rayo& r, ResultadoPicking& res)
 {

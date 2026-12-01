@@ -33,9 +33,10 @@ struct Nodo {
     std::vector<int> hijos;
     std::vector<int> mallas;     // índices en GrafoEscena::mallas
     glm::mat4 Marchivo{1.0f};    // M_local como viene en el .glb
+    float giroBisagra = 0.0f;   // radianes de la hoja abierta hacia la cerrada
     Transformacion edicion;      // lo que cambia el gizmo (inicia en identidad)
     glm::vec3 pivote{0.0f};      // centro de su geometría, en su sistema: rota/escala en su lugar
-    glm::mat4 Mlocal{1.0f};      // = Marchivo · T(posición + pivote) · R · S · T(−pivote)
+    glm::mat4 Mlocal{1.0f};      // = Marchivo · R_bisagra · M_edicion
     glm::mat4 Mmundo{1.0f};      // = Mmundo(padre) · Mlocal
 };
 
@@ -61,11 +62,12 @@ bool cargarModelo(const std::string& ruta, GrafoEscena& g);
 // M_edicion = T(posición + pivote) · R · S · T(−pivote): con edición nula da la identidad.
 glm::mat4 matrizEdicion(const Nodo& n);
 
-// Recorrido recursivo: Mlocal = Marchivo · M_edicion y Mmundo = Mpadre · Mlocal.
+// Recorrido recursivo: Mlocal = Marchivo · R_bisagra · M_edicion y Mmundo = Mpadre · Mlocal.
 void actualizarTransformaciones(GrafoEscena& g, int nodo, const glm::mat4& Mpadre);
 
 // Recalcula los triángulos y la AABB en mundo de cada instancia (después de mover nodos).
 void actualizarInstancias(GrafoEscena& g);
+void actualizarInstancia(const GrafoEscena& g, Instancia& ins);
 
 // "Edificio > Piso3 > Muros > ..." desde la raíz hasta el nodo.
 std::string rutaNodo(const GrafoEscena& g, int nodo);

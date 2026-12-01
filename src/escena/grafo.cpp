@@ -195,9 +195,23 @@ glm::mat4 matrizEdicion(const Nodo& n)
 void actualizarTransformaciones(GrafoEscena& g, int id, const glm::mat4& Mpadre)
 {
     Nodo& n = g.nodos[id];
-    n.Mlocal = n.Marchivo * matrizEdicion(n);  // sistema del padre <- sistema del nodo
+    glm::mat4 Mhoja = glm::rotate(n.Marchivo, n.giroBisagra, {0.0f, 1.0f, 0.0f});
+    n.Mlocal = Mhoja * matrizEdicion(n);      // sistema del padre <- sistema del nodo
     n.Mmundo = Mpadre * n.Mlocal;              // mundo <- sistema del nodo
     for (int h : n.hijos) actualizarTransformaciones(g, h, n.Mmundo);
+}
+
+void actualizarInstancia(const GrafoEscena& g, Instancia& ins)
+{
+    ins.cajaMundo = AABB();
+    const auto& posiciones = g.mallas[ins.malla].posiciones;
+    ins.triMundo.resize(posiciones.size());
+    const glm::mat4& M = g.nodos[ins.nodo].Mmundo;
+    for (size_t i = 0; i < posiciones.size(); i++) {
+        glm::vec3 w = glm::vec3(M * glm::vec4(posiciones[i], 1.0f));  // local -> mundo
+        ins.triMundo[i] = w;
+        ins.cajaMundo.agregar(w);
+    }
 }
 
 void actualizarInstancias(GrafoEscena& g)
@@ -208,12 +222,7 @@ void actualizarInstancias(GrafoEscena& g)
             Instancia ins;
             ins.nodo = id;
             ins.malla = m;
-            const glm::mat4& M = g.nodos[id].Mmundo;
-            for (const glm::vec3& p : g.mallas[m].posiciones) {
-                glm::vec3 w = glm::vec3(M * glm::vec4(p, 1.0f));  // local -> mundo
-                ins.triMundo.push_back(w);
-                ins.cajaMundo.agregar(w);
-            }
+            actualizarInstancia(g, ins);
             g.instancias.push_back(std::move(ins));
         }
     }

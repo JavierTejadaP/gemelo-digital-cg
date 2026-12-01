@@ -107,6 +107,55 @@ static GLuint crearPrograma(const std::string& rutaVert, const std::string& ruta
     return programa;
 }
 
+struct HojaPuerta {
+    int nodoEscena, nodoNav;
+    float giroCerrada;
+    std::vector<int> instancias;
+};
+
+static std::vector<HojaPuerta> vincularHojas(const GrafoEscena& edificio, const GrafoNav& g)
+{
+    std::vector<HojaPuerta> hojas;
+    for (int i = 0; i < (int)edificio.nodos.size(); i++) {
+        const std::string& nombre = edificio.nodos[i].nombre;
+        size_t marca = nombre.find("#hoja");
+        if (marca == std::string::npos) continue;
+        std::string vano = nombre.substr(0, marca);
+        auto nav = std::find_if(g.nodos.begin(), g.nodos.end(), [&](const NodoNav& n) {
+            return n.tipo == TipoNodoNav::Puerta && n.nombre == vano;
+        });
+        if (nav == g.nodos.end()) continue;
+        size_t separador = nombre.find(':', marca);
+        if (separador == std::string::npos) continue;
+        std::istringstream grados(nombre.substr(separador + 1));
+        float giro;
+        if (!(grados >> giro)) continue;
+        HojaPuerta hoja{i, (int)(nav - g.nodos.begin()), glm::radians(giro), {}};
+        for (int j = 0; j < (int)edificio.instancias.size(); j++)
+            if (edificio.nodos[edificio.instancias[j].nodo].padre == i) hoja.instancias.push_back(j);
+        hojas.push_back(std::move(hoja));
+    }
+    return hojas;
+}
+
+static void animarPuertas(GrafoEscena& edificio, BVH& bvh, const GrafoNav& g,
+                         const std::vector<HojaPuerta>& hojas, float dt)
+{
+    bool movidas = false;
+    for (const HojaPuerta& hoja : hojas) {
+        Nodo& n = edificio.nodos[hoja.nodoEscena];
+        float meta = g.nodos[hoja.nodoNav].bloqueado ? hoja.giroCerrada : 0.0f;
+        float diferencia = meta - n.giroBisagra;
+        if (diferencia == 0.0f) continue;
+        float paso = std::abs(hoja.giroCerrada) * dt / 0.5f;
+        n.giroBisagra = std::abs(diferencia) <= paso ? meta : n.giroBisagra + std::copysign(paso, diferencia);
+        actualizarTransformaciones(edificio, hoja.nodoEscena, edificio.nodos[n.padre].Mmundo);
+        for (int i : hoja.instancias) actualizarInstancia(edificio, edificio.instancias[i]);
+        movidas = true;
+    }
+    if (movidas) reajustarBVH(bvh, edificio);
+}
+
 // ---- Ayudas para la depuración visual ----
 static void agregarVertice(std::vector<float>& v, const glm::vec3& p, const glm::vec3& color)
 {
@@ -897,6 +946,7 @@ int main(int argc, char** argv)
     // Navegación: grafo armado desde el JSON del edificio (ambientes, aberturas, escaleras).
     GrafoNav grafoNav;
     cargarGrafoNav(std::string(RUTA_ASSETS) + "edificio/edificio_borrador.json", grafoNav);
+    const auto hojasPuertas = vincularHojas(edificio, grafoNav);
     EstadoNav nav;
     // Órdenes (texto o voz). La IA se declara ANTES: así se destruye después de los hilos que la usan.
     ConfigIA configIA = leerConfigIA(RUTA_CONFIG);
@@ -1305,6 +1355,7 @@ int main(int argc, char** argv)
         // Recibe el tiempo real de este cuadro; aplica los comandos encolados y avanza 0, 1 o
         // varios pasos según lo acumulado. El render de abajo solo DIBUJA el estado resultante.
         actualizarSimulacion(sim, grafoNav, colaComandos, dt);
+        animarPuertas(edificio, bvh, grafoNav, hojasPuertas, dt);
         sincronizarLuces(sim, iluminacion);                            // luces pedidas por orden
         atenderOrdenes(ordenes, sim, grafoNav, iluminacion, colaComandos, (float)t);  // respuesta tras ejecutar
         if (teclaVPendiente) {

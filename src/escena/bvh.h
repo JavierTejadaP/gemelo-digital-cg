@@ -29,6 +29,9 @@ struct ResultadoPicking {
 // Construye la BVH partiendo por la mediana en el eje más largo (se rehace si algo se mueve).
 void construirBVH(BVH& bvh, const GrafoEscena& g);
 
+// Ajusta las cajas a las instancias movidas y conserva la jerarquía.
+void reajustarBVH(BVH& bvh, const GrafoEscena& g);
+
 // Picking recorriendo la BVH: solo prueba triángulos de las hojas cuya caja toca el rayo.
 ResultadoPicking pickingBVH(const BVH& bvh, const GrafoEscena& g, const Rayo& r);
 

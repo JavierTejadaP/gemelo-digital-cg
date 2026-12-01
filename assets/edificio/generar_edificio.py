@@ -315,7 +315,9 @@ def puerta(piezas, a, b, ab, esp):
     th = np.radians(ab.get("abierta", 70.0))   # hojas ENTREABIERTAS hacia la habitación
     up = np.array([0.0, 1.0, 0.0])
     e = 0.04                             # grosor de la hoja
+    moviles = []
     for k in range(hojas):
+        geometria_hoja = defaultdict(list)
         al_fin = (k == 1) or (hojas == 1 and ab.get("bisagra") == "fin")   # bisagra en s1 en vez de s0
         bisagra = a2 + u * (s1 if al_fin else s0)
         adentro = -u if al_fin else u               # cerrada, la hoja va de la bisagra hacia el otro lado
@@ -332,7 +334,7 @@ def puerta(piezas, a, b, ab, esp):
             c = caja(x0, y0, z0, x1, y1_, z1)
             if c is not None:
                 c.apply_transform(T)
-                piezas[mat].append(c)
+                geometria_hoja[mat].append(c)
         alto = ha - 0.01                             # la hoja llega hasta el travesaño
         if ventana:
             vw, vh, vy = ventana
@@ -358,7 +360,7 @@ def puerta(piezas, a, b, ab, esp):
             pieza("laton" if foto == "chapa_dorada" else "aluminio",
                   xc - ancho / 2, yc - alto / 2, e / 2, xc + ancho / 2, yc + alto / 2, e / 2 + 0.035)
             centro = T[:3, :3] @ np.array([xc, yc, e / 2 + 0.0355]) + T[:3, 3]
-            piezas["cartel:" + foto].append(cuadro(centro, nc, ancho, alto))
+            geometria_hoja["cartel:" + foto].append(cuadro(centro, nc, ancho, alto))
         if k == 0:                                 # en las dobles, la chapa va en una sola hoja
             chapa("chapa_dorada", w - 0.09, 1.05, 0.13, 0.09)
             pieza("laton", w - 0.11, 1.03, -e / 2 - 0.012, w - 0.07, 1.07, -e / 2)   # cilindro, otra cara
@@ -367,22 +369,31 @@ def puerta(piezas, a, b, ab, esp):
         if hojas == 2:
             # Pasador de latón arriba (150828) y manija empotrada al centro (151304), en el canto libre
             pf = T[:3, :3] @ np.array([w - 0.06, alto - 0.12, e / 2 + 0.003]) + T[:3, 3]
-            piezas["cartel:pasador"].append(cuadro(pf, nc, 0.05, 0.16))
+            geometria_hoja["cartel:pasador"].append(cuadro(pf, nc, 0.05, 0.16))
             pm = T[:3, :3] @ np.array([w - 0.06, 1.0, e / 2 + 0.003]) + T[:3, 3]
-            piezas["cartel:manija_empotrada"].append(cuadro(pm, nc, 0.05, 0.13))
+            geometria_hoja["cartel:manija_empotrada"].append(cuadro(pm, nc, 0.05, 0.13))
         # Cartel de aforo (foto del cartel) en la cara del pasillo, solo en la primera hoja
         if ab.get("aforo") and k == 0:
-            piezas["cartel:" + ab.get("foto_aforo", "aforo")].append(cuadro(T[:3, :3] @ np.array([w / 2, 1.78, e / 2 + 0.002]) + T[:3, 3],
+            geometria_hoja["cartel:" + ab.get("foto_aforo", "aforo")].append(cuadro(T[:3, :3] @ np.array([w / 2, 1.78, e / 2 + 0.002]) + T[:3, 3],
                                                  nc, 0.24, 0.20))
             ab["chapa_baja"] = True                 # las de aforo tienen también el cerrojo plateado
         # Carteles de papel pegados en la hoja, del mismo lado: [foto, ancho, alto, altura del centro]
         # (x = 0.5 -> centrado en la hoja). 2 mm delante de la madera para que no haya z-fighting.
         for foto, ancho_c, alto_c, y_c in (ab.get("carteles_hoja", []) if k == 0 else []):
             centro = T[:3, :3] @ np.array([w / 2, y_c, e / 2 + 0.002]) + T[:3, 3]
-            piezas["cartel:" + foto].append(cuadro(centro, nc, ancho_c, alto_c))
+            geometria_hoja["cartel:" + foto].append(cuadro(centro, nc, ancho_c, alto_c))
+        # Hoja local con origen en la bisagra y ejes paralelos a los del piso.
+        pivote = T[:3, 3].copy()
+        for lista in geometria_hoja.values():
+            for pieza_hoja in lista:
+                pieza_hoja.apply_translation(-pivote)
+        # Y positivo gira (x, z) hacia (z, -x). Guardamos cuánto falta para cerrar.
+        giro = np.degrees(np.arctan2(d[1] * adentro[0] - d[0] * adentro[1], d @ adentro))
+        moviles.append((geometria_hoja, pivote, giro))
+    return moviles
 
 
-def piezas_muro(m, zoc):
+def piezas_muro(m, zoc, hojas):
     piezas = defaultdict(list)
     a, b = m["desde"], m["hasta"]
     largo = float(np.linalg.norm(np.subtract(b, a)))
@@ -393,7 +404,7 @@ def piezas_muro(m, zoc):
         y0, y1 = m["franja_vidrio"]
         bajo = {k: v for k, v in m.items() if k != "franja_vidrio"}   # copia sin la franja
         bajo["alto"] = y0
-        piezas = piezas_muro(bajo, zoc)
+        piezas = piezas_muro(bajo, zoc, hojas)
         # Ventanas altas en los tramos SIN puerta alta (las puertas traen su propio vidrio superior)
         altas = sorted((o["pos"], o["pos"] + o["ancho"]) for o in m["aberturas"] if o["y1"] >= y0)
         cursor = 0.0
@@ -420,6 +431,10 @@ def piezas_muro(m, zoc):
         tramo_con_zocalo(piezas, mat, a, b, s0, s1, y0, y1, esp, zoc)
         llenos.append((s0, s1, y0, y1))
     cursor = 0.0
+    # El número usa el orden original, igual que grafo_nav.cpp, incluso si el muro se corta ordenado.
+    pasos = [ab for ab in m["aberturas"]
+             if ab["y0"] < 0.05 and ab["tipo"] in ("puerta", "vano", "reja")]
+    numero = {id(ab): k for k, ab in enumerate(pasos, 1)}
     for ab in sorted(m["aberturas"], key=lambda o: o["pos"]):
         s0, s1 = ab["pos"], ab["pos"] + ab["ancho"]
         # En las puertas el muro se mete 1 cm DENTRO del marco: si terminara justo en s0 (o s1, o y1),
@@ -470,7 +485,14 @@ def piezas_muro(m, zoc):
                     piezas["blanco"].append(caja_en_muro(a, b, sk - 0.012, sk + 0.012, ab["y0"] + k * alto_f,
                                                          ab["y0"] + (k + 1) * alto_f, 0.03))
         if ab["tipo"] == "puerta":
-            puerta(piezas, a, b, ab, esp)
+            for k, (geometria, pivote, giro) in enumerate(puerta(piezas, a, b, ab, esp), 1):
+                if id(ab) in numero:
+                    nombre = f'{m["nombre"]}/puerta{numero[id(ab)]}#hoja{k}:{giro:.4f}'
+                    hojas.append((nombre, geometria, pivote))
+                else:
+                    for mat, lista in geometria.items():
+                        for pieza in lista:
+                            piezas[mat].append(pieza.apply_translation(pivote))
         cursor = max(cursor, s1 + h)
     if cursor < largo:
         lleno(cursor, largo, 0.0, H)
@@ -722,7 +744,7 @@ def armar_piso(escena, raiz, piso, elevacion, datos, pre, hechas):
 
     usados = set()
 
-    def agregar(grupo, nombre, piezas):
+    def agregar(grupo, nombre, piezas, matriz=None):
         nombre = pre + nombre
         # En el grafo de escena cada nodo tiene un nombre ÚNICO: si dos piezas se llamaran igual, la
         # segunda pisaría a la primera y esa geometría desaparecería sin aviso (así salió un hueco
@@ -730,7 +752,7 @@ def armar_piso(escena, raiz, piso, elevacion, datos, pre, hechas):
         if nombre in usados:
             raise ValueError(f"Nombre repetido en el piso '{piso}': {nombre}")
         usados.add(nombre)
-        escena.graph.update(frame_from=pre + grupo, frame_to=nombre)
+        escena.graph.update(frame_from=pre + grupo, frame_to=nombre, matrix=matriz)
         for mat, lista in piezas.items():
             malla = malla_de(lista, mat)
             if malla is not None:
@@ -742,7 +764,12 @@ def armar_piso(escena, raiz, piso, elevacion, datos, pre, hechas):
     for amb in datos["ambientes"]:
         agregar("Ambientes", amb["nombre"], {amb.get("piso", "granito"): piso_con_hueco(amb["rect"], huecos)})
     for m in datos["muros"]:
-        agregar("Muros", m["nombre"], piezas_muro(m, zoc))
+        hojas = []
+        agregar("Muros", m["nombre"], piezas_muro(m, zoc, hojas))
+        for nombre, geometria, pivote in hojas:
+            matriz = np.eye(4)  # hoja local -> muro
+            matriz[:3, 3] = pivote
+            agregar(m["nombre"], nombre, geometria, matriz)
     for br in datos["barandas"]:
         agregar("Barandas", br["nombre"], piezas_baranda(br))
     for es in datos["escaleras"]:

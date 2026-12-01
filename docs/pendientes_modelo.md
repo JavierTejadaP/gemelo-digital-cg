@@ -36,8 +36,8 @@ Arreglos que Javier marcó en capturas de la app. Se harán después de revisar 
 - [ ] Mandar `para_gpt/texturas_para_gpt.zip` a GPT y copiar el resultado en `assets/texturas/fotos/`.
 
 ## Revisión de Javier (01/12/2026, tarde) — para seguir con otra IA
-- [ ] **Puertas sin animación**: al bloquear/cerrar una puerta (tecla B, orden de voz) la hoja no se mueve.
-      Falta animar el giro de la hoja (interpolar el ángulo en unos 0.5 s) en el render.
+- [x] **Puertas**: cada hoja gira alrededor de su bisagra en 0.5 s al bloquear o liberar la puerta
+      (tecla B, orden de voz o bloqueo del escenario).
 - [ ] **Reja en las escaleras**: visualmente parece que encierra a la gente. Revisar las rejas de las
       cajas de escalera (`reja_con_diseno` en `generar_edificio.py`): o abrirlas o quitarlas donde se pasa.
 - [ ] **Colisiones en todo**: muchos objetos son solo "detalles" sin huella (bancas, tachos, macetas,
