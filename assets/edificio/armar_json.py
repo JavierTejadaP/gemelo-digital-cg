@@ -478,6 +478,16 @@ for m in muros:
         for ab in m["aberturas"]:
             if ab["tipo"] == "ventana" and m["desde"][0] + ab["pos"] < SX1:
                 ab.update({"y0": 0.90, "y1": 3.0, "cortina": "azul_oscuro", "cortina_larga": True})
+# Aulas y laboratorios: cortinas largas crema (videos de Info 2 y Lab A) y su piso más oscuro
+for m in muros:
+    if m["nombre"] in ("FachadaDer", "FachadaIzq"):
+        for ab in m["aberturas"]:
+            if ab["tipo"] == "ventana" and "cortina" not in ab:
+                ab["cortina_larga"] = True
+for a_ in ambientes:
+    if a_["nombre"] in ("Aula2_Info2", "Aula3_Info3", "Aula5_Info5", "LaboratorioA_314", "LaboratorioC_318",
+                        "LaboratorioComputo"):
+        a_["piso"] = "granito_aula"
 # Cenefa azul por dentro de la oficina, sobre las ventanas altas del pasillo (desde la fachada hasta la
 # ventana con reja), y la cortina larga al lado derecho de la ventana con reja (fotos 15 y 18).
 det("CenefaSecretaria", "cenefa_azul", (SX0 + X_REJA0) / 2, SZ0 + 0.03, 0)
@@ -536,8 +546,18 @@ def amoblar(nombre, x_frente_px, x_fondo_px, con_tarima):
     # 2 ventiladores en la pared del fondo (miran a -X) y 3 x 3 fluorescentes paralelos a la pizarra.
     det(f"Pizarra_{nombre}", "pizarra", xp, zc, 90, y_prof)
     det(f"Proyector_{nombre}", "proyector", xp + 3.2, zc)
-    for i, dz in enumerate((-2.2, 2.2)):
-        det(f"Ventilador_{nombre}_{i}", "ventilador", xf, zc + dz, -90)
+    # Ventiladores de pared en la fachada, en el tramo de muro JUNTO a las ventanas, con la "S" debajo
+    # (videos de Info 2): se buscan los tramos sin ventana de la fachada dentro del aula.
+    fach = next(m for m in muros if m["nombre"] == "FachadaDer")
+    vent = sorted((fach["desde"][0] + o["pos"], fach["desde"][0] + o["pos"] + o["ancho"]) for o in fach["aberturas"])
+    libres, x = [], xp
+    for v0, v1 in vent + [(xf, xf)]:
+        if min(v0, xf) - x > 0.6:
+            libres.append((x + min(v0, xf)) / 2)
+        x = max(x, v1)
+    for i, x in enumerate(libres[:2]):
+        det(f"Ventilador_{nombre}_{i}", "ventilador", round(x, 3), zf, 180)
+        det(f"ZonaSeguraAula_{nombre}_{i}", "zona_segura", round(x, 3), zf, 180)
     for i, fx in enumerate((0.2, 0.5, 0.8)):
         for k, dz in enumerate((-2.4, 0.0, 2.4)):
             det(f"Fluorescente_{nombre}_{i}_{k}", "fluorescente", xp + fx * (xf - xp), zc + dz, 90)

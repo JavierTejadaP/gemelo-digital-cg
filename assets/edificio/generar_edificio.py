@@ -58,7 +58,7 @@ MATERIALES = {
     "vino":     ([0.30, 0.03, 0.08, 1.0], 0.9, None, None),   # paño de los paneles de la Sala de Profesores
     "luz":      ([1.00, 1.00, 0.97, 1.0], 0.2, None, None),
     "laton":    ([0.78, 0.60, 0.25, 1.0], 0.3, None, None),   # chapas de las puertas
-    "cortina":  ([0.80, 0.68, 0.50, 1.0], 1.0, None, None),
+    "cortina":  ([0.84, 0.70, 0.62, 1.0], 1.0, None, None),   # crema rosado (videos de Info 2 y Lab A)
     "madera_clara": ([0.80, 0.58, 0.32, 1.0], 0.6, None, None),  # mesita del dispensador (pino)
     "bidon":    ([0.40, 0.62, 0.85, 0.75], 0.2, None, None),  # plástico azul del bidón de agua
     "calamina": ([0.80, 0.81, 0.82, 1.0], 0.35, None, None),  # techo metálico de la terraza
@@ -69,6 +69,7 @@ MATERIALES = {
     "viga_gris": ([0.74, 0.75, 0.76, 1.0], 0.8, None, None), # vigas del pasillo, gris claro (videos)
     "gris_oscuro": ([0.22, 0.23, 0.24, 1.0], 0.4, None, None),  # nicho del dispensador
     "pastelero": ([0.71, 0.44, 0.34, 1.0], 0.9, "pastelero", (1.0, 1.0)),   # azotea oeste: baldosas de 25 cm
+    "granito_aula": ([0.62, 0.61, 0.59, 1.0], 0.35, "terrazo_aula", (0.8, 0.8)),   # piso de aulas y labs (videos)
     "gris_vitrina": ([0.45, 0.51, 0.55, 1.0], 0.6, None, None),  # madera pintada de las vitrinas (fotos)
     "gris_metal": ([0.42, 0.45, 0.47, 1.0], 0.45, None, None),  # armario y archivadores (Secretaría)
     "azul_oscuro": ([0.08, 0.13, 0.25, 1.0], 0.9, None, None),  # cortinas y mantel de la Secretaría
@@ -79,7 +80,7 @@ _hechos = {}
 # Mapas de normales (normal mapping): relieve sacado de la MISMA foto. Fuerza = cuánto se inclina la
 # normal por cada unidad de cambio de brillo (0 = plano). Las juntas oscuras quedan hundidas.
 RELIEVE = {"ladrillo": 6.0, "mayolica": 4.0, "concreto": 4.0, "pared": 2.0, "zocalo": 2.0,
-           "terrazo": 1.5, "pastelero": 2.0, "madera": 2.5, "madera_puerta": 2.0, "madera_oscura": 2.5}
+           "terrazo": 1.5, "terrazo_aula": 1.5, "pastelero": 2.0, "madera": 2.5, "madera_puerta": 2.0, "madera_oscura": 2.5}
 
 
 def mapa_normales(img, fuerza):
@@ -714,7 +715,7 @@ def armar_piso(escena, raiz, piso, elevacion, datos, pre, hechas):
     zoc, H = datos["alto_zocalo"], datos["alto_piso"]
     huecos = [es["hueco"] for es in datos["escaleras"] if "hueco" in es]
     for amb in datos["ambientes"]:
-        agregar("Ambientes", amb["nombre"], {"granito": piso_con_hueco(amb["rect"], huecos)})
+        agregar("Ambientes", amb["nombre"], {amb.get("piso", "granito"): piso_con_hueco(amb["rect"], huecos)})
     for m in datos["muros"]:
         agregar("Muros", m["nombre"], piezas_muro(m, zoc))
     for br in datos["barandas"]:

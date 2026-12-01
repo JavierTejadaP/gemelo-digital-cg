@@ -299,7 +299,10 @@ def modelo_pizarra():
     p["aluminio"] += [caja(-1.73, 0.88, 0, 1.73, 2.32, 0.02),
                       caja(-1.73, 0.86, 0, 1.73, 0.90, 0.10)]          # canaleta de plumones
     _cartel(p, "pizarra", 3.40, 1.40, 1.60, 0.021)
-    p["blanco"].append(tubo([-1.6, 2.55, 0.10], [1.6, 2.55, 0.10], 0.045, 12))  # écran enrollado
+    # Écran DESPLEGADO (videos de Info 2 y Lab A): caja negra arriba, tela blanca de 1.80 x 1.24 m hacia
+    # la izquierda de la pizarra (tapa su parte de arriba) y la varilla negra de abajo.
+    p["negro"] += [caja(-1.55, 2.62, 0.04, 0.35, 2.72, 0.13), caja(-1.52, 1.34, 0.07, 0.32, 1.38, 0.10)]
+    p["blanco"].append(caja(-1.50, 1.38, 0.08, 0.30, 2.62, 0.085))
     return p
 
 

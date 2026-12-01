@@ -248,6 +248,11 @@ def terrazo_de_baldosa(lado=1024):
         bloque[i * m:(i + 1) * m, j * m:(j + 1) * m] = np.rot90(a, k)
     Image.fromarray(np.clip(bloque, 0, 255).astype(np.uint8)).save(os.path.join(SALIDA, "terrazo.jpg"), quality=90)
     con_juntas("terrazo")
+    # Aulas y laboratorios (videos IMG_2256, IMG_2385, VID_155144): el mismo terrazo pero gris más
+    # oscuro; se reutiliza la baldosa y se oscurece (no hay foto de cerca de ese piso).
+    a = np.asarray(Image.open(os.path.join(SALIDA, "terrazo.jpg")), float)
+    a = (a - a.mean()) * 1.35 + np.array([124.0, 122.0, 119.0])
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(os.path.join(SALIDA, "terrazo_aula.jpg"), quality=90)
 
 
 def pastelero(lado=1024, n=4):
