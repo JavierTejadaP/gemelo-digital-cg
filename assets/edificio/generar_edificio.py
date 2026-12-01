@@ -189,6 +189,30 @@ def lado_interior(a, b):
     return -1.0 if a[0] > 20 else 1.0                # muros a lo largo de Z: el fondo está en x ≈ 49
 
 
+def hojas_vidrio(piezas, a, b, ab):
+    """Dos hojas de vidrio con marco de aluminio de 5 cm y un travesaño a media altura, abiertas
+    hacia 'abre' (+1/-1 en la normal del muro) unos 'abierta' grados (mampara del ingreso, video
+    IMG_1890). Cada hoja se arma en su sistema local (x = de la bisagra al canto, y = arriba) y se
+    lleva al mundo con M = [d | arriba | normal | bisagra]."""
+    a2, b2 = np.array(a, float), np.array(b, float)
+    u = (b2 - a2) / np.linalg.norm(b2 - a2)
+    n = np.array([-u[1], u[0]])
+    s0, s1, alto = ab["pos"], ab["pos"] + ab["ancho"], ab["y1"]
+    w, th, lado = (s1 - s0) / 2, np.radians(ab.get("abierta", 70.0)), ab.get("abre", 1.0)
+    for bis, hacia in ((s0, u), (s1, -u)):
+        p = a2 + u * bis
+        d = np.cos(th) * hacia + np.sin(th) * n * lado                 # bisagra -> canto libre
+        T = np.eye(4)
+        T[:3, 0], T[:3, 1], T[:3, 2], T[:3, 3] = [d[0], 0, d[1]], [0, 1, 0], [-d[1], 0, d[0]], [p[0], 0.0, p[1]]
+        e, m = 0.04, 0.05
+        for c in (caja(0, 0.01, -e / 2, m, alto, e / 2), caja(w - m, 0.01, -e / 2, w, alto, e / 2),
+                  caja(m, 0.01, -e / 2, w - m, 0.12, e / 2), caja(m, alto - m, -e / 2, w - m, alto, e / 2),
+                  caja(m, 1.05, -e / 2, w - m, 1.12, e / 2)):          # marco y travesaño
+            c.apply_transform(T); piezas["aluminio"].append(c)
+        v = caja(m - 0.01, 0.12, -0.004, w - m + 0.01, alto - m, 0.004)
+        v.apply_transform(T); piezas["vidrio"].append(v)
+
+
 def puerta(piezas, a, b, ab, esp):
     """Marco de madera y hoja(s) entreabiertas hacia la habitación. Si el vano mide más de 1.20 m
     es de dos hojas (aulas, Lab C)."""
@@ -362,6 +386,8 @@ def piezas_muro(m, zoc):
             lleno(s0, s1, 0.0, ab["y0"])
         if ab["y1"] + h < H:                               # dintel (encima del vano)
             lleno(s0 - h, s1 + h, ab["y1"] + h, H)
+        if ab.get("hojas_vidrio"):
+            hojas_vidrio(piezas, a, b, ab)
         if ab["tipo"] == "reja":                          # reja metálica (semitransparente)
             piezas["reja"].append(caja_en_muro(a, b, s0, s1, ab["y0"], ab["y1"], 0.03))
         if ab["tipo"] in ("ventana", "ventana_alta"):      # vidrio con marco de aluminio

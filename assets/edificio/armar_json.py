@@ -151,6 +151,9 @@ for m in muros:
 # de 3.5 m del plano entre XV y X_MAMPARA no es un vestíbulo: es el saliente con la terraza y la caja
 # de la Escalera 01 (ver "Saliente del ingreso" más abajo).
 muro_v("MamparaIngreso", XV, YPD, YPI, [(887, 926, "vano")], material="vidrio")
+# Puerta de la mampara (video IMG_1890, 0-12 s): dos hojas de vidrio con marco de aluminio, abiertas
+# hacia la terraza
+muros[-1]["aberturas"][0].update({"hojas_vidrio": True, "abre": -1.0, "abierta": 65.0})
 muro_v("FachadaLabC_Ingreso", XV, YPI, YI, material="ladrillo")     # fin de Lab C (detrás de la escalera)
 # --- Divisiones fila derecha (aulas y dirección)
 for nombre, xp in (("DivLabComputo_Aula5", 1020), ("DivAula5_Aula3", X_DIV_35),

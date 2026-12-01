@@ -634,7 +634,10 @@
           "ancho": 1.828,
           "y0": 0.0,
           "y1": 2.13,
-          "tipo": "vano"
+          "tipo": "vano",
+          "hojas_vidrio": true,
+          "abre": -1.0,
+          "abierta": 65.0
         }
       ]
     },
