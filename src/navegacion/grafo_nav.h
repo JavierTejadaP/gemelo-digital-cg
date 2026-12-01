@@ -96,7 +96,7 @@ bool cargarGrafoNav(const std::string& rutaJson, GrafoNav& g);
 int ambienteEn(const GrafoNav& g, float x, float z);
 
 // ¿El segmento pq (plano XZ del piso) cruza un muro, el borde de una tarima o una huella?
-bool cruzaObstaculo(const GrafoNav& g, glm::vec2 p, glm::vec2 q);
+bool cruzaObstaculo(const GrafoNav& g, glm::vec2 p, glm::vec2 q, float margenMueble = 0.0f);
 
 // Desplazamiento mínimo para que p quede a 'margen' o más de la huella h (0 si ya lo está).
 glm::vec2 salirDeHuella(const Huella& h, glm::vec2 p, float margen);

@@ -51,23 +51,37 @@ static glm::vec2 esquina(const Huella& h, float sx, float sz)
 
 // ¿El segmento pq cruza alguno de los 4 lados de la huella? Antes, descarte rápido: si la caja
 // del segmento queda lejos del círculo que envuelve a la huella, no puede tocarla.
-static bool cruzaHuella(const Huella& h, glm::vec2 p, glm::vec2 q)
+static bool cruzaHuella(const Huella& h, glm::vec2 p, glm::vec2 q, float margen)
 {
-    float r = h.medioAncho + h.medioFondo;
+    // Las filas de carpetas tienen nodos de pasillo propios y usan la separación de agentes.
+    if (h.esCarpeta) margen = 0.0f;
+    float r = h.medioAncho + h.medioFondo + margen;
     if (std::max(p.x, q.x) < h.centro.x - r || std::min(p.x, q.x) > h.centro.x + r ||
         std::max(p.y, q.y) < h.centro.y - r || std::min(p.y, q.y) > h.centro.y + r) return false;
     glm::vec2 e[4] = { esquina(h, -1, -1), esquina(h, 1, -1), esquina(h, 1, 1), esquina(h, -1, 1) };
     for (int i = 0; i < 4; i++)
         if (seCortan(p, q, e[i], e[(i + 1) % 4])) return true;
+    if (margen <= 0.0f) return false;
+    if (salirDeHuella(h, p, margen) != glm::vec2(0.0f) ||
+        salirDeHuella(h, q, margen) != glm::vec2(0.0f)) return true;
+    // Sin cruce, el mínimo queda en un extremo del tramo o en una esquina de la huella.
+    glm::vec2 pq = q - p;
+    float largo2 = glm::dot(pq, pq);
+    if (largo2 < 1e-8f) return false;
+    for (glm::vec2 esquina : e) {
+        glm::vec2 dif = esquina - p;
+        dif -= pq * glm::clamp(glm::dot(dif, pq) / largo2, 0.0f, 1.0f);
+        if (glm::dot(dif, dif) < margen * margen) return true;
+    }
     return false;
 }
 
-bool cruzaObstaculo(const GrafoNav& g, glm::vec2 p, glm::vec2 q)
+bool cruzaObstaculo(const GrafoNav& g, glm::vec2 p, glm::vec2 q, float margenMueble)
 {
     for (const SegmentoMuro& m : g.muros)
         if (seCortan(p, q, m.a, m.b)) return true;
     for (const Huella& h : g.huellas)
-        if (cruzaHuella(h, p, q)) return true;
+        if (cruzaHuella(h, p, q, margenMueble)) return true;
     return false;
 }
 
@@ -456,12 +470,33 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
             for (size_t j = i + 1; j < amb.nodos.size(); j++) {
                 if (conAcercamiento.count(amb.nodos[i]) || conAcercamiento.count(amb.nodos[j])) continue;
                 glm::vec3 a = g.nodos[amb.nodos[i]].pos, b = g.nodos[amb.nodos[j]].pos;
-                if (amb.amueblado && cruzaObstaculo(g, { a.x, a.z }, { b.x, b.z })) continue;
+                if (amb.amueblado && cruzaObstaculo(g, { a.x, a.z }, { b.x, b.z }, MARGEN_LIBRE - 0.005f)) continue;
                 unir(g, amb.nodos[i], amb.nodos[j]);
             }
 
-    int salidas = 0;
-    for (const NodoNav& n : g.nodos) salidas += n.tipo == TipoNodoNav::Salida;
+    // Un rincón puede estar libre en planta pero aislado entre mesas y muros.
+    // Marcamos la componente de cada salida para elegir puestos que permitan empezar una ruta.
+    std::vector<bool> conectado(g.nodos.size(), false);
+    std::vector<int> pendientes;
+    for (int i = 0; i < (int)g.nodos.size(); i++)
+        if (g.nodos[i].tipo == TipoNodoNav::Salida) {
+            conectado[i] = true;
+            pendientes.push_back(i);
+        }
+    int salidas = (int)pendientes.size();
+    for (size_t i = 0; i < pendientes.size(); i++)
+        for (const AristaNav& ar : g.vecinos[pendientes[i]]) {
+            if (conectado[ar.destino]) continue;
+            conectado[ar.destino] = true;
+            pendientes.push_back(ar.destino);
+        }
+    g.puestos.erase(std::remove_if(g.puestos.begin(), g.puestos.end(), [&](const PuestoNav& p) {
+        for (int n : g.ambientes[p.ambiente].nodos) {
+            const glm::vec3& q = g.nodos[n].pos;
+            if (conectado[n] && !cruzaObstaculo(g, p.pos, {q.x, q.z}, MARGEN_LIBRE - 0.005f)) return false;
+        }
+        return true;
+    }), g.puestos.end());
     std::cout << "Navegacion: " << g.nodos.size() << " nodos, " << g.nAristas << " aristas, "
               << salidas << " salidas, " << g.huellas.size() << " muebles, " << g.puestos.size() << " puestos\n";
     return true;
@@ -510,9 +545,13 @@ static ResultadoRuta buscarHacia(const GrafoNav& g, const glm::vec3& origen, int
     // ambiente (en línea recta, porque el ambiente es convexo). En un aula amoblada, solo a los
     // nodos que ve desde donde está.
     const AmbienteNav& amb = g.ambientes[ambiente];
+    // Al recalcular tras un empujón puede empezar rozando un mueble. Permite salir de ese
+    // contacto sin que el origen invalide todos los segmentos.
+    float margen = MARGEN_LIBRE - 0.005f;
+    if (!puntoLibre(g, {origen.x, origen.z}, margen)) margen = 0.0f;
     for (int n : amb.nodos) {
         if (g.nodos[n].bloqueado) continue;
-        if (amb.amueblado && cruzaObstaculo(g, { origen.x, origen.z }, { g.nodos[n].pos.x, g.nodos[n].pos.z }))
+        if (amb.amueblado && cruzaObstaculo(g, { origen.x, origen.z }, { g.nodos[n].pos.x, g.nodos[n].pos.z }, margen))
             continue;
         float d = glm::length(g.nodos[n].pos - origen);
         if (d < costo[n]) {
