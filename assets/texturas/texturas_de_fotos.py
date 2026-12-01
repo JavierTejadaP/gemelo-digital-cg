@@ -253,6 +253,10 @@ def terrazo_de_baldosa(lado=1024):
     a = np.asarray(Image.open(os.path.join(SALIDA, "terrazo.jpg")), float)
     a = (a - a.mean()) * 1.35 + np.array([124.0, 122.0, 119.0])
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(os.path.join(SALIDA, "terrazo_aula.jpg"), quality=90)
+    # Escaleras (videos IMG_1934-1952): terrazo beige claro
+    a = np.asarray(Image.open(os.path.join(SALIDA, "terrazo.jpg")), float)
+    a = (a - a.mean()) * 1.1 + np.array([206.0, 188.0, 160.0])
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(os.path.join(SALIDA, "terrazo_escalera.jpg"), quality=90)
 
 
 def pastelero(lado=1024, n=4):

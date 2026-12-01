@@ -1251,7 +1251,8 @@
       "espesor": 0.18,
       "material": "ladrillo",
       "aberturas": [],
-      "revestimiento": "mayolica"
+      "revestimiento": "mayolica",
+      "lado_revestimiento": 1.0
     },
     {
       "nombre": "Torre_Fondo",
@@ -1275,7 +1276,8 @@
           "tipo": "ventana"
         }
       ],
-      "revestimiento": "mayolica"
+      "revestimiento": "mayolica",
+      "lado_revestimiento": 1.0
     },
     {
       "nombre": "Torre_PilarLadrillo",
@@ -4947,6 +4949,18 @@
         9.428999999999998
       ],
       "material": "parapeto"
+    },
+    {
+      "nombre": "MayolicaEscalera01_Este",
+      "material": "mayolica",
+      "caja": [
+        3.4010000000000002,
+        0.0,
+        -7.9719999999999995,
+        3.4210000000000003,
+        3.6,
+        -3.1149999999999998
+      ]
     },
     {
       "nombre": "Torre_Techo",
@@ -10488,6 +10502,18 @@
             -0.4,
             -29.159000000000002
           ]
+        },
+        {
+          "nombre": "MayolicaEscalera01_Este",
+          "material": "mayolica",
+          "caja": [
+            3.4010000000000002,
+            0.0,
+            -7.9719999999999995,
+            3.4210000000000003,
+            3.6,
+            -3.1149999999999998
+          ]
         }
       ],
       "detalles": [
@@ -14267,6 +14293,18 @@
             0.12,
             3.6,
             1.995
+          ]
+        },
+        {
+          "nombre": "MayolicaEscalera01_Este",
+          "material": "mayolica",
+          "caja": [
+            3.4010000000000002,
+            0.0,
+            -7.9719999999999995,
+            3.4210000000000003,
+            3.6,
+            -3.1149999999999998
           ]
         }
       ],

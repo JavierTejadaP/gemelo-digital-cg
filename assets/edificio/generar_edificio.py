@@ -70,6 +70,7 @@ MATERIALES = {
     "gris_oscuro": ([0.22, 0.23, 0.24, 1.0], 0.4, None, None),  # nicho del dispensador
     "pastelero": ([0.71, 0.44, 0.34, 1.0], 0.9, "pastelero", (1.0, 1.0)),   # azotea oeste: baldosas de 25 cm
     "granito_aula": ([0.62, 0.61, 0.59, 1.0], 0.35, "terrazo_aula", (0.8, 0.8)),   # piso de aulas y labs (videos)
+    "granito_escalera": ([0.80, 0.73, 0.62, 1.0], 0.35, "terrazo_escalera", (0.8, 0.8)),   # peldaños beige (videos)
     "gris_vitrina": ([0.45, 0.51, 0.55, 1.0], 0.6, None, None),  # madera pintada de las vitrinas (fotos)
     "gris_metal": ([0.42, 0.45, 0.47, 1.0], 0.45, None, None),  # armario y archivadores (Secretaría)
     "azul_oscuro": ([0.08, 0.13, 0.25, 1.0], 0.9, None, None),  # cortinas y mantel de la Secretaría
@@ -80,7 +81,7 @@ _hechos = {}
 # Mapas de normales (normal mapping): relieve sacado de la MISMA foto. Fuerza = cuánto se inclina la
 # normal por cada unidad de cambio de brillo (0 = plano). Las juntas oscuras quedan hundidas.
 RELIEVE = {"ladrillo": 6.0, "mayolica": 4.0, "concreto": 4.0, "pared": 2.0, "zocalo": 2.0,
-           "terrazo": 1.5, "terrazo_aula": 1.5, "pastelero": 2.0, "madera": 2.5, "madera_puerta": 2.0, "madera_oscura": 2.5}
+           "terrazo": 1.5, "terrazo_aula": 1.5, "terrazo_escalera": 1.5, "pastelero": 2.0, "madera": 2.5, "madera_puerta": 2.0, "madera_oscura": 2.5}
 
 
 def mapa_normales(img, fuerza):
@@ -493,7 +494,7 @@ def tramo(piezas, x0, x1, z_ini, dz, y_ini, n, r, h):
     for k in range(n):
         za, zb = sorted([z_ini + dz * k * h, z_ini + dz * (k + 1) * h])
         top = y_ini - (k + 1) * r
-        piezas["granito"].append(caja(x0, top - r - 0.20, za, x1, top, zb))
+        piezas["granito_escalera"].append(caja(x0, top - r - 0.20, za, x1, top, zb))
         zn = z_ini + dz * k * h                                          # borde de la huella
         piezas["aluminio"].append(caja(x0, top, min(zn, zn + dz * 0.04), x1, top + 0.005, max(zn, zn + dz * 0.04)))
     for x in (x0 + 0.05, x1 - 0.05):                                     # pasamanos a ambos lados
@@ -514,7 +515,7 @@ def escalera_u(es, H, hay_piso_abajo=False, hay_piso_arriba=False):
     a0 = x0 if es.get("tramo_a") == "x0" else x1 - w                      # carril del tramo A
     b0 = x1 - w if a0 == x0 else x0                                       # carril del tramo B
     tramo(piezas, a0, a0 + w, zs, -1, 0.0, n, r, h)                       # tramo A
-    piezas["granito"].append(caja(x0, yd - 0.20, z0, x1, yd, zl))         # descanso
+    piezas["granito_escalera"].append(caja(x0, yd - 0.20, z0, x1, yd, zl))   # descanso
     tramo(piezas, b0, b0 + w, zl, +1, yd, n, r, h)                        # tramo B
     # Baranda en el borde del hueco: siempre sobre el ojo; también sobre el tramo B si no hay piso
     # arriba (si lo hay, por ahí llega el tramo B de la escalera que baja desde arriba).

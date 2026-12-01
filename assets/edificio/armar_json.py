@@ -256,9 +256,10 @@ def torre_ladrillo(con_muro_terraza):
     def muro(nombre, desde, hasta, aberturas=()):
         return {"nombre": nombre, "desde": desde, "hasta": hasta, "alto": H, "espesor": T,
                 "material": "ladrillo", "aberturas": list(aberturas)}
-    lista = [muro("Torre_Frente", [X_SAL, Z_TER_I], [X_SAL, Z_TORRE]),
-             muro("Torre_Fondo", [X_SAL, Z_TORRE], [X_ING, Z_TORRE],
-                  [_ab(0.40, X_ING - X_SAL - 0.80, "ventana", 0.80, 2.60)])]
+    # Ladrillo por fuera y MAYÓLICA por dentro (videos IMG_1934-1952: la caja es naranja en todas sus caras)
+    lista = [dict(muro("Torre_Frente", [X_SAL, Z_TER_I], [X_SAL, Z_TORRE]), revestimiento="mayolica", lado_revestimiento=1.0),
+             dict(muro("Torre_Fondo", [X_SAL, Z_TORRE], [X_ING, Z_TORRE],
+                       [_ab(0.40, X_ING - X_SAL - 0.80, "ventana", 0.80, 2.60)]), revestimiento="mayolica", lado_revestimiento=1.0)]
     if con_muro_terraza:
         # Hacia la terraza (IMG_1890, 21-22 s): pilar de ladrillo de ~0.5 m en la esquina del frente y
         # luego muro de concreto crema con la reja de entrada, una columna y la ventana enrejada sobre
@@ -908,6 +909,11 @@ for i, x in enumerate(np.arange(X(XFIN) + 2.0, XE0 - 2.0, 3.45)):       # jardin
 for i, x in enumerate(e for e in pisos12.EJES if X(XFIN) + 1 < e < X_COB - 1):
     for k, z in enumerate((1.875, -1.875)):
         det(f"Varillas_{i}_{k}", "varillas", x, z)
+# Cara de la fachada del Lab C hacia la escalera: mayólica solo dentro de la caja (afuera es ladrillo)
+vigas.append({"nombre": "MayolicaEscalera01_Este", "material": "mayolica",
+              "caja": [X_ING - T / 2 - 0.025, 0.0, Z_TORRE + T / 2, X_ING - T / 2 - 0.005, H, Z_TER_I - T / 2]})
+for p_ in pisos_inferiores:                          # y en los pisos 1 y 2 (allí ese muro sale del plano)
+    p_["vigas"] = p_.get("vigas", []) + [dict(vigas[-1])]
 vigas.append({"nombre": "Torre_Techo", "caja": [X_SAL - T / 2, H, Z_TORRE - T / 2, X_ING, H + 0.15, Z_TER_I + T / 2]})
 # ----------------------------------------------------------------------------------------------
 # RUTA DE BAJADA (navegación por los 3 pisos). La simulación de emergencia (fuego, humo, choques)
