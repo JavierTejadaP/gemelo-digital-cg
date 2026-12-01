@@ -19,7 +19,14 @@ struct OrigenOrden {
     bool voz = false;
     std::chrono::steady_clock::time_point finHabla;
     float confianzaStt = -1.0f;   // -1 = escrita
+    std::string textoOriginal;  // si una aclaracion cambia lo que se envia al validador
     double msStt = 0.0;           // lo que tardó whisper
+};
+
+struct AclaracionVoz {
+    std::string propuesta;             // la frase completa que se confirmara
+    bool destino = false;              // espera el nombre del lugar
+    bool activa() const { return destino || !propuesta.empty(); }
 };
 
 struct EstadoOrdenes {
@@ -53,6 +60,7 @@ struct EstadoOrdenes {
     double msAccion = 0.0;             // latencia: desde el fin del habla (o el Enter) hasta que el motor ejecutó
     double msTotal = 0.0;              // ... hasta tener la respuesta en texto
     OrigenOrden origen;
+    AclaracionVoz aclaracion;
     int nRespuestas = 0;               // sube cada vez que hay una respuesta nueva (la voz la lee)
     std::string aviso;                 // lo que el motor hizo solo (el avatar llegó, etc.)
     // Interno
@@ -74,6 +82,11 @@ void enviarOrden(EstadoOrdenes& e, const std::string& texto, const Simulacion& s
 // El STT no entendió (silencio, ruido o confianza baja): no pasa al intérprete; se pide repetir
 // y queda una fila en el CSV (sirve para la tabla de errores de reconocimiento).
 void registrarRechazoVoz(EstadoOrdenes& e, const std::string& texto, const std::string& motivo, const OrigenOrden& origen);
+
+// La aclaración usa la transcripción original y espera otro turno antes de validar y encolar.
+void pedirAclaracionVoz(EstadoOrdenes& e, const std::string& texto, const OrigenOrden& origen,
+                       AclaracionVoz aclaracion, const std::string& pregunta);
+void cancelarAclaracionVoz(EstadoOrdenes& e);
 
 // Cada cuadro, después de actualizarSimulacion: si la IA terminó, valida y encola; recoge lo
 // ejecutado y, cuando está todo, responde. Nunca espera: si algo no está listo, sigue al otro cuadro.

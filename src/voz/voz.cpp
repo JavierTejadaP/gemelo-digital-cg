@@ -1,9 +1,12 @@
 #include "voz/voz.h"
+#include "voz/interprete_prueba.h"
+#include "voz/validador.h"
 
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <nlohmann/json.hpp>
+#include <sstream>
 
 namespace fs = std::filesystem;
 
@@ -38,6 +41,120 @@ std::string motivoRechazoStt(const ResultadoSTT& r)
         return m;
     }
     return "";
+}
+
+// Solo proponemos cambios concretos observados en pruebas, al inicio de la frase.
+static std::string sugerirFrase(const std::string& texto)
+{
+    std::istringstream in(texto);
+    std::string verbo, resto;
+    if (!(in >> verbo)) return "";
+    std::getline(in, resto);
+    if (resto.empty()) return "";
+    verbo = normalizar(verbo);
+    std::string contexto = normalizar(resto);
+    if (verbo == "digete") return "dirígete" + resto;
+    if (verbo == "acompane" || verbo == "accompane") return "acompaña" + resto;
+    if (verbo == "caminaste" && contexto.rfind(" el laboratorio ", 0) == 0) return "camina a" + resto;
+    if ((verbo == "apare" || verbo == "apara") &&
+        (contexto.rfind(" las luces principales", 0) == 0 || contexto.rfind(" las luces de emergencia", 0) == 0))
+        return "apaga" + resto;
+    return "";
+}
+
+static std::string respuestaBreve(const std::string& texto)
+{
+    std::string normal = normalizar(texto);
+    for (char& c : normal) if (c == ',' || c == '.' || c == '!' || c == '?') c = ' ';
+    std::istringstream in(normal);
+    std::string palabra, respuesta;
+    while (in >> palabra) respuesta += (respuesta.empty() ? "" : " ") + palabra;
+    return respuesta;
+}
+
+static bool soloMovimiento(const ResultadoValidacion& r)
+{
+    return r.ok && r.ordenes.size() == 1 && r.ordenes[0].cmd.tipo == TipoComando::Moverse;
+}
+
+void responderAclaracionVoz(EstadoOrdenes& e, const std::string& respuesta, const Simulacion& s,
+                            const GrafoNav& g, const Iluminacion& il, ColaComandos& cola, float t)
+{
+    if (!e.aclaracion.activa() || e.esperando) return;
+    std::string breve = respuestaBreve(respuesta);
+    if (breve == "no" || breve == "no gracias" || breve == "cancelar" || breve == "cancela") {
+        cancelarAclaracionVoz(e);
+        return;
+    }
+
+    std::string frase = e.aclaracion.propuesta;
+    if (e.aclaracion.destino) {
+        frase = "ve a " + respuesta;
+        if (!soloMovimiento(validarOrdenes(interpretarPrueba(frase), s, g, false, frase))) {
+            e.respuesta = "Indica solo un destino disponible, por ejemplo Info 2, o di cancelar.";
+            e.nRespuestas++;
+            return;
+        }
+    } else if (breve != "si" && breve != "confirmo" && breve != "si confirmo") {
+        e.respuesta = "Responde si para confirmar la orden mostrada, o no para descartarla.";
+        e.nRespuestas++;
+        return;
+    }
+    OrigenOrden origen = e.origen;
+    origen.textoOriginal = e.texto;
+    if (e.aclaracion.destino) origen.textoOriginal += " | destino: " + respuesta;
+    enviarOrden(e, frase, s, g, il, cola, t, origen);
+}
+
+void procesarTranscripcionVoz(EstadoOrdenes& e, const ResultadoSTT& r, OrigenOrden origen,
+                              const Simulacion& s, const GrafoNav& g, const Iluminacion& il,
+                              ColaComandos& cola, float t)
+{
+    if (e.esperando) {
+        e.aviso = "Espera: la orden anterior todavia no termina.";
+        return;
+    }
+    origen.confianzaStt = r.confianza;
+    origen.msStt = r.ms;
+    std::string motivo = motivoRechazoStt(r);
+    if (e.aclaracion.activa()) {
+        if (motivo.empty()) responderAclaracionVoz(e, r.texto, s, g, il, cola, t);
+        else {
+            e.respuesta = "No entendi la aclaracion. Vuelve a decirla o usa el panel.";
+            e.nRespuestas++;
+        }
+        return;
+    }
+
+    if (r.ok && !r.texto.empty() && r.noHabla <= NO_HABLA_MAX) {
+        std::string propuesta = sugerirFrase(r.texto);
+        if (!propuesta.empty() &&
+            validarOrdenes(interpretarPrueba(propuesta), s, g, !e.ultimaRespuesta.empty(), propuesta).ok) {
+            std::string leida = propuesta.substr(0, propuesta.find_last_not_of(" .!?") + 1);
+            pedirAclaracionVoz(e, r.texto, origen, { propuesta, false },
+                               "¿Quisiste decir «" + leida + "»? Responde sí o no.");
+            return;
+        }
+    }
+    if (!motivo.empty()) {
+        registrarRechazoVoz(e, r.texto, motivo, origen);
+        return;
+    }
+
+    // Pide solo el lugar si la frase tenía un único movimiento y el destino no se pudo resolver.
+    const std::string json = interpretarPrueba(r.texto);
+    const auto lista = nlohmann::json::parse(json)["ordenes"];
+    if (lista.size() == 1 && lista[0]["intencion"] == "moverse") {
+        auto valido = validarOrdenes(json, s, g, false, r.texto);
+        if (!valido.ok && (valido.motivo.find("falta decir el lugar") != std::string::npos ||
+                           valido.motivo.find("no encontre") != std::string::npos ||
+                           valido.motivo.find("es ambiguo") != std::string::npos)) {
+            pedirAclaracionVoz(e, r.texto, origen, { "", true },
+                               "A que lugar quieres que vaya? Di solo el nombre, por ejemplo Info 2.");
+            return;
+        }
+    }
+    enviarOrden(e, r.texto, s, g, il, cola, t, origen);
 }
 
 void iniciarVoz(EstadoVoz& v, const ConfigVoz& c, const std::string& carpetaPrivada)
@@ -161,7 +278,10 @@ void atenderVoz(EstadoVoz& v, EstadoOrdenes& e, const Simulacion& s, const Grafo
         v.turno.finHabla = v.mic.finHabla;
         std::vector<float> audio = tomarAudio(v.mic);
         ISTT* p = v.stt.get();
-        v.transcripcion = std::async(std::launch::async, [p, audio]() { return p->transcribir(audio); });
+        bool soloDestino = e.aclaracion.destino;
+        v.transcripcion = std::async(std::launch::async, [p, audio, soloDestino]() {
+            return p->transcribir(audio, soloDestino);
+        });
         v.transcribiendo = true;
         v.descartar = false;
         v.mensaje = "Transcribiendo...";
@@ -170,8 +290,11 @@ void atenderVoz(EstadoVoz& v, EstadoOrdenes& e, const Simulacion& s, const Grafo
         OrigenOrden o;
         o.voz = true;
         o.finHabla = std::chrono::steady_clock::now();
-        registrarRechazoVoz(e, "", em == EstadoMicro::Silencio ? "silencio" : "solo ruido", o);
-        v.mensaje = e.respuesta;
+        if (e.aclaracion.activa()) v.mensaje = "No se escucho la aclaracion. Pulsa V para repetirla.";
+        else {
+            registrarRechazoVoz(e, "", em == EstadoMicro::Silencio ? "silencio" : "solo ruido", o);
+            v.mensaje = e.respuesta;
+        }
     }
     // 3) ¿Terminó whisper?
     if (v.transcribiendo && v.transcripcion.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
@@ -179,11 +302,7 @@ void atenderVoz(EstadoVoz& v, EstadoOrdenes& e, const Simulacion& s, const Grafo
         v.transcribiendo = false;
         if (!v.descartar) {
             v.ultimo = r;
-            v.turno.confianzaStt = r.confianza;
-            v.turno.msStt = r.ms;
-            std::string motivo = motivoRechazoStt(r);
-            if (!motivo.empty()) registrarRechazoVoz(e, r.texto, motivo, v.turno);  // se pide repetir
-            else enviarOrden(e, r.texto, s, g, il, cola, t, v.turno);              // el MISMO camino que el texto
+            procesarTranscripcionVoz(e, r, v.turno, s, g, il, cola, t);
             v.mensaje.clear();
         }
     }

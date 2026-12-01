@@ -54,6 +54,13 @@ struct EstadoVoz {
 // (error, silencio o confianza baja). La usan el bucle y la prueba --probar-voz.
 std::string motivoRechazoStt(const ResultadoSTT& r);
 
+// La voz y la prueba con WAV usan el mismo camino. Puede pedir una aclaración sin encolar nada.
+void procesarTranscripcionVoz(EstadoOrdenes& e, const ResultadoSTT& r, OrigenOrden origen,
+                              const Simulacion& s, const GrafoNav& g, const Iluminacion& il,
+                              ColaComandos& cola, float t);
+void responderAclaracionVoz(EstadoOrdenes& e, const std::string& respuesta, const Simulacion& s,
+                            const GrafoNav& g, const Iluminacion& il, ColaComandos& cola, float t);
+
 void iniciarVoz(EstadoVoz& v, const ConfigVoz& c, const std::string& carpetaPrivada);
 void pulsarParaHablar(EstadoVoz& v);  // empieza a escuchar (y calla lo que suena); si ya escuchaba, cancela
 void cancelarVoz(EstadoVoz& v);       // descarta el turno (escucha o transcripción)

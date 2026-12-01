@@ -25,7 +25,7 @@ struct ResultadoSTT {
 class ISTT {
 public:
     virtual ~ISTT() = default;
-    virtual ResultadoSTT transcribir(const std::vector<float>& audio16k) = 0;  // mono, 16 kHz
+    virtual ResultadoSTT transcribir(const std::vector<float>& audio16k, bool soloDestino = false) = 0;  // mono, 16 kHz
     virtual std::string nombre() const = 0;
 };
 
@@ -33,7 +33,7 @@ class STTWhisper : public ISTT {
 public:
     bool cargar(const std::string& rutaModelo, std::string& error);
     ~STTWhisper() override;
-    ResultadoSTT transcribir(const std::vector<float>& audio16k) override;
+    ResultadoSTT transcribir(const std::vector<float>& audio16k, bool soloDestino = false) override;
     std::string nombre() const override { return "whisper.cpp"; }
 private:
     whisper_context* ctx_ = nullptr;
@@ -42,7 +42,7 @@ private:
 // Modo de prueba: no hay modelo. No inventa texto: devuelve el error.
 class STTPrueba : public ISTT {
 public:
-    ResultadoSTT transcribir(const std::vector<float>&) override
+    ResultadoSTT transcribir(const std::vector<float>&, bool = false) override
     {
         ResultadoSTT r;
         r.error = "STT no disponible (sin modelo): escribe la orden en la caja de texto";

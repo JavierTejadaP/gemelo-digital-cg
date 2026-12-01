@@ -1409,3 +1409,26 @@ a cambios en la transcripción o a confianza baja. Silencio y ruido blanco se re
 La prueba de visemas sintetizó las tres frases y la apertura sincronizada obtuvo su
 correlación máxima con la energía a 0 ms de desfase. Queda pendiente medir voz de tres
 voluntarios en silencio y con ruido, y ensayar la demostración con Ollama activo.
+
+## 2026-12-01 — Codex — Aclaraciones de voz y protocolo de hablantes
+
+Javier pidió implementar las mejoras de voz. Se añadieron confirmaciones para errores de
+transcripción observados y una pregunta independiente cuando un movimiento tiene un destino
+ambiguo. El usuario puede responder por voz o desde Órdenes. El validador vuelve a verificar
+la frase aclarada y el CSV conserva la transcripción original.
+
+Una lista general de nombres empeoró el reconocimiento de una frase. Se conservó el contexto
+general de Whisper y se añadieron los nombres de ambientes para el turno donde solo se pide
+el destino. Con los mismos nueve audios válidos de Piper se mantuvieron cuatro ejecuciones
+directas. Tres casos que antes se rechazaban ahora piden aclaración y dos siguen pidiendo
+repetir. Silencio y ruido blanco siguieron sin generar órdenes.
+
+La prueba de diálogo verificó que no se encola nada antes del sí, que un sí de baja confianza
+no confirma, que el no descarta y que se acepta el nombre del aula sin ejecutar acciones
+adicionales. Se preparó la comparación de muestras y el registro de bloques de doce turnos
+para tres voluntarios, probado con datos de ejemplo. Falta recolectar los turnos de los
+voluntarios con micrófono.
+
+La consulta breve por voz llegó al motor con qwen2.5:3b activo en 5,46 s. En el ensayo
+con el puerto desconectado, el intérprete local resolvió el ejemplo de emergencia.
+Evacuación e incendio siguieron dando 50/50 en las diez semillas de la prueba estándar.

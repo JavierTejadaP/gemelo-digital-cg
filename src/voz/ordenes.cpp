@@ -45,7 +45,8 @@ static void registrarCSV(const EstadoOrdenes& e)
         if (!x.ok) resultado = "el motor no pudo: " + x.nota;
     char conf[16] = "";
     if (e.origen.confianzaStt >= 0.0f) std::snprintf(conf, sizeof(conf), "%.2f", e.origen.confianzaStt);
-    f << fecha << "," << (e.origen.voz ? "voz" : "texto") << "," << campo(e.texto) << "," << conf << ","
+    const std::string& transcripcion = e.origen.textoOriginal.empty() ? e.texto : e.origen.textoOriginal;
+    f << fecha << "," << (e.origen.voz ? "voz" : "texto") << "," << campo(transcripcion) << "," << conf << ","
       << campo(intenciones) << "," << campo(parametros) << "," << campo(resultado) << "," << (int)(e.origen.msStt + 0.5)
       << "," << (int)(e.msValidar + 0.5) << "," << (int)(e.msAccion + 0.5) << "," << (int)(e.msTotal + 0.5) << ","
       << campo(e.respuesta) << "," << campo(e.interprete + (e.motivoRespaldo.empty() ? "" : " (" + e.motivoRespaldo + ")"))
@@ -62,6 +63,7 @@ void enviarOrden(EstadoOrdenes& e, const std::string& texto, const Simulacion& s
         e.aviso = "Espera: la orden anterior todavia no termina.";
         return;
     }
+    e.aclaracion = {};
     auto inicio = std::chrono::steady_clock::now();
     e.origen = origen;
     e.t0 = origen.voz ? origen.finHabla : inicio;  // voz: el reloj corre desde que dejó de hablar
@@ -78,6 +80,13 @@ void enviarOrden(EstadoOrdenes& e, const std::string& texto, const Simulacion& s
     e.msIA = 0.0;
     e.validacion = ResultadoValidacion();
 
+    if (!origen.textoOriginal.empty()) {
+        // Ejecuta exactamente la frase aclarada. El validador revisa el estado actual otra vez.
+        e.json = interpretarPrueba(texto);
+        e.interprete = "prueba (aclarada)";
+        validarYEncolar(e, s, g, il, cola, t);
+        return;
+    }
     bool iaCaida = std::chrono::steady_clock::now() < e.iaCaidaHasta;
     if (e.ia && e.usarIA && !iaCaida && e.iaSoloSiHaceFalta) {
         std::string local = interpretarPrueba(texto);
@@ -207,23 +216,46 @@ void atenderOrdenes(EstadoOrdenes& e, Simulacion& s, const GrafoNav& g, const Il
     registrarCSV(e);
 }
 
-void registrarRechazoVoz(EstadoOrdenes& e, const std::string& texto, const std::string& motivo, const OrigenOrden& origen)
+static void responderSinAccion(EstadoOrdenes& e, const std::string& texto, const std::string& motivo,
+                               const std::string& respuesta, const OrigenOrden& origen)
 {
-    if (e.esperando) return;
     e.origen = origen;
     e.texto = texto;
     e.json.clear();
     e.jsonCrudo.clear();
-    e.interprete = "ninguno (no paso del STT)";
+    e.interprete = "ninguno";
     e.motivoRespaldo.clear();
     e.msIA = 0.0;
     e.ejecuciones.clear();
     e.validacion = ResultadoValidacion();
-    e.validacion.motivo = "stt: " + motivo;
-    e.respuesta = "No te entendi bien (" + motivo + "). Repite la orden, por favor.";
+    e.validacion.motivo = motivo;
+    e.respuesta = respuesta;
     e.msValidar = e.msAccion = 0.0;
     e.msTotal = msDesde(origen.finHabla);
     e.nRespuestas++;
+}
+
+void registrarRechazoVoz(EstadoOrdenes& e, const std::string& texto, const std::string& motivo, const OrigenOrden& origen)
+{
+    if (e.esperando || e.aclaracion.activa()) return;
+    responderSinAccion(e, texto, "stt: " + motivo,
+                       "No te entendi bien (" + motivo + "). Repite la orden, por favor.", origen);
+    registrarCSV(e);
+}
+
+void pedirAclaracionVoz(EstadoOrdenes& e, const std::string& texto, const OrigenOrden& origen,
+                       AclaracionVoz aclaracion, const std::string& pregunta)
+{
+    if (e.esperando) return;
+    responderSinAccion(e, texto, "esperando aclaracion", pregunta, origen);
+    e.aclaracion = std::move(aclaracion);
+}
+
+void cancelarAclaracionVoz(EstadoOrdenes& e)
+{
+    if (!e.aclaracion.activa()) return;
+    e.aclaracion = {};
+    responderSinAccion(e, e.texto, "aclaracion cancelada", "Orden descartada.", e.origen);
     registrarCSV(e);
 }
 

@@ -59,7 +59,10 @@ static void seccionVoz(EstadoVoz& v, const EstadoOrdenes& e)
     if (v.ultimo.ok) ImGui::Text("Transcripcion: \"%s\"  confianza %.2f  (%.0f ms)", v.ultimo.texto.c_str(), v.ultimo.confianza, v.ultimo.ms);
     ImGui::Checkbox("Leer respuestas en voz alta", &v.leerRespuestas);
     ImGui::SameLine();
-    if (ImGui::Button("Repetir ultima respuesta")) repetirUltima(v, e);
+    if (ImGui::Button("Repetir ultima respuesta")) {
+        if (e.aclaracion.activa()) decir(v, e.respuesta);
+        else repetirUltima(v, e);
+    }
     ImGui::SameLine();
     if (ImGui::Button("Cancelar audio")) callar(v);
     if (ImGui::Button("Borrar datos de voz")) borrarDatosVoz(v);
@@ -79,13 +82,23 @@ void dibujarPanelOrdenes(EstadoOrdenes& e, EstadoVoz& v, const Simulacion& s, co
     ImGui::TextDisabled("IA: %s", e.estadoIA.c_str());
     if (e.ia) ImGui::Checkbox("Interpretar con IA (si falla o tarda, se usa el de prueba)", &e.usarIA);
     if (e.ia && e.usarIA) ImGui::Checkbox("IA solo si el interprete local no entiende (mas rapido)", &e.iaSoloSiHaceFalta);
-    ImGui::TextDisabled("O escribe la orden:");
+    if (e.aclaracion.activa()) {
+        ImGui::TextWrapped("%s", e.respuesta.c_str());
+        if (!e.aclaracion.destino) {
+            ImGui::TextWrapped("Propuesta: %s", e.aclaracion.propuesta.c_str());
+            if (ImGui::Button("Confirmar orden")) responderAclaracionVoz(e, "si", s, g, il, cola, t);
+            ImGui::SameLine();
+        }
+        if (ImGui::Button("Descartar orden")) cancelarAclaracionVoz(e);
+    }
+    ImGui::TextDisabled(e.aclaracion.activa() ? "Escribe la aclaracion:" : "O escribe la orden:");
     ImGui::SetNextItemWidth(-70.0f);  // la caja ocupa el ancho, menos el botón
     bool enviar = ImGui::InputText("##orden", caja, sizeof(caja), ImGuiInputTextFlags_EnterReturnsTrue);
     ImGui::SameLine();
     enviar = ImGui::Button("Enviar") || enviar;
     if (enviar && caja[0] != '\0') {
-        enviarOrden(e, caja, s, g, il, cola, t);
+        if (e.aclaracion.activa()) responderAclaracionVoz(e, caja, s, g, il, cola, t);
+        else enviarOrden(e, caja, s, g, il, cola, t);
         caja[0] = '\0';
     }
     if (ImGui::CollapsingHeader("Comandos de prueba (9.4)")) {
@@ -100,7 +113,10 @@ void dibujarPanelOrdenes(EstadoOrdenes& e, EstadoVoz& v, const Simulacion& s, co
     if (e.texto.empty()) {
         return;
     }
-    ImGui::TextWrapped("Texto reconocido: %s", e.texto.c_str());
+    const auto& reconocido = e.origen.textoOriginal.empty() ? e.texto : e.origen.textoOriginal;
+    ImGui::TextWrapped("Texto reconocido: %s", reconocido.c_str());
+    if (e.aclaracion.activa()) return;
+    if (!e.origen.textoOriginal.empty()) ImGui::TextWrapped("Orden aclarada: %s", e.texto.c_str());
     if (e.interpretando) {
         ImGui::Text("La IA esta interpretando...");
         return;

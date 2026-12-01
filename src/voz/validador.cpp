@@ -48,6 +48,15 @@ static std::string formato(const char* f, double a, double b = 0.0)
     return buf;
 }
 
+// Los números cortos también pueden llegar escritos como palabras desde Whisper.
+static std::string numeroHablado(const std::string& palabra)
+{
+    static const char* numeros[] = { "cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve" };
+    for (int i = 0; i < 10; i++)
+        if (palabra == numeros[i]) return std::to_string(i);
+    return palabra;
+}
+
 // Sin espacios ni signos y sin "de"/"del": "Puerta de Info3" -> "puertainfo3", "Aula3_Info3" -> "aula3info3".
 static std::string compactar(const std::string& texto)
 {
@@ -55,8 +64,12 @@ static std::string compactar(const std::string& texto)
     std::string palabra, r;
     while (in >> palabra) {
         if (palabra == "de" || palabra == "del" || palabra == "la" || palabra == "el") continue;
+        std::string limpia;
         for (char c : palabra)
-            if (std::isalnum((unsigned char)c)) r += c;
+            if (std::isalnum((unsigned char)c)) limpia += c;
+        if (r.size() >= 4 && r.compare(r.size() - 4, 4, "info") == 0)
+            limpia = numeroHablado(limpia);
+        r += limpia;
     }
     return r;
 }
@@ -175,6 +188,15 @@ static bool resolverAgente(const json& valor, const Simulacion& s, const GrafoNa
     std::string digitos;
     for (char c : t)
         if (std::isdigit((unsigned char)c)) digitos += c;
+    if (digitos.empty()) {
+        std::istringstream in(t);
+        std::string numero;
+        in >> numero;
+        if (numero == "agente") in >> numero;
+        std::string resto;
+        std::string valor = numeroHablado(numero);
+        if (valor != numero && !(in >> resto)) digitos = valor;
+    }
     if (digitos.empty() || digitos.size() > 4) { motivo = "no se a que agente te refieres ('" + t + "')"; return false; }
     agente = std::stoi(digitos);
     if (agente >= (int)s.agentes.size()) { motivo = "no existe el agente " + digitos; return false; }

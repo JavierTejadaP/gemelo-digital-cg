@@ -22,7 +22,7 @@ STTWhisper::~STTWhisper()
     if (ctx_) whisper_free(ctx_);
 }
 
-ResultadoSTT STTWhisper::transcribir(const std::vector<float>& audio)
+ResultadoSTT STTWhisper::transcribir(const std::vector<float>& audio, bool soloDestino)
 {
     ResultadoSTT r;
     auto t0 = std::chrono::steady_clock::now();
@@ -34,10 +34,13 @@ ResultadoSTT STTWhisper::transcribir(const std::vector<float>& audio)
     p.no_context = true;       // no arrastra lo de la orden anterior
     p.print_progress = p.print_realtime = p.print_timestamps = p.print_special = false;
     p.suppress_nst = true;     // no escribir "[Música]", "(aplausos)"... (tokens que no son habla)
-    // Vocabulario del edificio: ayuda a escribir bien "Info3", "laboratorio", "escalera"...
-    p.initial_prompt = "Órdenes al avatar: dirígete a Info3, al laboratorio C; verifica la salida; busca una ruta "
-                       "alternativa; simula un incendio cerca de la escalera; acompaña al agente más alejado; "
-                       "apaga las luces; detente; cancela la orden anterior.";
+    // Se conserva el contexto general. Al pedir solo el destino, Whisper recibe nombres de ambientes.
+    p.initial_prompt = soloDestino
+        ? "Info 2, Info 3, Info 5, Laboratorio A, Laboratorio C, Laboratorio de Cómputo, "
+          "Sala de Profesores, Dirección de Informática, Escalera 01, salida principal, pasarela."
+        : "Órdenes al avatar: dirígete a Info3, al laboratorio C; verifica la salida; busca una ruta "
+          "alternativa; simula un incendio cerca de la escalera; acompaña al agente más alejado; "
+          "apaga las luces; detente; cancela la orden anterior.";
     if (whisper_full(ctx_, p, audio.data(), (int)audio.size()) != 0) {
         r.error = "whisper no pudo procesar el audio";
         return r;

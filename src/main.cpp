@@ -466,12 +466,57 @@ static int probarOrdenes(bool conIA, const char* archivoFrases = nullptr)
     return 0;
 }
 
+// Casos repetibles de diálogo: las transcripciones se inyectan después del STT.
+static bool probarAclaracionesVoz(const GrafoNav& g, Simulacion& s)
+{
+    EstadoOrdenes e;
+    ColaComandos cola;
+    Iluminacion il;
+    auto decirOrden = [&](const char* texto, float confianza = 0.95f) {
+        ResultadoSTT r;
+        r.texto = texto;
+        r.confianza = confianza;
+        r.ok = true;
+        OrigenOrden o;
+        o.voz = true;
+        o.finHabla = std::chrono::steady_clock::now();
+        procesarTranscripcionVoz(e, r, o, s, g, il, cola, 0.0f);
+    };
+
+    const char* luces = "Apara las luces principales, activa las de emergencia y compara la visibilidad.";
+    decirOrden(luces);
+    if (!e.aclaracion.activa() || e.esperando || !cola.sacarTodos().empty()) return false;
+    decirOrden("Sí", 0.55f);  // una respuesta dudosa no confirma nada
+    if (!e.aclaracion.activa() || !cola.sacarTodos().empty()) return false;
+    decirOrden("No");
+    if (e.aclaracion.activa() || !cola.sacarTodos().empty()) return false;
+    decirOrden(luces);
+    decirOrden("Sí, confirmo.");
+    auto cmds = cola.sacarTodos();
+    if (e.aclaracion.activa() || !e.esperando || cmds.size() != 3 ||
+        cmds[0].tipo != TipoComando::ActivarLuces || cmds[0].entero != 0 || cmds[0].bandera ||
+        cmds[1].tipo != TipoComando::ActivarLuces || cmds[1].entero != 1 || !cmds[1].bandera ||
+        e.origen.textoOriginal != luces) return false;
+
+    e = EstadoOrdenes();
+    decirOrden("Ve a Info.");
+    if (!e.aclaracion.destino || !cola.sacarTodos().empty()) return false;
+    decirOrden("Info dos y apaga las luces principales.");
+    if (!e.aclaracion.destino || !cola.sacarTodos().empty()) return false;
+    decirOrden("Info dos.");
+    cmds = cola.sacarTodos();
+    if (e.aclaracion.activa() || cmds.size() != 1 || cmds.front().tipo != TipoComando::Moverse ||
+        g.nodos[cmds.front().entero].nombre.find("Info2") == std::string::npos) return false;
+    std::cout << "Aclaracion: confirma, descarta, rechaza un si dudoso y acepta solo el destino.\n";
+    return true;
+}
+
 // Prueba de voz sin ventana ni micrófono: gemelo.exe --probar-voz
 // Piper DICE cada orden a un WAV (voz sintética), miniaudio lo lee a 16 kHz, whisper lo transcribe
 // y el texto sigue el camino de siempre. Más 2 s de silencio y 2 s de ruido, que deben rechazarse.
 // La latencia se mide desde que "terminó de hablar" (el WAV ya está listo), sin los 0.8 s del
 // detector de silencio, que solo existen con micrófono.
-static int probarVoz(bool conIA)
+static int probarVoz(bool conIA, const char* carpetaWav)
 {
     ConfigVoz c = leerConfigVoz(RUTA_CONFIG);
     STTWhisper stt;
@@ -483,13 +528,17 @@ static int probarVoz(bool conIA)
     if (!cargarGrafoNav(std::string(RUTA_ASSETS) + "edificio/edificio_borrador.json", g)) return 1;
     Simulacion s;
     reiniciarSimulacion(s, g, 50, 1);
+    if (!probarAclaracionesVoz(g, s)) {
+        std::cout << "Fallo en la prueba de aclaracion.\n";
+        return 1;
+    }
     ColaComandos cola;
     Iluminacion il;
     EstadoOrdenes e;
     e.rutaCSV = std::string(RUTA_PRUEBAS) + "ordenes.csv";
     std::unique_ptr<IAOllama> ia = conIA ? crearIA() : nullptr;
     e.ia = ia.get();
-    const char* frases[] = {  // con tildes y eñes: así las pronuncia bien Piper
+    std::vector<const char*> frases = {  // con tildes y eñes: así las pronuncia bien Piper
         "Dirígete a Info3 y busca una ruta alternativa.",
         "Dirígete al laboratorio, verifica si la salida está bloqueada y busca una ruta alternativa.",
         "Simula un incendio cerca de la escalera y dime cuántos agentes no pueden evacuar.",
@@ -499,18 +548,31 @@ static int probarVoz(bool conIA)
         "",       // 2 s de silencio
         "ruido",  // 2 s de ruido blanco
     };
+    // La carpeta opcional conserva las mismas muestras de Piper para comparar dos versiones.
+    if (carpetaWav) {
+        std::filesystem::create_directories(carpetaWav);
+        frases.insert(frases.end(), { "Ve a Info dos.", "Camina hasta el laboratorio C.", "Sigue al agente siete." });
+    }
     std::string wav = std::string(RUTA_PRIVADOS) + "prueba_voz.wav";
+    std::string wavRespuesta = std::string(RUTA_PRIVADOS) + "prueba_voz_respuesta.wav";
+    int numero = 0;
     std::mt19937 rng(7);
     float t = 0.0f;
     for (const char* frase : frases) {
+        ++numero;
         std::vector<float> audio;
         if (frase[0] == '\0') {
             audio.assign(2 * FRECUENCIA_MIC, 0.0f);
         } else if (std::string(frase) == "ruido") {
             for (int i = 0; i < 2 * FRECUENCIA_MIC; i++) audio.push_back(azar(rng, -0.3f, 0.3f));
-        } else if (!tts.sintetizar(frase, wav, error) || !leerWav16k(wav, audio, error)) {
-            std::cout << error << "\n";
-            return 1;
+        } else {
+            auto muestra = carpetaWav ? std::filesystem::path(carpetaWav) / ("orden-" + std::to_string(numero) + ".wav")
+                                      : std::filesystem::path(wav);
+            if (((!carpetaWav || !std::filesystem::is_regular_file(muestra)) &&
+                 !tts.sintetizar(frase, muestra.string(), error)) || !leerWav16k(muestra.string(), audio, error)) {
+                std::cout << error << "\n";
+                return 1;
+            }
         }
         // Por el MISMO detector de turno que el micrófono, en bloques de 10 ms: 0.5 s antes (calibra
         // con silencio; con "ruido", el ruido sigue de fondo) y 1 s después para cerrar el turno.
@@ -540,20 +602,21 @@ static int probarVoz(bool conIA)
         o.msStt = r.ms;
         std::cout << "> dicho: \"" << frase << "\"\n  whisper: \"" << r.texto << "\"  conf " << r.confianza
                   << "  no_habla " << r.noHabla << "  (" << r.ms << " ms)\n";
-        std::string motivo = motivoRechazoStt(r);
-        if (!motivo.empty()) registrarRechazoVoz(e, r.texto, motivo, o);
-        else enviarOrden(e, r.texto, s, g, il, cola, t, o);
+        procesarTranscripcionVoz(e, r, o, s, g, il, cola, t);
+        if (e.aclaracion.activa()) std::cout << "  esperando aclaracion: " << e.respuesta << "\n";
         esperarOrden(e, s, g, il, cola, t);
         std::cout << "  interprete: " << e.interprete << (e.motivoRespaldo.empty() ? "" : " (" + e.motivoRespaldo + ")")
                   << ", " << (int)e.msIA << " ms\n";
         auto t0 = std::chrono::steady_clock::now();
-        bool hablo = tts.sintetizar(e.respuesta, std::string(RUTA_PRIVADOS) + "respuesta.wav", error);
+        bool hablo = tts.sintetizar(e.respuesta, wavRespuesta, error);
         double msTts = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
         std::cout << "  fin de habla -> accion: " << e.msAccion << " ms | Piper: " << (hablo ? "" : "FALLO ")
                   << msTts << " ms\n  " << e.respuesta.substr(0, 160) << "\n";
+        cancelarAclaracionVoz(e);  // una muestra de Piper no puede confirmar por el usuario
         for (int k = 0; k < 4 * 60; k++) actualizarSimulacion(s, g, cola, DT_SIM);
     }
     std::filesystem::remove(wav);
+    std::filesystem::remove(wavRespuesta);
     return 0;
 }
 
@@ -720,10 +783,10 @@ static int ensayoFinal(unsigned semilla)
     // "Desconectar la IA": la misma IA apuntando a un puerto donde no hay nadie (como si se cayera Ollama).
     IAOllama iaCaida("http://127.0.0.1:9", cia.modelo, 2);
     const char* frases[] = {
+        "Dime tu posición actual.",
         "Se ha producido un incendio en el acceso principal. Identifica a las personas en mayor riesgo, "
         "calcula rutas alternativas y explícame tu decisión.",
         "Dirígete a la salida más cercana y explica por qué elegiste esa ruta.",
-        "Dime tu posición actual.",
         "Llévame hasta Info dos.",   // el intérprete local no conoce "llévame": aquí sí trabaja la IA
     };
     std::ofstream csv(std::string(RUTA_PRUEBAS) + "ensayo_final.csv");
@@ -757,6 +820,8 @@ static int ensayoFinal(unsigned semilla)
                   << g.nodos[bloqueada].nombre << "\n";
         // 3) Órdenes por voz.
         for (int i = 0; i < 4; i++) {
+            // Fuerza la IA en una consulta breve. En las demás órdenes usa la preferencia normal de la app.
+            e.iaSoloSiHaceFalta = i != 0;
             const char* frase = frases[i];
             std::vector<float> audio;
             if (!tts.sintetizar(frase, wav, error) || !leerWav16k(wav, audio, error)) { std::cout << error << "\n"; return 1; }
@@ -766,9 +831,7 @@ static int ensayoFinal(unsigned semilla)
             ResultadoSTT r = stt.transcribir(audio);
             o.confianzaStt = r.confianza;
             o.msStt = r.ms;
-            std::string motivo = motivoRechazoStt(r);
-            if (!motivo.empty()) registrarRechazoVoz(e, r.texto, motivo, o);
-            else enviarOrden(e, r.texto, s, g, il, cola, t, o);
+            procesarTranscripcionVoz(e, r, o, s, g, il, cola, t);
             esperarOrden(e, s, g, il, cola, t);
             // 4) Respuesta en voz y su pista de visemas (lo que movería la boca).
             auto t0 = std::chrono::steady_clock::now();
@@ -786,6 +849,7 @@ static int ensayoFinal(unsigned semilla)
                 << r.confianza << "," << r.ms << "," << e.interprete << ",\"" << limpio(e.motivoRespaldo) << "\","
                 << e.validacion.ok << "," << e.msAccion << "," << msPiper << "," << pista.marcas.size() << ",\""
                 << limpio(e.respuesta) << "\"\n";
+            cancelarAclaracionVoz(e);
             for (int k = 0; k < 3 * 60; k++) actualizarSimulacion(s, g, cola, DT_SIM);
         }
         // 5) La simulación sigue hasta que todos salen o quedan atrapados (tope 600 s).
@@ -805,7 +869,8 @@ int main(int argc, char** argv)
     bool sinIA = argc > 2 && std::string(argv[2]) == "--sin-ia";  // compara con el intérprete de prueba
     if (argc > 1 && std::string(argv[1]) == "--probar-ordenes")
         return probarOrdenes(!sinIA, argc > 3 ? argv[3] : nullptr);    // --probar-ordenes --sin-ia frases.txt
-    if (argc > 1 && std::string(argv[1]) == "--probar-voz") return probarVoz(!sinIA);
+    if (argc > 1 && std::string(argv[1]) == "--probar-voz")
+        return probarVoz(!sinIA, argc > 3 ? argv[3] : nullptr);
     if (argc > 1 && std::string(argv[1]) == "--probar-visemas") return probarVisemas();
     if (argc > 1 && std::string(argv[1]) == "--ensayo-final") return ensayoFinal(argc > 2 ? (unsigned)std::atoi(argv[2]) : 3);
     if (argc > 1 && std::string(argv[1]) == "--experimentos") return correrExperimentos(argc > 2 ? std::atoi(argv[2]) : 5);
