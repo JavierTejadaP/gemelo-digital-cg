@@ -390,7 +390,7 @@ for i, x in enumerate((6.0, 27.8, 37.7)):
 # tacho junto a la puerta del Lab A | vitrina Bienestar con la banca debajo (IMG_..._150650-150748,
 # 151040) | placas XVIII, XIV y XXVI "Alan Turing" (IMG_..._151109-151125) | vitrina "Informática".
 det("TachoIngreso", "tacho", 4.2, Z_IZQ + 0.45)
-det("Tacho_2", "tacho", 26.8, Z_IZQ + 0.25)
+det("Tacho_2", "tacho", 26.65, Z_DER - 0.25)  # fuera del vano del Lab A
 izq("VitrinaBienestar", "vitrina_bienestar", 25.85)
 izq("Banca", "banca", 25.85)
 izq("Placa_XVIII", "placa_2", 23.40)
@@ -419,10 +419,10 @@ for nombre, x in (("promo_minsky", 4.10), ("promo_kohonen", 4.83), ("promo_brin"
 # derecho y bancas largas en el izquierdo, en tramos sin puertas.
 for i, x in enumerate((19.21, 23.07, 27.77, 35.51)):
     det(f"MacetaPasillo_{i}", "maceta", x, Z_DER - 0.35)
-izq("BancaLarga_4", "banca_larga", 29.30)
+izq("BancaLarga_4", "banca_larga", 28.60)  # deja libre la puerta de la oficina del Lab A
 izq("BancaLarga_5", "banca_larga", 36.30)
 izq("BancaLarga_1", "banca_larga", 5.20)
-izq("BancaLarga_2", "banca_larga", 8.45)
+izq("BancaLarga_2", "banca_larga", 8.00)  # termina antes del vano del Lab C
 # Fluorescentes del pasillo, a lo largo del eje
 for i in range(1, 14):                               # cada 3.5 m desde x = 5.3 hasta 47.3
     det(f"Fluorescente_Pasillo_{i}", "fluorescente", 1.8 + 3.5 * i, 0.0)
@@ -490,6 +490,10 @@ det("BidonSecretaria", "bidon_bandejas", 5.86, SZ1, 180)
 det("CalendarioSec", "calendario_unt", SX0, 5.55, 90)
 det("VentiladorPieSec", "ventilador_pie", 6.55, 3.35, -120)
 det("BotiquinSec", "botiquin", SX1, 3.65, -90)
+# El paso entre el escritorio en L y la mesa blanca es más angosto que la rejilla.
+next(a for a in ambientes if a["nombre"] == "OfSecretariaDireccion")["puntos_paso"] = [
+    [5.71, 7.25], [5.71, 5.60], [5.71, 4.45],
+]
 det("VentiladorSec_1", "ventilador", SX1, 4.47, -90, 0.2)                 # sobre la puerta
 det("VentiladorSec_2", "ventilador", 4.2, SZ0, 0, 0.2)
 det("VentiladorTechoSec", "ventilador_techo", (SX0 + SX1) / 2, (SZ0 + SZ1) / 2, 0)
@@ -692,7 +696,7 @@ lab_c.append({"nombre": "EscritorioProfesor_LabC", "tipo": "escritorio_profesor"
               "pos": [round(CX1 - TAR_FONDO / 2, 3), round(CZ_FAC + 0.95, 3)], "y": TAR_ALTO, "rumbo": 180})
 det("Pizarra_LabC", "pizarra", CX1, -5.9, -90, TAR_ALTO)
 det("Proyector_LabC", "proyector", CX1 - 3.0, -5.9)
-det("VentiladorPieLabC", "ventilador_pie", CX1 - TAR_FONDO - 0.45, -3.0, 220)
+det("VentiladorPieLabC", "ventilador_pie", CX1 - TAR_FONDO - 0.65, -3.75, 220)  # al lado de la tarima, fuera del paso
 det("CamaraLabC", "camara_seguridad", CX0, -8.6, 90)
 for i, fx in enumerate((0.2, 0.5, 0.8)):
     for k, dz in enumerate((-2.4, 0.0, 2.4)):
@@ -1075,6 +1079,35 @@ for d_ in detalles_ + [x for p in pisos_inferiores for x in p.get("detalles", []
     if d_["tipo"] in DEL_TECHO:
         d_["y"] = round(d_.get("y", 0.0) + H - 3.0, 3)
 
+# Proyección de la parte rígida a altura de un agente (medidas de detalles.py).
+# [ancho X, fondo Z, centro Z], en el sistema local de cada modelo.
+HUELLAS_DETALLE = {
+    "banca": [1.20, 0.35, 0.195], "banca_larga": [2.00, 0.30, 0.17],
+    "bidon_bandejas": [0.46, 0.35, 0.275], "botiquin": [0.30, 0.123, 0.0615],
+    "canaleta": [1.50, 0.052, 0.026], "corcho": [0.90, 0.035, 0.0175],
+    "dispensador": [0.56, 0.44, 0.26], "extintor": [0.264, 0.18, 0.09],
+    "jardinera": [3.40, 0.60, 0.30], "maceta": [0.42, 0.42, 0.0],
+    "malla": [1.90, 0.016, 0.008], "muebles_guardados": [0.75, 0.58, 0.29],
+    "pizarra": [3.46, 0.13, 0.065], "tablero": [0.45, 0.121, 0.0605],
+    "tacho": [0.40, 0.40, 0.0], "varillas": [0.28, 0.28, 0.0],
+    "ventilador_pie": [0.50, 0.50, 0.0], "vitrina_bienestar": [1.20, 0.104, 0.052],
+    "vitrina_escuela": [1.20, 0.104, 0.052], "vitrina_informatica": [1.40, 0.104, 0.052],
+}
+
+def separar_muebles(detalles):
+    muebles, adornos = [], []
+    for d in detalles:
+        huella = HUELLAS_DETALLE.get(d["tipo"])
+        if huella is None:
+            adornos.append(d)
+        else:
+            muebles.append({**d, "huella": huella})
+    return muebles, adornos
+
+muebles_detalle, detalles_ = separar_muebles(detalles_)
+for p in pisos_inferiores:
+    p["mobiliario"], p["detalles"] = separar_muebles(p.get("detalles", []))
+
 datos = {
     "_aviso": "BORRADOR basado en el plano oficial de evacuación del 3er piso (UNT, SE-FM-1.2.11-c, esc. 1/100, "
               "ago. 2018). Distribución del plano; medidas convertidas con una escala PROVISIONAL "
@@ -1090,7 +1123,7 @@ datos = {
     "alto_piso": H, "espesor_muro": T, "alto_zocalo": ZOC,
     "ambientes": ambientes, "muros": muros, "barandas": barandas,
     "escaleras": escaleras, "columnas": columnas, "obstaculos": obstaculos,
-    "tarimas": tarimas + tarimas_lab_a + tarimas_lab_c + tarimas_lab_b, "mobiliario": mobiliario + secretaria + lab_computo + lab_a + lab_c + cubiculos + efin + sala_prof, "personas": personas, "vigas": vigas, "detalles": detalles_, "techos": techos,
+    "tarimas": tarimas + tarimas_lab_a + tarimas_lab_c + tarimas_lab_b, "mobiliario": mobiliario + secretaria + lab_computo + lab_a + lab_c + cubiculos + efin + sala_prof + muebles_detalle, "personas": personas, "vigas": vigas, "detalles": detalles_, "techos": techos,
     "pisos_inferiores": pisos_inferiores,
     "bajada": bajada,
     # Alrededor (vista aérea): áreas verdes y una vereda de concreto de 3 m frente al ingreso.

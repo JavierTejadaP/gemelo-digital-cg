@@ -40,8 +40,8 @@ Arreglos que Javier marcó en capturas de la app. Se harán después de revisar 
       (tecla B, orden de voz o bloqueo del escenario).
 - [x] **Rejas en las escaleras**: las hojas de los dos accesos se dibujan abiertas hacia la terraza.
       La reja de la ventana sigue en su sitio.
-- [ ] **Colisiones en todo**: muchos objetos son solo "detalles" sin huella (bancas, tachos, macetas,
-      vitrinas). Los muebles con colisión van en `mobiliario` con `huella` (ver `armar_json.py`).
+- [x] **Colisiones de objetos**: bancas, tachos, macetas, vitrinas y demás objetos rígidos dentro
+      del alcance de los agentes llevan huellas. También se consideran los pilares, el ducto y las rejas abiertas.
 - [ ] **Acciones de voz**: faltan intenciones como "abre la puerta" (hoy solo bloquear/desbloquear) y el
       intérprete local no entiende algunas formulaciones.
 - [ ] **Evacuación hasta la calle**: hoy el agente del 3er piso "desaparece" al llegar a la escalera y su

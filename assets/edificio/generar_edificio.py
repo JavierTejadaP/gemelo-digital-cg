@@ -838,7 +838,7 @@ def datos_otro_piso(datos, p):
         "escaleras": [e for e in datos["escaleras"] if p["escalera"] and e.get("forma") == "U"]
                      + p.get("escaleras", []),
         "columnas": p.get("columnas", []), "vigas": p.get("vigas", []),
-        "detalles": p.get("detalles", []),
+        "mobiliario": p.get("mobiliario", []), "detalles": p.get("detalles", []),
     }
 
 

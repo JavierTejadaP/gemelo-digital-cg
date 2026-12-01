@@ -216,6 +216,22 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
         }
         g.tarimas.push_back(poligono);
     }
+    // Pilares y otros volúmenes sólidos del edificio, alineados con los ejes del piso.
+    auto huellaEstructura = [&](const json& pieza, float ancho, float fondo) {
+        const json& c = pieza["centro"];
+        Huella h{pieza["nombre"].get<std::string>(), {c[0].get<float>(), c[1].get<float>()},
+                 {1, 0}, {0, 1}, ancho / 2.0f, fondo / 2.0f, false};
+        g.huellas.push_back(h);
+        int amb = ambienteEn(g, h.centro.x, h.centro.y);
+        if (amb >= 0) g.ambientes[amb].amueblado = true;
+    };
+    for (const json& c : d.value("columnas", json::array())) {
+        float lado = c["lado"].get<float>() + 0.024f;  // incluye el zócalo que rodea la columna
+        huellaEstructura(c, lado, lado);
+    }
+    for (const json& o : d.value("obstaculos", json::array()))
+        huellaEstructura(o, o["tam"][0].get<float>(), o["tam"][2].get<float>());
+
     // 1c) Muebles: una huella por mueble, con M = T(pos)·R_y(rumbo) como en generar_edificio.py.
     //     Cada carpeta deja dos puestos, uno a cada costado del asiento (en el pasillo).
     for (const json& m : d.value("mobiliario", json::array())) {
@@ -315,6 +331,17 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
             }
     }
 
+    // Puntos medidos del plano para los pasos que caen entre dos filas de la rejilla.
+    for (int a = 0; a < (int)g.ambientes.size(); a++) {
+        AmbienteNav& amb = g.ambientes[a];
+        for (const json& p : d["ambientes"][a].value("puntos_paso", json::array())) {
+            glm::vec2 q(p[0].get<float>(), p[1].get<float>());
+            if (!dentro(amb, q.x, q.y, 0.0f) || !puntoLibre(g, q, MARGEN_LIBRE)) continue;
+            amb.nodos.push_back(agregarNodo(g, amb.nombre + " paso entre muebles", {q.x, 0.0f, q.y},
+                                            TipoNodoNav::Ambiente));
+        }
+    }
+
     std::set<int> conAcercamiento;   // puertas que se unen solo con sus nodos de acercamiento
     // 2) Un nodo en el centro de cada puerta, vano o reja que llega al suelo (y0 = 0).
     //    Las ventanas y las rejas altas no se pueden cruzar caminando.
@@ -331,6 +358,12 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
             if (!alSuelo || (tipo != "puerta" && tipo != "vano" && tipo != "reja")) continue;
             float pos = ab["pos"].get<float>(), ancho = ab["ancho"].get<float>();
             huecos.push_back({ pos, pos + ancho });
+            if (ab.contains("direccion_abierta")) {
+                const json& dir = ab["direccion_abierta"];
+                glm::vec2 bisagra = a + u * pos;
+                glm::vec2 canto = bisagra + ancho * glm::vec2(dir[0].get<float>(), dir[1].get<float>());
+                g.muros.push_back({bisagra, canto});
+            }
             glm::vec2 c = a + u * (pos + ancho / 2.0f);
             ++k;
             // Una abertura que no da a NINGÚN ambiente navegable (p. ej. la reja de la Escalera 02 a la
@@ -462,15 +495,14 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
         for (const auto& [desc, destino] : descansos) unir(g, desc, indice.at(destino));
     }
 
-    // 5) Dentro de cada ambiente se unen todos sus nodos entre sí. Vale porque cada ambiente es
-    //    un rectángulo (convexo): el segmento entre dos puntos suyos no sale de él ni cruza muros.
-    //    En un aula amoblada ya no es así: solo se unen dos nodos si se VEN (nada en medio).
+    // 5) Dentro de cada ambiente se unen dos nodos si el segmento deja libre el paso.
+    //    También se revisan muros interiores, por ejemplo la hoja abierta de la reja.
     for (const AmbienteNav& amb : g.ambientes)
         for (size_t i = 0; i < amb.nodos.size(); i++)
             for (size_t j = i + 1; j < amb.nodos.size(); j++) {
                 if (conAcercamiento.count(amb.nodos[i]) || conAcercamiento.count(amb.nodos[j])) continue;
                 glm::vec3 a = g.nodos[amb.nodos[i]].pos, b = g.nodos[amb.nodos[j]].pos;
-                if (amb.amueblado && cruzaObstaculo(g, { a.x, a.z }, { b.x, b.z }, MARGEN_LIBRE - 0.005f)) continue;
+                if (cruzaObstaculo(g, { a.x, a.z }, { b.x, b.z }, MARGEN_LIBRE - 0.005f)) continue;
                 unir(g, amb.nodos[i], amb.nodos[j]);
             }
 
@@ -541,9 +573,7 @@ static ResultadoRuta buscarHacia(const GrafoNav& g, const glm::vec3& origen, int
     using Par = std::pair<float, int>;   // (f, nodo)
     std::priority_queue<Par, std::vector<Par>, std::greater<Par>> abiertos;  // saca el f más chico
 
-    // El origen no es un nodo del grafo: actúa como un nodo extra unido a todos los nodos de su
-    // ambiente (en línea recta, porque el ambiente es convexo). En un aula amoblada, solo a los
-    // nodos que ve desde donde está.
+    // El origen actúa como un nodo temporal. Se une a los nodos visibles desde su ambiente.
     const AmbienteNav& amb = g.ambientes[ambiente];
     // Al recalcular tras un empujón puede empezar rozando un mueble. Permite salir de ese
     // contacto sin que el origen invalide todos los segmentos.
@@ -551,7 +581,7 @@ static ResultadoRuta buscarHacia(const GrafoNav& g, const glm::vec3& origen, int
     if (!puntoLibre(g, {origen.x, origen.z}, margen)) margen = 0.0f;
     for (int n : amb.nodos) {
         if (g.nodos[n].bloqueado) continue;
-        if (amb.amueblado && cruzaObstaculo(g, { origen.x, origen.z }, { g.nodos[n].pos.x, g.nodos[n].pos.z }, margen))
+        if (cruzaObstaculo(g, { origen.x, origen.z }, { g.nodos[n].pos.x, g.nodos[n].pos.z }, margen))
             continue;
         float d = glm::length(g.nodos[n].pos - origen);
         if (d < costo[n]) {
