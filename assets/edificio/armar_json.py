@@ -768,7 +768,7 @@ def detalles_pasillo_p2(piso):
     """Pasillo del 2do piso (212 fotos de SEGUNDO PISO, 27-30/11): extintores con su cartel, flechas de
     SALIDA hacia la Escalera 01 o la 02 (la más cercana), luces de emergencia y tachos rojos, cada ~7 m,
     en los tramos de muro LIBRES (sin puerta ni pilastra) de los muros del pasillo; el letrero
-    "2° PISO" junto al ingreso (IMG_2535)."""
+    "2° PISO" con el aforo de 102 junto al ingreso (IMG_1960)."""
     lista, k = [], 0
     for m in piso.muros:
         if not m["nombre"].startswith("MuroPasillo"):
@@ -789,7 +789,7 @@ def detalles_pasillo_p2(piso):
                 x += 7.0
             else:
                 x += 0.25
-    lista.append({"nombre": "Letrero2doPiso", "tipo": "letrero_piso2", "pos": [X_ING + 0.6, Z_IZQ], "y": 0.0, "rumbo": 0})
+    lista.append({"nombre": "Letrero2doPiso", "tipo": "letrero_piso2_fm", "pos": [X_ING + 0.45, Z_IZQ], "y": 0.0, "rumbo": 0})
     return lista
 
 CONSERVAR = ["Torre_Frente", "Torre_Fondo", "CajaEscalera01"]   # la caja de la Escalera 01 es la misma
@@ -804,6 +804,17 @@ pisos_inferiores = [
      "muros": bloque_ingreso(1) + P1.muros, "columnas": COL_12, "vigas": VIG_12 + FRANJA,
      "detalles": detalles_pasillo_inferior()},
 ]
+# Pabellón II (al otro lado de la pasarela; ver pabellon2.py): 1er y 2do piso, al mismo nivel que los
+# del edificio principal (la pasarela del 2do llega a su pasadizo).
+import pabellon2
+PII_1, PII_2 = pabellon2.pabellon2(round((X_HALL0 + X_HALL1) / 2, 3), Z_FIN_PAS)
+for p_, elev, nivel in ((PII_2, H, 2), (PII_1, 0.0, 1)):
+    pisos_inferiores.append({"nombre": p_.pre, "nivel": nivel, "elevacion": elev, "escalera": False,
+                             "hay_piso_abajo": nivel == 2, "conservar": [], "ambientes": p_.ambientes,
+                             "muros": p_.muros, "barandas": p_.barandas, "vigas": p_.techos if nivel == 2 else [],
+                             "detalles": [] if nivel == 1 else [   # "2° PISO" en el ladrillo, al llegar por la pasarela (IMG_2535)
+                                 {"nombre": "Letrero2doPisoII", "tipo": "letrero_piso2", "rumbo": -90, "y": 0.0,
+                                  "pos": [round(p_.P.X(905) - T / 2, 3), round(p_.P.Z(970), 3)]}]})
 
 # La caja de la escalera termina en el 3er piso (el edificio tiene 3 pisos, sin 4to ni caseta en el
 # techo): se tapa con una losa a la altura del techo. Solo en el 3ro ("quitar" en los pisos 1 y 2,
@@ -954,7 +965,7 @@ datos = {
     "pisos_inferiores": pisos_inferiores,
     "bajada": bajada,
     # Alrededor (vista aérea): áreas verdes y una vereda de concreto de 3 m frente al ingreso.
-    "terreno": [{"nombre": "Terreno_Pasto", "rect": [-40.0, -45.0, 90.0, 40.0], "material": "pasto"},
+    "terreno": [{"nombre": "Terreno_Pasto", "rect": [-40.0, -100.0, 110.0, 40.0], "material": "pasto"},   # incluye el pabellón II
                 {"nombre": "Terreno_Vereda", "rect": [-12.0, -4.0, 0.0, 2.0], "material": "vereda", "y": -0.11}],
 }
 json.dump(datos, open("edificio_borrador.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
