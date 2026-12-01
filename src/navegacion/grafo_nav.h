@@ -33,6 +33,7 @@ struct NodoNav {
     glm::vec3 pos;           // en el sistema del piso
     TipoNodoNav tipo;
     bool bloqueado = false;  // solo puertas, pasos y escaleras (tecla B)
+    bool tieneHoja = false; // puerta que gira, entre los nodos que representan una abertura
     float ancho = 0.0f;      // solo puertas: ancho del vano en metros (cuántos pasan a la vez)
     glm::vec2 normal{ 0.0f };// solo puertas: perpendicular unitaria a su muro, en el plano XZ
 };

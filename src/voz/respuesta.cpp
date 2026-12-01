@@ -167,6 +167,7 @@ static std::string responderUna(const OrdenValidada& o, const Ejecucion& e, cons
     case TipoComando::BloquearRuta: {
         int libres = 0;
         for (const NodoNav& n : g.nodos) libres += n.tipo == TipoNodoNav::Escalera && !n.bloqueado;
+        if (o.intencion == "abrir_puerta") return "Deje abierta la puerta " + g.nodos[c.entero].nombre + ".";
         std::string r = std::string(c.bandera ? "Bloquee " : "Desbloquee ") + g.nodos[c.entero].nombre + ".";
         if (e.nota.find(';') != std::string::npos) r += " Ademas" + e.nota.substr(e.nota.find(';') + 1) + ".";
         return r + f(" Los agentes que evacuan recalculan su ruta con A*. Salidas libres: %d.", libres);

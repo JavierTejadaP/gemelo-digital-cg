@@ -17,6 +17,7 @@ const std::map<std::string, std::map<std::string, Param>> ESQUEMA = {
     { "inspeccionar",     { { "objeto", { 's', true } } } },
     { "localizar",        { { "objetivo", { 's', true } } } },
     { "evacuar",          { { "escenario", { 's', true } }, { "lugar", { 's', false } } } },
+    { "abrir_puerta",     { { "puerta", { 's', true } } } },
     { "bloquear_ruta",    { { "nodo", { 's', true } }, { "bloquear", { 'b', false } } } },
     { "activar_luces",    { { "grupo", { 's', true } }, { "encender", { 'b', true } } } },
     { "consultar_estado", { { "dato", { 's', false } } } },
@@ -72,7 +73,7 @@ static glm::vec2 posDeNodo(const GrafoNav& g, int n) { return { g.nodos[n].pos.x
 // en 'nota'); si no, se rechaza como ambigua. Un nombre parcial ("info") con varias opciones
 // siempre es ambiguo.
 static bool resolverLugar(const std::string& texto, const GrafoNav& g, const Contexto& ctx, bool permitirCercano,
-                          Lugar& lugar, std::string& nota, std::string& motivo)
+                          Lugar& lugar, std::string& nota, std::string& motivo, bool soloPuertas = false)
 {
     std::string c = compactar(texto);
     if (c.empty()) { motivo = "falta decir el lugar"; return false; }
@@ -102,11 +103,12 @@ static bool resolverLugar(const std::string& texto, const GrafoNav& g, const Con
     } else if (c.rfind("puerta", 0) == 0 && c.size() > 6) {  // "puerta de X": las puertas del ambiente X
         Lugar amb;
         std::string notaAmb;
-        if (!resolverLugar(texto.substr(texto.find("uerta") + 5), g, ctx, false, amb, notaAmb, motivo)) return false;
+        std::string nombre = normalizar(texto);
+        if (!resolverLugar(nombre.substr(nombre.find("puerta") + 6), g, ctx, false, amb, notaAmb, motivo)) return false;
         if (amb.ambiente < 0) { motivo = "'" + texto + "' no es una puerta de un ambiente"; return false; }
         generico = true;
         for (int n : g.ambientes[amb.ambiente].nodos)
-            if (g.nodos[n].tipo == TipoNodoNav::Puerta) agregarNodo(n);
+            if (g.nodos[n].tipo == TipoNodoNav::Puerta && (!soloPuertas || g.nodos[n].tieneHoja)) agregarNodo(n);
     } else {
         generico = c == "laboratorio" || c == "aula" || c == "oficina" || c == "cubiculo" || c == "terraza";
         for (int a = 0; a < (int)g.ambientes.size(); a++) {
@@ -313,19 +315,32 @@ static bool validarUna(const json& o, const Simulacion& s, const GrafoNav& g, Co
             }
         }
         ctx.alarma = true;
-    } else if (v.intencion == "bloquear_ruta") {
-        // Cambia el escenario: aquí no se adivina (permitirCercano = false).
-        if (!resolverLugar(p["nodo"].get<std::string>(), g, ctx, false, lugar, v.nota, motivo)) return false;
-        int nodo = lugar.nodo;
-        if (nodo < 0) {  // un ambiente: vale solo si tiene una sola puerta/paso
-            for (int n : g.ambientes[lugar.ambiente].nodos)
-                if (esAbertura(g.nodos[n])) {
-                    if (nodo >= 0) { motivo = lugar.nombre + " tiene varias aberturas: di cual"; return false; }
-                    nodo = n;
-                }
-            if (nodo < 0) { motivo = lugar.nombre + " no tiene puertas que bloquear"; return false; }
+    } else if (v.intencion == "bloquear_ruta" || v.intencion == "abrir_puerta") {
+        // Una acción sobre la escena exige una abertura identificada sin ambigüedad.
+        bool abrir = v.intencion == "abrir_puerta";
+        std::string objetivo = p[abrir ? "puerta" : "nodo"].get<std::string>();
+        if (abrir && compactar(objetivo) == "puerta") {
+            motivo = "indica que puerta quieres abrir (por ejemplo, la de Info 2)";
+            return false;
         }
-        bool bloquear = bandera("bloquear", true);
+        if (!resolverLugar(objetivo, g, ctx, false, lugar, v.nota, motivo, abrir)) return false;
+        int nodo = lugar.nodo;
+        if (nodo < 0) {  // se acepta el nombre de un ambiente si la abertura es única
+            for (int n : g.ambientes[lugar.ambiente].nodos) {
+                if (!(abrir ? g.nodos[n].tieneHoja : esAbertura(g.nodos[n]))) continue;
+                if (nodo >= 0) { motivo = lugar.nombre + " tiene varias aberturas: di cual"; return false; }
+                nodo = n;
+            }
+            if (nodo < 0) {
+                motivo = lugar.nombre + (abrir ? " no tiene puerta para abrir" : " no tiene puertas que bloquear");
+                return false;
+            }
+        }
+        if (abrir && !g.nodos[nodo].tieneHoja) {
+            motivo = lugar.nombre + " no corresponde a una puerta con hoja";
+            return false;
+        }
+        bool bloquear = !abrir && bandera("bloquear", true);
         if (bloquear && g.nodos[nodo].tipo == TipoNodoNav::Escalera) {
             int libres = 0;
             for (int n = 0; n < (int)g.nodos.size(); n++)
@@ -336,7 +351,7 @@ static bool validarUna(const json& o, const Simulacion& s, const GrafoNav& g, Co
                 return false;
             }
         }
-        if (g.nodos[nodo].bloqueado == bloquear) v.nota = g.nodos[nodo].nombre + (bloquear ? " ya estaba bloqueada." : " ya estaba libre.");
+        if (!abrir && g.nodos[nodo].bloqueado == bloquear) v.nota = g.nodos[nodo].nombre + (bloquear ? " ya estaba bloqueada." : " ya estaba libre.");
         c = Comando{ TipoComando::BloquearRuta };
         c.entero = nodo;
         c.bandera = bloquear;
@@ -385,8 +400,9 @@ static bool validarUna(const json& o, const Simulacion& s, const GrafoNav& g, Co
 static bool accionDicha(const std::string& intencion, const std::string& textoUsuario)
 {
     static const std::map<std::string, std::set<std::string>> VERBOS = {
-        { "bloquear_ruta", { "bloquea", "bloquear", "bloqueen", "cierra", "cerrar", "cierren", "obstruye", "obstruir",
-                             "tapa", "desbloquea", "desbloquear", "libera", "liberar", "abre", "abrir" } },
+        { "abrir_puerta", { "abre", "abra", "abrir", "abran", "abreme", "abres" } },
+        { "bloquear_ruta", { "bloquea", "bloquear", "bloqueen", "cierra", "cierre", "cerrar", "cierren", "obstruye", "obstruir",
+                             "tapa", "desbloquea", "desbloquee", "desbloquear", "libera", "libere", "liberar" } },
         { "evacuar", { "evacua", "evacuar", "evacuen", "desaloja", "desalojar", "simula", "simular", "incendio", "fuego",
                        "sismo", "terremoto", "temblor", "alarma" } },
         { "activar_luces", { "luz", "luces", "emergencia", "ilumina", "iluminacion" } },
@@ -394,12 +410,15 @@ static bool accionDicha(const std::string& intencion, const std::string& textoUs
     auto it = VERBOS.find(intencion);
     if (it == VERBOS.end()) return true;  // las demás no cambian el escenario
     std::istringstream in(normalizar(textoUsuario));
-    std::string palabra;
+    std::string palabra, anterior;
     while (in >> palabra) {
         std::string limpia;
         for (char c : palabra)
             if (std::isalnum((unsigned char)c)) limpia += c;
-        if (it->second.count(limpia)) return true;
+        bool negado = (intencion == "abrir_puerta" || intencion == "bloquear_ruta") &&
+                      (anterior == "no" || anterior == "sin");
+        if (!negado && it->second.count(limpia)) return true;
+        anterior = limpia;
     }
     return false;
 }

@@ -22,7 +22,7 @@
       "required": ["intencion", "parametros", "confianza"],
       "properties": {
         "intencion": {
-          "enum": ["moverse", "detenerse", "seguir", "inspeccionar", "localizar", "evacuar", "bloquear_ruta",
+          "enum": ["moverse", "detenerse", "seguir", "inspeccionar", "localizar", "evacuar", "bloquear_ruta", "abrir_puerta",
                    "activar_luces", "consultar_estado", "comparar_rutas", "cancelar", "repetir_ultima_respuesta"]
         },
         "parametros": { "type": "object" },
@@ -53,6 +53,9 @@
           "then": { "properties": { "parametros": { "additionalProperties": false, "required": ["nodo"],
             "properties": { "nodo": { "type": "string", "minLength": 1, "description": "puerta, paso o escalera (nombre exacto o sin ambiguedad)" },
                             "bloquear": { "type": "boolean", "default": true } } } } } },
+        { "if": { "properties": { "intencion": { "const": "abrir_puerta" } } },
+          "then": { "properties": { "parametros": { "additionalProperties": false, "required": ["puerta"],
+            "properties": { "puerta": { "type": "string", "minLength": 1, "description": "puerta con hoja identificada por nombre o por ambiente" } } } } } },
         { "if": { "properties": { "intencion": { "const": "activar_luces" } } },
           "then": { "properties": { "parametros": { "additionalProperties": false, "required": ["grupo", "encender"],
             "properties": { "grupo": { "enum": ["principales", "emergencia"] }, "encender": { "type": "boolean" } } } } } },

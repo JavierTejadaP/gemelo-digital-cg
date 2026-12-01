@@ -42,8 +42,8 @@ Arreglos que Javier marcó en capturas de la app. Se harán después de revisar 
       La reja de la ventana sigue en su sitio.
 - [x] **Colisiones de objetos**: bancas, tachos, macetas, vitrinas y demás objetos rígidos dentro
       del alcance de los agentes llevan huellas. También se consideran los pilares, el ducto y las rejas abiertas.
-- [ ] **Acciones de voz**: faltan intenciones como "abre la puerta" (hoy solo bloquear/desbloquear) y el
-      intérprete local no entiende algunas formulaciones.
+- [x] **Acciones de voz**: el intérprete local reconoce «abre», «abra», «ábreme» y «puedes abrir».
+      El validador exige identificar una puerta con hoja.
 - [ ] **Evacuación hasta la calle**: hoy el agente del 3er piso "desaparece" al llegar a la escalera y su
       ruta sigue solo como dato. Debe verse bajar las escaleras y salir por la puerta principal del 1er piso.
 

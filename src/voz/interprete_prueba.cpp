@@ -59,6 +59,9 @@ static std::string complemento(const std::string& s, std::initializer_list<const
         empezo = true;
         r += (r.empty() ? "" : " ") + palabra;
     }
+    const std::string cortesia = " por favor";
+    if (r.size() >= cortesia.size() && r.compare(r.size() - cortesia.size(), cortesia.size(), cortesia) == 0)
+        r.resize(r.size() - cortesia.size());
     return r;
 }
 
@@ -69,7 +72,13 @@ static json interpretarClausula(const std::string& c, const std::string& previa)
     json& p = o["parametros"];
     auto es = [&](const char* intencion) { o["intencion"] = intencion; o["confianza"] = 0.9; };
 
-    // El orden importa: "bloqueada" contiene "bloquea", "no pueden evacuar" contiene "evacua".
+    const std::initializer_list<const char*> abrir = { " abre ", " abra ", " abrir ", " abran ", " abreme ", " abres " };
+    const std::initializer_list<const char*> liberar = { " desbloquea ", " desbloquee ", " desbloquear ",
+                                                        " libera ", " libere ", " liberar " };
+    const std::initializer_list<const char*> bloquear = { " bloquea ", " bloquear ", " cierra ", " cierre ",
+                                                         " cierren ", " cerrar ", " obstruye " };
+
+    // Dar prioridad a las consultas ("revisa si está bloqueada") sobre los cambios de la escena.
     if (tiene(c, { "repite", "repetir", "que dijiste", "dilo otra vez" })) {
         es("repetir_ultima_respuesta");
     } else if (tiene(c, { "cancela", "anula", "olvida la orden", "deja eso" })) {
@@ -102,10 +111,16 @@ static json interpretarClausula(const std::string& c, const std::string& previa)
         es("inspeccionar");
         p["objeto"] = tiene(c, { "salida" }) ? "salida"
                     : complemento(c, { "verifica", "revisa", "inspecciona", "comprueba", "mira si" });
-    } else if (tiene(c, { "desbloquea", "libera", "bloquea", "cierra", "obstruye" })) {
+    } else if (tiene(c, abrir)) {
+        if (tiene(c, { " no ", " sin " })) return o;
+        es("abrir_puerta");
+        p["puerta"] = complemento(c, abrir);
+    } else if (tiene(c, bloquear) || tiene(c, liberar)) {
+        if (tiene(c, { " no ", " sin " })) return o;
         es("bloquear_ruta");
-        p["bloquear"] = !tiene(c, { "desbloquea", "libera" });
-        p["nodo"] = complemento(c, { "desbloquea", "libera", "bloquea", "cierra", "obstruye" });
+        bool cerrar = !tiene(c, liberar);
+        p["bloquear"] = cerrar;
+        p["nodo"] = complemento(c, cerrar ? bloquear : liberar);
     } else if (tiene(c, { "evacua", "desaloja", "incendio", "fuego", "sismo", "terremoto", "temblor", "alarma" })) {
         es("evacuar");
         p["escenario"] = tiene(c, { "incendio", "fuego" }) ? "incendio"
@@ -136,6 +151,8 @@ std::string interpretarPrueba(const std::string& texto)
 {
     // 1) Normalizar y partir en cláusulas: ", ", ";", "." y " y " / " luego " / " despues ".
     std::string s = " " + normalizar(texto) + " ";
+    for (char& ch : s)
+        if (ch == '?' || ch == '!') ch = ' ';
     for (const char* sep : { ",", ";", ".", " y luego ", " luego ", " despues ", " y " }) {
         std::string t(sep);
         for (size_t p = s.find(t); p != std::string::npos; p = s.find(t, p + 1)) s.replace(p, t.size(), " | ");
@@ -145,8 +162,11 @@ std::string interpretarPrueba(const std::string& texto)
     std::stringstream partes(s);
     std::string clausula, previa;
     while (std::getline(partes, clausula, '|')) {
-        if (clausula.find_first_not_of(' ') == std::string::npos) continue;
-        json o = interpretarClausula(" " + clausula + " ", previa);
+        size_t primero = clausula.find_first_not_of(' ');
+        if (primero == std::string::npos) continue;
+        std::string limpia = clausula.substr(primero, clausula.find_last_not_of(' ') - primero + 1);
+        if (limpia == "por favor") continue;
+        json o = interpretarClausula(" " + limpia + " ", previa);
         if (o["intencion"] == "explicar_ruta") {
             if (!ordenes.empty() && (previa == "seguir" || previa == "moverse")) {
                 ordenes.back()["parametros"]["explicar"] = true;

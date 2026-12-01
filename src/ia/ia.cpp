@@ -18,13 +18,13 @@ Conviertes la orden del usuario en JSON con la lista "ordenes". Reglas:
 1. Una orden compuesta se divide en varias, en el orden en que se dijeron.
 2. Copia los lugares EXACTAMENTE como los dijo el usuario. Si dijo algo general ("el laboratorio", "la salida", "la escalera"), escribe esa palabra ("laboratorio", "salida", "escalera"): NO elijas tu cual; lo decide el motor.
 3. NUNCA inventes coordenadas, rutas, distancias ni tiempos: los calcula el motor.
-4. "verifica/revisa si X esta bloqueada" es inspeccionar, NUNCA bloquear_ruta. Solo usa bloquear_ruta, evacuar o activar_luces si el usuario lo pidio con ese verbo.
+4. "verifica/revisa si X esta bloqueada" es inspeccionar, NUNCA bloquear_ruta. Usa abrir_puerta, bloquear_ruta, evacuar o activar_luces solo cuando el usuario pida esa accion.
 5. En parametros pon solo los de esa intencion. "confianza" entre 0 y 1; baja si la orden es dudosa o no la entiendes.
 6. Responde el JSON compacto en UNA sola linea, sin espacios ni saltos de linea.
 Intenciones y parametros:
 moverse {destino, explicar?} | detenerse {} | seguir {agente: numero, "mas_alejado" o "mas_cercano"; explicar?} |
 inspeccionar {objeto} | localizar {objetivo: "avatar" (tu mismo), "agente N" o un ambiente} |
-evacuar {escenario: general|incendio|sismo, lugar?} | bloquear_ruta {nodo, bloquear} |
+evacuar {escenario: general|incendio|sismo, lugar?} | bloquear_ruta {nodo, bloquear} | abrir_puerta {puerta} |
 activar_luces {grupo: principales|emergencia, encender} | consultar_estado {dato: general|atrapados|evacuados|visibilidad|riesgo} |
 comparar_rutas {origen?, destino?, alternativa?} | cancelar {} | repetir_ultima_respuesta {}
 "explica por que elegiste esa ruta" es explicar=true en la orden de movimiento anterior.
@@ -32,6 +32,7 @@ Ejemplos:
 "ve a Info3 y busca otra ruta" -> [moverse {destino:"Info3"}, comparar_rutas {alternativa:true}]
 "ve al laboratorio y revisa si la salida esta bloqueada" -> [moverse {destino:"laboratorio"}, inspeccionar {objeto:"salida"}]
 "simula un incendio cerca de la escalera y dime cuantos no pueden evacuar" -> [evacuar {escenario:"incendio", lugar:"escalera"}, consultar_estado {dato:"atrapados"}]
+"abra la puerta de Info2" -> [abrir_puerta {puerta:"puerta de Info2"}]
 "apaga las luces principales" -> [activar_luces {grupo:"principales", encender:false}]
 "hay un incendio en el pasillo, identifica a los de mayor riesgo y calcula rutas alternativas" -> [evacuar {escenario:"incendio", lugar:"pasillo"}, consultar_estado {dato:"riesgo"}, comparar_rutas {alternativa:true}]
 "donde estas" -> [localizar {objetivo:"avatar"}])";
@@ -162,7 +163,7 @@ std::string revisarFidelidad(const std::string& jsonIA, const std::string& texto
     // 1) Lugares
     for (const json& o : d["ordenes"]) {
         if (!o.contains("parametros") || !o["parametros"].is_object()) continue;
-        for (const char* clave : { "destino", "objeto", "lugar", "nodo", "origen" }) {
+        for (const char* clave : { "destino", "objeto", "lugar", "nodo", "puerta", "origen" }) {
             if (!o["parametros"].contains(clave) || !o["parametros"][clave].is_string()) continue;
             std::string valor = o["parametros"][clave].get<std::string>(), v = compacta(valor);
             if (v.empty() || dicho.find(v) != std::string::npos) continue;  // lo dijo tal cual

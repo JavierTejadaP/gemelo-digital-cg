@@ -374,6 +374,7 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
             int id = agregarNodo(g, m["nombre"].get<std::string>() + "/" + tipo + std::to_string(k),
                                  { c.x, 0.0f, c.y }, TipoNodoNav::Puerta);
             g.nodos[id].ancho = ancho;
+            g.nodos[id].tieneHoja = tipo == "puerta";
             g.nodos[id].normal = n;
             // Ambientes a cada lado: 0.4 m hacia un lado del muro y 0.4 m hacia el otro. La puerta sigue
             // perteneciendo a esos ambientes (el incendio y el sismo bloquean "las puertas de una celda").
