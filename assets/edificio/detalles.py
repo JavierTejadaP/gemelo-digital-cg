@@ -567,6 +567,16 @@ def modelo_cuarto_deposito():
     return p
 
 
+def modelo_canaleta():
+    """Tramo de 1.5 m de la canaleta blanca de cables pegada a la pared a 0.35 m, con un tomacorriente
+    doble al centro (video IMG_2385 de Info 2 y los laboratorios). Contra la pared (z = 0), mira a +Z."""
+    p = defaultdict(list)
+    p["blanco"] += [caja(-0.75, 0.33, 0.0, 0.75, 0.39, 0.035),                       # canaleta
+                    caja(-0.06, 0.30, 0.0, 0.06, 0.42, 0.05)]                         # caja del tomacorriente
+    p["negro"] += [caja(x - 0.006, 0.355, 0.05, x + 0.006, 0.375, 0.052) for x in (-0.03, -0.018, 0.018, 0.03)]
+    return p
+
+
 def modelo_jardinera():
     """Tramo de 3.4 m de la jardinera de concreto de la azotea oeste (fotos IMG_1974-1976): cajón de
     0.60 m de ancho y 0.50 m de alto contra el parapeto (z = 0), con tierra, 3 arbustos y racimos de
@@ -920,6 +930,11 @@ MODELOS = {
     "muebles_guardados": modelo_muebles_guardados,
     "camara_seguridad": modelo_camara_seguridad,
     "jardinera": modelo_jardinera,
+    "efin_botiquin": _con_placa("efin_botiquin", 0.18, 0.26, 1.45, "blanco", 0.004),
+    "efin_primeros_auxilios": _con_placa("efin_primeros_auxilios", 0.19, 0.26, 1.45, "blanco", 0.03),
+    "efin_gel": _con_placa("efin_gel", 0.18, 0.24, 1.45, "blanco", 0.004),
+    "efin_covid": _con_placa("efin_covid", 0.22, 0.18, 1.45, "blanco", 0.002),
+    "canaleta": modelo_canaleta,
     "armario_afiches": modelo_armario_afiches,
     "escritorio_negro": modelo_escritorio_negro,
     "armario_madera": modelo_armario_madera,

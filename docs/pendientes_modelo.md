@@ -34,3 +34,22 @@ Arreglos que Javier marcó en capturas de la app. Se harán después de revisar 
 
 ## Texturas
 - [ ] Mandar `para_gpt/texturas_para_gpt.zip` a GPT y copiar el resultado en `assets/texturas/fotos/`.
+
+## Revisión de Javier (01/12/2026, tarde) — para seguir con otra IA
+- [ ] **Puertas sin animación**: al bloquear/cerrar una puerta (tecla B, orden de voz) la hoja no se mueve.
+      Falta animar el giro de la hoja (interpolar el ángulo en unos 0.5 s) en el render.
+- [ ] **Reja en las escaleras**: visualmente parece que encierra a la gente. Revisar las rejas de las
+      cajas de escalera (`reja_con_diseno` en `generar_edificio.py`): o abrirlas o quitarlas donde se pasa.
+- [ ] **Colisiones en todo**: muchos objetos son solo "detalles" sin huella (bancas, tachos, macetas,
+      vitrinas). Los muebles con colisión van en `mobiliario` con `huella` (ver `armar_json.py`).
+- [ ] **Acciones de voz**: faltan intenciones como "abre la puerta" (hoy solo bloquear/desbloquear) y el
+      intérprete local no entiende algunas formulaciones.
+- [ ] **Evacuación hasta la calle**: hoy el agente del 3er piso "desaparece" al llegar a la escalera y su
+      ruta sigue solo como dato. Debe verse bajar las escaleras y salir por la puerta principal del 1er piso.
+
+## Estado al dejarlo (01/12, noche)
+- Hechos SIN verificar todavía (la app estaba abierta y no se pudo enlazar el .exe):
+  nodos de acercamiento en las puertas (`grafo_nav.cpp`, paso 2) para que las rutas no vayan pegadas
+  al muro, y la rejilla de nodos de 0.5 m (paso 1e). Compilar y correr
+  `gemelo.exe --experimentos 10`: deben salir 500/500 en evacuación e incendio.
+- Los números de `docs/experimentos.md` y del informe experimental son de antes de estos cambios.

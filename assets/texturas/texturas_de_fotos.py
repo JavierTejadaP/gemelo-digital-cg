@@ -346,6 +346,19 @@ def cartel_cubiculo(nombre, numero):
     im.save(os.path.join(SALIDA, nombre + ".jpg"), quality=90)
 
 
+# Los 4 carteles del frente del EFIN por SEPARADO (antes iban en una sola imagen con la madera de fondo):
+# se recortan de fotos/carteles_efin.jpg (fracciones x0, y0, x1, y1 de esa imagen).
+EFIN_SUELTOS = {"efin_botiquin": (0.05, 0.08, 0.30, 0.40), "efin_primeros_auxilios": (0.04, 0.42, 0.30, 0.74),
+                "efin_gel": (0.53, 0.40, 0.78, 0.70), "efin_covid": (0.50, 0.71, 0.80, 0.93)}
+
+
+def carteles_efin_sueltos():
+    im = Image.open(os.path.join(SALIDA, "carteles_efin.jpg"))
+    w, h = im.size
+    for n, (x0, y0, x1, y1) in EFIN_SUELTOS.items():
+        im.crop((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h))).save(os.path.join(SALIDA, n + ".jpg"), quality=90)
+
+
 def cartel(nombre, rel, caja, alto):
     im = abrir(rel, caja)
     for x0, y0, x1, y1 in TAPAR.get(nombre, []):
@@ -375,6 +388,7 @@ if __name__ == "__main__":
     pastelero()                                       # azotea oeste (generada)
     for n, (rel, caja, alto) in CARTELES.items():
         hacer(cartel, n, rel, caja, alto)
+    carteles_efin_sueltos()
     for n, (cartel_base, esquinas, tam) in FONDOS_VITRINA.items():   # después de los carteles
         fondo_vitrina(n, cartel_base, esquinas, tam)
     for n, numero in CARTELES_CUBICULO.items():

@@ -406,7 +406,15 @@ def piezas_muro(m, zoc):
         piezas["pared"].append(caja_en_muro(a, b, 0, largo, y1, H, esp + 0.07))   # viga del muro
         return piezas
     if mat == "vidrio":                              # mampara: parantes y travesaños de aluminio
-        marco_ventana(piezas, a, b, 0, largo, 0.0, H, 1.0, travesano=2.18)
+        # Paños de vidrio SOLO fuera de los vanos (y encima de ellos): antes el vidrio y un parante
+        # cruzaban el vano de la puerta, como si hubiera otra puerta cerrada detrás de las hojas.
+        cur = 0.0
+        for h0, h1, hy in sorted((o["pos"], o["pos"] + o["ancho"], o["y1"]) for o in m["aberturas"] if o["y0"] < 0.05) + [(largo, largo, H)]:
+            if h0 - cur > 0.05:
+                marco_ventana(piezas, a, b, cur, h0, 0.0, H, 1.0, travesano=2.18)
+            if h1 > h0 and H - hy > 0.1:
+                marco_ventana(piezas, a, b, h0, h1, hy, H, 1.0)
+            cur = max(cur, h1)
     llenos = []                                      # trozos de muro lleno (s0, s1, y0, y1)
     def lleno(s0, s1, y0, y1):
         tramo_con_zocalo(piezas, mat, a, b, s0, s1, y0, y1, esp, zoc)

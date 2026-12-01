@@ -27,9 +27,41 @@ navegación tienen que ser propios: no se permite usar un motor como Unity, Unre
 - **La IA solo devuelve JSON** (`docs/esquema_comandos.json`). El validador (`src/voz/validador.cpp`)
   revisa el esquema, que los nombres existan, que haya ruta, la confianza y que el verbo se haya dicho.
   Nunca se ejecuta código de la IA. Posiciones, rutas y tiempos los calcula el motor.
-- **Edificio descrito en datos**: `assets/edificio/armar_json.py` → `edificio_borrador.json` →
-  `generar_edificio.py` → `edificio_borrador.glb` (3 pisos, 1028 mallas, 54 216 triángulos).
-  [COMPLETAR: diagrama de módulos e hilos]
+- **Edificio descrito en datos**: `assets/edificio/armar_json.py` (3er piso, del plano y las fotos) y
+  `pisos12.py` (pisos 1 y 2, de sus planos) → `edificio_borrador.json` → `generar_edificio.py` →
+  `edificio_borrador.glb` (3 pisos y azotea, 1733 mallas, 104 366 triángulos). Los muebles se modelan una
+  vez y se instancian con su M = T·R_y (`detalles.py`).
+
+Diagrama de módulos e hilos:
+
+```
+ HILO DE VOZ (no bloquea el render)                 HILO PRINCIPAL (bucle de la app)
+ ┌──────────────┐  audio   ┌──────────────┐         ┌───────────────────────────────────────────┐
+ │ audio        │────────▶ │ stt (ISTT)   │ texto   │ entrada: teclado, mouse, paneles (ImGui)  │
+ │ (miniaudio,  │          │ whisper.cpp /│──┐      └──────────────┬────────────────────────────┘
+ │  turno por   │          │ prueba       │  │                     │ comandos
+ │  energía)    │          └──────────────┘  ▼                     ▼
+ └──────────────┘                  ┌─────────────────┐   ┌────────────────────┐
+                                   │ ia (IIA)        │   │ COLA DE COMANDOS   │◀── voz validada
+                                   │ local primero / │   │ (mutex)            │
+                                   │ Ollama → JSON   │   └─────────┬──────────┘
+                                   └────────┬────────┘             │ cada paso fijo de 1/60 s
+                                            ▼                      ▼
+                                   ┌─────────────────┐   ┌────────────────────┐   ┌──────────────┐
+                                   │ VALIDADOR       │   │ simulación         │──▶│ navegación   │
+                                   │ esquema, nombres│   │ agentes, incendio, │   │ grafo, A*,   │
+                                   │ rutas, confianza│   │ sismo, colisiones  │◀──│ Dijkstra     │
+                                   └─────────────────┘   └─────────┬──────────┘   └──────────────┘
+                                                                   │ estado          ┌───────────┐
+   ┌──────────────┐  respuesta  ┌──────────────┐                  ├────────────────▶│ métricas  │
+   │ tts (ITTS)   │◀────────────│ respuesta    │◀─────────────────┘                 │ (CSV)     │
+   │ Piper /      │  audio +    │ (datos del   │                                    └───────────┘
+   │ solo texto   │──visemas──▶ │  motor)      │       ┌──────────────────────────────────────────┐
+   └──────────────┘             └──────────────┘       │ render (a los FPS de la GPU): escena     │
+                                        │              │ (grafo, BVH), animación (skinning,        │
+                                        └─────────────▶│ visemas), luces, sombras, shaders GLSL    │
+                                                       └──────────────────────────────────────────┘
+```
 
 ## 3. Matemáticas (convenciones del curso)
 
@@ -79,13 +111,23 @@ navegación tienen que ser propios: no se permite usar un motor como Unity, Unre
 - Whisper base con la voz sintética de Piper da confianza baja en algunas frases. Faltan las pruebas con
   los 3 integrantes.
 - Ollama con salida estructurada tarda 3–8 s o más; por eso se usa primero el intérprete local.
-- Distribución de los pisos 1 y 2 a partir de los videos (sin plano propio); algunas medidas salen de las
-  fotos (puertas, zócalo, altura de 3.60 m).
+- Los pisos 1 y 2 salen de sus planos de evacuación (fotos de los planos, escala calibrada con el pasillo
+  medido); sus ambientes no están amueblados. Algunas medidas salen de las fotos (puertas, zócalo) y la
+  altura de piso usada (3.60 m) es estimada: está pendiente medirla (Javier recuerda ~4 m).
+- Lista de diferencias del modelo con el lugar aún por corregir: `docs/pendientes_modelo.md`.
 - Navegación en 2D por piso; las escaleras son aristas del grafo.
 
 ## 7. Referencias
 
-[COMPLETAR con formato del curso]: diapositivas del curso; documentación de OpenGL 4.6 y GLSL 4.10;
-LearnOpenGL (Joey de Vries) para sombras y normal mapping; Hart, Nilsson y Raphael (1968) para A*;
-Dijkstra (1959); Helbing y Molnár (1995) para fuerzas sociales; whisper.cpp, Piper, Ollama
-(`docs/dependencias.md`); plano de evacuación UNT SE-FM-1.2.11-c (2018).
+1. Peralta Luján, J. L. (2026). *Computación Gráfica* [diapositivas del curso]. Universidad Nacional de Trujillo.
+2. Segal, M. y Akeley, K. (2017). *The OpenGL Graphics System: A Specification (Version 4.6, Core Profile)*. The Khronos Group.
+3. Kessenich, J., Baldwin, D. y Rost, R. (2010). *The OpenGL Shading Language, Version 4.10*. The Khronos Group.
+4. de Vries, J. (2020). *Learn OpenGL: Learn modern OpenGL graphics programming in a step-by-step fashion*. Kendall & Welling. (Shadow mapping y normal mapping.)
+5. Hart, P. E., Nilsson, N. J. y Raphael, B. (1968). A formal basis for the heuristic determination of minimum cost paths. *IEEE Transactions on Systems Science and Cybernetics, 4*(2), 100–107.
+6. Dijkstra, E. W. (1959). A note on two problems in connexion with graphs. *Numerische Mathematik, 1*, 269–271.
+7. Helbing, D. y Molnár, P. (1995). Social force model for pedestrian dynamics. *Physical Review E, 51*(5), 4282–4286.
+8. Radford, A. et al. (2023). Robust speech recognition via large-scale weak supervision. *Proceedings of ICML 2023*. (Whisper; implementación whisper.cpp de G. Gerganov.)
+9. Piper TTS (2023). Rhasspy. https://github.com/rhasspy/piper (voz es_MX-ald).
+10. Universidad Nacional de Trujillo (2018). *Planos de evacuación SE-FM-1.2.11-a, -b y -c, Facultad de CC. Físicas y Matemáticas*, esc. 1/100.
+
+Dependencias y licencias: `docs/dependencias.md`.

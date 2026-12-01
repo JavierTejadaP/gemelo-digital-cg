@@ -338,8 +338,8 @@
           "alto_hoja": 2.13
         },
         {
-          "pos": 3.515,
-          "ancho": 1.266,
+          "pos": 3.665,
+          "ancho": 1.116,
           "y0": 0.0,
           "y1": 3.4,
           "tipo": "puerta",
@@ -479,7 +479,7 @@
           "tipo": "vano"
         },
         {
-          "pos": 27.093,
+          "pos": 26.184,
           "ancho": 0.797,
           "y0": 0.0,
           "y1": 3.4,
@@ -498,7 +498,7 @@
           "alto_hoja": 2.13
         },
         {
-          "pos": 23.578,
+          "pos": 22.854,
           "ancho": 0.797,
           "y0": 0.0,
           "y1": 3.4,
@@ -1083,7 +1083,23 @@
       "aberturas": [
         {
           "pos": 36.093,
-          "ancho": 8.906,
+          "ancho": 2.369,
+          "y0": 1.3,
+          "y1": 2.76,
+          "tipo": "ventana",
+          "cortina_larga": true
+        },
+        {
+          "pos": 39.162,
+          "ancho": 2.816,
+          "y0": 1.3,
+          "y1": 2.76,
+          "tipo": "ventana",
+          "cortina_larga": true
+        },
+        {
+          "pos": 42.678,
+          "ancho": 2.321,
           "y0": 1.3,
           "y1": 2.76,
           "tipo": "ventana",
@@ -1091,15 +1107,31 @@
         },
         {
           "pos": 25.546,
-          "ancho": 8.672,
+          "ancho": 1.242,
           "y0": 1.3,
           "y1": 2.76,
           "tipo": "ventana",
           "cortina_larga": true
         },
         {
-          "pos": 18.609,
-          "ancho": 5.062,
+          "pos": 27.488,
+          "ancho": 3.708,
+          "y0": 1.3,
+          "y1": 2.76,
+          "tipo": "ventana",
+          "cortina_larga": true
+        },
+        {
+          "pos": 31.896,
+          "ancho": 2.322,
+          "y0": 1.3,
+          "y1": 2.76,
+          "tipo": "ventana",
+          "cortina_larga": true
+        },
+        {
+          "pos": 19.458,
+          "ancho": 4.213,
           "y0": 1.3,
           "y1": 2.76,
           "tipo": "ventana",
@@ -1107,7 +1139,15 @@
         },
         {
           "pos": 11.625,
-          "ancho": 5.109,
+          "ancho": 3.268,
+          "y0": 1.3,
+          "y1": 2.76,
+          "tipo": "ventana",
+          "cortina_larga": true
+        },
+        {
+          "pos": 15.593,
+          "ancho": 1.141,
           "y0": 1.3,
           "y1": 2.76,
           "tipo": "ventana",
@@ -1157,7 +1197,15 @@
       "aberturas": [
         {
           "pos": 39.609,
-          "ancho": 5.391,
+          "ancho": 2.369,
+          "y0": 1.3,
+          "y1": 2.76,
+          "tipo": "ventana",
+          "cortina_larga": true
+        },
+        {
+          "pos": 42.678,
+          "ancho": 2.322,
           "y0": 1.3,
           "y1": 2.76,
           "tipo": "ventana",
@@ -1173,7 +1221,15 @@
         },
         {
           "pos": 28.593,
-          "ancho": 5.859,
+          "ancho": 2.603,
+          "y0": 1.3,
+          "y1": 2.76,
+          "tipo": "ventana",
+          "cortina_larga": true
+        },
+        {
+          "pos": 31.896,
+          "ancho": 2.556,
           "y0": 1.3,
           "y1": 2.76,
           "tipo": "ventana",
@@ -1181,15 +1237,23 @@
         },
         {
           "pos": 25.078,
-          "ancho": 2.344,
+          "ancho": 1.71,
           "y0": 1.3,
           "y1": 2.76,
           "tipo": "ventana",
           "cortina_larga": true
         },
         {
-          "pos": 15.0,
-          "ancho": 8.672,
+          "pos": 15.593,
+          "ancho": 3.165,
+          "y0": 1.3,
+          "y1": 2.76,
+          "tipo": "ventana",
+          "cortina_larga": true
+        },
+        {
+          "pos": 19.458,
+          "ancho": 4.214,
           "y0": 1.3,
           "y1": 2.76,
           "tipo": "ventana",
@@ -1213,7 +1277,15 @@
         },
         {
           "pos": 0.937,
-          "ancho": 5.156,
+          "ancho": 2.228,
+          "y0": 1.3,
+          "y1": 2.76,
+          "tipo": "ventana",
+          "cortina_larga": true
+        },
+        {
+          "pos": 3.865,
+          "ancho": 2.228,
           "y0": 1.3,
           "y1": 2.76,
           "tipo": "ventana",
@@ -3134,7 +3206,7 @@
       "nombre": "EscritorioSecretaria",
       "tipo": "escritorio_secretaria",
       "pos": [
-        5.0,
+        4.9,
         6.0
       ],
       "y": 0.0,
@@ -3261,8 +3333,8 @@
       "rumbo": -90,
       "huella": [
         1.55,
-        1.3,
-        0.2
+        0.95,
+        0.1
       ]
     },
     {
@@ -3401,25 +3473,10 @@
       ]
     },
     {
-      "nombre": "MesaLabB_Fachada_6",
-      "tipo": "mesa_computo_doble",
-      "pos": [
-        48.367,
-        9.189
-      ],
-      "y": 0.0,
-      "rumbo": 180,
-      "huella": [
-        1.5,
-        1.15,
-        0.275
-      ]
-    },
-    {
       "nombre": "MesaLabB_Pasillo_1",
       "tipo": "mesa_computo_doble",
       "pos": [
-        48.369,
+        47.619,
         2.275
       ],
       "y": 0.0,
@@ -3434,7 +3491,7 @@
       "nombre": "MesaLabB_Pasillo_2",
       "tipo": "mesa_computo_doble",
       "pos": [
-        46.869,
+        46.119,
         2.275
       ],
       "y": 0.0,
@@ -3449,7 +3506,7 @@
       "nombre": "MesaLabB_Pasillo_3",
       "tipo": "mesa_computo_doble",
       "pos": [
-        45.369,
+        44.619,
         2.275
       ],
       "y": 0.0,
@@ -3464,7 +3521,7 @@
       "nombre": "MesaLabB_Pasillo_4",
       "tipo": "mesa_computo_doble",
       "pos": [
-        43.869,
+        43.119,
         2.275
       ],
       "y": 0.0,
@@ -3479,7 +3536,7 @@
       "nombre": "MesaLabB_Pasillo_5",
       "tipo": "mesa_computo_doble",
       "pos": [
-        42.369,
+        41.619,
         2.275
       ],
       "y": 0.0,
@@ -3491,10 +3548,70 @@
       ]
     },
     {
+      "nombre": "MesaLabB_Fondo_1",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        48.959,
+        3.482
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabB_Fondo_2",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        48.959,
+        4.982
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabB_Fondo_3",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        48.959,
+        6.482
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabB_Fondo_4",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        48.959,
+        7.982
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
       "nombre": "MesaLabA_Fachada_1",
       "tipo": "mesa_computo_doble",
       "pos": [
-        18.598,
+        19.318,
         -9.189
       ],
       "y": 0.0,
@@ -3509,7 +3626,7 @@
       "nombre": "MesaLabA_Pasillo_1",
       "tipo": "mesa_computo_doble",
       "pos": [
-        18.598,
+        19.318,
         -2.275
       ],
       "y": 0.0,
@@ -3524,7 +3641,7 @@
       "nombre": "MesaLabA_Fachada_2",
       "tipo": "mesa_computo_doble",
       "pos": [
-        20.098,
+        20.818,
         -9.189
       ],
       "y": 0.0,
@@ -3539,7 +3656,7 @@
       "nombre": "MesaLabA_Pasillo_2",
       "tipo": "mesa_computo_doble",
       "pos": [
-        20.098,
+        20.818,
         -2.275
       ],
       "y": 0.0,
@@ -3554,7 +3671,7 @@
       "nombre": "MesaLabA_Fachada_3",
       "tipo": "mesa_computo_doble",
       "pos": [
-        21.598,
+        22.318,
         -9.189
       ],
       "y": 0.0,
@@ -3569,7 +3686,7 @@
       "nombre": "MesaLabA_Pasillo_3",
       "tipo": "mesa_computo_doble",
       "pos": [
-        21.598,
+        22.318,
         -2.275
       ],
       "y": 0.0,
@@ -3584,7 +3701,7 @@
       "nombre": "MesaLabA_Fachada_4",
       "tipo": "mesa_computo_doble",
       "pos": [
-        23.098,
+        23.818,
         -9.189
       ],
       "y": 0.0,
@@ -3599,7 +3716,7 @@
       "nombre": "MesaLabA_Pasillo_4",
       "tipo": "mesa_computo_doble",
       "pos": [
-        23.098,
+        23.818,
         -2.275
       ],
       "y": 0.0,
@@ -3614,7 +3731,7 @@
       "nombre": "MesaLabA_Fachada_5",
       "tipo": "mesa_computo_doble",
       "pos": [
-        24.598,
+        25.318,
         -9.189
       ],
       "y": 0.0,
@@ -3629,7 +3746,7 @@
       "nombre": "MesaLabA_Pasillo_5",
       "tipo": "mesa_computo_doble",
       "pos": [
-        24.598,
+        25.318,
         -2.275
       ],
       "y": 0.0,
@@ -3641,14 +3758,14 @@
       ]
     },
     {
-      "nombre": "MesaLabA_Fachada_6",
+      "nombre": "MesaLabA_Fondo_1",
       "tipo": "mesa_computo_doble",
       "pos": [
-        26.098,
-        -9.189
+        17.978,
+        -7.982
       ],
       "y": 0.0,
-      "rumbo": 0,
+      "rumbo": 90,
       "huella": [
         1.5,
         1.15,
@@ -3656,47 +3773,47 @@
       ]
     },
     {
-      "nombre": "CarpetaLabA_1",
-      "tipo": "carpeta_suelta",
+      "nombre": "MesaLabA_Fondo_2",
+      "tipo": "mesa_computo_doble",
       "pos": [
-        18.668,
-        -4.6
+        17.978,
+        -6.482
       ],
       "y": 0.0,
-      "rumbo": -90,
+      "rumbo": 90,
       "huella": [
-        0.45,
-        1.05,
+        1.5,
+        1.15,
         0.275
       ]
     },
     {
-      "nombre": "CarpetaLabA_2",
-      "tipo": "carpeta_suelta",
+      "nombre": "MesaLabA_Fondo_3",
+      "tipo": "mesa_computo_doble",
       "pos": [
-        18.668,
-        -5.6
+        17.978,
+        -4.982
       ],
       "y": 0.0,
-      "rumbo": -90,
+      "rumbo": 90,
       "huella": [
-        0.45,
-        1.05,
+        1.5,
+        1.15,
         0.275
       ]
     },
     {
-      "nombre": "CarpetaLabA_3",
-      "tipo": "carpeta_suelta",
+      "nombre": "MesaLabA_Fondo_4",
+      "tipo": "mesa_computo_doble",
       "pos": [
-        18.668,
-        -6.6
+        17.978,
+        -3.482
       ],
       "y": 0.0,
-      "rumbo": -90,
+      "rumbo": 90,
       "huella": [
-        0.45,
-        1.05,
+        1.5,
+        1.15,
         0.275
       ]
     },
@@ -4206,14 +4323,14 @@
       ]
     },
     {
-      "nombre": "EscritorioEFIN_1",
+      "nombre": "MesaTecnicoEFIN",
       "tipo": "escritorio_cubiculo",
       "pos": [
-        47.3,
-        1.485
+        47.4,
+        0.55
       ],
       "y": 0.0,
-      "rumbo": 180,
+      "rumbo": 90,
       "huella": [
         1.2,
         1.15,
@@ -4221,33 +4338,48 @@
       ]
     },
     {
-      "nombre": "EscritorioEFIN_2",
-      "tipo": "escritorio_cubiculo",
+      "nombre": "MesaSalaProfesores",
+      "tipo": "mesa_reuniones",
       "pos": [
-        48.55,
-        1.485
+        15.82,
+        -5.8
       ],
       "y": 0.0,
-      "rumbo": 180,
+      "rumbo": 0,
       "huella": [
-        1.2,
-        1.15,
-        0.275
-      ]
-    },
-    {
-      "nombre": "ArmarioEFIN",
-      "tipo": "armario_metal",
-      "pos": [
-        49.269,
+        2.02,
+        3.32,
         0.0
+      ]
+    },
+    {
+      "nombre": "MesitaSalaProfesores",
+      "tipo": "mesita",
+      "pos": [
+        16.938,
+        -9.009
       ],
       "y": 0.0,
-      "rumbo": -90,
+      "rumbo": 0,
       "huella": [
-        0.9,
-        0.45,
-        0.225
+        0.8,
+        0.8,
+        0.0
+      ]
+    },
+    {
+      "nombre": "SofaSalaProfesores",
+      "tipo": "sofa",
+      "pos": [
+        15.352,
+        -9.519
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        1.9,
+        0.85,
+        0.425
       ]
     }
   ],
@@ -4255,7 +4387,7 @@
     {
       "avatar": "jackeline",
       "pos": [
-        4.58,
+        4.48,
         6.0
       ],
       "rumbo": 90,
@@ -4417,6 +4549,248 @@
         45.844,
         3.6,
         -1.535
+      ]
+    },
+    {
+      "nombre": "PilarInteriorDer_0",
+      "caja": [
+        45.694,
+        0.0,
+        9.349,
+        45.994,
+        3.6,
+        9.499
+      ]
+    },
+    {
+      "nombre": "PilarInteriorIzq_0",
+      "caja": [
+        45.694,
+        0.0,
+        -9.499,
+        45.994,
+        3.6,
+        -9.349
+      ]
+    },
+    {
+      "nombre": "PilarInteriorDer_1",
+      "caja": [
+        42.178,
+        0.0,
+        9.349,
+        42.478,
+        3.6,
+        9.499
+      ]
+    },
+    {
+      "nombre": "PilarInteriorIzq_1",
+      "caja": [
+        42.178,
+        0.0,
+        -9.499,
+        42.478,
+        3.6,
+        -9.349
+      ]
+    },
+    {
+      "nombre": "PilarInteriorDer_2",
+      "caja": [
+        38.522,
+        0.0,
+        9.349,
+        38.822,
+        3.6,
+        9.499
+      ]
+    },
+    {
+      "nombre": "PilarInteriorIzq_2",
+      "caja": [
+        38.522,
+        0.0,
+        -9.499,
+        38.822,
+        3.6,
+        -9.349
+      ]
+    },
+    {
+      "nombre": "PilarInteriorDer_3",
+      "caja": [
+        34.912,
+        0.0,
+        9.349,
+        35.212,
+        3.6,
+        9.499
+      ]
+    },
+    {
+      "nombre": "PilarInteriorIzq_3",
+      "caja": [
+        34.912,
+        0.0,
+        -9.499,
+        35.212,
+        3.6,
+        -9.349
+      ]
+    },
+    {
+      "nombre": "PilarInteriorDer_4",
+      "caja": [
+        30.504,
+        0.0,
+        9.349,
+        30.804,
+        3.6,
+        9.499
+      ]
+    },
+    {
+      "nombre": "PilarInteriorIzq_4",
+      "caja": [
+        30.504,
+        0.0,
+        -9.499,
+        30.804,
+        3.6,
+        -9.349
+      ]
+    },
+    {
+      "nombre": "PilarInteriorDer_5",
+      "caja": [
+        27.171,
+        0.0,
+        9.349,
+        27.471,
+        3.6,
+        9.499
+      ]
+    },
+    {
+      "nombre": "PilarInteriorIzq_5",
+      "caja": [
+        27.171,
+        0.0,
+        -9.499,
+        27.471,
+        3.6,
+        -9.349
+      ]
+    },
+    {
+      "nombre": "PilarInteriorDer_6",
+      "caja": [
+        22.474,
+        0.0,
+        9.349,
+        22.774,
+        3.6,
+        9.499
+      ]
+    },
+    {
+      "nombre": "PilarInteriorIzq_6",
+      "caja": [
+        22.474,
+        0.0,
+        -9.499,
+        22.774,
+        3.6,
+        -9.349
+      ]
+    },
+    {
+      "nombre": "PilarInteriorDer_7",
+      "caja": [
+        18.609,
+        0.0,
+        9.349,
+        18.909,
+        3.6,
+        9.499
+      ]
+    },
+    {
+      "nombre": "PilarInteriorIzq_7",
+      "caja": [
+        18.609,
+        0.0,
+        -9.499,
+        18.909,
+        3.6,
+        -9.349
+      ]
+    },
+    {
+      "nombre": "PilarInteriorDer_8",
+      "caja": [
+        13.912,
+        0.0,
+        9.349,
+        14.212,
+        3.6,
+        9.499
+      ]
+    },
+    {
+      "nombre": "PilarInteriorIzq_8",
+      "caja": [
+        13.912,
+        0.0,
+        -9.499,
+        14.212,
+        3.6,
+        -9.349
+      ]
+    },
+    {
+      "nombre": "PilarInteriorDer_9",
+      "caja": [
+        10.397,
+        0.0,
+        9.349,
+        10.697,
+        3.6,
+        9.499
+      ]
+    },
+    {
+      "nombre": "PilarInteriorIzq_9",
+      "caja": [
+        10.397,
+        0.0,
+        -9.499,
+        10.697,
+        3.6,
+        -9.349
+      ]
+    },
+    {
+      "nombre": "PilarInteriorDer_10",
+      "caja": [
+        6.881,
+        0.0,
+        9.349,
+        7.181,
+        3.6,
+        9.499
+      ]
+    },
+    {
+      "nombre": "PilarInteriorIzq_10",
+      "caja": [
+        6.881,
+        0.0,
+        -9.499,
+        7.181,
+        3.6,
+        -9.349
       ]
     },
     {
@@ -5106,7 +5480,7 @@
         13.927,
         0.0
       ],
-      "y": 0.4,
+      "y": 1.25,
       "rumbo": -90
     },
     {
@@ -5118,16 +5492,6 @@
       ],
       "y": 0.0,
       "rumbo": 0
-    },
-    {
-      "nombre": "GabineteIncendio",
-      "tipo": "gabinete_incendio",
-      "pos": [
-        27.328,
-        1.785
-      ],
-      "y": 0.0,
-      "rumbo": 180
     },
     {
       "nombre": "BancaLarga_3",
@@ -5730,46 +6094,6 @@
       "rumbo": 0
     },
     {
-      "nombre": "MaceteroTerraza1",
-      "tipo": "maceta",
-      "pos": [
-        3.016,
-        1.275
-      ],
-      "y": 0.0,
-      "rumbo": 0
-    },
-    {
-      "nombre": "MaceteroTerraza2",
-      "tipo": "maceta",
-      "pos": [
-        3.016,
-        0.575
-      ],
-      "y": 0.0,
-      "rumbo": 0
-    },
-    {
-      "nombre": "MesaSalaProfesores",
-      "tipo": "mesa_reuniones",
-      "pos": [
-        15.82,
-        -5.8
-      ],
-      "y": 0.0,
-      "rumbo": 0
-    },
-    {
-      "nombre": "MesitaSalaProfesores",
-      "tipo": "mesita",
-      "pos": [
-        16.938,
-        -9.009
-      ],
-      "y": 0.0,
-      "rumbo": 0
-    },
-    {
       "nombre": "CorchoSalaProfesores",
       "tipo": "corcho",
       "pos": [
@@ -5788,16 +6112,6 @@
       ],
       "y": 0.0,
       "rumbo": -90
-    },
-    {
-      "nombre": "SofaSalaProfesores",
-      "tipo": "sofa",
-      "pos": [
-        15.352,
-        -9.519
-      ],
-      "y": 0.0,
-      "rumbo": 0
     },
     {
       "nombre": "Fluorescente_SalaProf_0",
@@ -5943,8 +6257,8 @@
       "nombre": "Ventilador_Info2_0",
       "tipo": "ventilador",
       "pos": [
-        14.646,
-        9.519
+        18.759,
+        9.369
       ],
       "y": 0.0,
       "rumbo": 180
@@ -5953,31 +6267,21 @@
       "nombre": "ZonaSeguraAula_Info2_0",
       "tipo": "zona_segura",
       "pos": [
-        14.646,
-        9.519
+        18.759,
+        9.369
       ],
-      "y": 0.0,
+      "y": -0.6,
       "rumbo": 180
     },
     {
       "nombre": "Ventilador_Info2_1",
       "tipo": "ventilador",
       "pos": [
-        21.188,
-        9.519
+        22.534,
+        8.319
       ],
       "y": 0.0,
-      "rumbo": 180
-    },
-    {
-      "nombre": "ZonaSeguraAula_Info2_1",
-      "tipo": "zona_segura",
-      "pos": [
-        21.188,
-        9.519
-      ],
-      "y": 0.0,
-      "rumbo": 180
+      "rumbo": -90
     },
     {
       "nombre": "Fluorescente_Info2_0_0",
@@ -6093,8 +6397,8 @@
       "nombre": "Ventilador_Info3_0",
       "tipo": "ventilador",
       "pos": [
-        28.124,
-        9.519
+        27.321,
+        9.369
       ],
       "y": 0.0,
       "rumbo": 180
@@ -6103,11 +6407,21 @@
       "nombre": "ZonaSeguraAula_Info3_0",
       "tipo": "zona_segura",
       "pos": [
-        28.124,
-        9.519
+        27.321,
+        9.369
+      ],
+      "y": -0.6,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Ventilador_Info3_1",
+      "tipo": "ventilador",
+      "pos": [
+        30.564,
+        8.319
       ],
       "y": 0.0,
-      "rumbo": 180
+      "rumbo": -90
     },
     {
       "nombre": "Fluorescente_Info3_0_0",
@@ -6223,8 +6537,8 @@
       "nombre": "Ventilador_Info5_0",
       "tipo": "ventilador",
       "pos": [
-        38.158,
-        9.519
+        35.062,
+        9.369
       ],
       "y": 0.0,
       "rumbo": 180
@@ -6233,11 +6547,21 @@
       "nombre": "ZonaSeguraAula_Info5_0",
       "tipo": "zona_segura",
       "pos": [
-        38.158,
-        9.519
+        35.062,
+        9.369
+      ],
+      "y": -0.6,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Ventilador_Info5_1",
+      "tipo": "ventilador",
+      "pos": [
+        38.582,
+        8.319
       ],
       "y": 0.0,
-      "rumbo": 180
+      "rumbo": -90
     },
     {
       "nombre": "Fluorescente_Info5_0_0",
@@ -6630,13 +6954,43 @@
       "rumbo": 90
     },
     {
-      "nombre": "CartelesEFIN",
-      "tipo": "carteles_efin",
+      "nombre": "Cartel_efin_botiquin",
+      "tipo": "efin_botiquin",
       "pos": [
         45.814,
-        -0.155
+        -0.389
       ],
-      "y": 0.0,
+      "y": 0.208,
+      "rumbo": -90
+    },
+    {
+      "nombre": "Cartel_efin_primeros_auxilios",
+      "tipo": "efin_primeros_auxilios",
+      "pos": [
+        45.814,
+        -0.393
+      ],
+      "y": -0.064,
+      "rumbo": -90
+    },
+    {
+      "nombre": "Cartel_efin_gel",
+      "tipo": "efin_gel",
+      "pos": [
+        45.814,
+        -0.043
+      ],
+      "y": -0.04,
+      "rumbo": -90
+    },
+    {
+      "nombre": "Cartel_efin_covid",
+      "tipo": "efin_covid",
+      "pos": [
+        45.814,
+        -0.047
+      ],
+      "y": -0.256,
       "rumbo": -90
     },
     {
@@ -6768,6 +7122,486 @@
       ],
       "y": 0.6,
       "rumbo": 90
+    },
+    {
+      "nombre": "Canaleta_LaboratorioComputo_0_2",
+      "tipo": "canaleta",
+      "pos": [
+        42.722,
+        1.965
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_LaboratorioComputo_0_3",
+      "tipo": "canaleta",
+      "pos": [
+        44.222,
+        1.965
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_LaboratorioComputo_0_4",
+      "tipo": "canaleta",
+      "pos": [
+        45.722,
+        1.965
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_LaboratorioComputo_0_5",
+      "tipo": "canaleta",
+      "pos": [
+        47.222,
+        1.965
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_LaboratorioComputo_180_0",
+      "tipo": "canaleta",
+      "pos": [
+        39.722,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_LaboratorioComputo_180_1",
+      "tipo": "canaleta",
+      "pos": [
+        41.222,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_LaboratorioComputo_180_2",
+      "tipo": "canaleta",
+      "pos": [
+        42.722,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_LaboratorioComputo_180_3",
+      "tipo": "canaleta",
+      "pos": [
+        44.222,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_LaboratorioComputo_180_4",
+      "tipo": "canaleta",
+      "pos": [
+        45.722,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_LaboratorioComputo_180_5",
+      "tipo": "canaleta",
+      "pos": [
+        47.222,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_Aula5_Info5_0_2",
+      "tipo": "canaleta",
+      "pos": [
+        34.704,
+        1.965
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_Aula5_Info5_0_3",
+      "tipo": "canaleta",
+      "pos": [
+        36.204,
+        1.965
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_Aula5_Info5_180_0",
+      "tipo": "canaleta",
+      "pos": [
+        31.704,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_Aula5_Info5_180_1",
+      "tipo": "canaleta",
+      "pos": [
+        33.204,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_Aula5_Info5_180_2",
+      "tipo": "canaleta",
+      "pos": [
+        34.704,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_Aula5_Info5_180_3",
+      "tipo": "canaleta",
+      "pos": [
+        36.204,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_Aula3_Info3_0_2",
+      "tipo": "canaleta",
+      "pos": [
+        26.674,
+        1.965
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_Aula3_Info3_0_3",
+      "tipo": "canaleta",
+      "pos": [
+        28.174,
+        1.965
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_Aula3_Info3_180_0",
+      "tipo": "canaleta",
+      "pos": [
+        23.674,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_Aula3_Info3_180_1",
+      "tipo": "canaleta",
+      "pos": [
+        25.174,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_Aula3_Info3_180_2",
+      "tipo": "canaleta",
+      "pos": [
+        26.674,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_Aula3_Info3_180_3",
+      "tipo": "canaleta",
+      "pos": [
+        28.174,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_Aula2_Info2_0_2",
+      "tipo": "canaleta",
+      "pos": [
+        18.112,
+        1.965
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_Aula2_Info2_0_3",
+      "tipo": "canaleta",
+      "pos": [
+        19.612,
+        1.965
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_Aula2_Info2_0_4",
+      "tipo": "canaleta",
+      "pos": [
+        21.112,
+        1.965
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_Aula2_Info2_180_0",
+      "tipo": "canaleta",
+      "pos": [
+        15.112,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_Aula2_Info2_180_1",
+      "tipo": "canaleta",
+      "pos": [
+        16.612,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_Aula2_Info2_180_2",
+      "tipo": "canaleta",
+      "pos": [
+        18.112,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_Aula2_Info2_180_3",
+      "tipo": "canaleta",
+      "pos": [
+        19.612,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_Aula2_Info2_180_4",
+      "tipo": "canaleta",
+      "pos": [
+        21.112,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_LaboratorioA_314_0_0",
+      "tipo": "canaleta",
+      "pos": [
+        18.628,
+        -9.519
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_LaboratorioA_314_0_1",
+      "tipo": "canaleta",
+      "pos": [
+        20.128,
+        -9.519
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_LaboratorioA_314_0_2",
+      "tipo": "canaleta",
+      "pos": [
+        21.628,
+        -9.519
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_LaboratorioA_314_0_3",
+      "tipo": "canaleta",
+      "pos": [
+        23.128,
+        -9.519
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_LaboratorioA_314_0_4",
+      "tipo": "canaleta",
+      "pos": [
+        24.628,
+        -9.519
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_LaboratorioA_314_0_5",
+      "tipo": "canaleta",
+      "pos": [
+        26.128,
+        -9.519
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_LaboratorioA_314_180_0",
+      "tipo": "canaleta",
+      "pos": [
+        18.628,
+        -1.965
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_LaboratorioA_314_180_1",
+      "tipo": "canaleta",
+      "pos": [
+        20.128,
+        -1.965
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_LaboratorioA_314_180_2",
+      "tipo": "canaleta",
+      "pos": [
+        21.628,
+        -1.965
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_LaboratorioA_314_180_3",
+      "tipo": "canaleta",
+      "pos": [
+        23.128,
+        -1.965
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_LaboratorioA_314_180_4",
+      "tipo": "canaleta",
+      "pos": [
+        24.628,
+        -1.965
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_LaboratorioC_318_0_0",
+      "tipo": "canaleta",
+      "pos": [
+        4.566,
+        -9.519
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_LaboratorioC_318_0_1",
+      "tipo": "canaleta",
+      "pos": [
+        6.066,
+        -9.519
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_LaboratorioC_318_0_2",
+      "tipo": "canaleta",
+      "pos": [
+        7.566,
+        -9.519
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_LaboratorioC_318_0_3",
+      "tipo": "canaleta",
+      "pos": [
+        9.066,
+        -9.519
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Canaleta_LaboratorioC_318_180_0",
+      "tipo": "canaleta",
+      "pos": [
+        4.566,
+        -1.965
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_LaboratorioC_318_180_1",
+      "tipo": "canaleta",
+      "pos": [
+        6.066,
+        -1.965
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "Canaleta_LaboratorioC_318_180_2",
+      "tipo": "canaleta",
+      "pos": [
+        7.566,
+        -1.965
+      ],
+      "y": 0.0,
+      "rumbo": 180
     },
     {
       "nombre": "MueblesGuardados_Pasaje",

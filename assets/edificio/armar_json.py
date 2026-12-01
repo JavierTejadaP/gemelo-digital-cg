@@ -146,6 +146,14 @@ for m in muros:
                 ab.update({"hojas": 1, "bisagra": "fin", "abierta": 88.0})   # bisagra a la izq., abre a la pared
             if clave == ("MuroPasilloIzq", 9.70):     # Lab C: dos hojas de 0.65 m
                 ab["pos"], ab["ancho"] = round(9.10 - m["desde"][0], 3), 1.30
+            # Ninguna puerta puede tener la columna del pasillo dentro del vano (Javier, 01/12: en el Lab A
+            # había una columna en medio de la puerta). Se corren a un lado de la columna.
+            if clave == ("MuroPasilloIzq", 27.09):    # Lab A: a la izquierda de la columna de x = 27.32
+                ab["pos"] = round(26.37 - m["desde"][0], 3)
+            if clave == ("MuroPasilloIzq", 30.61):    # Of. Laboratorio: a la izquierda de la de x = 30.65
+                ab["pos"] = round(29.70 - m["desde"][0], 3)
+            if clave == ("MuroPasilloDer", 7.03):     # Dirección: empieza después de la columna de x = 7.03
+                ab["pos"], ab["ancho"] = round(ab["pos"] + 0.15, 3), round(ab["ancho"] - 0.15, 3)
 
 # --- Ingreso (video IMG_1890, 28/11): el pasillo termina DIRECTO en la mampara, en x = XV. La franja
 # de 3.5 m del plano entre XV y X_MAMPARA no es un vestíbulo: es el saliente con la terraza y la caja
@@ -358,9 +366,8 @@ der("PlanoEvacuacion", "plano_evacuacion", 8.72)
 det("Maceta_1", "maceta", 9.0, Z_DER - 0.35)
 # Reloj digital rojo: cuelga de la cara de la viga del eje x = 14.06, en el centro del pasillo,
 # mirando al ingreso (video IMG_1933, 22-25 s). El modelo del reloj tiene su panel a 2.00-2.13 m.
-det("Reloj", "reloj", X(X_DIV_DIR) - 0.125 - 0.01, 0.0, -90, 0.40)
+det("Reloj", "reloj", X(X_DIV_DIR) - 0.125 - 0.01, 0.0, -90, FRANJA_VIDRIO[1] - 2.15)   # su borde de arriba toca la viga
 det("Tacho_1", "tacho", 6.5, Z_DER - 0.25)
-der("GabineteIncendio", "gabinete_incendio", X(1262))   # del plano; antes era un bloque rojo macizo
 # Fondo del pasillo, muro derecho: banca larga donde se sientan los alumnos y tacho con caja de
 # reciclaje (video IMG_1933, 44-62 s).
 der("BancaLarga_3", "banca_larga", 43.6)
@@ -420,15 +427,16 @@ izq("BancaLarga_2", "banca_larga", 8.45)
 for i in range(1, 14):                               # cada 3.5 m desde x = 5.3 hasta 47.3
     det(f"Fluorescente_Pasillo_{i}", "fluorescente", 1.8 + 3.5 * i, 0.0)
 # Terraza de ingreso: macetas (fotos 360)
-det("MaceteroTerraza1", "maceta", X_ING - 0.5, Z_TER_D - 0.6)
-det("MaceteroTerraza2", "maceta", X_ING - 0.5, Z_TER_D - 1.3)
 # Sala de Profesores (315): mesa larga con mantel y 8 sillas, mesita, panel rojo, 2 fluorescentes
 xs0, xs1 = X(1545) + T / 2, X(1470) - T / 2
-det("MesaSalaProfesores", "mesa_reuniones", (xs0 + xs1) / 2, -5.8)
-det("MesitaSalaProfesores", "mesita", xs1 - 0.55, Z(YI) + 0.6)
+# Mesa, mesita y sofá son MUEBLES con huella (antes eran solo decoración y los agentes los atravesaban)
+def _m(nombre, tipo, x, z, rumbo, huella):
+    return {"nombre": nombre, "tipo": tipo, "pos": [round(x, 3), round(z, 3)], "y": 0.0, "rumbo": rumbo, "huella": huella}
+sala_prof = [_m("MesaSalaProfesores", "mesa_reuniones", (xs0 + xs1) / 2, -5.8, 0, [2.02, 3.32, 0.0]),
+             _m("MesitaSalaProfesores", "mesita", xs1 - 0.55, Z(YI) + 0.6, 0, [0.80, 0.80, 0.0]),
+             _m("SofaSalaProfesores", "sofa", xs0 + 1.2, Z(YI) + T / 2, 0, [1.90, 0.85, 0.425])]
 det("CorchoSalaProfesores", "corcho", xs0, -4.0, 90)
 det("CorchoCumpleanos", "corcho", xs1, -5.5, -90)        # panel "Cumpleaños" en la pared de enfrente (IMG_1893)
-det("SofaSalaProfesores", "sofa", xs0 + 1.2, Z(YI) + T / 2, 0)          # contra la fachada, mirando a +Z
 for i, z in enumerate((-4.0, -7.5)):
     det(f"Fluorescente_SalaProf_{i}", "fluorescente", (xs0 + xs1) / 2, z, 90)
 
@@ -460,7 +468,7 @@ def mueble(nombre, tipo, x, z, rumbo, huella=None, y=0.0):
 #  - Jackeline: escritorio en L delante del armario de madera, de frente a la puerta (+X). La otra
 #    secretaria: escritorio negro delante de la mesita 2.
 #  - PASILLO (z = 1.875): la TV bajo la ventanita con reja y, a su lado, el ARMARIO GRIS 2 (2296-2300).
-ESC_X, ESC_Z = 5.0, 6.0
+ESC_X, ESC_Z = 4.9, 6.0          # deja ~0.55 m de paso hasta la mesa blanca (si no, el fondo quedaba encerrado)
 secretaria = [
     mueble("EscritorioSecretaria", "escritorio_secretaria", ESC_X, ESC_Z, -90, [1.95, 1.75, 0.35]),
     mueble("ArmarioMaderaSec", "armario_madera", SX0, 6.45, 90, [0.90, 0.45, 0.225]),
@@ -472,7 +480,7 @@ secretaria = [
     mueble("ArmarioSecretaria", "armario_afiches", SX1 - 0.47, 4.95, 0, [0.90, 0.45, 0.225]),
     mueble("ArmarioSecretaria2", "armario_metal", 5.25, SZ0, 0, [0.90, 0.45, 0.225]),      # gris 2
     mueble("MesaTV", "mesa_tv", 6.25, SZ0 + 0.35, 0, [0.80, 0.60, 0.0]),
-    mueble("MesaBlancaSec", "mesa_blanca", SX1 - 0.375, 7.0, -90, [1.55, 1.30, 0.20]),
+    mueble("MesaBlancaSec", "mesa_blanca", SX1 - 0.375, 7.0, -90, [1.55, 0.95, 0.10]),
     mueble("ArchivadorSec_1", "archivador", 6.10, SZ1, 180, [0.47, 0.62, 0.31]),
     mueble("ArchivadorSec_2", "archivador", 5.62, SZ1, 180, [0.47, 0.62, 0.31]),
     mueble("EstanteSecretaria", "estante_metalico", 4.60, SZ1, 180, [0.90, 0.35, 0.175]),
@@ -504,6 +512,36 @@ for m in muros:
         for ab in m["aberturas"]:
             if ab["tipo"] == "ventana" and m["desde"][0] + ab["pos"] < SX1:
                 ab.update({"y0": 0.90, "y1": 3.0, "cortina": "morado", "cortina_larga": True})
+# Ventanas de las fachadas largas: ninguna puede cruzar un muro divisorio ni una columna (antes una ventana
+# pasaba de un aula a la otra y se veía la cortina de la otra aula). Se parten dejando 0.35 m de muro.
+for m in muros:
+    if m["nombre"] not in ("FachadaDer", "FachadaIzq"):
+        continue
+    zf_ = m["desde"][1]
+    cortes = [X(xp) for xp in EJES_X] + [o["desde"][0] for o in muros if abs(o["desde"][0] - o["hasta"][0]) < 1e-6
+                                         and min(abs(o["desde"][1] - zf_), abs(o["hasta"][1] - zf_)) < 0.2]
+    nuevas = []
+    for ab in m["aberturas"]:
+        if ab["tipo"] != "ventana":
+            nuevas.append(ab)
+            continue
+        tramos = [(m["desde"][0] + ab["pos"], m["desde"][0] + ab["pos"] + ab["ancho"])]
+        for xc in sorted(cortes):
+            res = []
+            for x0, x1 in tramos:
+                if x0 + 0.2 < xc < x1 - 0.2:
+                    res += [(x0, xc - 0.35), (xc + 0.35, x1)]
+                else:
+                    res.append((x0, x1))
+            tramos = [(a_, b_) for a_, b_ in res if b_ - a_ > 0.5]
+        for x0, x1 in tramos:
+            nuevas.append({**ab, "pos": round(x0 - m["desde"][0], 3), "ancho": round(x1 - x0, 3)})
+    m["aberturas"] = nuevas
+# Pilares por DENTRO de las fachadas (videos de Info 2 y Lab A: columna blanca entre ventanas, con la "S")
+for i, xp in enumerate(EJES_X):
+    for lado, zin, s in (("Der", Z(YD) - T / 2 - 0.02, -1), ("Izq", Z(YI) + T / 2 + 0.02, 1)):
+        z0, z1 = sorted([zin, zin + s * 0.15])
+        vigas.append({"nombre": f"PilarInterior{lado}_{i}", "caja": [round(X(xp) - 0.15, 3), 0.0, z0, round(X(xp) + 0.15, 3), H, z1]})
 # Aulas y laboratorios: cortinas largas crema (videos de Info 2 y Lab A) y su piso más oscuro
 for m in muros:
     if m["nombre"] in ("FachadaDer", "FachadaIzq"):
@@ -572,9 +610,12 @@ def amoblar(nombre, x_frente_px, x_fondo_px, con_tarima):
         if min(v0, xf) - x > 0.6:
             libres.append((x + min(v0, xf)) / 2)
         x = max(x, v1)
-    for i, x in enumerate(libres[:2]):
-        det(f"Ventilador_{nombre}_{i}", "ventilador", round(x, 3), zf, 180)
-        det(f"ZonaSeguraAula_{nombre}_{i}", "zona_segura", round(x, 3), zf, 180)
+    # Ventilador de pared en la COLUMNA de la fachada, con la "S" al lado (video IMG_2256, 2-6 s), y otro
+    # en la pared del fondo, junto a la esquina con la fachada (9-17 s)
+    cols = [X(e) for e in EJES_X if xp + 0.5 < X(e) < xf - 0.5] or libres[:1]
+    det(f"Ventilador_{nombre}_0", "ventilador", round(cols[0], 3), zf - 0.15, 180)
+    det(f"ZonaSeguraAula_{nombre}_0", "zona_segura", round(cols[0], 3), zf - 0.15, 180, -0.6)
+    det(f"Ventilador_{nombre}_1", "ventilador", xf, round(zf - 1.2, 3), -90)
     for i, fx in enumerate((0.2, 0.5, 0.8)):
         for k, dz in enumerate((-2.4, 0.0, 2.4)):
             det(f"Fluorescente_{nombre}_{i}_{k}", "fluorescente", xp + fx * (xf - xp), zc + dz, 90)
@@ -603,15 +644,16 @@ tarimas_lab_a = [{"nombre": "Tarima_LabA", "alto": TAR_ALTO, "poligono": [
     [round(v, 3) for v in q] for q in ([AX1 - TAR_FONDO, AZ_FAC], [AX1, AZ_FAC], [AX1, A_TAR_Z], [AX1 - TAR_FONDO, A_TAR_Z])]}]
 lab_a = []
 MESA_W, HUELLA_MESA = 1.50, [1.50, 1.15, 0.275]    # la huella incluye las sillas (de z = -0.30 a 0.85)
-for k in range(6):                                 # 6 mesas por pared: de x = 17.85 a 26.85
-    x = AX0 + 0.18 + MESA_W / 2 + k * MESA_W
+# Las mesas forman una U (Javier): 5 en cada pared larga y 4 en la pared del fondo (x = 17.6)
+for k in range(5):
+    x = AX0 + 0.90 + MESA_W / 2 + k * MESA_W
     lab_a.append(mueble(f"MesaLabA_Fachada_{k + 1}", "mesa_computo_doble", x, AZ_FAC + 0.31, 0, HUELLA_MESA))
     if k < 5:   # en la pared del pasillo solo 5: frente a la puerta queda ~1.5 m libre (foto 155331);
                 # con 6, la última mesa y la tarima dejaban 8 cm y nadie podía salir del laboratorio
         lab_a.append(mueble(f"MesaLabA_Pasillo_{k + 1}", "mesa_computo_doble", x, AZ_PAS - 0.31, 180, HUELLA_MESA))
-for k, z in enumerate((-4.6, -5.6, -6.6)):         # carpetas sueltas al fondo, mirando al frente (+X)
-    lab_a.append(mueble(f"CarpetaLabA_{k + 1}", "carpeta_suelta", AX0 + 1.0, z, -90,
-                        [0.45, 1.05, 0.275]))       # misma huella que una carpeta de aula
+for k in range(4):                                 # fondo de la U: el alumno mira a la pared (-X)
+    lab_a.append(mueble(f"MesaLabA_Fondo_{k + 1}", "mesa_computo_doble", AX0 + 0.31,
+                        AZC + (k - 1.5) * MESA_W, 90, HUELLA_MESA))
 det("Pizarra_LabA", "pizarra", AX1, AZC + 0.5, -90, TAR_ALTO)
 det("Proyector_LabA", "proyector", AX1 - 3.2, AZC + 0.5)
 det("Parlante_LabA", "parlante", AX0, -4.2, 90)
@@ -706,11 +748,13 @@ for m in muros:
 # a la izquierda de la puerta, los carteles de botiquín, primeros auxilios, gel y COVID (una foto);
 # adentro, computadoras (foto 150302). Al final del paso de 0.9 m junto a la caseta hay otra puerta,
 # del Cubículo 308 (IMG_2366-2371: se ve abierta, con las computadoras del cubículo).
-det("CartelesEFIN", "carteles_efin", X(867) - 0.03, round((Z_EFIN + 0.575) / 2, 3), -90)
+ZC_EFIN = (Z_EFIN + 0.575) / 2                     # centro de la zona de carteles (antes, una sola foto)
+for tipo, (uc, vc) in (("efin_botiquin", (0.175, 0.24)), ("efin_primeros_auxilios", (0.17, 0.58)),
+                       ("efin_gel", (0.655, 0.55)), ("efin_covid", (0.65, 0.82))):
+    det("Cartel_" + tipo, tipo, X(867) - 0.03, round(ZC_EFIN + (uc - 0.5) * 0.72, 3), -90, round((0.5 - vc) * 0.80, 3))
 der("ZonaSegura_EFIN", "zona_segura", 45.30)
-efin = [mueble("EscritorioEFIN_1", "escritorio_cubiculo", 47.30, Z(YPD) - T / 2 - 0.30, 180, HUELLA_ESC),
-        mueble("EscritorioEFIN_2", "escritorio_cubiculo", 48.55, Z(YPD) - T / 2 - 0.30, 180, HUELLA_ESC),
-        mueble("ArmarioEFIN", "armario_metal", X(XFIN) - T / 2, 0.0, -90, [0.90, 0.45, 0.225])]
+# Adentro: solo la mesa del primer técnico con su silla, mirando hacia la puerta (-X) (Javier, 01/12)
+efin = [mueble("MesaTecnicoEFIN", "escritorio_cubiculo", 47.40, 0.55, 90, HUELLA_ESC)]
 for m in muros:
     if m["nombre"] == "MuroPasilloIzq":
         m["aberturas"].append(_ab(48.25 - m["desde"][0], 0.75, "puerta", 0.0, 2.13))   # 308, fin del paso
@@ -726,18 +770,39 @@ BZC = (BZ_PAS + BZ_FAC) / 2
 tarimas_lab_b = [{"nombre": "Tarima_LabB", "alto": TAR_ALTO, "poligono": [
     [round(v, 3) for v in q] for q in ([LX0, 3.0], [LX0 + TAR_FONDO, 3.0], [LX0 + TAR_FONDO, BZ_FAC], [LX0, BZ_FAC])]}]
 lab_computo = []
-for k in range(6):                                  # fachada: 6 mesas desde la tarima
+for k in range(5):                                  # fachada: 5 mesas desde la tarima (U)
     x = LX0 + TAR_FONDO + 0.25 + MESA_W / 2 + k * MESA_W
     lab_computo.append(mueble(f"MesaLabB_Fachada_{k + 1}", "mesa_computo_doble", x, BZ_FAC - 0.31, 180, HUELLA_MESA))
 for k in range(5):                                  # pasillo: 5, dejando libre la entrada por la puerta
-    x = BX1 - 0.15 - MESA_W / 2 - k * MESA_W
+    x = BX1 - 0.90 - MESA_W / 2 - k * MESA_W
     lab_computo.append(mueble(f"MesaLabB_Pasillo_{k + 1}", "mesa_computo_doble", x, BZ_PAS + 0.31, 0, HUELLA_MESA))
+for k in range(4):                                  # fondo de la U, contra la pared del fondo (+X)
+    lab_computo.append(mueble(f"MesaLabB_Fondo_{k + 1}", "mesa_computo_doble", BX1 - 0.31,
+                              BZC + (k - 1.5) * MESA_W, -90, HUELLA_MESA))
 det("Pizarra_LabComputo", "pizarra", LX0, BZC + 0.6, 90, TAR_ALTO)
 det("Proyector_LabComputo", "proyector", LX0 + 3.0, BZC + 0.6)
 det("VentiladorPieLabB", "ventilador_pie", LX0 + 0.45, BZC + 2.4, 90, TAR_ALTO)
 for i, fx in enumerate((0.2, 0.5, 0.8)):
     for k, dz in enumerate((-2.4, 0.0, 2.4)):
         det(f"Fluorescente_LabB_{i}_{k}", "fluorescente", LX0 + fx * (BX1 - LX0), BZC + dz, 90)
+
+# Canaletas con tomacorrientes a lo largo de las paredes de aulas y laboratorios (video IMG_2385)
+for amb in ambientes:
+    if amb["nombre"] not in ("Aula2_Info2", "Aula3_Info3", "Aula5_Info5", "LaboratorioA_314", "LaboratorioC_318",
+                             "LaboratorioComputo"):
+        continue
+    x0_, z0_, x1_, z1_ = amb["rect"]
+    for zpar, rumbo in ((z0_ + T / 2, 0), (z1_ - T / 2, 180)):
+        # vanos que llegan al piso en ESA pared (puertas, vanos): ahí no va canaleta (antes cruzaba la puerta)
+        vanos = [(m["desde"][0] + o["pos"] - 0.15, m["desde"][0] + o["pos"] + o["ancho"] + 0.15)
+                 for m in muros if abs(m["desde"][1] - m["hasta"][1]) < 1e-6 and abs(m["desde"][1] - zpar) < T
+                 for o in m["aberturas"] if o["y0"] < 0.05]
+        n = int((x1_ - x0_ - 0.6) // 1.5)
+        for k in range(n):
+            xc = x0_ + 0.3 + 0.75 + 1.5 * k
+            if any(a_ < xc + 0.75 and xc - 0.75 < b_ for a_, b_ in vanos):
+                continue
+            det(f"Canaleta_{amb['nombre']}_{rumbo}_{k}", "canaleta", round(xc, 3), round(zpar, 3), rumbo)
 
 # Dirección de Escuela (fotos de DIRECCION DE ESCUELA y video IMG_1892, 30/11). Se entra por el Hall 321
 # al pasaje 322; a la derecha, las puertas de la Dirección y del Cubículo; a la izquierda, las del baño
@@ -1025,7 +1090,7 @@ datos = {
     "alto_piso": H, "espesor_muro": T, "alto_zocalo": ZOC,
     "ambientes": ambientes, "muros": muros, "barandas": barandas,
     "escaleras": escaleras, "columnas": columnas, "obstaculos": obstaculos,
-    "tarimas": tarimas + tarimas_lab_a + tarimas_lab_c + tarimas_lab_b, "mobiliario": mobiliario + secretaria + lab_computo + lab_a + lab_c + cubiculos + efin, "personas": personas, "vigas": vigas, "detalles": detalles_, "techos": techos,
+    "tarimas": tarimas + tarimas_lab_a + tarimas_lab_c + tarimas_lab_b, "mobiliario": mobiliario + secretaria + lab_computo + lab_a + lab_c + cubiculos + efin + sala_prof, "personas": personas, "vigas": vigas, "detalles": detalles_, "techos": techos,
     "pisos_inferiores": pisos_inferiores,
     "bajada": bajada,
     # Alrededor (vista aérea): áreas verdes y una vereda de concreto de 3 m frente al ingreso.

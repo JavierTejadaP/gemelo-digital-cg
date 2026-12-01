@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <set>
 #include <fstream>
 #include <functional>
 #include <iostream>
@@ -282,9 +283,12 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
         bool conPuestos = false;
         for (const PuestoNav& p : g.puestos) conPuestos |= p.ambiente == a;
         if (!amb.amueblado || conPuestos) continue;
-        int k = 0;
-        for (float x = amb.x0 + 0.5f; x <= amb.x1 - 0.5f; x += 1.0f)
-            for (float z = amb.z0 + 0.5f; z <= amb.z1 - 0.5f; z += 1.0f) {
+        // Nodos cada 0.5 m: con 1 m, un paso angosto entre dos muebles (p. ej. 0.55 m en la Secretaría)
+        // podía no tener ningún nodo que "viera" a ambos lados y esa parte quedaba sin ruta. Los
+        // puestos (donde empieza un agente) siguen cada 1 m: el reparto de la gente no cambia.
+        int k = 0, ix = 0;
+        for (float x = amb.x0 + 0.5f; x <= amb.x1 - 0.5f; x += 0.5f, ix++)
+            for (float z = amb.z0 + 0.5f, iz = 0; z <= amb.z1 - 0.5f; z += 0.5f, iz++) {
                 glm::vec2 q(x, z);
                 if (!puntoLibre(g, q, MARGEN_LIBRE)) continue;
                 // Encima de una tarima no: sus bordes son "muros" y quien empieza ahí queda encerrado.
@@ -293,10 +297,11 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
                 if (sobreTarima) continue;
                 amb.nodos.push_back(agregarNodo(g, amb.nombre + " rejilla " + std::to_string(++k), { x, 0.0f, z },
                                                 TipoNodoNav::Ambiente));
-                g.puestos.push_back({ q, a });
+                if (ix % 2 == 0 && (int)iz % 2 == 0) g.puestos.push_back({ q, a });
             }
     }
 
+    std::set<int> conAcercamiento;   // puertas que se unen solo con sus nodos de acercamiento
     // 2) Un nodo en el centro de cada puerta, vano o reja que llega al suelo (y0 = 0).
     //    Las ventanas y las rejas altas no se pueden cruzar caminando.
     for (const json& m : muros) {
@@ -323,10 +328,41 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
                                  { c.x, 0.0f, c.y }, TipoNodoNav::Puerta);
             g.nodos[id].ancho = ancho;
             g.nodos[id].normal = n;
-            // Ambientes a cada lado: 0.4 m hacia un lado del muro y 0.4 m hacia el otro.
+            // Ambientes a cada lado: 0.4 m hacia un lado del muro y 0.4 m hacia el otro. La puerta sigue
+            // perteneciendo a esos ambientes (el incendio y el sismo bloquean "las puertas de una celda").
             for (float lado : { 0.4f, -0.4f }) {
                 glm::vec2 q = c + lado * n;
                 meterEnAmbiente(g, ambienteEn(g, q.x, q.y), id);
+            }
+            // NODOS DE ACERCAMIENTO: el nodo de la puerta está sobre la línea del muro; si se uniera
+            // directo con otra puerta de la MISMA pared, la ruta correría pegada al muro (atravesando
+            // vitrinas y placas). Por eso, a cada lado, un nodo a 0.6 m de la pared (o 0.9 / 0.4 si ahí
+            // hay un mueble): la puerta solo se une con ellos y las rutas del ambiente pasan por ellos.
+            // Si de algún lado (con ambiente) no cupo el acercamiento, la puerta se une como antes.
+            bool todos = true;
+            std::vector<std::pair<int, glm::vec2>> acerc;   // (ambiente, punto)
+            for (float sentido : { 1.0f, -1.0f }) {
+                glm::vec2 q0 = c + sentido * 0.4f * n;
+                if (ambienteEn(g, q0.x, q0.y) < 0) continue;     // de ese lado no hay ambiente
+                bool puesto = false;
+                for (float dist : { 0.6f, 0.9f, 0.4f }) {
+                    glm::vec2 q = c + sentido * dist * n;
+                    int amb = ambienteEn(g, q.x, q.y);
+                    if (amb < 0 || !puntoLibre(g, q, 0.15f)) continue;
+                    acerc.push_back({ amb, q });
+                    puesto = true;
+                    break;
+                }
+                todos = todos && puesto;
+            }
+            if (todos && !acerc.empty()) {
+                for (const auto& [amb, q] : acerc) {
+                    int ac = agregarNodo(g, m["nombre"].get<std::string>() + "/acercamiento", { q.x, 0.0f, q.y },
+                                         TipoNodoNav::Ambiente);
+                    meterEnAmbiente(g, amb, ac);
+                    unir(g, id, ac);
+                }
+                conAcercamiento.insert(id);
             }
         }
         // Tramos sólidos = el muro menos sus huecos. En el JSON las aberturas no vienen
@@ -418,6 +454,7 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
     for (const AmbienteNav& amb : g.ambientes)
         for (size_t i = 0; i < amb.nodos.size(); i++)
             for (size_t j = i + 1; j < amb.nodos.size(); j++) {
+                if (conAcercamiento.count(amb.nodos[i]) || conAcercamiento.count(amb.nodos[j])) continue;
                 glm::vec3 a = g.nodos[amb.nodos[i]].pos, b = g.nodos[amb.nodos[j]].pos;
                 if (amb.amueblado && cruzaObstaculo(g, { a.x, a.z }, { b.x, b.z })) continue;
                 unir(g, amb.nodos[i], amb.nodos[j]);
