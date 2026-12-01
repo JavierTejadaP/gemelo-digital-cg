@@ -189,6 +189,25 @@ def lado_interior(a, b):
     return -1.0 if a[0] > 20 else 1.0                # muros a lo largo de Z: el fondo está en x ≈ 49
 
 
+def reja_con_diseno(piezas, a, b, s0, s1, y0, y1):
+    """Reja de la caja de la Escalera 01 (video IMG_1890 a los 20 s, IMG_2403): marco y barras
+    verticales de fierro negro cada ~12 cm, travesaños cada ~30 cm y, entre ellos, barritas cortas
+    alternadas como ladrillos; una plancha negra de 12 cm a 1.0 m (donde va la chapa)."""
+    g = 0.025
+    piezas["negro"] += [caja_en_muro(a, b, s0, s1, y0, y0 + 0.03, g), caja_en_muro(a, b, s0, s1, y1 - 0.03, y1, g),
+                        caja_en_muro(a, b, s0, s0 + 0.03, y0, y1, g), caja_en_muro(a, b, s1 - 0.03, s1, y0, y1, g)]
+    nv = max(2, round((s1 - s0) / 0.12))
+    for i in range(1, nv):
+        si = s0 + i * (s1 - s0) / nv
+        piezas["negro"].append(caja_en_muro(a, b, si - 0.006, si + 0.006, y0, y1, g * 0.8))
+    filas = max(2, round((y1 - y0) / 0.30))
+    for k in range(filas + 1):
+        yk = y0 + k * (y1 - y0) / filas
+        piezas["negro"].append(caja_en_muro(a, b, s0, s1, yk - 0.008, yk + 0.008, g * 0.8))
+    if y0 < 1.0 < y1:
+        piezas["negro"].append(caja_en_muro(a, b, s0, s1, 0.94, 1.06, g * 1.2))
+
+
 def hojas_vidrio(piezas, a, b, ab):
     """Dos hojas de vidrio con marco de aluminio de 5 cm y un travesaño a media altura, abiertas
     hacia 'abre' (+1/-1 en la normal del muro) unos 'abierta' grados (mampara del ingreso, video
@@ -388,7 +407,9 @@ def piezas_muro(m, zoc):
             lleno(s0 - h, s1 + h, ab["y1"] + h, H)
         if ab.get("hojas_vidrio"):
             hojas_vidrio(piezas, a, b, ab)
-        if ab["tipo"] == "reja":                          # reja metálica (semitransparente)
+        if ab["tipo"] == "reja" and ab.get("diseno"):     # reja de fierro negro con dibujo (fotos)
+            reja_con_diseno(piezas, a, b, s0, s1, ab["y0"], ab["y1"])
+        elif ab["tipo"] == "reja":                        # reja metálica (semitransparente)
             piezas["reja"].append(caja_en_muro(a, b, s0, s1, ab["y0"], ab["y1"], 0.03))
         if ab["tipo"] in ("ventana", "ventana_alta"):      # vidrio con marco de aluminio
             alto = ab["y1"] - ab["y0"]

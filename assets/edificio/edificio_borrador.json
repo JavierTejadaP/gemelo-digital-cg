@@ -1293,14 +1293,16 @@
           "ancho": 1.0,
           "y0": 0.0,
           "y1": 2.4,
-          "tipo": "reja"
+          "tipo": "reja",
+          "diseno": true
         },
         {
           "pos": 1.4,
           "ancho": 1.45,
           "y0": 1.0,
           "y1": 2.4,
-          "tipo": "reja"
+          "tipo": "reja",
+          "diseno": true
         }
       ],
       "revestimiento": "mayolica",
@@ -1378,7 +1380,8 @@
           "ancho": 1.0,
           "y0": 0.0,
           "y1": 2.4,
-          "tipo": "reja"
+          "tipo": "reja",
+          "diseno": true
         },
         {
           "pos": 1.9,
