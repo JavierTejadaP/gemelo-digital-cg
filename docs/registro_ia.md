@@ -1246,3 +1246,24 @@ intérprete local (la IA solo si el local no entiende). Detalle y lista para el 
 la procedencia/licencias y la contribución individual, armados SOLO con datos del repositorio (cada número
 cita su archivo). Lo que solo saben los integrantes (app y fecha de cada escaneo, autorizaciones, aportes
 de cada uno, origen de `terrazo.png`) quedó marcado [COMPLETAR]. El video no lo puede hacer la IA.
+
+## 2026-11-30 — Claude (Claude Opus 5.5) — Z-fighting, interfaz con pestañas y objetos por piezas
+
+**Qué se pidió:** quitar el parpadeo de muros y piso, ordenar las ventanas de la interfaz y modelar
+como objetos (no bloques con foto) las vitrinas, las placas de egresados y el Laboratorio A.
+
+**Qué se hizo:**
+- Z-fighting: un script de revisión (fuera del repo) buscó caras coplanares entre mallas del `.glb`.
+  Causas y arreglos en `generar_edificio.py`: el muro termina 1 cm DENTRO del marco de las puertas,
+  el cabezal baja 1 cm bajo la viga, la losa sube 5 mm sobre los muros del piso de abajo; el letrero
+  de la fachada y la tierra de las macetas se despegan unos mm.
+- Interfaz: una sola ventana con pestañas (Cámara, Simulación, Órdenes, Navegación, Iluminación,
+  Avatar) y los FPS como etiqueta fija (`main.cpp`; los paneles ya no abren ventana propia).
+- Vitrinas (Informática, Escuela, Bienestar) y placas de egresados armadas por piezas en `detalles.py`;
+  los fondos de las vitrinas son las fotos propias ENDEREZADAS (`texturas_de_fotos.py`), y los recortes
+  de las placas se ajustaron al borde de la placa (siguen a 160 px por privacidad).
+- `texturas_de_fotos.py` busca cada foto por su nombre (las fotos se reordenaron por ambiente).
+- Laboratorio A amoblado según sus fotos (30/11). Al probar la evacuación salieron agentes atrapados
+  en el Lab A: una mesa cerraba el paso a la puerta y la rejilla de navegación ponía nodos encima de
+  la tarima. Se corrigió (5 mesas en esa pared; `grafo_nav.cpp` no pone nodos dentro de tarimas).
+  Con 10 semillas: evacuación e incendio 500/500 evacuados, 0 atrapados (igual que antes).
