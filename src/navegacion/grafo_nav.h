@@ -77,6 +77,7 @@ struct GrafoNav {
     std::vector<AmbienteNav> ambientes;
     std::vector<SegmentoMuro> muros;  // para que los agentes no atraviesen paredes (y bordes de tarimas)
     std::vector<Huella> huellas;      // muebles: tampoco se atraviesan
+    std::vector<std::vector<glm::vec2>> tarimas;  // polígono (x, z) de cada tarima: nadie empieza encima
     std::vector<PuestoNav> puestos;
     float elevacion = 0.0f;
     int nAristas = 0;

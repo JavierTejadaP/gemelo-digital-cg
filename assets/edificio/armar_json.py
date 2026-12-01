@@ -483,6 +483,7 @@ for f, x in enumerate((LX0 + 2.3, LX0 + 4.3, LX0 + 6.3)):
 det("Pizarra_LabComputo", "pizarra", LX0, 5.7, 90)
 det("Proyector_LabComputo", "proyector", LX0 + 3.0, 5.7)
 
+
 # ----------------------------------------------------------------------------------------------
 # Tarima y mobiliario de Info2, Info3 e Info5 (fotos y wincha 2026-11-18).
 # La pared de la pizarra es la del lado del ingreso (X menor); los alumnos miran hacia -X.
@@ -536,6 +537,42 @@ def amoblar(nombre, x_frente_px, x_fondo_px, con_tarima):
 amoblar("Info2", X_DIV_DIR, X_DIV_32, True)
 amoblar("Info3", X_DIV_32, X_DIV_35, False)
 amoblar("Info5", X_DIV_35, 1020, True)
+
+# Laboratorio A (314), fotos de LAB A (IMG_1867-1869, IMG_..._124055 y 155245-155345 del 30/11):
+#  - el FRENTE es el muro del lado de la Oficina de Laboratorio (x = 28.1): tarima a lo largo de él,
+#    pizarra encima y el proyector colgado; la puerta está en la esquina de ese muro con el pasillo;
+#  - mesas de cómputo DOBLES pegadas a las dos paredes largas (bajo las ventanas de la fachada y
+#    bajo la franja de vidrio del pasillo), el alumno mirando a la pared; el centro queda libre;
+#  - al fondo (x = 17.6): el parlante en la pared y unas carpetas sueltas; ventiladores de pared
+#    y de pie como en las fotos.
+AX0, AX1 = 17.578 + T / 2, 28.125 - T / 2          # caras interiores de los muros laterales
+AZ_PAS, AZ_FAC = -1.875 - T / 2, -9.609 + T / 2 + 0.02   # muro del pasillo y fachada (con su tarrajeo)
+AZC = (AZ_PAS + AZ_FAC) / 2
+A_TAR_Z = -3.0                                     # la tarima deja libre el paso a la puerta
+tarimas_lab_a = [{"nombre": "Tarima_LabA", "alto": TAR_ALTO, "poligono": [
+    [round(v, 3) for v in q] for q in ([AX1 - TAR_FONDO, AZ_FAC], [AX1, AZ_FAC], [AX1, A_TAR_Z], [AX1 - TAR_FONDO, A_TAR_Z])]}]
+lab_a = []
+MESA_W, HUELLA_MESA = 1.50, [1.50, 1.15, 0.275]    # la huella incluye las sillas (de z = -0.30 a 0.85)
+for k in range(6):                                 # 6 mesas por pared: de x = 17.85 a 26.85
+    x = AX0 + 0.18 + MESA_W / 2 + k * MESA_W
+    lab_a.append(mueble(f"MesaLabA_Fachada_{k + 1}", "mesa_computo_doble", x, AZ_FAC + 0.31, 0, HUELLA_MESA))
+    if k < 5:   # en la pared del pasillo solo 5: frente a la puerta queda ~1.5 m libre (foto 155331);
+                # con 6, la última mesa y la tarima dejaban 8 cm y nadie podía salir del laboratorio
+        lab_a.append(mueble(f"MesaLabA_Pasillo_{k + 1}", "mesa_computo_doble", x, AZ_PAS - 0.31, 180, HUELLA_MESA))
+for k, z in enumerate((-4.6, -5.6, -6.6)):         # carpetas sueltas al fondo, mirando al frente (+X)
+    lab_a.append(mueble(f"CarpetaLabA_{k + 1}", "carpeta_suelta", AX0 + 1.0, z, -90,
+                        [0.45, 1.05, 0.275]))       # misma huella que una carpeta de aula
+det("Pizarra_LabA", "pizarra", AX1, AZC + 0.5, -90, TAR_ALTO)
+det("Proyector_LabA", "proyector", AX1 - 3.2, AZC + 0.5)
+det("Parlante_LabA", "parlante", AX0, -3.4, 90)
+for i, x in enumerate((20.5, 24.5)):
+    det(f"VentiladorLabA_{i}", "ventilador", x, AZ_PAS, 180)
+det("VentiladorLabA_Fondo", "ventilador", AX0, AZC - 1.5, 90)
+det("VentiladorPieLabA_0", "ventilador_pie", AX1 - TAR_FONDO - 0.5, AZ_FAC + 1.1, 200)
+det("VentiladorPieLabA_1", "ventilador_pie", AX0 + 0.5, AZC + 1.2, 70)
+for i, fx in enumerate((0.2, 0.5, 0.8)):
+    for k, dz in enumerate((-2.4, 0.0, 2.4)):
+        det(f"Fluorescente_LabA_{i}_{k}", "fluorescente", AX0 + fx * (AX1 - AX0), AZC + dz, 90)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -747,7 +784,7 @@ datos = {
     "alto_piso": H, "espesor_muro": T, "alto_zocalo": ZOC,
     "ambientes": ambientes, "muros": muros, "barandas": barandas,
     "escaleras": escaleras, "columnas": columnas, "obstaculos": obstaculos,
-    "tarimas": tarimas, "mobiliario": mobiliario + secretaria + lab_computo, "personas": personas, "vigas": vigas, "detalles": detalles_, "techos": techos,
+    "tarimas": tarimas + tarimas_lab_a, "mobiliario": mobiliario + secretaria + lab_computo + lab_a, "personas": personas, "vigas": vigas, "detalles": detalles_, "techos": techos,
     "pisos_inferiores": pisos_inferiores,
     "bajada": bajada,
     # Alrededor (vista aérea): áreas verdes y una vereda de concreto de 3 m frente al ingreso.

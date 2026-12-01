@@ -1565,6 +1565,28 @@
           9.519
         ]
       ]
+    },
+    {
+      "nombre": "Tarima_LabA",
+      "alto": 0.175,
+      "poligono": [
+        [
+          26.93,
+          -9.499
+        ],
+        [
+          28.035,
+          -9.499
+        ],
+        [
+          28.035,
+          -3.0
+        ],
+        [
+          26.93,
+          -3.0
+        ]
+      ]
     }
   ],
   "mobiliario": [
@@ -3171,6 +3193,216 @@
         1.2,
         1.15,
         0.27
+      ]
+    },
+    {
+      "nombre": "MesaLabA_Fachada_1",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        18.598,
+        -9.189
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabA_Pasillo_1",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        18.598,
+        -2.275
+      ],
+      "y": 0.0,
+      "rumbo": 180,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabA_Fachada_2",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        20.098,
+        -9.189
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabA_Pasillo_2",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        20.098,
+        -2.275
+      ],
+      "y": 0.0,
+      "rumbo": 180,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabA_Fachada_3",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        21.598,
+        -9.189
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabA_Pasillo_3",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        21.598,
+        -2.275
+      ],
+      "y": 0.0,
+      "rumbo": 180,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabA_Fachada_4",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        23.098,
+        -9.189
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabA_Pasillo_4",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        23.098,
+        -2.275
+      ],
+      "y": 0.0,
+      "rumbo": 180,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabA_Fachada_5",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        24.598,
+        -9.189
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabA_Pasillo_5",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        24.598,
+        -2.275
+      ],
+      "y": 0.0,
+      "rumbo": 180,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabA_Fachada_6",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        26.098,
+        -9.189
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "CarpetaLabA_1",
+      "tipo": "carpeta_suelta",
+      "pos": [
+        18.668,
+        -4.6
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        0.45,
+        1.05,
+        0.275
+      ]
+    },
+    {
+      "nombre": "CarpetaLabA_2",
+      "tipo": "carpeta_suelta",
+      "pos": [
+        18.668,
+        -5.6
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        0.45,
+        1.05,
+        0.275
+      ]
+    },
+    {
+      "nombre": "CarpetaLabA_3",
+      "tipo": "carpeta_suelta",
+      "pos": [
+        18.668,
+        -6.6
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        0.45,
+        1.05,
+        0.275
       ]
     }
   ],
@@ -4838,6 +5070,176 @@
       "pos": [
         37.014,
         8.142
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Pizarra_LabA",
+      "tipo": "pizarra",
+      "pos": [
+        28.035,
+        -5.232
+      ],
+      "y": 0.175,
+      "rumbo": -90
+    },
+    {
+      "nombre": "Proyector_LabA",
+      "tipo": "proyector",
+      "pos": [
+        24.835,
+        -5.232
+      ],
+      "y": 0.6,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Parlante_LabA",
+      "tipo": "parlante",
+      "pos": [
+        17.668,
+        -3.4
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "VentiladorLabA_0",
+      "tipo": "ventilador",
+      "pos": [
+        20.5,
+        -1.965
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "VentiladorLabA_1",
+      "tipo": "ventilador",
+      "pos": [
+        24.5,
+        -1.965
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
+      "nombre": "VentiladorLabA_Fondo",
+      "tipo": "ventilador",
+      "pos": [
+        17.668,
+        -7.232
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "VentiladorPieLabA_0",
+      "tipo": "ventilador_pie",
+      "pos": [
+        26.43,
+        -8.399
+      ],
+      "y": 0.0,
+      "rumbo": 200
+    },
+    {
+      "nombre": "VentiladorPieLabA_1",
+      "tipo": "ventilador_pie",
+      "pos": [
+        18.168,
+        -4.532
+      ],
+      "y": 0.0,
+      "rumbo": 70
+    },
+    {
+      "nombre": "Fluorescente_LabA_0_0",
+      "tipo": "fluorescente",
+      "pos": [
+        19.741,
+        -8.132
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabA_0_1",
+      "tipo": "fluorescente",
+      "pos": [
+        19.741,
+        -5.732
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabA_0_2",
+      "tipo": "fluorescente",
+      "pos": [
+        19.741,
+        -3.332
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabA_1_0",
+      "tipo": "fluorescente",
+      "pos": [
+        22.852,
+        -8.132
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabA_1_1",
+      "tipo": "fluorescente",
+      "pos": [
+        22.852,
+        -5.732
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabA_1_2",
+      "tipo": "fluorescente",
+      "pos": [
+        22.852,
+        -3.332
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabA_2_0",
+      "tipo": "fluorescente",
+      "pos": [
+        25.962,
+        -8.132
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabA_2_1",
+      "tipo": "fluorescente",
+      "pos": [
+        25.962,
+        -5.732
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabA_2_2",
+      "tipo": "fluorescente",
+      "pos": [
+        25.962,
+        -3.332
       ],
       "y": 0.6,
       "rumbo": 90

@@ -598,7 +598,10 @@ def modelo_escritorio_profesor():
     return p
 
 
-MODELOS = {"carpeta": modelo_carpeta, "escritorio_profesor": modelo_escritorio_profesor, **detalles.MODELOS}
+# "carpeta_suelta": la misma carpeta, pero fuera de un aula (Lab A); la navegación la trata como un
+# mueble más (con su huella) y no como fila de aula.
+MODELOS = {"carpeta": modelo_carpeta, "carpeta_suelta": modelo_carpeta,
+           "escritorio_profesor": modelo_escritorio_profesor, **detalles.MODELOS}
 
 
 def matriz_mueble(x, y, z, rumbo_grados):

@@ -378,6 +378,79 @@ def modelo_puesto_computo():
     return p
 
 
+def _silla_negra(p, x, z):
+    """Silla apilable del Lab A (IMG_..._155256, 155342): asiento y respaldo negros sobre un
+    marco de tubo negro. Quien se sienta mira a -Z (hacia la mesa); el respaldo queda en +Z."""
+    p["negro"] += [caja(x - 0.21, 0.44, z - 0.21, x + 0.21, 0.47, z + 0.20),            # asiento
+                   caja(x - 0.20, 0.62, z + 0.20, x + 0.20, 0.88, z + 0.23)]            # respaldo
+    for sx in (-0.19, 0.19):
+        p["negro"] += [tubo([x + sx, 0.0, z - 0.19], [x + sx, 0.44, z - 0.17], 0.011, 6),   # patas delanteras
+                       tubo([x + sx, 0.0, z + 0.24], [x + sx, 0.88, z + 0.215], 0.011, 6)]  # traseras + respaldo
+
+
+def modelo_mesa_computo_doble():
+    """Mesa de cómputo del Lab A para DOS alumnos (IMG_..._155256, 155315, 155320, 155342, 155344):
+    tablero blanco de 1.50 x 0.60 m con canto oscuro a 0.755 m; costados, divisor central y faldón
+    blancos; 2 bandejas de teclado; postes grises al frente. Encima: 2 monitores con pie en V,
+    2 CPU (HP Z2) al centro y un UPS. Delante, 2 sillas negras. Pegada a la pared: el alumno
+    mira a -Z local (a la pared) y las sillas quedan en +Z."""
+    p = defaultdict(list)
+    W, D, yt = 1.50, 0.60, 0.755
+    # Tablero (2.5 cm) y canto oscuro de 1 cm alrededor
+    p["blanco"].append(caja(-W / 2 + 0.01, yt - 0.025, -D / 2 + 0.01, W / 2 - 0.01, yt, D / 2 - 0.01))
+    p["gris_oscuro"] += [caja(-W / 2, yt - 0.025, -D / 2, W / 2, yt, -D / 2 + 0.01),
+                         caja(-W / 2, yt - 0.025, D / 2 - 0.01, W / 2, yt, D / 2),
+                         caja(-W / 2, yt - 0.025, -D / 2 + 0.01, -W / 2 + 0.01, yt, D / 2 - 0.01),
+                         caja(W / 2 - 0.01, yt - 0.025, -D / 2 + 0.01, W / 2, yt, D / 2 - 0.01)]
+    # Costados, divisor central y faldón (melamina blanca de 2.5 cm), bajo el tablero
+    yb = yt - 0.025
+    p["blanco"] += [caja(-W / 2 + 0.02, 0.0, -D / 2 + 0.03, -W / 2 + 0.045, yb, D / 2 - 0.05),
+                    caja(W / 2 - 0.045, 0.0, -D / 2 + 0.03, W / 2 - 0.02, yb, D / 2 - 0.05),
+                    caja(-0.0125, 0.0, -D / 2 + 0.03, 0.0125, yb, D / 2 - 0.05),
+                    caja(-W / 2 + 0.045, 0.15, -D / 2 + 0.035, W / 2 - 0.045, yb, -D / 2 + 0.055)]   # faldón
+    # Postes grises al frente (esquinas y centro), delante de los costados
+    p["gris_oscuro"] += [caja(x - 0.015, 0.0, D / 2 - 0.05, x + 0.015, yb, D / 2 - 0.02)
+                         for x in (-W / 2 + 0.035, 0.0, W / 2 - 0.035)]
+    for s in (-1, 1):                           # s = -1 puesto izquierdo, +1 derecho
+        xc = s * W / 4                          # centro de cada puesto
+        # Bandeja del teclado (entre el costado y el divisor) con su canto, y teclado y mouse encima
+        p["blanco"].append(caja(xc - 0.33, 0.62, -0.12, xc + 0.33, 0.635, 0.24))
+        p["gris_oscuro"].append(caja(xc - 0.33, 0.62, 0.24, xc + 0.33, 0.635, 0.25))
+        p["negro"] += [caja(xc - 0.22, 0.635, 0.02, xc + 0.18, 0.655, 0.16),          # teclado
+                       caja(xc + 0.22, 0.635, 0.06, xc + 0.28, 0.66, 0.15)]           # mouse
+        # Monitor: pantalla de 0.54 x 0.32 m, cuello y pie en V (dos patas abiertas hacia adelante)
+        xm = s * 0.48
+        p["negro"] += [caja(xm - 0.27, 0.86, -0.17, xm + 0.27, 1.18, -0.15),
+                       caja(xm - 0.02, yt, -0.15, xm + 0.02, 0.88, -0.13)]
+        p["gris_oscuro"] += [tubo([xm, yt + 0.006, -0.14], [xm + d * 0.20, yt + 0.006, 0.0], 0.008, 6)
+                             for d in (-1, 1)]
+        # CPU HP Z2 (0.17 x 0.37 x 0.38 m) parada al centro de la mesa, el frente hacia el alumno
+        xt = s * 0.11
+        p["negro"].append(caja(xt - 0.085, yt, -0.26, xt + 0.085, yt + 0.37, 0.12))
+        p["gris_oscuro"].append(caja(xt - 0.06, yt + 0.03, 0.12, xt + 0.06, yt + 0.15, 0.122))   # rejilla
+        _silla_negra(p, xc, 0.62)
+    # UPS pequeño entre los CPU, con su luz roja
+    p["negro"].append(caja(-0.025, yt, 0.13, 0.025, yt + 0.13, 0.28))
+    p["rojo"].append(caja(-0.008, yt + 0.09, 0.28, 0.008, yt + 0.105, 0.282))
+    return p
+
+
+def modelo_parlante():
+    """Parlante negro colgado en la pared del fondo del Lab A (IMG_..._155336): caja de
+    0.30 x 0.50 x 0.28 m sobre un soporte de pared, a 2.0 m del piso; mira a +Z local."""
+    p = defaultdict(list)
+    p["negro"] += [caja(-0.15, 2.0, 0.06, 0.15, 2.5, 0.34),                         # caja
+                   caja(-0.04, 2.15, 0.0, 0.04, 2.23, 0.06)]                        # soporte
+    p["gris_oscuro"] += [cilindro_z(0.0, 2.36, 0.34, 0.08, 0.004),                  # parlante grande
+                         cilindro_z(0.0, 2.12, 0.34, 0.04, 0.004)]                  # agudos
+    return p
+
+
+def cilindro_z(x, y, z, r, largo, lados=16):
+    """Cilindro con eje en Z (de z a z + largo): parlantes, perillas que miran al frente."""
+    return tubo([x, y, z], [x, y, z + largo], r, lados)
+
+
 def modelo_escritorio_secretaria():
     """Escritorio de la secretaria (IMG_..._114919, 114931): madera con cajonera, 1.40 x 0.70 m, y
     un ala negra en L de 1.00 x 0.50 m a la derecha; monitor, impresora, papeles y silla giratoria.
@@ -596,6 +669,8 @@ MODELOS = {
     "mesa_blanca": modelo_mesa_blanca,
     "mesa_tv": modelo_mesa_tv,
     "ventilador_pie": modelo_ventilador_pie,
+    "mesa_computo_doble": modelo_mesa_computo_doble,
+    "parlante": modelo_parlante,
     "archivador": modelo_archivador,
     "bidon_bandejas": modelo_bidon_bandejas,
     "estante_archivos": modelo_estante_archivos,

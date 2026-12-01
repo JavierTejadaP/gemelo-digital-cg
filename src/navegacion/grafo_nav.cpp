@@ -92,6 +92,22 @@ glm::vec2 salirDeHuella(const Huella& h, glm::vec2 p, float margen)
     return salida.x * h.u + salida.y * h.v;                        // local -> piso
 }
 
+// ¿p está dentro del polígono? Regla del rayo: desde p se traza una semirrecta hacia +x y se
+// cuentan los lados que cruza; si son impares, p está dentro.
+static bool dentroDePoligono(const std::vector<glm::vec2>& pol, glm::vec2 p)
+{
+    bool dentro = false;
+    for (size_t i = 0, j = pol.size() - 1; i < pol.size(); j = i++) {
+        const glm::vec2& a = pol[i];
+        const glm::vec2& b = pol[j];
+        if ((a.y > p.y) != (b.y > p.y)) {                          // el lado cruza la altura de p
+            float xCruce = a.x + (p.y - a.y) * (b.x - a.x) / (b.y - a.y);
+            if (p.x < xCruce) dentro = !dentro;
+        }
+    }
+    return dentro;
+}
+
 static bool puntoLibre(const GrafoNav& g, glm::vec2 p, float margen)
 {
     for (const Huella& h : g.huellas)
@@ -176,11 +192,14 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
     // 1b) Tarimas: sus bordes se vuelven tramos sólidos (no se sube el escalón).
     for (const json& t : d.value("tarimas", json::array())) {
         const json& pol = t["poligono"];
+        std::vector<glm::vec2> poligono;
         for (size_t i = 0; i < pol.size(); i++) {
             const json& a = pol[i];
             const json& b = pol[(i + 1) % pol.size()];
             g.muros.push_back({ { a[0].get<float>(), a[1].get<float>() }, { b[0].get<float>(), b[1].get<float>() } });
+            poligono.push_back({ a[0].get<float>(), a[1].get<float>() });
         }
+        g.tarimas.push_back(poligono);
     }
     // 1c) Muebles: una huella por mueble, con M = T(pos)·R_y(rumbo) como en generar_edificio.py.
     //     Cada carpeta deja dos puestos, uno a cada costado del asiento (en el pasillo).
@@ -268,6 +287,10 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
             for (float z = amb.z0 + 0.5f; z <= amb.z1 - 0.5f; z += 1.0f) {
                 glm::vec2 q(x, z);
                 if (!puntoLibre(g, q, MARGEN_LIBRE)) continue;
+                // Encima de una tarima no: sus bordes son "muros" y quien empieza ahí queda encerrado.
+                bool sobreTarima = false;
+                for (const auto& t : g.tarimas) sobreTarima |= dentroDePoligono(t, q);
+                if (sobreTarima) continue;
                 amb.nodos.push_back(agregarNodo(g, amb.nombre + " rejilla " + std::to_string(++k), { x, 0.0f, z },
                                                 TipoNodoNav::Ambiente));
                 g.puestos.push_back({ q, a });
