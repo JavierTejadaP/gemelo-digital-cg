@@ -16,6 +16,8 @@ config_local.json
 # Datos personales de pruebas de voz (consentimiento / retención mínima)
 datos_privados/
 grabaciones/
+pruebas/stt_hablantes*.csv
+pruebas/stt_matriz*.csv
 
 # Modelos de IA locales (pesados)
 modelos_ia/

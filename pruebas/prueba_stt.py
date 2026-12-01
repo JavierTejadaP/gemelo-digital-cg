@@ -9,16 +9,18 @@ Uso (desde la carpeta del proyecto):
   1) python pruebas/prueba_stt.py frases
        Muestra las 12 frases que cada hablante debe decir, en orden (pestaña Órdenes, tecla V).
      (Escritas, las 12 dan el resultado esperado: gemelo.exe --probar-ordenes --sin-ia frases.txt.)
-  2) Cada hablante dice las 12 frases dos veces: en silencio y con ruido (por ejemplo, una radio o el
-     pasillo con gente). Antes de empezar, anota la hora que muestra la PC.
-  3) python pruebas/prueba_stt.py registrar --hablante Javier --ruido silencio --desde "2026-12-02 10:00"
-       Toma las 12 primeras órdenes de VOZ desde esa hora y las guarda en pruebas/stt_hablantes.csv.
-       (Si una frase no se registró, se repite antes de seguir con la siguiente.)
-  4) python pruebas/prueba_stt.py matriz
+  2) Cada voluntario usa un código (P1, P2 o P3). Dice las 12 frases una vez en silencio y
+     otra con ruido de fondo. Anota hora de inicio y fin de cada bloque (incluidos los segundos).
+     Si el avatar pide aclaración, complétala o descártala antes de pasar a la siguiente frase.
+  3) python pruebas/prueba_stt.py registrar --hablante P1 --ruido silencio --desde "2026-12-02 10:00:05" --hasta "2026-12-02 10:03:50"
+     Guarda un bloque de exactamente 12 filas. Si faltan o sobran filas, no las empareja.
+     Usa --ronda antes o --ronda despues para comparar versiones.
+  4) python pruebas/prueba_stt.py matriz --ronda despues
        Imprime la matriz de confusión y las métricas, y las guarda en pruebas/stt_matriz.csv.
 """
 import argparse
 import csv
+from datetime import datetime
 import os
 import statistics
 from collections import Counter, defaultdict
@@ -59,13 +61,30 @@ def intencion_reconocida(fila):
     return "otro"
 
 
+def ruta_ronda(ruta, ronda):
+    base, extension = os.path.splitext(ruta)
+    return base + "_" + ronda + extension if ronda else ruta
+
+
 def registrar(a):
-    filas = [f for f in csv.DictReader(open(ORDENES, encoding="utf-8")) if f["origen"] == "voz" and f["fecha"] >= a.desde]
-    filas = filas[:len(PROTOCOLO)]
-    if len(filas) < len(PROTOCOLO):
-        print(f"AVISO: solo hay {len(filas)} órdenes de voz desde {a.desde} (se esperaban {len(PROTOCOLO)}).")
-    nuevo = not os.path.exists(PRUEBA)
-    with open(PRUEBA, "a", newline="", encoding="utf-8") as f:
+    desde = datetime.fromisoformat(a.desde)
+    hasta = datetime.fromisoformat(a.hasta) if a.hasta else None
+    if hasta and hasta < desde:
+        raise SystemExit("--hasta debe ser posterior a --desde.")
+    with open(ORDENES, encoding="utf-8", newline="") as f:
+        filas = [fila for fila in csv.DictReader(f) if fila["origen"] == "voz" and
+                 desde <= datetime.fromisoformat(fila["fecha"]) and
+                 (hasta is None or datetime.fromisoformat(fila["fecha"]) <= hasta)]
+    if len(filas) != len(PROTOCOLO):
+        raise SystemExit(f"Hay {len(filas)} órdenes de voz en el intervalo. Se esperan {len(PROTOCOLO)}. "
+                         "Revisa las horas y completa las aclaraciones antes de registrar.")
+    ruta = ruta_ronda(PRUEBA, a.ronda)
+    nuevo = not os.path.exists(ruta)
+    if not nuevo:
+        with open(ruta, encoding="utf-8", newline="") as f:
+            if any(r["hablante"] == a.hablante and r["ruido"] == a.ruido for r in csv.DictReader(f)):
+                raise SystemExit("Ese bloque ya está registrado en esta ronda.")
+    with open(ruta, "a", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         if nuevo:
             w.writerow(["hablante", "ruido", "esperada", "frase", "transcripcion", "reconocida", "resultado",
@@ -73,7 +92,7 @@ def registrar(a):
         for (esperada, frase), fila in zip(PROTOCOLO, filas):
             w.writerow([a.hablante, a.ruido, esperada, frase, fila["transcripcion"], intencion_reconocida(fila),
                         fila["resultado"], fila["confianza_stt"], fila["ms_fin_a_accion"], fila["fecha"]])
-    print(f"Guardadas {min(len(filas), len(PROTOCOLO))} filas de {a.hablante} ({a.ruido}) en {PRUEBA}")
+    print(f"Guardadas {len(filas)} filas de {a.hablante} ({a.ruido}) en {ruta}")
 
 
 def acierto(f):
@@ -82,12 +101,17 @@ def acierto(f):
     return f["reconocida"] == f["esperada"] and f["resultado"].startswith("ejecutada")
 
 
-def matriz(_a):
-    filas = list(csv.DictReader(open(PRUEBA, encoding="utf-8")))
+def matriz(a):
+    ruta = ruta_ronda(PRUEBA, a.ronda)
+    if not os.path.isfile(ruta):
+        raise SystemExit("Todavía no hay bloques registrados para esta ronda.")
+    with open(ruta, encoding="utf-8", newline="") as f:
+        filas = list(csv.DictReader(f))
+    salida = ruta_ronda(MATRIZ, a.ronda)
     esperadas = [e for e, _ in PROTOCOLO if e != "RECHAZAR"] + ["RECHAZAR"]
     columnas = sorted({f["reconocida"] for f in filas})
     cuenta = Counter((f["esperada"], f["reconocida"]) for f in filas)
-    with open(MATRIZ, "w", newline="", encoding="utf-8") as fo:
+    with open(salida, "w", newline="", encoding="utf-8") as fo:
         w = csv.writer(fo)
         w.writerow(["esperada \\ reconocida"] + columnas)
         for e in dict.fromkeys(esperadas):
@@ -112,7 +136,9 @@ def matriz(_a):
         med = f"{statistics.median(lat):.0f}" if lat else "-"
         print(f"| {h} | {r} | {exito:.0%} ({sum(acierto(f) for f in normales)}/{len(normales)}) | "
               f"{rech:.0%} ({sum(acierto(f) for f in rechazar)}/{len(rechazar)}) | {med} |")
-    print(f"\nMatriz guardada en {MATRIZ}")
+    hablantes = {f["hablante"] for f in filas
+                 if (f["hablante"], "silencio") in grupos and (f["hablante"], "ruido") in grupos}
+    print(f"\nHablantes con ambas condiciones: {len(hablantes)}/3. Matriz guardada en {salida}")
 
 
 if __name__ == "__main__":
@@ -121,9 +147,12 @@ if __name__ == "__main__":
     sub.add_parser("frases")
     r = sub.add_parser("registrar")
     r.add_argument("--hablante", required=True)
-    r.add_argument("--ruido", required=True, help="silencio o ruido")
-    r.add_argument("--desde", required=True, help='hora de inicio, "AAAA-MM-DD HH:MM"')
-    sub.add_parser("matriz")
+    r.add_argument("--ruido", required=True, choices=("silencio", "ruido"))
+    r.add_argument("--desde", required=True, help='hora de inicio, "AAAA-MM-DD HH:MM:SS"')
+    r.add_argument("--hasta", help='hora de fin, "AAAA-MM-DD HH:MM:SS"')
+    r.add_argument("--ronda", choices=("antes", "despues"))
+    m = sub.add_parser("matriz")
+    m.add_argument("--ronda", choices=("antes", "despues"))
     a = p.parse_args()
     if a.accion == "frases":
         for k, (e, f) in enumerate(PROTOCOLO, 1):

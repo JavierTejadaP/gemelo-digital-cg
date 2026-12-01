@@ -17,7 +17,8 @@ donde no hay nadie):
 1. Incendio con foco al azar (salió `OfLaboratorioComputo`) y una puerta bloqueada al azar
    (`MuroPasilloIzq/puerta6`).
 2. Piper dice cada orden a un WAV. Whisper la transcribe, pasa por el intérprete y el validador, y el
-   motor la ejecuta.
+   motor la ejecuta. El ensayo fuerza Ollama en la primera consulta, que pide la posición del avatar.
+   Para el resto usa la preferencia normal de la app, que consulta el modelo cuando hace falta.
 3. Piper dice la respuesta y se arma su pista de visemas.
 4. La simulación sigue hasta el final. Resultado: `pruebas/ensayo_final.csv`.
 
@@ -65,3 +66,31 @@ donde no hay nadie):
    La simulación va a paso fijo de 1/60 s, separada del render: la cámara no la cambia.
 8. Explicación matemática: V = (matriz de la cámara)⁻¹ y lookAt con filas r, u, −f (inspector: matrices y
    frustum congelado); A* con h = distancia en línea recta; normal mapping con la base TBN; visemas.
+
+## Confirmación de órdenes por voz
+
+Si el avatar propone una corrección, **Órdenes** muestra la transcripción y la frase completa
+que se ejecutaría. Pulsa **V** y di «sí, confirmo» o «no». También puedes usar **Confirmar orden**
+o **Descartar orden**. Si solo falta el destino, di o escribe el nombre del ambiente. El motor
+valida la orden nuevamente antes de encolarla. El CSV conserva la transcripción original y mide
+la latencia desde el primer turno, incluido el tiempo de aclaración.
+
+## Pruebas con las mismas muestras y con voluntarios
+
+```powershell
+.\build\Release\gemelo.exe --probar-voz --sin-ia build/revision-voz-vocabulario/wav
+python pruebas/prueba_stt.py frases
+python pruebas/prueba_stt.py registrar --hablante P1 --ruido silencio --ronda despues --desde "2026-12-02 10:00:05" --hasta "2026-12-02 10:03:50"
+python pruebas/prueba_stt.py matriz --ronda despues
+```
+
+La carpeta de WAV permite reutilizar exactamente la misma voz sintética en dos versiones. La
+prueba comprueba también el diálogo con transcripciones inyectadas para confirmar, descartar y
+precisar un destino. Las frases habladas por Piper quedan pendientes cuando hay una aclaración.
+
+Para el protocolo de micrófono, usa los códigos P1, P2 y P3 con tres voluntarios. Cada uno dice
+las doce frases en silencio y después con ruido de fondo. Anota el inicio y el fin de cada
+bloque, y resuelve o descarta cada aclaración antes de pasar a la siguiente frase. El script
+solo admite bloques completos y genera la matriz, los éxitos, los rechazos y la latencia por
+condición. La tanda completa son 72 turnos iniciales por ronda. Sustituye las horas del ejemplo
+por las que marque la PC durante la prueba.
