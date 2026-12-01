@@ -613,6 +613,42 @@ for m in muros:
             ab["carteles_hoja"] = [["cartel_covid", 0.30, 0.20, 1.62], ["horario_labc", 0.30, 0.22, 1.33]]
             ab["abierta"] = 20.0                    # casi cerrada (foto): los carteles se leen desde el pasillo
 
+# Cubículos 308, 309 y 310 (lado -Z, plano del 3ro; fotos de CUBIL N2, N3 y 5). Las fotos solo muestran
+# las puertas (con un cartel de papel con los nombres de los docentes: se genera sin nombres) y el
+# video del Cubículo 5 (IMG_1888) el interior: escritorios grises de metal con monitor, sillas negras,
+# estante de madera con libros y armario metálico. Los escritorios van donde los dibuja el plano
+# (px de la foto del plano; 'mira' = hacia dónde mira quien se sienta). Qué número corresponde a cada
+# puerta se dedujo del orden de las fotos (N2 junto al Comité de Calidad): CONFIRMAR.
+HUELLA_ESC = [1.20, 1.15, 0.275]
+RUMBO = {"sur": 0, "norte": 180, "este": 90, "oeste": -90}   # sur = -Z, este = -X (hacia el ingreso)
+cubiculos = []
+for nombre, xp, yp, mira in (
+        ("Cub308_1", 833, 977, "sur"), ("Cub308_2", 816, 1022, "este"), ("Cub308_3", 891, 1055, "sur"),
+        ("Cub308_4", 883, 1095, "norte"),
+        ("Cub309_1", 965, 1042, "este"), ("Cub309_2", 965, 1089, "este"), ("Cub309_3", 1001, 989, "oeste"),
+        ("Cub309_4", 1001, 1038, "oeste"), ("Cub309_5", 1001, 1089, "oeste"),
+        ("Cub310_1", 1045, 1059, "este"), ("Cub310_2", 1045, 1088, "este"), ("Cub310_3", 1075, 1059, "oeste")):
+    cubiculos.append(mueble("Escritorio" + nombre, "escritorio_cubiculo", X(xp), Z(yp), RUMBO[mira], HUELLA_ESC))
+ZF_I = Z(YI) + T / 2 + 0.02                              # cara interior de la fachada -Z
+for nombre, x in (("Cub308", 42.33 + T / 2 + 0.55), ("Cub309", 40.40), ("Cub310", 31.5 + T / 2 + 0.55)):
+    cubiculos.append(mueble("Estante" + nombre, "estante_libros", x, ZF_I, 0, [0.90, 0.35, 0.175]))
+# Armarios: en el 310 de espaldas al muro este; en el 308, al OESTE: junto al muro este queda el único
+# paso (1 m) entre ese muro y el cuartito cerrado, y un armario ahí lo dejaba en 58 cm (nadie salía).
+for nombre, x, rumbo in (("Cub308", 49.359 - T / 2, -90), ("Cub310", 31.5 + T / 2, 90)):
+    cubiculos.append(mueble("Armario" + nombre, "armario_metal", x, -3.2, rumbo, [0.90, 0.45, 0.225]))
+# cuartitos cerrados del plano dentro del 308 (x 865-920 px) y del 310 (el 312: x 1045-1100 px), desde
+# junto al muro del pasillo (y = 952 px) hacia el sur, con su puerta al sur (rumbo 180: +Z local -> -Z)
+for nombre, xa, xb in (("Deposito308", 865, 920), ("Cubiculo312", 1045, 1100)):
+    cubiculos.append(mueble(nombre, "cuarto_deposito", (X(xa) + X(xb)) / 2, Z(952), 180, [2.40, 3.50, 1.75]))
+for m in muros:
+    if m["nombre"] != "MuroPasilloIzq":
+        continue
+    for ab in m["aberturas"]:
+        x0 = m["desde"][0] + ab["pos"]
+        num = {42.5: "03", 39.0: "02", 34.1: "05"}.get(round(x0, 1))
+        if ab["tipo"] == "puerta" and num:
+            ab["carteles_hoja"] = [["cartel_cub" + num, 0.30, 0.21, 1.55]]
+
 # Dirección de Escuela (fotos de DIRECCION DE ESCUELA y video IMG_1892, 30/11). Se entra por el Hall 321
 # al pasaje 322; a la derecha, las puertas de la Dirección y del Cubículo; a la izquierda, las del baño
 # de docentes y del depósito. La oficina del director no se ve en las fotos (puerta cerrada): no se
@@ -853,7 +889,7 @@ datos = {
     "alto_piso": H, "espesor_muro": T, "alto_zocalo": ZOC,
     "ambientes": ambientes, "muros": muros, "barandas": barandas,
     "escaleras": escaleras, "columnas": columnas, "obstaculos": obstaculos,
-    "tarimas": tarimas + tarimas_lab_a + tarimas_lab_c, "mobiliario": mobiliario + secretaria + lab_computo + lab_a + lab_c, "personas": personas, "vigas": vigas, "detalles": detalles_, "techos": techos,
+    "tarimas": tarimas + tarimas_lab_a + tarimas_lab_c, "mobiliario": mobiliario + secretaria + lab_computo + lab_a + lab_c + cubiculos, "personas": personas, "vigas": vigas, "detalles": detalles_, "techos": techos,
     "pisos_inferiores": pisos_inferiores,
     "bajada": bajada,
     # Alrededor (vista aérea): áreas verdes y una vereda de concreto de 3 m frente al ingreso.

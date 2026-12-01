@@ -499,7 +499,10 @@ static int correrExperimentos(int semillas)
             std::cout << r.escenario << " s" << sem << ": " << r.evacuados << "/50 evacuados, " << r.sinRuta
                       << " atrapados, total " << r.tiempoTotal << " s, medio " << r.tiempoMedio << " s, " << us
                       << " us/paso | " << salidas << (bloqueos.empty() ? "" : " | bloqueos: " + bloqueos) << "\n";
-            if (sem == 1) exportarCSV(s, g, nombreBaseCSV(s, RUTA_PRUEBAS));
+            // Detalle por agente: de la semilla 1 y, en evacuación e incendio, de toda semilla donde
+            // alguien no salió (ahí es un error: ver en qué ambiente empezó). En el sismo quedan
+            // atrapados a propósito (bloquea salidas), así que no se exporta cada semilla.
+            if (sem == 1 || (r.evacuados < 50 && esc != 2)) exportarCSV(s, g, nombreBaseCSV(s, RUTA_PRUEBAS));
         }
     }
     return 0;

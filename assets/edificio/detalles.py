@@ -462,6 +462,57 @@ def modelo_muebles_guardados():
     return p
 
 
+def modelo_escritorio_cubiculo():
+    """Escritorio de docente de los cubículos (video IMG_1888 del Cubículo 5): metálico gris de
+    1.20 x 0.60 m con tablero negro a 0.75 m, cajonera a la derecha, monitor y teclado, y silla negra.
+    Quien lo usa mira a -Z local (la silla queda en +Z), como las mesas de cómputo."""
+    p = defaultdict(list)
+    p["negro"].append(caja(-0.60, 0.72, -0.30, 0.60, 0.75, 0.30))                       # tablero
+    p["gris_metal"] += [caja(-0.60, 0.0, -0.30, -0.57, 0.72, 0.28),                      # costado izq.
+                        caja(-0.57, 0.20, -0.30, 0.18, 0.72, -0.28),                     # faldón
+                        caja(0.18, 0.0, -0.30, 0.60, 0.72, 0.28)]                        # cajonera
+    p["negro"] += [caja(0.22, y, 0.28, 0.56, y + 0.005, 0.282) for y in (0.24, 0.46, 0.66)]  # juntas de cajones
+    p["laton"] += [caja(0.35, y, 0.282, 0.43, y + 0.015, 0.29) for y in (0.34, 0.56, 0.68)]  # tiradores
+    p["negro"] += [caja(-0.30, 0.82, -0.22, 0.20, 1.12, -0.20), caja(-0.07, 0.75, -0.22, -0.03, 0.83, -0.18),
+                   caja(-0.15, 0.75, -0.25, 0.05, 0.76, -0.15),                          # monitor y pie
+                   caja(-0.28, 0.75, -0.02, 0.12, 0.77, 0.12)]                           # teclado
+    p["luz"].append(caja(-0.28, 0.84, -0.199, 0.18, 1.10, -0.198))
+    _silla_negra(p, -0.10, 0.62)
+    return p
+
+
+def modelo_estante_libros():
+    """Estante de madera rojiza con libros y archivadores (video IMG_1888): 0.90 x 0.35 x 1.80 m,
+    5 repisas; contra la pared (z = 0), mira a +Z."""
+    p = defaultdict(list)
+    W, D, Ht = 0.90, 0.35, 1.80
+    p["madera"] += [caja(-W / 2, 0.0, 0.0, -W / 2 + 0.02, Ht, D), caja(W / 2 - 0.02, 0.0, 0.0, W / 2, Ht, D),
+                    caja(-W / 2 + 0.02, 0.0, 0.0, W / 2 - 0.02, Ht, 0.01)]               # costados y fondo
+    gen = np.random.default_rng(5)
+    colores = ["azul_oscuro", "rojo", "blanco", "amarillo", "verde", "negro"]
+    for k in range(5):
+        y = 0.05 + k * 0.36
+        p["madera"].append(caja(-W / 2 + 0.02, y - 0.02, 0.01, W / 2 - 0.02, y, D))     # repisa
+        x = -W / 2 + 0.04
+        while x < W / 2 - 0.10 and k < 4:                                                 # libros
+            a = gen.uniform(0.03, 0.07)
+            p[colores[gen.integers(len(colores))]].append(caja(x, y, 0.04, x + a, y + gen.uniform(0.20, 0.30), D - 0.05))
+            x += a + 0.003
+    return p
+
+
+def modelo_cuarto_deposito():
+    """Cuartito cerrado dentro del cubículo 308 (rectángulo del plano del 3ro: ~2.4 x 3.5 m), con su
+    puerta de madera cerrada al frente (+Z local). Pared crema con zócalo, del alto del piso."""
+    p = defaultdict(list)
+    W, D = 2.40, 3.50
+    p["zocalo"].append(caja(-W / 2, 0.0, 0.0, W / 2, 1.20, D))
+    p["pared"].append(caja(-W / 2, 1.20, 0.0, W / 2, 3.40, D))
+    p["madera_puerta"].append(caja(-0.40, 0.0, D, 0.40, 2.10, D + 0.03))
+    p["laton"].append(caja(0.28, 1.00, D + 0.03, 0.34, 1.04, D + 0.06))
+    return p
+
+
 def modelo_jardinera():
     """Tramo de 3.4 m de la jardinera de concreto de la azotea oeste (fotos IMG_1974-1976): cajón de
     0.60 m de ancho y 0.50 m de alto contra el parapeto (z = 0), con tierra, 3 arbustos y racimos de
@@ -747,6 +798,9 @@ MODELOS = {
     "camara_seguridad": modelo_camara_seguridad,
     "jardinera": modelo_jardinera,
     "varillas": modelo_varillas,
+    "escritorio_cubiculo": modelo_escritorio_cubiculo,
+    "estante_libros": modelo_estante_libros,
+    "cuarto_deposito": modelo_cuarto_deposito,
     "archivador": modelo_archivador,
     "bidon_bandejas": modelo_bidon_bandejas,
     "estante_archivos": modelo_estante_archivos,

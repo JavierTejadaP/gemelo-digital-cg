@@ -392,7 +392,15 @@
             0.4,
             0.16
           ],
-          "alto_hoja": 2.13
+          "alto_hoja": 2.13,
+          "carteles_hoja": [
+            [
+              "cartel_cub03",
+              0.3,
+              0.21,
+              1.55
+            ]
+          ]
         },
         {
           "pos": 35.484,
@@ -411,7 +419,15 @@
             0.4,
             0.16
           ],
-          "alto_hoja": 2.13
+          "alto_hoja": 2.13,
+          "carteles_hoja": [
+            [
+              "cartel_cub02",
+              0.3,
+              0.21,
+              1.55
+            ]
+          ]
         },
         {
           "pos": 34.125,
@@ -438,7 +454,15 @@
             0.4,
             0.16
           ],
-          "alto_hoja": 2.13
+          "alto_hoja": 2.13,
+          "carteles_hoja": [
+            [
+              "cartel_cub05",
+              0.3,
+              0.21,
+              1.55
+            ]
+          ]
         },
         {
           "pos": 28.125,
@@ -3707,6 +3731,291 @@
       ],
       "y": 0.175,
       "rumbo": 180
+    },
+    {
+      "nombre": "EscritorioCub308_1",
+      "tipo": "escritorio_cubiculo",
+      "pos": [
+        47.438,
+        -3.234
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        1.2,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "EscritorioCub308_2",
+      "tipo": "escritorio_cubiculo",
+      "pos": [
+        48.234,
+        -5.344
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        1.2,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "EscritorioCub308_3",
+      "tipo": "escritorio_cubiculo",
+      "pos": [
+        44.719,
+        -6.891
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        1.2,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "EscritorioCub308_4",
+      "tipo": "escritorio_cubiculo",
+      "pos": [
+        45.094,
+        -8.766
+      ],
+      "y": 0.0,
+      "rumbo": 180,
+      "huella": [
+        1.2,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "EscritorioCub309_1",
+      "tipo": "escritorio_cubiculo",
+      "pos": [
+        41.25,
+        -6.281
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        1.2,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "EscritorioCub309_2",
+      "tipo": "escritorio_cubiculo",
+      "pos": [
+        41.25,
+        -8.484
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        1.2,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "EscritorioCub309_3",
+      "tipo": "escritorio_cubiculo",
+      "pos": [
+        39.562,
+        -3.797
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        1.2,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "EscritorioCub309_4",
+      "tipo": "escritorio_cubiculo",
+      "pos": [
+        39.562,
+        -6.094
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        1.2,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "EscritorioCub309_5",
+      "tipo": "escritorio_cubiculo",
+      "pos": [
+        39.562,
+        -8.484
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        1.2,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "EscritorioCub310_1",
+      "tipo": "escritorio_cubiculo",
+      "pos": [
+        37.5,
+        -7.078
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        1.2,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "EscritorioCub310_2",
+      "tipo": "escritorio_cubiculo",
+      "pos": [
+        37.5,
+        -8.438
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        1.2,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "EscritorioCub310_3",
+      "tipo": "escritorio_cubiculo",
+      "pos": [
+        36.094,
+        -7.078
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        1.2,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "EstanteCub308",
+      "tipo": "estante_libros",
+      "pos": [
+        42.97,
+        -9.499
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        0.9,
+        0.35,
+        0.175
+      ]
+    },
+    {
+      "nombre": "EstanteCub309",
+      "tipo": "estante_libros",
+      "pos": [
+        40.4,
+        -9.499
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        0.9,
+        0.35,
+        0.175
+      ]
+    },
+    {
+      "nombre": "EstanteCub310",
+      "tipo": "estante_libros",
+      "pos": [
+        32.14,
+        -9.499
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        0.9,
+        0.35,
+        0.175
+      ]
+    },
+    {
+      "nombre": "ArmarioCub308",
+      "tipo": "armario_metal",
+      "pos": [
+        49.269,
+        -3.2
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        0.9,
+        0.45,
+        0.225
+      ]
+    },
+    {
+      "nombre": "ArmarioCub310",
+      "tipo": "armario_metal",
+      "pos": [
+        31.59,
+        -3.2
+      ],
+      "y": 0.0,
+      "rumbo": 90,
+      "huella": [
+        0.9,
+        0.45,
+        0.225
+      ]
+    },
+    {
+      "nombre": "Deposito308",
+      "tipo": "cuarto_deposito",
+      "pos": [
+        44.648,
+        -2.062
+      ],
+      "y": 0.0,
+      "rumbo": 180,
+      "huella": [
+        2.4,
+        3.5,
+        1.75
+      ]
+    },
+    {
+      "nombre": "Cubiculo312",
+      "tipo": "cuarto_deposito",
+      "pos": [
+        36.211,
+        -2.062
+      ],
+      "y": 0.0,
+      "rumbo": 180,
+      "huella": [
+        2.4,
+        3.5,
+        1.75
+      ]
     }
   ],
   "personas": [

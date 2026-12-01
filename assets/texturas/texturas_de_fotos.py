@@ -309,6 +309,26 @@ def placa_generada(nombre, lineas):
 TAPAR = {"horario_labc": [(0.15, 0.42, 0.31, 0.50)]}
 
 
+# Carteles de papel de las puertas de los cubículos (fotos de CUBIL N2, N3 y 5): los reales llevan los
+# NOMBRES de los docentes, así que se GENERAN con el mismo formato pero solo el encabezado y el número.
+CARTELES_CUBICULO = {"cartel_cub02": "02", "cartel_cub03": "03", "cartel_cub05": "05"}
+
+
+def cartel_cubiculo(nombre, numero):
+    from PIL import ImageDraw, ImageFont
+    W, H = 420, 300
+    im = Image.new("RGB", (W, H), (246, 246, 242))
+    d = ImageDraw.Draw(im)
+    d.rectangle([28, 28, W - 29, H - 29], outline=(20, 20, 20), width=3)
+    f1 = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 24)
+    for k, t in enumerate(("CUBÍCULO Y/O AMBIENTE", f"N° {numero}")):
+        w = d.textlength(t, font=f1)
+        y = 62 + 44 * k
+        d.text(((W - w) / 2, y), t, font=f1, fill=(20, 20, 20))
+        d.line([((W - w) / 2, y + 29), ((W + w) / 2, y + 29)], fill=(20, 20, 20), width=2)
+    im.save(os.path.join(SALIDA, nombre + ".jpg"), quality=90)
+
+
 def cartel(nombre, rel, caja, alto):
     im = abrir(rel, caja)
     for x0, y0, x1, y1 in TAPAR.get(nombre, []):
@@ -340,6 +360,8 @@ if __name__ == "__main__":
         hacer(cartel, n, rel, caja, alto)
     for n, (cartel_base, esquinas, tam) in FONDOS_VITRINA.items():   # después de los carteles
         fondo_vitrina(n, cartel_base, esquinas, tam)
+    for n, numero in CARTELES_CUBICULO.items():
+        cartel_cubiculo(n, numero)
     for n, lineas in PLACAS_GENERADAS.items():
         placa_generada(n, lineas)
     for n, (rel, esquinas, hojas) in PUERTAS.items():
