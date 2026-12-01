@@ -559,15 +559,15 @@ def modelo_camara_seguridad():
 
 
 def modelo_parlante():
-    """Parlante negro colgado en la pared del fondo del Lab A (IMG_..._155336): caja de
-    0.30 x 0.50 x 0.28 m sobre un soporte de pared, a 2.0 m del piso; mira a +Z local."""
+    """Parlante grande del Lab A (video IMG_2395 a los 86-97 s y VID_155144 a los 19 s): caja negra de
+    0.45 x 0.70 x 0.35 m colgada alto (2.1-2.8 m) en un soporte de pared, con el tubo del cable que
+    baja por la pared. Mira a +Z local."""
     p = defaultdict(list)
-    p["negro"] += [caja(-0.15, 2.0, 0.06, 0.15, 2.5, 0.34),                         # caja
-                   caja(-0.04, 2.15, 0.0, 0.04, 2.23, 0.06)]                        # soporte
-    p["gris_oscuro"] += [cilindro_z(0.0, 2.36, 0.34, 0.08, 0.004),                  # parlante grande
-                         cilindro_z(0.0, 2.12, 0.34, 0.04, 0.004)]                  # agudos
+    p["negro"] += [caja(-0.225, 2.10, 0.08, 0.225, 2.80, 0.43),                    # caja
+                   caja(-0.05, 2.30, 0.0, 0.05, 2.40, 0.08)]                         # soporte
+    p["gris_oscuro"] += [caja(-0.18, 2.16, 0.43, 0.18, 2.74, 0.435)]                 # rejilla del frente
+    p["blanco"].append(caja(-0.012, 0.30, 0.0, 0.012, 2.10, 0.02))                   # tubo del cable
     return p
-
 
 def cilindro_z(x, y, z, r, largo, lados=16):
     """Cilindro con eje en Z (de z a z + largo): parlantes, perillas que miran al frente."""

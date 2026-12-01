@@ -3625,6 +3625,96 @@
       ]
     },
     {
+      "nombre": "CarpetaCentroLabA_0_0",
+      "tipo": "carpeta_suelta",
+      "pos": [
+        21.0,
+        -5.3
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        0.45,
+        1.05,
+        0.275
+      ]
+    },
+    {
+      "nombre": "CarpetaCentroLabA_0_1",
+      "tipo": "carpeta_suelta",
+      "pos": [
+        21.0,
+        -6.2
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        0.45,
+        1.05,
+        0.275
+      ]
+    },
+    {
+      "nombre": "CarpetaCentroLabA_1_0",
+      "tipo": "carpeta_suelta",
+      "pos": [
+        22.2,
+        -5.3
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        0.45,
+        1.05,
+        0.275
+      ]
+    },
+    {
+      "nombre": "CarpetaCentroLabA_1_1",
+      "tipo": "carpeta_suelta",
+      "pos": [
+        22.2,
+        -6.2
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        0.45,
+        1.05,
+        0.275
+      ]
+    },
+    {
+      "nombre": "CarpetaCentroLabA_2_0",
+      "tipo": "carpeta_suelta",
+      "pos": [
+        23.4,
+        -5.3
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        0.45,
+        1.05,
+        0.275
+      ]
+    },
+    {
+      "nombre": "CarpetaCentroLabA_2_1",
+      "tipo": "carpeta_suelta",
+      "pos": [
+        23.4,
+        -6.2
+      ],
+      "y": 0.0,
+      "rumbo": -90,
+      "huella": [
+        0.45,
+        1.05,
+        0.275
+      ]
+    },
+    {
       "nombre": "MesaLabC_PasilloA_1",
       "tipo": "mesa_computo_doble",
       "pos": [
@@ -6076,7 +6166,7 @@
       "tipo": "parlante",
       "pos": [
         17.668,
-        -3.4
+        -4.2
       ],
       "y": 0.0,
       "rumbo": 90
@@ -6115,11 +6205,11 @@
       "nombre": "VentiladorPieLabA_0",
       "tipo": "ventilador_pie",
       "pos": [
-        26.43,
-        -8.399
+        27.585,
+        -7.332
       ],
-      "y": 0.0,
-      "rumbo": 200
+      "y": 0.175,
+      "rumbo": -90
     },
     {
       "nombre": "VentiladorPieLabA_1",

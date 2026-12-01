@@ -577,11 +577,16 @@ for k, z in enumerate((-4.6, -5.6, -6.6)):         # carpetas sueltas al fondo, 
                         [0.45, 1.05, 0.275]))       # misma huella que una carpeta de aula
 det("Pizarra_LabA", "pizarra", AX1, AZC + 0.5, -90, TAR_ALTO)
 det("Proyector_LabA", "proyector", AX1 - 3.2, AZC + 0.5)
-det("Parlante_LabA", "parlante", AX0, -3.4, 90)
+det("Parlante_LabA", "parlante", AX0, -4.2, 90)
 for i, x in enumerate((20.5, 24.5)):
     det(f"VentiladorLabA_{i}", "ventilador", x, AZ_PAS, 180)
 det("VentiladorLabA_Fondo", "ventilador", AX0, AZC - 1.5, 90)
-det("VentiladorPieLabA_0", "ventilador_pie", AX1 - TAR_FONDO - 0.5, AZ_FAC + 1.1, 200)
+det("VentiladorPieLabA_0", "ventilador_pie", AX1 - 0.45, AZC - 1.6, -90, TAR_ALTO)   # sobre la tarima (video)
+# Carpetas sueltas al centro del laboratorio (IMG_2395 a los 83 s, VID_155144 a los 22-26 s), mirando a la
+# pizarra; quedan pasos de ~1.7 m a cada lado, hacia las mesas.
+for k, x in enumerate((21.0, 22.2, 23.4)):
+    for f, z in enumerate((-5.3, -6.2)):
+        lab_a.append(mueble(f"CarpetaCentroLabA_{k}_{f}", "carpeta_suelta", x, z, -90, [0.45, 1.05, 0.275]))
 det("VentiladorPieLabA_1", "ventilador_pie", AX0 + 0.5, AZC + 1.2, 70)
 for i, fx in enumerate((0.2, 0.5, 0.8)):
     for k, dz in enumerate((-2.4, 0.0, 2.4)):
