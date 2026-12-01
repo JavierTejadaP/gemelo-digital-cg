@@ -1267,3 +1267,20 @@ como objetos (no bloques con foto) las vitrinas, las placas de egresados y el La
   en el Lab A: una mesa cerraba el paso a la puerta y la rejilla de navegación ponía nodos encima de
   la tarima. Se corrigió (5 mesas en esa pared; `grafo_nav.cpp` no pone nodos dentro de tarimas).
   Con 10 semillas: evacuación e incendio 500/500 evacuados, 0 atrapados (igual que antes).
+
+## 2026-12-01 — Claude (Claude Opus 5.5) — Piso de baldosas y pisos 1 y 2 según sus planos
+
+**Qué se pidió:** baldosas cuadradas y parejas con la foto del terrazo que tomó Javier, pasaje de la
+Dirección de 1.20 m y rehacer los pisos 1 y 2 con los planos de evacuación que fotografió.
+
+**Qué se hizo:**
+- Textura del piso (`texturas_de_fotos.py`, `terrazo_de_baldosa`): de la foto de UNA baldosa
+  (`assets/texturas/fuentes/baldosa_terrazo.jpg`) se endereza la baldosa, se dejan solo las piedritas
+  sobre el gris del terrazo y se arma un bloque de 2 x 2 baldosas de 40 cm con juntas.
+- Pasaje de la Dirección abierto a 1.20 m libres (en el plano sus líneas se comían el espacio).
+- Pisos 1 y 2 (`assets/edificio/pisos12.py`): digitalizados de sus planos (SE-FM-1.2.11-a y -b,
+  copias en `docs/`). El edificio mide ~77.5 m: hall central con salida a ambos lados en el 1ro y a
+  la pasarela en el 2do, Escalera 02 al oeste y azotea sobre el 2do donde no hay 3er piso. Los px de
+  cada plano se pasan a metros por tramos, anclados en columnas que se ven en los tres planos.
+  Antes, los pisos 1 y 2 eran copias del 3ro con cambios estimados de videos.
+- Evacuación con 10 semillas: 500/500 evacuados en evacuación e incendio (igual que antes).

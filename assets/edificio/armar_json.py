@@ -596,20 +596,14 @@ det("MueblesGuardados_Pasaje", "muebles_guardados", 14.062 - T / 2, (Z(Y_PASAJE0
 
 
 # ----------------------------------------------------------------------------------------------
-# PISOS 1 y 2 (videos del 28/11: IMG_2002 = 1er piso; IMG_1970, IMG_2007 y VID_..._155912
-# = 2do piso; foto de la fachada y vista aérea).
-# NO hay plano de los pisos 1 y 2: se repite la distribución del 3ro (mismo pasillo, ejes y fachadas,
-# que en los videos se ven iguales) y se cambia lo que se ve distinto:
+# PISOS 1 y 2: de sus PLANOS DE EVACUACIÓN (SE-FM-1.2.11-a y -b, 2018; ver pisos12.py). El edificio
+# mide ~77.5 m; el 3ro (Informática) ocupa los primeros 49.36 m y el resto es azotea. Hall central
+# (x = 38.67-42.33) con salida a ambos lados en el 1ro y a la pasarela en el 2do; Escalera 02 al oeste.
+# De las fotos y videos del 28/11 se conserva lo que el plano no dibuja en detalle:
 #  - Bajo la terraza del 3ro está el BLOQUE DE INGRESO de ladrillo (foto de la fachada). 1er piso:
 #    puerta de madera de dos hojas y ventana angosta con reja; 2do: ventana angosta y ventana ancha.
-#    El costado hacia la escalera es de mayólica (IMG_2002 a los 104-108 s) y tiene el vano a ella. En los pisos 1 y 2 NO hay mampara: el pasillo llega directo al hall del bloque.
-#  - HALL LATERAL entre los ejes x = 30.7-35.0 (1er piso) y 31.5-35.0 (2do piso):
-#      1er piso (IMG_2002, 38-50 s): hacia +Z, con una vidriera de marcos de madera y puerta afuera.
-#      2do piso (IMG_1970, 46-64 s): hacia -Z, con una mampara a la PASARELA exterior que va a los
-#      otros pabellones (IMG_2007, VID_..._155912). En la vista aérea la pasarela sale del lado
-#      suroeste, a ~72 % del largo, perpendicular al edificio, ~20 m y ~3.5 m de ancho.
-#    La posición a lo largo del pasillo se estimó con los tiempos de los videos: CONFIRMAR con wincha.
-#  - Ambos: tuberías bajo el techo del pasillo y plafones cuadrados en vez de fluorescentes.
+#    El costado hacia la escalera es de mayólica (IMG_2002 a los 104-108 s) y tiene el vano a ella.
+#  - Tuberías bajo el techo del pasillo y plafones cuadrados en vez de fluorescentes.
 import copy
 XB0, XB1 = X_SAL, X_ING                                 # bloque de ingreso: debajo de la terraza
 ZB0, ZB1 = Z_TER_I, Z_TER_D
@@ -638,54 +632,23 @@ FRANJA = [{"nombre": "BloqueIngreso_Franja", "caja": [XB0 - 0.12, H - 0.45, ZB0 
 
 def detalles_pasillo_inferior():
     lista = []
-    for i in range(13):                                # cada 3.5 m a lo largo del pasillo
+    for i in range(21):                                # cada 3.5 m a lo largo del pasillo (77 m)
         x = 5.0 + 3.5 * i
         lista.append({"nombre": f"Tuberia_{i}", "tipo": "tuberia", "pos": [x, round(Z_DER - 0.35, 3)],
                       "y": 0.0, "rumbo": 0})
         lista.append({"nombre": f"Plafon_{i}", "tipo": "plafon", "pos": [x, 0.0], "y": 0.0, "rumbo": 0})
     return lista
 
-def con_vano(nombre, x0, x1, tipo="vano", y1=2.13, extra=()):
-    """Copia de un muro del 3er piso a lo largo de X con un vano entre x0 y x1: se quitan las
-    aberturas que caen ahí y se agregan las 'extra' (x0, x1, tipo, y0, y1) en metros."""
-    m = copy.deepcopy(next(o for o in muros if o["nombre"] == nombre))
-    xa = m["desde"][0]
-    s0, s1 = x0 - xa, x1 - xa
-    m["aberturas"] = [o for o in m["aberturas"] if o["pos"] + o["ancho"] <= s0 or o["pos"] >= s1]
-    m["aberturas"].append(_ab(s0, s1 - s0, tipo, 0.0, y1))
-    for e0, e1, t, y0, ya in extra:
-        m["aberturas"].append(_ab(e0 - xa, e1 - e0, t, y0, ya))
-    return m
-
-def muro_libre(nombre, desde, hasta, material="pared", alto=H, aberturas=(), espesor=T):
-    return {"nombre": nombre, "desde": desde, "hasta": hasta, "alto": alto, "espesor": espesor,
-            "material": material, "aberturas": list(aberturas)}
-
-X_EJE_35 = X(1097)                                     # eje de columnas en x = 35.04
-# --- 1er piso: hall lateral hacia +Z con vidriera de madera
-H1_X0, H1_X1 = X(X_DIV_35) + T / 2, X_EJE_35 - T / 2
-muros_p1 = bloque_ingreso(1) + [
-    con_vano("MuroPasilloDer", H1_X0, H1_X1),
-    con_vano("FachadaDer", H1_X0, H1_X1, y1=2.80,
-             extra=[(29.1, 30.5, "ventana", 1.30, 2.76), (35.3, 37.6, "ventana", 1.30, 2.76)]),
-    muro_libre("VidrieraHall", [H1_X0, Z(YD)], [H1_X1, Z(YD)], "vidrio", 2.80,
-               [_ab(1.40, 1.40, "vano", 0.0, 2.13)]),
-    muro_libre("DivHallLateral", [X_EJE_35, Z(YPD)], [X_EJE_35, Z(YD)])]
-amb_p1 = [{"nombre": "HallLateral_CONFIRMAR", "rect": [X(X_DIV_35), Z(YPD), X_EJE_35, Z(YD)]},
-          {"nombre": "Ambiente_35_39", "rect": [X_EJE_35, Z(YPD), X(1020), Z(YD)]}]
-# --- 2do piso: hall lateral hacia -Z con mampara a la pasarela exterior
-H2_X0, H2_X1 = X(1173) + T / 2, X_EJE_35 - T / 2
+# --- Distribución de los pisos 1 y 2: de SUS planos de evacuación (pisos12.py) ---
+import pisos12
+from pisos12 import X_HALL0, X_HALL1
+COL_12, VIG_12 = pisos12.columnas_y_vigas()
+P2, P1 = pisos12.piso2(), pisos12.piso1()
+# 2do piso: el hall central da a la PASARELA exterior (lado -Z) que va a los otros pabellones
+# (videos IMG_2007 y VID_..._155912; vista aérea: perpendicular al edificio, ~20 m, ~3.5 m de ancho).
+H2_X0, H2_X1 = X_HALL0 + T / 2, X_HALL1 - T / 2
 L_PASARELA, Z_FACH_I = 20.0, Z(YI)
 Z_FIN_PAS = round(Z_FACH_I - L_PASARELA, 3)
-muros_p2 = bloque_ingreso(2) + [
-    con_vano("MuroPasilloIzq", H2_X0, H2_X1),
-    con_vano("FachadaIzq", H2_X0, H2_X1, y1=2.80, extra=[(35.3, 37.8, "ventana", 1.30, 2.76)]),
-    muro_libre("MamparaPasarela", [H2_X0, Z_FACH_I], [H2_X1, Z_FACH_I], "vidrio", 2.80,
-               [_ab(1.00, 1.40, "vano", 0.0, 2.13)]),
-    muro_libre("DivHallPasarela", [X_EJE_35, Z(YPI)], [X_EJE_35, Z(YI)])]
-amb_p2 = [{"nombre": "HallPasarela_CONFIRMAR", "rect": [X(1173), Z(YI), X_EJE_35, Z(YPI)]},
-          {"nombre": "Ambiente_35_39", "rect": [X_EJE_35, Z(YI), X(1020), Z(YPI)]},
-          {"nombre": "Pasarela_CONFIRMAR", "rect": [H2_X0, Z_FIN_PAS, H2_X1, Z_FACH_I]}]
 bar_p2 = [{"nombre": "BarandaPasarela_A", "desde": [H2_X0, Z_FACH_I], "hasta": [H2_X0, Z_FIN_PAS]},
           {"nombre": "BarandaPasarela_B", "desde": [H2_X1, Z_FACH_I], "hasta": [H2_X1, Z_FIN_PAS]}]
 # losa de la pasarela (30 cm) y columnas cada ~6.7 m hasta el suelo (y = -H en el sistema del 2do piso)
@@ -693,23 +656,20 @@ vig_p2 = [{"nombre": "LosaPasarela", "caja": [H2_X0, -0.40, Z_FIN_PAS, H2_X1, -0
 for k, z in enumerate((Z_FACH_I - 6.7, Z_FACH_I - 13.4, Z_FIN_PAS + 0.3)):
     for lado, x in (("A", H2_X0 + 0.2), ("B", H2_X1 - 0.2)):
         vig_p2.append({"nombre": f"ColumnaPasarela_{k}{lado}", "caja": [x - 0.15, -H, z - 0.15, x + 0.15, -0.40, z + 0.15]})
+amb_pasarela = [{"nombre": "Pasarela", "rect": [H2_X0, Z_FIN_PAS, H2_X1, Z_FACH_I]}]
 
-# Fondo del pasillo en los pisos 1 y 2: sin la caseta del EFIN; el pasillo llega a una ventana en la
-# fachada del fondo (IMG_1970, 56-60 s; IMG_2002, 0-12 s).
-fondo_p12 = copy.deepcopy(next(o for o in muros if o["nombre"] == "FachadaFondo"))
-fondo_p12["aberturas"].append(_ab(Z(YPD) - fondo_p12["desde"][1] - 2.75, 1.8, "ventana", 1.0, 2.6))
-FONDO_P12 = {"nombre": "FondoPasillo", "rect": [X(867), Z(YPI), X(XFIN), Z(YPD)]}
-TERRAZA = ["TerrazaIngreso", "Torre_LadoTerraza", "Torre_PilarLadrillo", "MamparaIngreso", "Torre_Techo", "TechoAzotea",
-           "MuroEFIN", "MuroEFIN_Lado", "EFIN_ServicioTecnico", "PasoFondo", "FachadaFondo"]
 HALL = {"nombre": "HallBloqueIngreso", "rect": [XB0, ZB0, XB1, ZB1]}
+CONSERVAR = ["Torre_Frente", "Torre_Fondo", "CajaEscalera01"]   # la caja de la Escalera 01 es la misma
 pisos_inferiores = [
     {"nombre": "Piso2", "nivel": 2, "elevacion": H, "escalera": True, "hay_piso_abajo": True,
-     "quitar": TERRAZA + ["MuroPasilloIzq", "FachadaIzq", "Cubiculos310_311_312"],
-     "ambientes": [HALL, FONDO_P12] + amb_p2, "muros": muros_p2 + [fondo_p12], "barandas": bar_p2, "vigas": FRANJA + vig_p2,
+     "conservar": CONSERVAR, "ambientes": [HALL] + P2.ambientes + amb_pasarela,
+     "muros": bloque_ingreso(2) + P2.muros, "barandas": bar_p2, "columnas": COL_12,
+     "vigas": VIG_12 + FRANJA + vig_p2, "escaleras": [pisos12.escalera02(escaleras[0])],
      "detalles": detalles_pasillo_inferior()},
     {"nombre": "Piso1", "nivel": 1, "elevacion": 0.0, "escalera": False, "hay_piso_abajo": False,
-     "quitar": TERRAZA + ["MuroPasilloDer", "FachadaDer", "Aula5_Info5"],
-     "ambientes": [HALL, FONDO_P12] + amb_p1, "muros": muros_p1 + [fondo_p12], "vigas": FRANJA, "detalles": detalles_pasillo_inferior()},
+     "conservar": CONSERVAR, "ambientes": [HALL] + P1.ambientes,
+     "muros": bloque_ingreso(1) + P1.muros, "columnas": COL_12, "vigas": VIG_12 + FRANJA,
+     "detalles": detalles_pasillo_inferior()},
 ]
 
 # La caja de la escalera termina en el 3er piso (el edificio tiene 3 pisos, sin 4to ni caseta en el
@@ -732,6 +692,16 @@ vigas.append({"nombre": "FranjaFachadaFondo", "caja": [X(XFIN) + T / 2, H - 0.45
 # La app la oculta cuando la cámara está encima (nombre "TechoAzotea"), para ver la simulación.
 vigas.append({"nombre": "TechoAzotea", "caja": [X_ING, H, Z(YI) - T / 2, X(XFIN) + T / 2, H + 0.15, Z(YD) + T / 2],
               "material": "techo"})
+# Azotea oeste: sobre los pisos 1 y 2, desde el fin del 3er piso hasta la fachada oeste (plano del 3ro:
+# esa zona es techo). Losa a la altura del piso del 3ro (y = 0 en su sistema) y parapeto de 1 m.
+# Empieza en el eje del muro del fondo del 3ro (dentro de él: sus caras no coinciden).
+XO = pisos12.X_OESTE + T / 2
+vigas.append({"nombre": "TechoAzoteaOeste", "caja": [X(XFIN), -0.10, Z(YI) - T / 2, XO, 0.15, Z(YD) + T / 2],
+              "material": "techo"})
+for nombre, caja_ in (("ParapetoAzotea_N", [X(XFIN) + T / 2, 0.15, Z(YD) - 0.03, XO, 1.0, Z(YD) + T / 2]),
+                      ("ParapetoAzotea_S", [X(XFIN) + T / 2, 0.15, Z(YI) - T / 2, XO, 1.0, Z(YI) + 0.03]),
+                      ("ParapetoAzotea_O", [XO - 0.15, 0.15, Z(YI) + 0.03, XO, 1.0, Z(YD) - 0.03])):
+    vigas.append({"nombre": nombre, "caja": caja_, "material": "parapeto"})
 vigas.append({"nombre": "Torre_Techo", "caja": [X_SAL - T / 2, H, Z_TORRE - T / 2, X_ING, H + 0.15, Z_TER_I + T / 2]})
 # ----------------------------------------------------------------------------------------------
 # RUTA DE BAJADA (navegación por los 3 pisos). La simulación de emergencia (fuego, humo, choques)
@@ -743,8 +713,7 @@ vigas.append({"nombre": "Torre_Techo", "caja": [X_SAL - T / 2, H, Z_TORRE - T / 
 XA = round(CAJA_ESC[0] + ESC_W / 2, 3)             # carril del tramo A (baja desde cada piso)
 XB = round(CAJA_ESC[2] - ESC_W / 2, 3)             # carril del tramo B (llega a cada piso)
 ZD = round(CAJA_ESC[1] + ESC_D / 2, 3)             # centro del descanso con ventana
-X_P2 = round((X(1173) + T / 2 + X_EJE_35 - T / 2) / 2, 3)       # eje del hall de la pasarela (2do)
-X_P1 = round((X(X_DIV_35) + T / 2 + X_EJE_35 - T / 2) / 2, 3)   # eje del hall lateral (1ro)
+X_P2 = X_P1 = round((X_HALL0 + X_HALL1) / 2, 3)    # eje del hall central (pisos 1 y 2)
 def nb(nombre, tipo, x, y, z): return {"nombre": nombre, "tipo": tipo, "pos": [round(x, 3), y, round(z, 3)]}
 bajada = {"nodos": [
     nb("Llegada 2do piso", "lugar", XB, -H, Z_HUECO + 0.35),

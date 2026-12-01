@@ -649,7 +649,7 @@ def armar_piso(escena, raiz, piso, elevacion, datos, pre, hechas):
         agregar("Barandas", br["nombre"], piezas_baranda(br))
     for es in datos["escaleras"]:
         agregar("Escaleras", es["nombre"],
-                escalera_u(es, H, datos["hay_piso_abajo"], datos.get("hay_piso_arriba", False)) if es.get("forma") == "U" else piezas_escalera(es))
+                escalera_u(es, H, datos["hay_piso_abajo"], es.get("hay_piso_arriba", datos.get("hay_piso_arriba", False))) if es.get("forma") == "U" else piezas_escalera(es))
     for t in datos.get("techos", []):
         agregar("Techos", t["nombre"], techo_metalico(t))
     for c in datos["columnas"]:                      # pilastras: con zócalo y contrazócalo como el muro
@@ -692,20 +692,20 @@ def armar_piso(escena, raiz, piso, elevacion, datos, pre, hechas):
 
 
 def datos_otro_piso(datos, p):
-    """Piso 1 o 2 (SIN plano propio): repite la distribución del 3ro (muros, columnas, vigas,
-    escalera) menos lo que está en p["quitar"], y le suma lo propio que muestran los videos.
-    Con "copiar": false solo lleva lo suyo. Sin mobiliario de aulas ni tarimas."""
-    fuera = set(p.get("quitar", []))
-    copiar = p.get("copiar", True)
-    base = lambda clave: [o for o in datos.get(clave, []) if o["nombre"] not in fuera] if copiar else []
+    """Piso 1 o 2: su propia distribución (planos de los pisos 1 y 2, ver pisos12.py) más lo que
+    comparte con el 3ro. p["conservar"] = nombres de muros y ambientes del 3ro que se repiten (la
+    caja de la Escalera 01); el resto es propio del piso. Sin mobiliario de aulas ni tarimas."""
+    dentro = set(p.get("conservar", []))
+    base = lambda clave: [o for o in datos.get(clave, []) if o["nombre"] in dentro]
     return {
         "alto_zocalo": datos["alto_zocalo"], "alto_piso": datos["alto_piso"],
         "hay_piso_abajo": p["hay_piso_abajo"], "hay_piso_arriba": p.get("hay_piso_arriba", True),
         "ambientes": base("ambientes") + p.get("ambientes", []),
         "muros": base("muros") + p.get("muros", []),
         "barandas": p.get("barandas", []),
-        "escaleras": [e for e in datos["escaleras"] if p["escalera"] and e.get("forma") == "U"],
-        "columnas": base("columnas"), "vigas": base("vigas") + p.get("vigas", []),
+        "escaleras": [e for e in datos["escaleras"] if p["escalera"] and e.get("forma") == "U"]
+                     + p.get("escaleras", []),
+        "columnas": p.get("columnas", []), "vigas": p.get("vigas", []),
         "detalles": p.get("detalles", []),
     }
 
