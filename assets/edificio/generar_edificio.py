@@ -218,6 +218,22 @@ def puerta(piezas, a, b, ab, esp):
         for c0, c1 in ((s0, sm - 0.03), (sm + 0.03, s1)):                                   # junquillo blanco
             for yy0, yy1 in ((ha + 0.07, ha + 0.10), (y1 - 0.03, y1)):
                 piezas["aluminio"].append(caja_en_muro(a, b, c0, c1, yy0, yy1, 0.03))
+        # Lo que cubre el vidrio de arriba en el 2do piso (fotos de SEGUNDO PISO): "reja" = barrotes
+        # verticales y horizontales de fierro blanco (puertas dobles); "persiana" = tablillas
+        # horizontales (puertas simples). Más gruesas que el vidrio: no comparten cara con él.
+        y_a, y_b = ha + 0.10, y1 - 0.03
+        if ab.get("sobre") == "reja":
+            nb = max(2, round((s1 - s0) / 0.14))          # (no "n": es la normal del muro)
+            for i in range(1, nb):
+                si = s0 + i * (s1 - s0) / nb
+                piezas["blanco"].append(caja_en_muro(a, b, si - 0.008, si + 0.008, y_a, y_b, 0.03))
+            ym = (y_a + y_b) / 2
+            piezas["blanco"].append(caja_en_muro(a, b, s0, s1, ym - 0.008, ym + 0.008, 0.03))
+        elif ab.get("sobre") == "persiana":
+            yy = y_a + 0.03
+            while yy < y_b - 0.02:
+                piezas["blanco"].append(caja_en_muro(a, b, s0, s1, yy - 0.012, yy + 0.012, 0.025))
+                yy += 0.07
     # Placa con el nombre del ambiente, sobre el travesaño (como en las fotos), del lado del pasillo
     if ab.get("placa"):
         pw, ph = ab.get("tam_placa", [0.40, 0.16])

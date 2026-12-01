@@ -736,6 +736,18 @@ import pisos12
 from pisos12 import X_HALL0, X_HALL1
 COL_12, VIG_12 = pisos12.columnas_y_vigas()
 P2, P1 = pisos12.piso2(), pisos12.piso1()
+# Puertas del pasillo del 2do piso (fotos de SEGUNDO PISO, IMG_2419-2465): hoja de 2.13 m de madera
+# y encima un vidrio hasta ~2.95 m. Las anchas (>= 1 m) son DOBLES, con ventanita en cada hoja y
+# barrotes blancos sobre el vidrio; las angostas, simples con persiana blanca.
+for m in P2.muros:
+    if m["nombre"].startswith("MuroPasillo"):
+        for ab in m["aberturas"]:
+            if ab["tipo"] == "puerta":
+                doble = ab["ancho"] >= 1.0
+                ab.update({"alto_hoja": 2.13, "y1": 2.95, "hojas": 2 if doble else 1,
+                           "sobre": "reja" if doble else "persiana", "abierta": 75.0})
+                if doble:
+                    ab["ventanita"] = [0.14, 0.30, 1.55]
 # 2do piso: el hall central da a la PASARELA exterior (lado -Z) que va a los otros pabellones
 # (videos IMG_2007 y VID_..._155912; vista aérea: perpendicular al edificio, ~20 m, ~3.5 m de ancho).
 H2_X0, H2_X1 = X_HALL0 + T / 2, X_HALL1 - T / 2

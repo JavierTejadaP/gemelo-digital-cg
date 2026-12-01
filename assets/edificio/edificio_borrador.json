@@ -8289,64 +8289,135 @@
               "pos": 64.778,
               "ancho": 1.19,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "sobre": "reja",
+              "abierta": 75.0,
+              "ventanita": [
+                0.14,
+                0.3,
+                1.55
+              ]
             },
             {
               "pos": 57.476,
               "ancho": 1.623,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "sobre": "reja",
+              "abierta": 75.0,
+              "ventanita": [
+                0.14,
+                0.3,
+                1.55
+              ]
             },
             {
               "pos": 55.691,
               "ancho": 0.649,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 1,
+              "sobre": "persiana",
+              "abierta": 75.0
             },
             {
               "pos": 46.82,
               "ancho": 1.298,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "sobre": "reja",
+              "abierta": 75.0,
+              "ventanita": [
+                0.14,
+                0.3,
+                1.55
+              ]
             },
             {
               "pos": 29.054,
               "ancho": 1.62,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "sobre": "reja",
+              "abierta": 75.0,
+              "ventanita": [
+                0.14,
+                0.3,
+                1.55
+              ]
             },
             {
               "pos": 22.033,
               "ancho": 1.08,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "sobre": "reja",
+              "abierta": 75.0,
+              "ventanita": [
+                0.14,
+                0.3,
+                1.55
+              ]
             },
             {
               "pos": 15.283,
               "ancho": 1.134,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "sobre": "reja",
+              "abierta": 75.0,
+              "ventanita": [
+                0.14,
+                0.3,
+                1.55
+              ]
             },
             {
               "pos": 9.775,
               "ancho": 0.648,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 1,
+              "sobre": "persiana",
+              "abierta": 75.0
             },
             {
               "pos": 4.536,
               "ancho": 1.62,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "sobre": "reja",
+              "abierta": 75.0,
+              "ventanita": [
+                0.14,
+                0.3,
+                1.55
+              ]
             }
           ]
         },
@@ -8531,50 +8602,93 @@
               "pos": 34.076,
               "ancho": 0.702,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 1,
+              "sobre": "persiana",
+              "abierta": 75.0
             },
             {
               "pos": 31.916,
               "ancho": 0.648,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 1,
+              "sobre": "persiana",
+              "abierta": 75.0
             },
             {
               "pos": 25.597,
               "ancho": 1.297,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "sobre": "reja",
+              "abierta": 75.0,
+              "ventanita": [
+                0.14,
+                0.3,
+                1.55
+              ]
             },
             {
               "pos": 22.195,
               "ancho": 1.242,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "sobre": "reja",
+              "abierta": 75.0,
+              "ventanita": [
+                0.14,
+                0.3,
+                1.55
+              ]
             },
             {
               "pos": 18.253,
               "ancho": 0.864,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 1,
+              "sobre": "persiana",
+              "abierta": 75.0
             },
             {
               "pos": 8.154,
               "ancho": 1.243,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "sobre": "reja",
+              "abierta": 75.0,
+              "ventanita": [
+                0.14,
+                0.3,
+                1.55
+              ]
             },
             {
               "pos": 2.484,
               "ancho": 0.648,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 1,
+              "sobre": "persiana",
+              "abierta": 75.0
             }
           ]
         },
@@ -8682,22 +8796,49 @@
               "pos": 25.964,
               "ancho": 1.19,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "sobre": "reja",
+              "abierta": 75.0,
+              "ventanita": [
+                0.14,
+                0.3,
+                1.55
+              ]
             },
             {
               "pos": 18.662,
               "ancho": 1.623,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "sobre": "reja",
+              "abierta": 75.0,
+              "ventanita": [
+                0.14,
+                0.3,
+                1.55
+              ]
             },
             {
               "pos": 4.598,
               "ancho": 1.623,
               "y0": 0.0,
-              "y1": 2.13,
-              "tipo": "puerta"
+              "y1": 2.95,
+              "tipo": "puerta",
+              "alto_hoja": 2.13,
+              "hojas": 2,
+              "sobre": "reja",
+              "abierta": 75.0,
+              "ventanita": [
+                0.14,
+                0.3,
+                1.55
+              ]
             }
           ]
         },
