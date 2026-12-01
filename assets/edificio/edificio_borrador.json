@@ -916,7 +916,7 @@
           "y0": 0.9,
           "y1": 2.95,
           "tipo": "ventana",
-          "cortina": "azul_oscuro",
+          "cortina": "morado",
           "cortina_larga": true
         },
         {
@@ -925,7 +925,7 @@
           "y0": 0.9,
           "y1": 2.95,
           "tipo": "ventana",
-          "cortina": "azul_oscuro",
+          "cortina": "morado",
           "cortina_larga": true
         }
       ]
@@ -1135,7 +1135,7 @@
           "y0": 0.9,
           "y1": 3.0,
           "tipo": "ventana",
-          "cortina": "azul_oscuro",
+          "cortina": "morado",
           "cortina_larga": true
         }
       ]
@@ -1705,19 +1705,6 @@
     }
   ],
   "obstaculos": [
-    {
-      "nombre": "GabineteIncendio",
-      "centro": [
-        27.328,
-        1.675
-      ],
-      "tam": [
-        0.8,
-        1.2,
-        0.25
-      ],
-      "material": "rojo"
-    },
     {
       "nombre": "Ducto308",
       "centro": [
@@ -3205,7 +3192,7 @@
     },
     {
       "nombre": "EscritorioSecretaria2",
-      "tipo": "escritorio_secretaria",
+      "tipo": "escritorio_negro",
       "pos": [
         4.95,
         3.15
@@ -3213,9 +3200,9 @@
       "y": 0.0,
       "rumbo": 180,
       "huella": [
-        1.95,
-        1.75,
-        0.35
+        1.2,
+        1.25,
+        0.3
       ]
     },
     {
@@ -3223,10 +3210,25 @@
       "tipo": "mesa_hervidor",
       "pos": [
         3.606,
-        2.55
+        2.45
       ],
       "y": 0.0,
       "rumbo": 90,
+      "huella": [
+        0.62,
+        0.52,
+        0.25
+      ]
+    },
+    {
+      "nombre": "ArmarioMaderaSec",
+      "tipo": "armario_madera",
+      "pos": [
+        6.4,
+        9.519
+      ],
+      "y": 0.0,
+      "rumbo": 180,
       "huella": [
         0.9,
         0.45,
@@ -5073,6 +5075,16 @@
       "rumbo": 0
     },
     {
+      "nombre": "GabineteIncendio",
+      "tipo": "gabinete_incendio",
+      "pos": [
+        27.328,
+        1.785
+      ],
+      "y": 0.0,
+      "rumbo": 180
+    },
+    {
       "nombre": "BancaLarga_3",
       "tipo": "banca_larga",
       "pos": [
@@ -5773,14 +5785,34 @@
       "rumbo": 90
     },
     {
-      "nombre": "VentiladorPieSec",
-      "tipo": "ventilador_pie",
+      "nombre": "VentiladorSec_1",
+      "tipo": "ventilador",
       "pos": [
-        6.0,
-        3.25
+        6.941,
+        5.6
+      ],
+      "y": 0.2,
+      "rumbo": -90
+    },
+    {
+      "nombre": "VentiladorSec_2",
+      "tipo": "ventilador",
+      "pos": [
+        4.3,
+        1.965
+      ],
+      "y": 0.2,
+      "rumbo": 0
+    },
+    {
+      "nombre": "BotiquinSec",
+      "tipo": "botiquin",
+      "pos": [
+        6.941,
+        3.4
       ],
       "y": 0.0,
-      "rumbo": 160
+      "rumbo": -90
     },
     {
       "nombre": "CalendarioSec",

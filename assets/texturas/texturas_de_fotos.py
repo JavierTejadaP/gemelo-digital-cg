@@ -48,6 +48,7 @@ CARTELES = {
     # Carteles de la puerta del Lab C (fotos de LAB C, 27/11): medidas COVID y horario del laboratorio
     # Carteles pegados en el frente de la caseta del EFIN (FONDO (TECNICOS)/IMG_1887): botiquín,
     # primeros auxilios, aviso y una hoja, sobre la madera
+    "reloj":            ("PASILLO/IMG_1860.MOV@0.0", (0.156, 0.30, 0.89, 0.49), 200),   # números del reloj
     "carteles_efin":    ("FONDO (TECNICOS)/IMG_1887.JPG", (0.21, 0.19, 0.50, 0.62), 400),
     "cartel_covid":     ("LAB C/IMG_20261127_152137.jpg", (0.20, 0.10, 0.94, 0.76), 300),
     "horario_labc":     ("LAB C/IMG_20261127_152139.jpg", (0.22, 0.14, 0.99, 0.90), 300),

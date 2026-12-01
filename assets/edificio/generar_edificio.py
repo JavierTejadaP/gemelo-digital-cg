@@ -41,7 +41,7 @@ MATERIALES = {
     "madera":   ([0.55, 0.25, 0.14, 1.0], 0.7, "madera", (0.43, 0.88)),
     "madera_puerta": ([0.50, 0.22, 0.12, 1.0], 0.5, "madera_puerta", (0.45, 1.10)),  # tablas barnizadas
     "negro":    ([0.08, 0.08, 0.08, 1.0], 0.5, None, None),
-    "vidrio":   ([0.78, 0.86, 0.90, 0.22], 0.1, None, None),
+    "vidrio":   ([0.55, 0.66, 0.70, 0.12], 0.05, None, None),   # casi transparente (se veía lechoso)
     "verde":    ([0.10, 0.40, 0.30, 1.0], 0.6, None, None),
     "barro":    ([0.50, 0.30, 0.18, 1.0], 0.9, None, None),
     "parapeto": ([0.82, 0.79, 0.68, 1.0], 0.9, "concreto", (1.2, 0.5)),
@@ -71,6 +71,9 @@ MATERIALES = {
     "pastelero": ([0.71, 0.44, 0.34, 1.0], 0.9, "pastelero", (1.0, 1.0)),   # azotea oeste: baldosas de 25 cm
     "granito_aula": ([0.62, 0.61, 0.59, 1.0], 0.35, "terrazo_aula", (0.8, 0.8)),   # piso de aulas y labs (videos)
     "granito_escalera": ([0.80, 0.73, 0.62, 1.0], 0.35, "terrazo_escalera", (0.8, 0.8)),   # peldaños beige (videos)
+    "pantalla": ([0.06, 0.08, 0.11, 1.0], 0.08, None, None),   # pantalla apagada
+    "morado":   ([0.24, 0.16, 0.33, 1.0], 0.9, None, None),   # cortinas de la Secretaría (video IMG_2334)
+    "mantel_plateado": ([0.80, 0.80, 0.83, 1.0], 0.25, None, None),
     "gris_vitrina": ([0.45, 0.51, 0.55, 1.0], 0.6, None, None),  # madera pintada de las vitrinas (fotos)
     "gris_metal": ([0.42, 0.45, 0.47, 1.0], 0.45, None, None),  # armario y archivadores (Secretaría)
     "azul_oscuro": ([0.08, 0.13, 0.25, 1.0], 0.9, None, None),  # cortinas y mantel de la Secretaría
@@ -189,6 +192,20 @@ def lado_interior(a, b):
     if abs(b[0] - a[0]) > abs(b[1] - a[1]):          # muro a lo largo de X: mira su z
         return -1.0 if a[1] > 0 else 1.0
     return -1.0 if a[0] > 20 else 1.0                # muros a lo largo de Z: el fondo está en x ≈ 49
+
+
+def cortina_plisada(piezas, tela, a, b, c0, c1, y0, y1, d):
+    """Paño de cortina con PLIEGUES (videos de Info 2 y Lab A): tiras verticales de 7 cm, una sí y
+    otra no corridas 3 cm hacia el cuarto, con una barra metálica arriba. Así la luz hace franjas
+    claras y oscuras como en la tela real, en vez de una tabla lisa."""
+    ancho = 0.10                                 # pliegues de 10 cm (menos triángulos)
+    n = max(2, round((c1 - c0) / ancho))
+    lado = 1.0 if d >= 0 else -1.0
+    for k in range(n):
+        s = c0 + k * (c1 - c0) / n
+        corr = d + lado * (0.03 if k % 2 else 0.0)
+        piezas[tela].append(caja_en_muro(a, b, s, s + (c1 - c0) / n + 0.005, y0, y1 - 0.05, 0.012, corr))
+    piezas["gris_metal"].append(caja_en_muro(a, b, c0 - 0.05, c1 + 0.05, y1 - 0.05, y1 - 0.02, 0.025, d + lado * 0.015))
 
 
 def reja_con_diseno(piezas, a, b, s0, s1, y0, y1):
@@ -429,7 +446,7 @@ def piezas_muro(m, zoc):
                     # Cortinas a los lados; "cortina_larga": casi cerradas (cada paño cubre 40 % del ancho)
                     paño = 0.4 * (s1 - s0) if ab.get("cortina_larga") else 0.40
                     for c0, c1 in ((s0 - 0.05, s0 + paño), (s1 - paño, s1 + 0.05)):
-                        piezas[tela].append(caja_en_muro(a, b, c0, c1, ab["y0"] - 0.10, ytop, 0.04, d))
+                        cortina_plisada(piezas, tela, a, b, c0, c1, ab["y0"] - 0.10, ytop, d)
                     if "cortina" in ab:                  # cenefa: franja de tela sobre la ventana
                         piezas[tela].append(caja_en_muro(a, b, s0 - 0.05, s1 + 0.05, ab["y1"] - 0.25, ytop, 0.05, d))
             if ab.get("rejilla"):
@@ -648,24 +665,23 @@ def modelo_carpeta():
 
 
 def modelo_escritorio_profesor():
-    """Escritorio de melamina color madera, cerrado a los costados y al frente (fotos del aula),
-    con monitor, teclado, mouse y CPU encima; silla negra acolchada de 4 patas."""
+    """Escritorio del profesor (videos de Info 2, IMG_2256 a los 56-60 s): madera rojiza de 1.00 x
+    0.60 m, cajonera de 2 cajones (tiradores negros) a la derecha y faldón al frente; monitor plano,
+    teclado y mouse encima; el CPU en el piso; silla negra. Quien lo usa mira a -Z local; la silla
+    queda en +Z (la huella de la navegación, 1.00 x 1.18 m, no cambia)."""
     p = defaultdict(list)
-    p["madera"] += [caja(-0.50, 0.72, -0.30, 0.50, 0.75, 0.30),         # tablero de 1.00 x 0.60
-                    caja(-0.50, 0.0, -0.30, -0.48, 0.72, 0.30),         # costados
-                    caja(0.48, 0.0, -0.30, 0.50, 0.72, 0.30),
-                    caja(-0.48, 0.05, -0.30, 0.48, 0.72, -0.28)]        # frente (hacia los alumnos)
-    p["negro"] += [caja(-0.25, 0.83, -0.16, 0.25, 1.13, -0.14),         # pantalla del monitor
-                   caja(-0.03, 0.75, -0.17, 0.03, 0.83, -0.13),         # pie del monitor
-                   caja(-0.10, 0.75, -0.21, 0.10, 0.76, -0.09),         # base del monitor
-                   caja(-0.22, 0.75, 0.02, 0.22, 0.77, 0.17),           # teclado
-                   caja(0.28, 0.75, -0.22, 0.46, 1.12, 0.20),           # CPU
-                   caja(-0.235, 0.43, 0.38, 0.235, 0.49, 0.84),         # silla: asiento
-                   caja(-0.235, 0.52, 0.84, 0.235, 0.92, 0.88)]         # silla: respaldar
-    p["rojo"].append(caja(0.20, 0.75, 0.06, 0.25, 0.78, 0.15))          # mouse
-    p["metal"] += [tubo([sx, 0.0, sz], [sx, 0.43, sz], 0.01)
-                   for sx in (-0.21, 0.21) for sz in (0.40, 0.82)]       # silla: patas
-    p["metal"] += [tubo([sx, 0.43, 0.84], [sx, 0.92, 0.86], 0.01) for sx in (-0.18, 0.18)]
+    W, D, yt = 1.00, 0.60, 0.75
+    p["madera"] += [caja(-W / 2, yt - 0.03, -D / 2, W / 2, yt, D / 2),                    # tablero
+                    caja(-W / 2, 0.0, -D / 2, -W / 2 + 0.025, yt - 0.03, D / 2 - 0.03),   # costado izq.
+                    caja(-W / 2 + 0.025, 0.20, -D / 2, 0.10, yt - 0.03, -D / 2 + 0.02),   # faldón
+                    caja(0.10, 0.0, -D / 2, W / 2, yt - 0.03, D / 2 - 0.03)]               # cajonera
+    p["negro"] += [caja(0.14, y, D / 2 - 0.03, 0.46, y + 0.006, D / 2 - 0.028) for y in (0.06, 0.36)]   # juntas
+    p["negro"] += [caja(0.24, y, D / 2 - 0.028, 0.36, y + 0.018, D / 2 - 0.01) for y in (0.26, 0.56)]  # tiradores
+    detalles._monitor(p, -0.15, yt + 0.11, -0.12, 0.50, 0.30, mira=1.0)
+    p["negro"] += [caja(-0.38, yt, 0.04, 0.06, yt + 0.02, 0.18),                          # teclado
+                   caja(0.14, yt, 0.08, 0.20, yt + 0.025, 0.16),                           # mouse
+                   caja(-0.46, 0.0, -0.22, -0.28, 0.40, 0.20)]                             # CPU en el piso
+    detalles._silla_negra(p, -0.15, 0.62)
     return p
 
 

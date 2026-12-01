@@ -310,7 +310,6 @@ def obst(nombre, xp, yp, tam, material, dz=0.0):
 
 obstaculos = [
     # gabinete contra incendio del plano, junto al pasillo
-    obst("GabineteIncendio", 1262, YPD, [0.8, 1.2, 0.25], "rojo", -0.2),
     obst("Ducto308", 893, 992, [53 / S_PX_M, H, 80 / S_PX_M], "pared"),       # recuadro dentro de 308
 ]
 
@@ -361,6 +360,7 @@ det("Maceta_1", "maceta", 9.0, Z_DER - 0.35)
 # mirando al ingreso (video IMG_1933, 22-25 s). El modelo del reloj tiene su panel a 2.00-2.13 m.
 det("Reloj", "reloj", X(X_DIV_DIR) - 0.125 - 0.01, 0.0, -90, 0.40)
 det("Tacho_1", "tacho", 6.5, Z_DER - 0.25)
+der("GabineteIncendio", "gabinete_incendio", X(1262))   # del plano; antes era un bloque rojo macizo
 # Fondo del pasillo, muro derecho: banca larga donde se sientan los alumnos y tacho con caja de
 # reciclaje (video IMG_1933, 44-62 s).
 der("BancaLarga_3", "banca_larga", 43.6)
@@ -456,14 +456,20 @@ secretaria = [
     mueble("ArchivadorSec_1", "archivador", SX0, 4.55, 90, [0.47, 0.62, 0.31]),
     mueble("ArchivadorSec_2", "archivador", SX0, 5.05, 90, [0.47, 0.62, 0.31]),
     mueble("EstanteSecretaria", "estante_metalico", SX0, 3.95, 90, [0.90, 0.35, 0.175]),
-    mueble("EscritorioSecretaria2", "escritorio_secretaria", 4.95, 3.15, 180, [1.95, 1.75, 0.35]),
-    mueble("MesaHervidor", "mesa_hervidor", SX0, 2.55, 90, [0.90, 0.45, 0.225]),
+    mueble("EscritorioSecretaria2", "escritorio_negro", 4.95, 3.15, 180, [1.20, 1.25, 0.30]),
+    mueble("MesaHervidor", "mesa_hervidor", SX0, 2.45, 90, [0.62, 0.52, 0.25]),
+    # armario alto de madera con el trofeo, contra la fachada del fondo (video, 20-21 y 48 s)
+    mueble("ArmarioMaderaSec", "armario_madera", 6.40, SZ1, 180, [0.90, 0.45, 0.225]),
     mueble("ArmarioSecretaria", "armario_metal", 5.35, SZ0, 0, [0.90, 0.45, 0.225]),
     mueble("MesaTV", "mesa_tv", 6.55, SZ0 + 0.35, 0, [0.80, 0.60, 0.0]),
     mueble("MesaBlancaSec", "mesa_blanca", SX0 + 0.35, 6.3, 90, [1.20, 0.60, 0.0]),
 ]
 det("BidonSecretaria", "bidon_bandejas", SX0, 4.8, 90)
-det("VentiladorPieSec", "ventilador_pie", 6.0, 3.25, 160)
+# Ventiladores de PARED (video, 13, 46, 52 y 65 s): sobre la puerta (pared del hall) y en la pared del
+# pasillo; botiquín junto a la puerta (63 s)
+det("VentiladorSec_1", "ventilador", SX1, 5.6, -90, 0.2)
+det("VentiladorSec_2", "ventilador", 4.3, SZ0, 0, 0.2)
+det("BotiquinSec", "botiquin", SX1, 3.4, -90)
 det("CalendarioSec", "calendario_unt", SX0, 3.2, 90)
 det("VentiladorTechoSec", "ventilador_techo", (SX0 + SX1) / 2, (SZ0 + SZ1) / 2, 0)
 det("FluorescenteSec", "fluorescente", (SX0 + SX1) / 2, SZ0 + 1.5, 90)
@@ -476,15 +482,15 @@ X_REJA0, X_REJA1 = 5.95, 6.55                      # ventana angosta con reja ha
 for m in muros:
     if m["nombre"] == "FachadaDerEsquina":           # desde z = 1.875 hacia +Z
         m["aberturas"] = [
-            {**_ab(0.30, 1.45, "ventana", 0.90, 2.95), "cortina": "azul_oscuro", "cortina_larga": True},
-            {**_ab(2.05, 1.50, "ventana", 0.90, 2.95), "cortina": "azul_oscuro", "cortina_larga": True}]
+            {**_ab(0.30, 1.45, "ventana", 0.90, 2.95), "cortina": "morado", "cortina_larga": True},
+            {**_ab(2.05, 1.50, "ventana", 0.90, 2.95), "cortina": "morado", "cortina_larga": True}]
     if m["nombre"] == "MuroPasilloDer":              # desde x = 3.516 hacia +X
         m["aberturas"].append({**_ab(round(X_REJA0 - m["desde"][0], 3), X_REJA1 - X_REJA0, "ventana", 0.95, 2.75),
                                "rejilla": True})
     if m["nombre"] == "FachadaDer":
         for ab in m["aberturas"]:
             if ab["tipo"] == "ventana" and m["desde"][0] + ab["pos"] < SX1:
-                ab.update({"y0": 0.90, "y1": 3.0, "cortina": "azul_oscuro", "cortina_larga": True})
+                ab.update({"y0": 0.90, "y1": 3.0, "cortina": "morado", "cortina_larga": True})
 # Aulas y laboratorios: cortinas largas crema (videos de Info 2 y Lab A) y su piso más oscuro
 for m in muros:
     if m["nombre"] in ("FachadaDer", "FachadaIzq"):
