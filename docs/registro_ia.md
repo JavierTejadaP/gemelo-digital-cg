@@ -1395,3 +1395,17 @@ según la elevación de su piso y comparte la malla y el esqueleto entre instanc
 avatar. Cada estudiante reproduce su propia animación. Las capturas confirmaron el mobiliario
 y las poses en ambas plantas.
 Evacuación e incendio volvieron a dar 50/50 por semilla en diez corridas.
+
+## 2026-12-01 — Codex — Revisión de voz frente a la rúbrica
+
+Javier pidió revisar la voz y qué se puede mejorar. Se leyó el enunciado y se ejecutaron las
+pruebas locales. Piper fallaba cuando el gemelo lo invocaba mediante el intérprete de comandos.
+El motor ahora inicia Piper directamente con CreateProcessW, le pasa el texto UTF-8 y retira el
+archivo de entrada al terminar. El sintetizador sigue trabajando en el hilo de voz.
+
+El modo sin IA ejecutó las diez intenciones por texto y rechazó las dos órdenes de control.
+Con voz sintética se ejecutaron tres de seis órdenes válidas. Los tres fallos se debieron
+a cambios en la transcripción o a confianza baja. Silencio y ruido blanco se rechazaron.
+La prueba de visemas sintetizó las tres frases y la apertura sincronizada obtuvo su
+correlación máxima con la energía a 0 ms de desfase. Queda pendiente medir voz de tres
+voluntarios en silencio y con ruido, y ensayar la demostración con Ollama activo.
