@@ -14,6 +14,7 @@ from collections import defaultdict
 import numpy as np
 import trimesh
 
+from exterior import cobertizo_exterior, letrero_escuela, mesa_exterior
 from geometria import caja, cilindro, cuadro, girada, prisma, rect_redondeado, tubo
 
 FRENTE = (0, 0, 1)   # normal de la cara visible de los objetos de pared
@@ -980,7 +981,9 @@ MODELOS = {
     "promo_jobs": _con_placa("promo_jobs", 0.58, 1.10, 1.55),
     "promo_knuth": _con_placa("promo_knuth", 0.70, 0.75, 1.55),
     # letrero de la fachada del ingreso (docs/fachada_ingreso_2024.webp): 3.20 x 1.26 m
-    "letrero_escuela": _con_placa("letrero_escuela", 3.20, 1.26, 0.20, "blanco", 0.03),
+    "letrero_escuela": letrero_escuela,
+    "mesa_exterior": mesa_exterior,
+    "cobertizo_exterior": cobertizo_exterior,
     "aforo_674": _con_placa("aforo_674", 0.30, 0.20, 1.95, "blanco", 0.004),
     "calendario_unt": _con_placa("calendario_unt", 0.42, 0.60, 1.55, "blanco", 0.003),
     "corcho": modelo_corcho,

@@ -79,3 +79,7 @@ forma pedida, se usa el intérprete de prueba del paso 1 (y el panel y el CSV di
 | Programa | Qué es | Para qué se usó | Licencia |
 |---|---|---|---|
 | Blender 5.3 (ya instalado en la PC) | Programa de modelado y render 3D | SOLO para revisar: dibuja el .glb desde la misma cámara que un cuadro de video para compararlos (`docs/comparaciones/render_vistas.py`). El programa no lo usa ni lo necesita; el modelo sale de nuestros scripts | GPL |
+
+**Relieve del letrero exterior**. Matplotlib (licencia PSF) obtiene los contornos de la tipografía
+DejaVu Sans (licencia Bitstream Vera). Shapely 2.1 o posterior (BSD-3-Clause, con GEOS bajo LGPL 2.1)
+triangula esos contornos antes de extruirlos. Ambos se usan al generar el GLB con Python.

@@ -16400,9 +16400,60 @@
           ],
           "y": 0.6,
           "rumbo": 0
+        },
+        {
+          "nombre": "CobertizoExterior_1",
+          "tipo": "cobertizo_exterior",
+          "pos": [
+            2.26,
+            3.38
+          ],
+          "y": -0.02,
+          "rumbo": -90
+        },
+        {
+          "nombre": "CobertizoExterior_2",
+          "tipo": "cobertizo_exterior",
+          "pos": [
+            2.26,
+            6.43
+          ],
+          "y": -0.02,
+          "rumbo": -90
         }
       ],
-      "mobiliario": []
+      "mobiliario": [
+        {
+          "nombre": "MesaExterior_1",
+          "tipo": "mesa_exterior",
+          "pos": [
+            2.22,
+            3.38
+          ],
+          "y": -0.02,
+          "rumbo": -90,
+          "huella": [
+            1.56,
+            1.22,
+            0.0
+          ]
+        },
+        {
+          "nombre": "MesaExterior_2",
+          "tipo": "mesa_exterior",
+          "pos": [
+            2.22,
+            6.43
+          ],
+          "y": -0.02,
+          "rumbo": -90,
+          "huella": [
+            1.56,
+            1.22,
+            0.0
+          ]
+        }
+      ]
     }
   ],
   "bajada": {
@@ -16804,7 +16855,44 @@
         2.0
       ],
       "material": "vereda",
-      "y": -0.11
+      "y": -0.11,
+      "paño": 0.92
+    },
+    {
+      "nombre": "VeredaExterior",
+      "rect": [
+        -2.85,
+        2.0,
+        3.51,
+        10.05
+      ],
+      "material": "vereda",
+      "y": -0.11,
+      "paño": 0.92
+    },
+    {
+      "nombre": "PlataformaMesas",
+      "rect": [
+        0.87,
+        1.96,
+        3.49,
+        9.36
+      ],
+      "material": "vereda",
+      "y": -0.02,
+      "paño": 0.84
+    },
+    {
+      "nombre": "VeredaLateral",
+      "rect": [
+        3.516,
+        9.609,
+        48.0,
+        11.4
+      ],
+      "material": "vereda",
+      "y": -0.11,
+      "paño": 0.96
     }
   ]
 }

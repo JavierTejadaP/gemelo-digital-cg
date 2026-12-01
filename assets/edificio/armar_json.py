@@ -1126,6 +1126,14 @@ muebles_detalle, detalles_ = separar_muebles(detalles_)
 for p in pisos_inferiores:
     p["mobiliario"], p["detalles"] = separar_muebles(p.get("detalles", []))
 
+# Mesas bajo los dos cobertizos de la fachada este, a la derecha del ingreso.
+# Posiciones estimadas desde IMG_20261130_162916. La vereda del desalojo queda libre.
+piso1 = next(p for p in pisos_inferiores if p["nombre"] == "Piso1")
+for k, z in enumerate((3.38, 6.43), 1):
+    piso1["mobiliario"].append(mueble(f"MesaExterior_{k}", "mesa_exterior", 2.22, z, -90,
+                                     [1.56, 1.22, 0.0], y=-0.02))
+    piso1["detalles"].append(mueble(f"CobertizoExterior_{k}", "cobertizo_exterior", 2.26, z, -90, y=-0.02))
+
 datos = {
     "_aviso": "BORRADOR basado en el plano oficial de evacuación del 3er piso (UNT, SE-FM-1.2.11-c, esc. 1/100, "
               "ago. 2018). Distribución del plano; medidas convertidas con una escala PROVISIONAL "
@@ -1146,7 +1154,10 @@ datos = {
     "bajada": bajada,
     # Alrededor (vista aérea): áreas verdes y una vereda de concreto de 3 m frente al ingreso.
     "terreno": [{"nombre": "Terreno_Pasto", "rect": [-40.0, -45.0, 90.0, 40.0], "material": "pasto"},
-                {"nombre": "Terreno_Vereda", "rect": [-12.0, -4.0, 0.0, 2.0], "material": "vereda", "y": -0.11}],
+                {"nombre": "Terreno_Vereda", "rect": [-12.0, -4.0, 0.0, 2.0], "material": "vereda", "y": -0.11, "paño": 0.92},
+                {"nombre": "VeredaExterior", "rect": [-2.85, 2.0, 3.51, 10.05], "material": "vereda", "y": -0.11, "paño": 0.92},
+                {"nombre": "PlataformaMesas", "rect": [0.87, 1.96, 3.49, 9.36], "material": "vereda", "y": -0.02, "paño": 0.84},
+                {"nombre": "VeredaLateral", "rect": [3.516, 9.609, 48.0, 11.40], "material": "vereda", "y": -0.11, "paño": 0.96}],
 }
 json.dump(datos, open("edificio_borrador.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 print(len(muros), "muros,", len(ambientes), "ambientes; pasillo",

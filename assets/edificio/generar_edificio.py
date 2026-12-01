@@ -23,6 +23,7 @@ from collections import defaultdict
 
 import numpy as np
 import trimesh
+from exterior import paños_vereda
 from PIL import Image
 from trimesh.visual.material import PBRMaterial
 
@@ -63,6 +64,7 @@ MATERIALES = {
     "bidon":    ([0.40, 0.62, 0.85, 0.75], 0.2, None, None),  # plástico azul del bidón de agua
     "calamina": ([0.80, 0.81, 0.82, 1.0], 0.35, None, None),  # techo metálico de la terraza
     "pasto":    ([0.33, 0.45, 0.22, 1.0], 1.0, None, None),   # áreas verdes alrededor (vista aérea)
+    "cartel_grafito": ([0.09, 0.10, 0.11, 1.0], 0.80, None, None),
     "vereda":   ([0.62, 0.60, 0.56, 1.0], 0.9, None, None),   # veredas de concreto
     "madera_oscura": ([0.20, 0.12, 0.08, 1.0], 0.6, "madera_oscura", (0.8, 1.0)),  # tablas de la caseta del EFIN
     "techo":    ([0.93, 0.93, 0.91, 1.0], 0.9, None, None),  # losa del techo, pintada de blanco (videos)
@@ -856,7 +858,8 @@ def construir(datos):
         escena.graph.update(frame_from=raiz, frame_to=t["nombre"])
         x0, z0, x1, z1 = t["rect"]
         y1 = t.get("y", -0.12)                         # la vereda queda 1 cm sobre el pasto
-        malla = malla_de([caja(x0, -0.25, z0, x1, y1, z1)], t["material"])
+        piezas = paños_vereda(t["rect"], y1, t["paño"]) if "paño" in t else [caja(x0, -0.25, z0, x1, y1, z1)]
+        malla = malla_de(piezas, t["material"])
         escena.add_geometry(malla, geom_name=t["nombre"], node_name=t["nombre"] + "_" + t["material"],
                             parent_node_name=t["nombre"])
     for p in datos.get("pisos_inferiores", []):
