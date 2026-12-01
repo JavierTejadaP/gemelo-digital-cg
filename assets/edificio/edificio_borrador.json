@@ -508,17 +508,27 @@
           "y0": 0.0,
           "y1": 3.4,
           "tipo": "puerta",
-          "ventanita": [
-            0.2,
-            0.32,
-            1.45
-          ],
           "placa": "nombre_labc",
           "tam_placa": [
             0.36,
             0.24
           ],
-          "alto_hoja": 2.13
+          "alto_hoja": 2.13,
+          "carteles_hoja": [
+            [
+              "cartel_covid",
+              0.3,
+              0.2,
+              1.62
+            ],
+            [
+              "horario_labc",
+              0.3,
+              0.22,
+              1.33
+            ]
+          ],
+          "abierta": 20.0
         }
       ],
       "franja_vidrio": [
@@ -1613,6 +1623,28 @@
         [
           26.93,
           -3.0
+        ]
+      ]
+    },
+    {
+      "nombre": "Tarima_LabC",
+      "alto": 0.175,
+      "poligono": [
+        [
+          9.446,
+          -9.499
+        ],
+        [
+          10.551,
+          -9.499
+        ],
+        [
+          10.551,
+          -3.2
+        ],
+        [
+          9.446,
+          -3.2
         ]
       ]
     }
@@ -3432,6 +3464,136 @@
         1.05,
         0.275
       ]
+    },
+    {
+      "nombre": "MesaLabC_PasilloA_1",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        5.406,
+        -3.3
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabC_PasilloB_1",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        5.406,
+        -3.9
+      ],
+      "y": 0.0,
+      "rumbo": 180,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabC_FachadaA_1",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        5.406,
+        -7.7
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabC_FachadaB_1",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        5.406,
+        -8.3
+      ],
+      "y": 0.0,
+      "rumbo": 180,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabC_PasilloA_2",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        6.906,
+        -3.3
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabC_PasilloB_2",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        6.906,
+        -3.9
+      ],
+      "y": 0.0,
+      "rumbo": 180,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabC_FachadaA_2",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        6.906,
+        -7.7
+      ],
+      "y": 0.0,
+      "rumbo": 0,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "MesaLabC_FachadaB_2",
+      "tipo": "mesa_computo_doble",
+      "pos": [
+        6.906,
+        -8.3
+      ],
+      "y": 0.0,
+      "rumbo": 180,
+      "huella": [
+        1.5,
+        1.15,
+        0.275
+      ]
+    },
+    {
+      "nombre": "EscritorioProfesor_LabC",
+      "tipo": "escritorio_profesor",
+      "pos": [
+        9.998,
+        -8.549
+      ],
+      "y": 0.175,
+      "rumbo": 180
     }
   ],
   "personas": [
@@ -4404,7 +4566,7 @@
       "nombre": "Placa_promo_turing",
       "tipo": "promo_turing",
       "pos": [
-        7.66,
+        7.44,
         -1.785
       ],
       "y": 0.0,
@@ -4414,7 +4576,7 @@
       "nombre": "Placa_promo_jobs",
       "tipo": "promo_jobs",
       "pos": [
-        8.36,
+        8.02,
         -1.785
       ],
       "y": 0.0,
@@ -4424,7 +4586,7 @@
       "nombre": "Placa_promo_knuth",
       "tipo": "promo_knuth",
       "pos": [
-        9.15,
+        8.69,
         -1.785
       ],
       "y": 0.0,
@@ -5316,6 +5478,136 @@
       "pos": [
         25.962,
         -3.332
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Pizarra_LabC",
+      "tipo": "pizarra",
+      "pos": [
+        10.551,
+        -5.9
+      ],
+      "y": 0.175,
+      "rumbo": -90
+    },
+    {
+      "nombre": "Proyector_LabC",
+      "tipo": "proyector",
+      "pos": [
+        7.551,
+        -5.9
+      ],
+      "y": 0.6,
+      "rumbo": 0
+    },
+    {
+      "nombre": "VentiladorPieLabC",
+      "tipo": "ventilador_pie",
+      "pos": [
+        8.996,
+        -3.0
+      ],
+      "y": 0.0,
+      "rumbo": 220
+    },
+    {
+      "nombre": "CamaraLabC",
+      "tipo": "camara_seguridad",
+      "pos": [
+        3.606,
+        -8.6
+      ],
+      "y": 0.0,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabC_0_0",
+      "tipo": "fluorescente",
+      "pos": [
+        4.995,
+        -8.142
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabC_0_1",
+      "tipo": "fluorescente",
+      "pos": [
+        4.995,
+        -5.742
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabC_0_2",
+      "tipo": "fluorescente",
+      "pos": [
+        4.995,
+        -3.342
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabC_1_0",
+      "tipo": "fluorescente",
+      "pos": [
+        7.079,
+        -8.142
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabC_1_1",
+      "tipo": "fluorescente",
+      "pos": [
+        7.079,
+        -5.742
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabC_1_2",
+      "tipo": "fluorescente",
+      "pos": [
+        7.079,
+        -3.342
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabC_2_0",
+      "tipo": "fluorescente",
+      "pos": [
+        9.162,
+        -8.142
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabC_2_1",
+      "tipo": "fluorescente",
+      "pos": [
+        9.162,
+        -5.742
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabC_2_2",
+      "tipo": "fluorescente",
+      "pos": [
+        9.162,
+        -3.342
       ],
       "y": 0.6,
       "rumbo": 90

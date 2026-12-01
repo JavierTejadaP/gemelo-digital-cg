@@ -45,6 +45,9 @@ CARTELES = {
     "aforo":          ("TERCER PISO/IMG_20261127_150634.jpg", (0.14, 0.08, 0.80, 0.67), 128),
     # Carteles de papel de las puertas del pasaje de la Dirección (video IMG_1892). Del cubículo solo el
     # encabezado: abajo tiene los nombres de los docentes (privacidad).
+    # Carteles de la puerta del Lab C (fotos de LAB C, 27/11): medidas COVID y horario del laboratorio
+    "cartel_covid":     ("LAB C/IMG_20261127_152137.jpg", (0.20, 0.10, 0.94, 0.76), 300),
+    "horario_labc":     ("LAB C/IMG_20261127_152139.jpg", (0.22, 0.14, 0.99, 0.90), 300),
     "cartel_banos":     ("DIRECCION DE ESCUELA/IMG_1892.MOV@15.0", (0.19, 0.10, 0.71, 0.65), 400),
     "cartel_direccion": ("DIRECCION DE ESCUELA/IMG_1892.MOV@21.0", (0.35, 0.33, 0.79, 0.52), 300),
     "cartel_cubiculo":  ("DIRECCION DE ESCUELA/IMG_1892.MOV@27.0", (0.14, 0.37, 0.90, 0.53), 300),
@@ -286,8 +289,16 @@ def placa_generada(nombre, lineas):
     im.save(os.path.join(SALIDA, nombre + ".jpg"), quality=90)
 
 
+# Zonas con NOMBRES DE PERSONAS que se difuminan (fracciones del recorte: x0, y0, x1, y1). Privacidad.
+TAPAR = {"horario_labc": [(0.15, 0.42, 0.31, 0.50)]}
+
+
 def cartel(nombre, rel, caja, alto):
     im = abrir(rel, caja)
+    for x0, y0, x1, y1 in TAPAR.get(nombre, []):
+        w, h = im.size
+        zona = (int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h))
+        im.paste(im.crop(zona).filter(ImageFilter.GaussianBlur(12)), zona[:2])
     # Alta resolución (x2), salvo las placas con nombres de personas (privacidad: no se deben leer).
     if not nombre.startswith(("placa_", "promo_", "aforo")):
         alto *= 2

@@ -119,7 +119,7 @@ PUERTAS_PASILLO = {   # (muro, x de inicio en el plano) -> (ventanita, cartel de
     ("MuroPasilloIzq", 27.09): (False, True, "nombre_laba"),        # Laboratorio A
     ("MuroPasilloIzq", 14.30): (False, False, "nombre_salaprof"),   # Sala de Profesores (foto)
     ("MuroPasilloIzq", 10.78): (False, True, None),    # Of. 317 (plano). Sin placa: no se sabe su nombre
-    ("MuroPasilloIzq", 9.70): (True, False, "nombre_labc"),         # Lab C (dos hojas, foto)
+    ("MuroPasilloIzq", 9.70): (False, False, "nombre_labc"),        # Lab C (dos hojas, sin ventanita: fotos)
 }
 TAM_PLACA = {"nombre_labc": [0.36, 0.24], "nombre_salaprof": [0.50, 0.30], "nombre_comite": [0.30, 0.09],
              "nombre_info2": [0.28, 0.14], "nombre_info5": [0.28, 0.14], "nombre_direccion": [0.40, 0.17]}
@@ -395,7 +395,9 @@ izq("Extintor_2", "extintor", X(1068))
 # largas debajo (IMG_1929-1932). Posiciones estimadas por el orden de las fotos.
 izq("Aforo674", "aforo_674", 3.75)
 for nombre, x in (("promo_minsky", 4.10), ("promo_kohonen", 4.83), ("promo_brin", 5.58), ("promo_ritchie", 6.34),
-                  ("promo_turing", 7.66), ("promo_jobs", 8.36), ("promo_knuth", 9.15)):
+                  ("promo_turing", 7.44), ("promo_jobs", 8.02), ("promo_knuth", 8.69)):
+    # (a la derecha de la pilastra caben justo las 3 entre ella, x = 7.17, y el marco de la puerta del
+    #  Lab C, x = 9.04, a 3 cm una de otra; antes Knuth tapaba la puerta)
     izq("Placa_" + nombre, nombre, x)
 izq("BancaLarga_1", "banca_larga", 5.20)
 izq("BancaLarga_2", "banca_larga", 8.45)
@@ -576,6 +578,38 @@ det("VentiladorPieLabA_1", "ventilador_pie", AX0 + 0.5, AZC + 1.2, 70)
 for i, fx in enumerate((0.2, 0.5, 0.8)):
     for k, dz in enumerate((-2.4, 0.0, 2.4)):
         det(f"Fluorescente_LabA_{i}_{k}", "fluorescente", AX0 + fx * (AX1 - AX0), AZC + dz, 90)
+
+# Laboratorio C (318), plano del 3ro y fotos de LAB C (27/11 y 18/11):
+#  - pizarra blanca larga con écran en el muro de la Oficina 316 (x = 10.64), sobre una tarima, y el
+#    escritorio negro del profesor en la esquina con la fachada (plano); la puerta queda a la derecha
+#    de la pizarra (foto), por eso la tarima termina antes de ella;
+#  - computadoras en ISLAS espalda con espalda a lo largo del laboratorio (plano: una junto al pasillo
+#    y otra junto a las ventanas; la fila suelta del medio no entra con pasillos de paso y se omite);
+#  - ventilador de pie, cámara de seguridad y 3 x 3 fluorescentes; en la puerta, el cartel de medidas
+#    COVID y el horario del laboratorio (con el nombre del docente difuminado).
+CX0, CX1 = 3.516 + T / 2, 10.641 - T / 2           # caras interiores de los muros este y oeste
+CZ_PAS, CZ_FAC = -1.875 - T / 2, -9.609 + T / 2 + 0.02
+tarimas_lab_c = [{"nombre": "Tarima_LabC", "alto": TAR_ALTO, "poligono": [
+    [round(v, 3) for v in q] for q in ([CX1 - TAR_FONDO, CZ_FAC], [CX1, CZ_FAC], [CX1, -3.2], [CX1 - TAR_FONDO, -3.2])]}]
+lab_c = []
+for k, x in enumerate((CX0 + 1.05 + MESA_W / 2, CX0 + 1.05 + 1.5 * MESA_W)):   # 2 mesas dobles por fila
+    for fila, zc in (("Pasillo", -3.6), ("Fachada", -8.0)):                       # islas espalda con espalda
+        lab_c.append(mueble(f"MesaLabC_{fila}A_{k + 1}", "mesa_computo_doble", x, zc + 0.30, 0, HUELLA_MESA))
+        lab_c.append(mueble(f"MesaLabC_{fila}B_{k + 1}", "mesa_computo_doble", x, zc - 0.30, 180, HUELLA_MESA))
+lab_c.append({"nombre": "EscritorioProfesor_LabC", "tipo": "escritorio_profesor",
+              "pos": [round(CX1 - TAR_FONDO / 2, 3), round(CZ_FAC + 0.95, 3)], "y": TAR_ALTO, "rumbo": 180})
+det("Pizarra_LabC", "pizarra", CX1, -5.9, -90, TAR_ALTO)
+det("Proyector_LabC", "proyector", CX1 - 3.0, -5.9)
+det("VentiladorPieLabC", "ventilador_pie", CX1 - TAR_FONDO - 0.45, -3.0, 220)
+det("CamaraLabC", "camara_seguridad", CX0, -8.6, 90)
+for i, fx in enumerate((0.2, 0.5, 0.8)):
+    for k, dz in enumerate((-2.4, 0.0, 2.4)):
+        det(f"Fluorescente_LabC_{i}_{k}", "fluorescente", CX0 + fx * (CX1 - CX0), -5.742 + dz, 90)
+for m in muros:
+    for ab in m["aberturas"]:
+        if m["nombre"] == "MuroPasilloIzq" and ab.get("placa") == "nombre_labc":
+            ab["carteles_hoja"] = [["cartel_covid", 0.30, 0.20, 1.62], ["horario_labc", 0.30, 0.22, 1.33]]
+            ab["abierta"] = 20.0                    # casi cerrada (foto): los carteles se leen desde el pasillo
 
 # Dirección de Escuela (fotos de DIRECCION DE ESCUELA y video IMG_1892, 30/11). Se entra por el Hall 321
 # al pasaje 322; a la derecha, las puertas de la Dirección y del Cubículo; a la izquierda, las del baño
@@ -773,7 +807,7 @@ datos = {
     "alto_piso": H, "espesor_muro": T, "alto_zocalo": ZOC,
     "ambientes": ambientes, "muros": muros, "barandas": barandas,
     "escaleras": escaleras, "columnas": columnas, "obstaculos": obstaculos,
-    "tarimas": tarimas + tarimas_lab_a, "mobiliario": mobiliario + secretaria + lab_computo + lab_a, "personas": personas, "vigas": vigas, "detalles": detalles_, "techos": techos,
+    "tarimas": tarimas + tarimas_lab_a + tarimas_lab_c, "mobiliario": mobiliario + secretaria + lab_computo + lab_a + lab_c, "personas": personas, "vigas": vigas, "detalles": detalles_, "techos": techos,
     "pisos_inferiores": pisos_inferiores,
     "bajada": bajada,
     # Alrededor (vista aérea): áreas verdes y una vereda de concreto de 3 m frente al ingreso.

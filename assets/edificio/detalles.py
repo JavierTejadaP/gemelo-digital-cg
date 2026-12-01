@@ -462,6 +462,17 @@ def modelo_muebles_guardados():
     return p
 
 
+def modelo_camara_seguridad():
+    """Cámara de seguridad tipo domo en la pared, junto al techo (fotos del Lab C): soporte blanco
+    en L y domo de 10 cm con la cúpula negra hacia abajo, a 3.0 m. Mira a +Z local."""
+    p = defaultdict(list)
+    p["blanco"] += [caja(-0.04, 2.95, 0.0, 0.04, 3.10, 0.02),                     # placa en la pared
+                    caja(-0.025, 3.04, 0.02, 0.025, 3.07, 0.14),                  # brazo
+                    cilindro(0.0, 2.97, 0.16, 0.06, 0.07, 16)]                    # cuerpo del domo
+    p["negro"].append(cilindro(0.0, 2.93, 0.16, 0.045, 0.04, 16))                 # cúpula
+    return p
+
+
 def modelo_parlante():
     """Parlante negro colgado en la pared del fondo del Lab A (IMG_..._155336): caja de
     0.30 x 0.50 x 0.28 m sobre un soporte de pared, a 2.0 m del piso; mira a +Z local."""
@@ -699,6 +710,7 @@ MODELOS = {
     "mesa_computo_doble": modelo_mesa_computo_doble,
     "parlante": modelo_parlante,
     "muebles_guardados": modelo_muebles_guardados,
+    "camara_seguridad": modelo_camara_seguridad,
     "archivador": modelo_archivador,
     "bidon_bandejas": modelo_bidon_bandejas,
     "estante_archivos": modelo_estante_archivos,
