@@ -16,6 +16,8 @@ enum class TipoComando {
     CambiarVelocidad,   // real = factor de tiempo (1, 2 o 4)
     BloquearAbertura,   // entero = nodo del grafo; bandera = true bloquea, false desbloquea
 
+    DireccionAvatar,    // real = X y real2 = Z del teclado (0, 0 al soltar)
+
     // ---- Órdenes al avatar principal (las 10 intenciones de 9.2 + Cancelar y Repetir) ----
     // Solo las arma el VALIDADOR de órdenes (src/voz/validador.cpp), con nombres ya resueltos
     // a índices del grafo. Las consultas no cambian nada: pasan por la cola para que se lean
@@ -84,6 +86,14 @@ inline Comando cmdBloquearAbertura(int nodo, bool bloquear)
     Comando c{ TipoComando::BloquearAbertura };
     c.entero = nodo;
     c.bandera = bloquear;
+    return c;
+}
+
+inline Comando cmdDireccionAvatar(float x, float z)
+{
+    Comando c{ TipoComando::DireccionAvatar };
+    c.real = x;
+    c.real2 = z;
     return c;
 }
 

@@ -233,6 +233,12 @@ static void alPulsarMouse(GLFWwindow*, int boton, int accion, int)
     if (boton == GLFW_MOUSE_BUTTON_LEFT && accion == GLFW_PRESS) clicIzqPendiente = true;
 }
 
+static void alternarCamaraPersonaje()
+{
+    camara.tipo = camara.tipo == TipoCamara::Personaje ? TipoCamara::Libre : TipoCamara::Personaje;
+    cambioCamara = true;
+}
+
 // Se llama UNA vez por pulsación (no cada cuadro), ideal para alternar modos.
 static void alPulsarTecla(GLFWwindow* ventana, int tecla, int, int accion, int)
 {
@@ -241,9 +247,11 @@ static void alPulsarTecla(GLFWwindow* ventana, int tecla, int, int accion, int)
 
     if (tecla == GLFW_KEY_ESCAPE) {
         glfwSetWindowShouldClose(ventana, true);
-    } else if (tecla == GLFW_KEY_C) {  // Libre -> Orbital -> Cenital -> Inspección -> Seguimiento
-        camara.tipo = (TipoCamara)(((int)camara.tipo + 1) % 5);
+    } else if (tecla == GLFW_KEY_C) {  // recorre todos los tipos de cámara
+        camara.tipo = (TipoCamara)(((int)camara.tipo + 1) % ((int)TipoCamara::Personaje + 1));
         cambioCamara = true;
+    } else if (tecla == GLFW_KEY_M) {
+        alternarCamaraPersonaje();
     } else if (tecla == GLFW_KEY_H && camara.tipo == TipoCamara::Libre) {  // enderezar horizonte
         enderezarHorizonte(camara);
     } else if (tecla == GLFW_KEY_T) {  // gizmo: trasladar
@@ -273,7 +281,7 @@ static void actualizarTitulo(GLFWwindow* ventana)
     std::string texto = std::string("Gemelo digital - Camara: ") + nombreCamara(camara.tipo) +
                         " | Proyeccion: " + (camara.perspectiva ? "Perspectiva" : "Ortografica") +
                         " | [C] camara  [P] proyeccion  [T/R/E] gizmo  [H] enderezar  [B] bloquear  [clic der.] mirar (libre)"
-                        "  [I] evacuar  [Espacio] pausa  [1/2/4] velocidad";
+                        "  [M] personaje  [I] evacuar  [Espacio] pausa  [1/2/4] velocidad";
     glfwSetWindowTitle(ventana, texto.c_str());
     std::cout << texto << "\n";
 }
@@ -312,6 +320,34 @@ static void moverCamara(GLFWwindow* ventana, float dt, bool mirando, double dxMo
         if (tecla(GLFW_KEY_DOWN))  camara.elevacion -= giro * dt;
         camara.elevacion = glm::clamp(camara.elevacion, glm::radians(-89.0f), glm::radians(89.0f));
     }
+}
+
+// El personaje se mueve según la vista: hacia el fondo del pasillo (+X) y a su derecha (+Z).
+static void leerTecladoPersonaje(GLFWwindow* ventana, glm::vec2& anterior)
+{
+    glm::vec2 direccion(0.0f);
+    if (camara.tipo == TipoCamara::Personaje && glfwGetWindowAttrib(ventana, GLFW_FOCUSED) &&
+        !ImGui::GetIO().WantCaptureKeyboard) {
+        auto pulsada = [&](int tecla) { return glfwGetKey(ventana, tecla) == GLFW_PRESS ? 1.0f : 0.0f; };
+        direccion = { pulsada(GLFW_KEY_W) - pulsada(GLFW_KEY_S), pulsada(GLFW_KEY_D) - pulsada(GLFW_KEY_A) };
+    }
+    if (direccion != anterior) {
+        colaComandos.encolar(cmdDireccionAvatar(direccion.x, direccion.y));
+        anterior = direccion;
+    }
+}
+
+static void encuadrarPersonaje(Camara& c, const glm::vec3& pies, const BVH& bvh, const GrafoEscena& edificio)
+{
+    glm::vec3 centro = pies + glm::vec3(0.0f, 0.98f, 0.0f);
+    glm::vec3 ojoIdeal = pies + glm::vec3(-2.8f, 1.75f, 0.0f);
+    glm::vec3 haciaOjo = ojoIdeal - centro;
+    float distancia = glm::length(haciaOjo);
+    Rayo r{ centro, haciaOjo / distancia, ojoIdeal };
+    ResultadoPicking choque = pickingBVH(bvh, edificio, r);
+    if (choque.hay && choque.t < distancia) distancia = std::max(0.03f, choque.t - 0.12f);
+    c.ojoSeguimiento = centro + r.dir * distancia;
+    c.centroSeguimiento = centro;
 }
 
 // ---- Escena: cada cubo tiene su propia M = T · R · S (editable con el gizmo) ----
@@ -1139,6 +1175,7 @@ int main(int argc, char** argv)
         csvFps << "t_s,fps,ms_medio,ms_peor,agentes_en_piso,triangulos_edificio\n";
         tInicioMedicion = glfwGetTime();
     }
+    glm::vec2 teclasPersonajePrevias(0.0f);
     while (!glfwWindowShouldClose(ventana)) {
         // Tiempo entre cuadros (dt) y movimiento del mouse desde el cuadro anterior
         double t = glfwGetTime();
@@ -1187,11 +1224,14 @@ int main(int argc, char** argv)
             camara.uLibre = glm::normalize(arriba - glm::dot(arriba, camara.fLibre) * camara.fLibre);
         }
 
-        // Cubo móvil: dónde está y hacia dónde avanza. La cámara de seguimiento se
-        // actualiza siempre (aunque no esté activa) para que al elegirla ya esté en su sitio.
         glm::vec3 posMovil, dirMovil;
         posicionEnRecorrido((float)t, posMovil, dirMovil);
-        actualizarSeguimiento(camara, posMovil, dirMovil, dt);
+        if (camara.tipo == TipoCamara::Personaje) {
+            const glm::vec2 p = sim.avatar.pos;
+            encuadrarPersonaje(camara, pisoAMundo(grafoNav, { p.x, 0.0f, p.y }), bvh, edificio);
+        } else {
+            actualizarSeguimiento(camara, posMovil, dirMovil, dt);
+        }
 
         int ancho, alto;
         glfwGetFramebufferSize(ventana, &ancho, &alto);
@@ -1354,6 +1394,7 @@ int main(int argc, char** argv)
         // ---- Simulación: paso fijo de 1/60 s, independiente de los FPS del render ----
         // Recibe el tiempo real de este cuadro; aplica los comandos encolados y avanza 0, 1 o
         // varios pasos según lo acumulado. El render de abajo solo DIBUJA el estado resultante.
+        leerTecladoPersonaje(ventana, teclasPersonajePrevias);
         actualizarSimulacion(sim, grafoNav, colaComandos, dt);
         animarPuertas(edificio, bvh, grafoNav, hojasPuertas, dt);
         sincronizarLuces(sim, iluminacion);                            // luces pedidas por orden
@@ -1545,6 +1586,9 @@ int main(int argc, char** argv)
             ImGui::EndTabItem();
         }
         if (pestanas && ImGui::BeginTabItem("Avatar")) {
+            if (ImGui::Button(camara.tipo == TipoCamara::Personaje ? "Volver a camara libre (M)" : "Controlar personaje (M)"))
+                alternarCamaraPersonaje();
+            ImGui::TextUnformatted("WASD para caminar por el tercer piso.");
             dibujarPanelAvatar(panelAvatar, avatar, animPrueba, globalPrueba, pielPrueba);
             ImGui::EndTabItem();
         }

@@ -1367,3 +1367,14 @@ edificio. Las medidas y el empalme se estimaron a partir del material de referen
 Se comprobó el paso en OpenGL y se muestreó el recorrido sobre el GLB. Con las otras dos salidas
 bloqueadas, los 50 agentes recorrieron ambos tramos y llegaron al patio en cada una de las diez
 semillas. La corrida normal de diez semillas dio 50/50 por semilla en evacuación e incendio.
+
+## 2026-12-01 — Codex — Control manual del personaje
+
+Javier pidió mover un personaje para demostrar el control manual. M activa la cámara que
+acompaña al avatar principal. WASD envía la dirección a la cola de comandos y la simulación
+avanza a 60 Hz con las colisiones del tercer piso. El avatar mezcla las animaciones de caminar
+y reposo según su desplazamiento. Las órdenes por voz o texto siguen usando el grafo.
+
+Se comprobó la cámara de personaje en OpenGL y se probó el movimiento, la pausa, el paso por
+puertas, los obstáculos y las órdenes de destino. Evacuación e incendio dieron 50/50 en cada una
+de las diez semillas.

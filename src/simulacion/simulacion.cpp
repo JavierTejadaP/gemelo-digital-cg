@@ -54,13 +54,15 @@ float azar(std::mt19937& rng, float a, float b)
 
 // Mueve p en 'delta' sin atravesar muros ni muebles. Si el tramo directo cruza uno, intenta
 // deslizar solo en X o solo en Z (muros y muebles son paralelos a X o a Z); si no, no se mueve.
-static void mover(const GrafoNav& g, glm::vec2& p, glm::vec2 delta)
+static void mover(const GrafoNav& g, glm::vec2& p, glm::vec2 delta, bool manual = false)
 {
     const glm::vec2 opciones[3] = { delta, { delta.x, 0.0f }, { 0.0f, delta.y } };
     for (const glm::vec2& d : opciones) {
         if (d.x == 0.0f && d.y == 0.0f) continue;
-        if (!cruzaObstaculo(g, p, p + d)) {
-            p += d;
+        glm::vec2 siguiente = p + d;
+        if (manual && (ambienteCercano(g, siguiente) < 0 || !pasoManualLibre(g, p, siguiente))) continue;
+        if (!cruzaObstaculo(g, p, siguiente)) {
+            p = siguiente;
             return;
         }
     }
@@ -230,6 +232,7 @@ static bool planificarAvatar(AvatarPrincipal& av, const GrafoNav& g, glm::vec2 h
     av.nodosRuta = nodos;
     av.siguiente = 0;
     av.longitudRuta = largo;
+    av.direccionManual = glm::vec2(0.0f);
     av.modo = modo;
     return true;
 }
@@ -238,6 +241,7 @@ static bool planificarAvatar(AvatarPrincipal& av, const GrafoNav& g, glm::vec2 h
 static void anularOrdenAvatar(AvatarPrincipal& av)
 {
     av.modo = ModoAvatar::Quieto;
+    av.direccionManual = glm::vec2(0.0f);
     av.puntos.clear();
     av.nodosRuta.clear();
     av.agenteSeguido = -1;
@@ -249,6 +253,11 @@ static void anularOrdenAvatar(AvatarPrincipal& av)
 static void pasoAvatar(Simulacion& s, const GrafoNav& g, float dt)
 {
     AvatarPrincipal& av = s.avatar;
+    if (av.direccionManual != glm::vec2(0.0f)) {
+        glm::vec2 delta = glm::normalize(av.direccionManual) * (VEL_AVATAR * dt);
+        mover(g, av.pos, delta, true);
+        return;
+    }
     if (av.modo == ModoAvatar::Siguiendo) {
         const Agente& a = s.agentes[av.agenteSeguido];
         if (!enPisoInicial(a.estado)) {
@@ -412,6 +421,7 @@ static bool aplicarOrden(Simulacion& s, GrafoNav& g, const Comando& c, std::stri
     }
     case TipoComando::Detenerse:
         nota = av.modo == ModoAvatar::Quieto ? "ya estaba quieto" : "detenido (" + av.orden + ")";
+        av.direccionManual = glm::vec2(0.0f);
         av.modo = ModoAvatar::Quieto;  // la orden sigue anotada: Cancelar la anula
         return true;
     case TipoComando::Seguir:
@@ -452,6 +462,7 @@ static bool aplicarOrden(Simulacion& s, GrafoNav& g, const Comando& c, std::stri
             }
             av.siguiente = 0;
             av.longitudRuta = r.longitud;
+            av.direccionManual = glm::vec2(0.0f);
             av.modo = ModoAvatar::Yendo;
             av.orden = "evacuar por " + g.nodos[r.nodos.back()].nombre;
             av.recorrido = 0.0f;
@@ -527,6 +538,13 @@ void aplicarComando(Simulacion& s, GrafoNav& g, const Comando& c)
     case TipoComando::Reanudar:
         s.pausa = false;
         break;
+    case TipoComando::DireccionAvatar:
+        if (c.real != 0.0f || c.real2 != 0.0f) {
+            anularOrdenAvatar(s.avatar);
+            s.avatar.aviso.clear();
+        }
+        s.avatar.direccionManual = { c.real, c.real2 };
+        break;
     case TipoComando::CambiarVelocidad:
         s.velocidad = std::clamp(c.real, 0.25f, 8.0f);
         break;
@@ -575,7 +593,7 @@ void pasoSimulacion(Simulacion& s, GrafoNav& g, float dt)
 
     // 0) Escenario: el incendio avanza (fuego, humo y bloqueos) antes de mover a nadie.
     actualizarIncendio(s, g, dt);
-    pasoAvatar(s, g, dt);  // el avatar principal camina su ruta (órdenes de voz/texto)
+    pasoAvatar(s, g, dt);  // teclado o ruta pedida por voz/texto
     for (Agente& a : s.agentes)
         if (a.estado == EstadoAgente::Bajando) pasoBajada(a, g, dt, (float)(s.tiempo - s.tAlarma));
 

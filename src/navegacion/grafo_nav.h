@@ -77,6 +77,7 @@ struct GrafoNav {
     std::vector<std::vector<AristaNav>> vecinos;  // lista de adyacencia: vecinos[n] = aristas de n
     std::vector<AmbienteNav> ambientes;
     std::vector<SegmentoMuro> muros;  // para que los agentes no atraviesen paredes (y bordes de tarimas)
+    std::vector<glm::vec4> huecosPiso;  // rectángulos (x0, z0, x1, z1) sin losa, en el piso
     std::vector<Huella> huellas;      // muebles: tampoco se atraviesan
     std::vector<std::vector<glm::vec2>> tarimas;  // polígono (x, z) de cada tarima: nadie empieza encima
     std::vector<PuestoNav> puestos;
@@ -97,6 +98,8 @@ bool cargarGrafoNav(const std::string& rutaJson, GrafoNav& g);
 int ambienteEn(const GrafoNav& g, float x, float z);
 
 // ¿El segmento pq (plano XZ del piso) cruza un muro, el borde de una tarima o una huella?
+// El control manual se limita a la planta y respeta las puertas cerradas.
+bool pasoManualLibre(const GrafoNav& g, glm::vec2 p, glm::vec2 q);
 bool cruzaObstaculo(const GrafoNav& g, glm::vec2 p, glm::vec2 q, float margenMueble = 0.0f);
 
 // Desplazamiento mínimo para que p quede a 'margen' o más de la huella h (0 si ya lo está).

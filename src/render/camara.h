@@ -2,7 +2,7 @@
 #pragma once
 #include <glm/glm.hpp>
 
-enum class TipoCamara { Libre, Orbital, Cenital, Inspeccion, Seguimiento };
+enum class TipoCamara { Libre, Orbital, Cenital, Inspeccion, Seguimiento, Personaje };
 
 struct Camara {
     TipoCamara tipo = TipoCamara::Libre;  // empieza dentro del edificio, en el vestíbulo

@@ -108,7 +108,7 @@ OjoCentroUp calcularOjoCentroUp(const Camara& c)
         return { {0.0f, c.alturaCenital, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, -1.0f} };
 
     case TipoCamara::Seguimiento:
-        // Ya vienen suavizados por actualizarSeguimiento.
+    case TipoCamara::Personaje:
         return { c.ojoSeguimiento, c.centroSeguimiento, {0.0f, 1.0f, 0.0f} };
 
     case TipoCamara::Inspeccion:
@@ -159,6 +159,7 @@ const char* nombreCamara(TipoCamara t)
     case TipoCamara::Cenital:    return "Cenital";
     case TipoCamara::Inspeccion: return "Inspeccion (fija)";
     case TipoCamara::Seguimiento: return "Seguimiento (cubo en recorrido)";
+    case TipoCamara::Personaje:   return "Personaje (WASD)";
     }
     return "?";
 }

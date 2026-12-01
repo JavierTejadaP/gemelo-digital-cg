@@ -85,6 +85,20 @@ bool cruzaObstaculo(const GrafoNav& g, glm::vec2 p, glm::vec2 q, float margenMue
     return false;
 }
 
+bool pasoManualLibre(const GrafoNav& g, glm::vec2 p, glm::vec2 q)
+{
+    for (const glm::vec4& h : g.huecosPiso)
+        if (q.x > h.x && q.x < h.z && q.y > h.y && q.y < h.w) return false;
+
+    for (const NodoNav& n : g.nodos) {
+        if (!n.bloqueado || n.tipo != TipoNodoNav::Puerta) continue;
+        glm::vec2 centro(n.pos.x, n.pos.z);
+        glm::vec2 semiVano = glm::vec2(n.normal.y, -n.normal.x) * (n.ancho / 2.0f);
+        if (seCortan(p, q, centro - semiVano, centro + semiVano)) return false;
+    }
+    return true;
+}
+
 // Se trabaja en el sistema LOCAL del mueble, donde la huella es un rectángulo alineado:
 // q = R^T·(p − c) (piso -> local; R^-1 = R^T por ser rotación). Se recorta q al rectángulo para
 // hallar su punto más cercano; lo que falta para llegar a 'margen' se devuelve al piso con R.
@@ -456,6 +470,10 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
     // 4) Escaleras de salida: nodo donde empieza a bajar y nodo donde termina (la salida).
     //    Bajar n peldaños: avanza n·huella en su dirección y baja n·contrahuella.
     for (const json& e : d["escaleras"]) {
+        if (e.contains("hueco")) {
+            const json& h = e["hueco"];
+            g.huecosPiso.emplace_back(h[0].get<float>(), h[1].get<float>(), h[2].get<float>(), h[3].get<float>());
+        }
         if (!e.value("salida", false)) continue;
         glm::vec3 inicio(e["inicio"][0].get<float>(), 0.0f, e["inicio"][1].get<float>());
         glm::vec3 dir(e["direccion"][0].get<float>(), 0.0f, e["direccion"][1].get<float>());

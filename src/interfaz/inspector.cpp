@@ -116,9 +116,9 @@ bool dibujarInspector(EstadoInspector& estado, Camara& camara, ModoGizmo& modo,
 
     // ---- Cámara y proyección (lo que cambia V y P) ----
     if (ImGui::CollapsingHeader("Camara y proyeccion", ImGuiTreeNodeFlags_DefaultOpen)) {
-        const char* nombres[] = { "Libre", "Orbital", "Cenital", "Inspeccion", "Seguimiento" };
+        const char* nombres[] = { "Libre", "Orbital", "Cenital", "Inspeccion", "Seguimiento", "Personaje" };
         int tipo = (int)camara.tipo;
-        if (ImGui::Combo("Camara", &tipo, nombres, 5)) {
+        if (ImGui::Combo("Camara", &tipo, nombres, IM_ARRAYSIZE(nombres))) {
             camara.tipo = (TipoCamara)tipo;
             cambio = true;
         }
@@ -152,6 +152,9 @@ bool dibujarInspector(EstadoInspector& estado, Camara& camara, ModoGizmo& modo,
         case TipoCamara::Seguimiento:
             ImGui::DragFloat("distancia", &camara.distanciaSeguimiento, 0.05f, 0.5f, 20.0f);
             ImGui::DragFloat("altura", &camara.alturaSeguimiento, 0.05f, -5.0f, 20.0f);
+            break;
+        case TipoCamara::Personaje:
+            ImGui::TextUnformatted("WASD para caminar. M para volver a la camara libre.");
             break;
         }
         ImGui::Text("ojo    = (%.3f, %.3f, %.3f)", ocu.ojo.x, ocu.ojo.y, ocu.ojo.z);
