@@ -243,6 +243,22 @@ def terrazo_de_baldosa(lado=1024):
     con_juntas("terrazo")
 
 
+def pastelero(lado=1024, n=4):
+    """Piso de la azotea oeste: baldosas de arcilla (pastelero) de 25 cm, rojizas con unas más claras
+    (fotos IMG_1973-1977). Las fotos están muy inclinadas para recortarlas, así que la textura se
+    GENERA: n x n baldosas con tono propio, grano fino y juntas de mortero (cubre 1.0 m)."""
+    gen = np.random.default_rng(11)
+    paso = lado // n
+    a = np.zeros((lado, lado, 3))
+    for i in range(n):
+        for j in range(n):
+            base = np.array([182.0, 112.0, 86.0]) if gen.random() < 0.7 else np.array([196.0, 150.0, 122.0])
+            a[i * paso:(i + 1) * paso, j * paso:(j + 1) * paso] = base * gen.uniform(0.90, 1.08)
+    a += gen.normal(0, 7, (lado, lado, 1))            # grano de la arcilla
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(os.path.join(SALIDA, "pastelero.jpg"), quality=90)
+    con_juntas("pastelero", n=n, ancho_junta=8, color_junta=(150, 140, 128))
+
+
 def material(nombre, rel, caja, color):
     im = abrir(rel, caja).resize((LADO_MATERIAL, LADO_MATERIAL), Image.LANCZOS)
     a = np.asarray(im, float)
@@ -319,6 +335,7 @@ if __name__ == "__main__":
     for n, (rel, caja, color) in MATERIALES.items():
         hacer(material, n, rel, caja, color)
     terrazo_de_baldosa()                              # piso: baldosas de 40 x 40 cm (foto de Javier)
+    pastelero()                                       # azotea oeste (generada)
     for n, (rel, caja, alto) in CARTELES.items():
         hacer(cartel, n, rel, caja, alto)
     for n, (cartel_base, esquinas, tam) in FONDOS_VITRINA.items():   # después de los carteles

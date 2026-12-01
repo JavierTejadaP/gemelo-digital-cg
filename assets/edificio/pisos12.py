@@ -337,16 +337,19 @@ def columnas_y_vigas():
     return col, vig
 
 
-# Escalera 02 (extremo oeste, solo entre los pisos 1 y 2): la misma escalera de ida y vuelta que la
-# 01 (huella, contrahuella, ancho), trasladada a su caja. Se dibuja desde el 2do piso hacia abajo.
+# Escalera 02 (extremo oeste, del 1er piso a la azotea del 3ro): la misma escalera de ida y vuelta que
+# la 01 (huella, contrahuella, ancho), trasladada a su caja.
 def escalera02(esc01):
     """Copia de la Escalera 01 en la caja de la 02. La caja es 16 cm más angosta: se ajusta x1 (el ojo
-    entre los dos tramos queda de 17 cm). Arriba no hay piso (es azotea): baranda en todo el hueco."""
+    entre los dos tramos queda de 17 cm). Sube del 1ro hasta la azotea oeste del 3ro."""
     x0, z0, x1 = X_ESC02 + T / 2, Z_ESC02 + T / 2, X_OESTE - T / 2
     c, hu, ini = esc01["caja"], esc01["hueco"], esc01["inicio"]
     es = {k: v for k, v in esc01.items() if k not in ("baja_a", "nota")}
-    es.update(nombre="Escalera02", salida=False, hay_piso_arriba=False,
+    # En ESPEJO de la 01 (como el edificio): en la 01 el tramo que baja va por el lado de afuera (x0,
+    # el extremo este); en la 02 también por el de afuera, que aquí es x1 (el extremo oeste).
+    es.pop("tramo_a", None)
+    es.update(nombre="Escalera02", salida=False,
               caja=[round(x0, 3), round(z0, 3), round(x1, 3), round(z0 + c[3] - c[1], 3)],
               hueco=[round(x0, 3), round(z0, 3), round(x1, 3), round(z0 + hu[3] - c[1], 3)],
-              inicio=[round(x0 + ini[0] - c[0], 3), round(z0 + ini[1] - c[1], 3)])
+              inicio=[round(x1 - (ini[0] - c[0]), 3), round(z0 + ini[1] - c[1], 3)])
     return es

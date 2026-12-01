@@ -1262,6 +1262,89 @@
       ],
       "revestimiento": "mayolica",
       "lado_revestimiento": -1.0
+    },
+    {
+      "nombre": "Escalera02_Este",
+      "desde": [
+        74.135,
+        -1.875
+      ],
+      "hasta": [
+        74.135,
+        -7.77
+      ],
+      "alto": 3.6,
+      "espesor": 0.18,
+      "material": "ladrillo",
+      "revestimiento": "mayolica",
+      "lado_revestimiento": 1.0,
+      "aberturas": []
+    },
+    {
+      "nombre": "Escalera02_Sur",
+      "desde": [
+        74.135,
+        -7.77
+      ],
+      "hasta": [
+        77.49,
+        -7.77
+      ],
+      "alto": 3.6,
+      "espesor": 0.18,
+      "material": "ladrillo",
+      "revestimiento": "mayolica",
+      "lado_revestimiento": 1.0,
+      "aberturas": []
+    },
+    {
+      "nombre": "Escalera02_Oeste",
+      "desde": [
+        77.49,
+        -7.77
+      ],
+      "hasta": [
+        77.49,
+        -1.875
+      ],
+      "alto": 3.6,
+      "espesor": 0.18,
+      "material": "ladrillo",
+      "revestimiento": "mayolica",
+      "lado_revestimiento": -1.0,
+      "aberturas": []
+    },
+    {
+      "nombre": "Escalera02_Norte",
+      "desde": [
+        77.49,
+        -1.875
+      ],
+      "hasta": [
+        74.135,
+        -1.875
+      ],
+      "alto": 3.6,
+      "espesor": 0.18,
+      "material": "ladrillo",
+      "revestimiento": "mayolica",
+      "lado_revestimiento": -1.0,
+      "aberturas": [
+        {
+          "pos": 0.5,
+          "ancho": 1.0,
+          "y0": 0.0,
+          "y1": 2.4,
+          "tipo": "reja"
+        },
+        {
+          "pos": 1.9,
+          "ancho": 1.35,
+          "y0": 1.0,
+          "y1": 2.4,
+          "tipo": "ventana"
+        }
+      ]
     }
   ],
   "barandas": [
@@ -1321,6 +1404,36 @@
       "salida": true,
       "nota": "única escalera interior del plano; todas las flechas de evacuación van hacia ella",
       "baja_a": "Llegada 2do piso"
+    },
+    {
+      "nombre": "Escalera02",
+      "forma": "U",
+      "caja": [
+        74.225,
+        -7.68,
+        77.4,
+        -2.823
+      ],
+      "descanso": 1.5,
+      "hueco": [
+        74.225,
+        -7.68,
+        77.4,
+        -3.1
+      ],
+      "inicio": [
+        76.65,
+        -3.1
+      ],
+      "direccion": [
+        0,
+        -1
+      ],
+      "ancho": 1.5,
+      "peldanos": 11,
+      "contrahuella": 0.1636,
+      "huella": 0.28,
+      "salida": false
     }
   ],
   "columnas": [
@@ -4052,22 +4165,106 @@
       "material": "techo"
     },
     {
-      "nombre": "TechoAzoteaOeste",
+      "nombre": "AzoteaLosa_E",
       "caja": [
         49.359,
-        -0.1,
+        -0.15,
         -9.699,
-        77.58,
-        0.15,
+        74.225,
+        -0.01,
         9.699
       ],
       "material": "techo"
     },
     {
+      "nombre": "AzoteaLosa_O",
+      "caja": [
+        77.4,
+        -0.15,
+        -9.699,
+        77.58,
+        -0.01,
+        9.699
+      ],
+      "material": "techo"
+    },
+    {
+      "nombre": "AzoteaLosa_N",
+      "caja": [
+        74.225,
+        -0.15,
+        -3.1,
+        77.4,
+        -0.01,
+        9.699
+      ],
+      "material": "techo"
+    },
+    {
+      "nombre": "AzoteaLosa_S",
+      "caja": [
+        74.225,
+        -0.15,
+        -9.699,
+        77.4,
+        -0.01,
+        -7.68
+      ],
+      "material": "techo"
+    },
+    {
+      "nombre": "AzoteaPiso_E",
+      "caja": [
+        49.449000000000005,
+        -0.01,
+        -9.699,
+        74.045,
+        0.005,
+        9.699
+      ],
+      "material": "pastelero"
+    },
+    {
+      "nombre": "AzoteaPiso_N",
+      "caja": [
+        74.045,
+        -0.01,
+        -1.785,
+        77.58,
+        0.005,
+        9.699
+      ],
+      "material": "pastelero"
+    },
+    {
+      "nombre": "AzoteaPiso_S",
+      "caja": [
+        74.045,
+        -0.01,
+        -9.699,
+        77.58,
+        0.005,
+        -7.859999999999999
+      ],
+      "material": "pastelero"
+    },
+    {
+      "nombre": "Escalera02_Llegada",
+      "caja": [
+        74.225,
+        -0.01,
+        -3.1,
+        77.4,
+        0.005,
+        -1.965
+      ],
+      "material": "granito"
+    },
+    {
       "nombre": "ParapetoAzotea_N",
       "caja": [
         49.449000000000005,
-        0.15,
+        0.005,
         9.579,
         77.58,
         1.0,
@@ -4079,7 +4276,7 @@
       "nombre": "ParapetoAzotea_S",
       "caja": [
         49.449000000000005,
-        0.15,
+        0.005,
         -9.699,
         77.58,
         1.0,
@@ -4088,14 +4285,180 @@
       "material": "parapeto"
     },
     {
-      "nombre": "ParapetoAzotea_O",
+      "nombre": "ParapetoAzotea_O1",
       "caja": [
         77.42999999999999,
-        0.15,
-        -9.579,
+        0.005,
+        -1.785,
         77.58,
         1.0,
         9.579
+      ],
+      "material": "parapeto"
+    },
+    {
+      "nombre": "ParapetoAzotea_O2",
+      "caja": [
+        77.42999999999999,
+        0.005,
+        -9.579,
+        77.58,
+        1.0,
+        -7.859999999999999
+      ],
+      "material": "parapeto"
+    },
+    {
+      "nombre": "Escalera02_Techo",
+      "caja": [
+        74.045,
+        3.6,
+        -7.859999999999999,
+        77.58,
+        3.75,
+        -1.785
+      ]
+    },
+    {
+      "nombre": "CasetaAscensor",
+      "caja": [
+        56.578,
+        0.005,
+        1.547,
+        59.062,
+        2.6,
+        4.031
+      ]
+    },
+    {
+      "nombre": "Cobertizo_Techo",
+      "caja": [
+        63.516,
+        3.0,
+        0.0,
+        77.58,
+        3.12,
+        9.699
+      ],
+      "material": "calamina"
+    },
+    {
+      "nombre": "Cobertizo_Poste_0_0",
+      "caja": [
+        63.306000000000004,
+        0.005,
+        0.18,
+        63.546,
+        3.0,
+        0.42
+      ],
+      "material": "parapeto"
+    },
+    {
+      "nombre": "Cobertizo_Poste_0_1",
+      "caja": [
+        63.306000000000004,
+        0.005,
+        9.189,
+        63.546,
+        3.0,
+        9.428999999999998
+      ],
+      "material": "parapeto"
+    },
+    {
+      "nombre": "Cobertizo_Poste_1_0",
+      "caja": [
+        66.82199999999999,
+        0.005,
+        0.18,
+        67.062,
+        3.0,
+        0.42
+      ],
+      "material": "parapeto"
+    },
+    {
+      "nombre": "Cobertizo_Poste_1_1",
+      "caja": [
+        66.82199999999999,
+        0.005,
+        9.189,
+        67.062,
+        3.0,
+        9.428999999999998
+      ],
+      "material": "parapeto"
+    },
+    {
+      "nombre": "Cobertizo_Poste_2_0",
+      "caja": [
+        70.338,
+        0.005,
+        0.18,
+        70.578,
+        3.0,
+        0.42
+      ],
+      "material": "parapeto"
+    },
+    {
+      "nombre": "Cobertizo_Poste_2_1",
+      "caja": [
+        70.338,
+        0.005,
+        9.189,
+        70.578,
+        3.0,
+        9.428999999999998
+      ],
+      "material": "parapeto"
+    },
+    {
+      "nombre": "Cobertizo_Poste_3_0",
+      "caja": [
+        73.854,
+        0.005,
+        0.18,
+        74.09400000000001,
+        3.0,
+        0.42
+      ],
+      "material": "parapeto"
+    },
+    {
+      "nombre": "Cobertizo_Poste_3_1",
+      "caja": [
+        73.854,
+        0.005,
+        9.189,
+        74.09400000000001,
+        3.0,
+        9.428999999999998
+      ],
+      "material": "parapeto"
+    },
+    {
+      "nombre": "Cobertizo_Poste_4_0",
+      "caja": [
+        77.36999999999999,
+        0.005,
+        0.18,
+        77.61,
+        3.0,
+        0.42
+      ],
+      "material": "parapeto"
+    },
+    {
+      "nombre": "Cobertizo_Poste_4_1",
+      "caja": [
+        77.36999999999999,
+        0.005,
+        9.189,
+        77.61,
+        3.0,
+        9.428999999999998
       ],
       "material": "parapeto"
     },
@@ -5621,6 +5984,136 @@
       ],
       "y": 0.0,
       "rumbo": -90
+    },
+    {
+      "nombre": "Jardinera_0",
+      "tipo": "jardinera",
+      "pos": [
+        53.059,
+        -9.579
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Jardinera_1",
+      "tipo": "jardinera",
+      "pos": [
+        56.509,
+        -9.579
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Jardinera_2",
+      "tipo": "jardinera",
+      "pos": [
+        59.959,
+        -9.579
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Jardinera_3",
+      "tipo": "jardinera",
+      "pos": [
+        63.409,
+        -9.579
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Jardinera_4",
+      "tipo": "jardinera",
+      "pos": [
+        66.859,
+        -9.579
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Jardinera_5",
+      "tipo": "jardinera",
+      "pos": [
+        70.309,
+        -9.579
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Jardinera_6",
+      "tipo": "jardinera",
+      "pos": [
+        73.759,
+        -9.579
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Varillas_0_0",
+      "tipo": "varillas",
+      "pos": [
+        52.878,
+        1.875
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Varillas_0_1",
+      "tipo": "varillas",
+      "pos": [
+        52.878,
+        -1.875
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Varillas_1_0",
+      "tipo": "varillas",
+      "pos": [
+        56.394,
+        1.875
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Varillas_1_1",
+      "tipo": "varillas",
+      "pos": [
+        56.394,
+        -1.875
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Varillas_2_0",
+      "tipo": "varillas",
+      "pos": [
+        59.91,
+        1.875
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "Varillas_2_1",
+      "tipo": "varillas",
+      "pos": [
+        59.91,
+        -1.875
+      ],
+      "y": 0.0,
+      "rumbo": 0
     },
     {
       "nombre": "LetreroEscuela",
@@ -9328,40 +9821,6 @@
             -0.4,
             -29.159000000000002
           ]
-        }
-      ],
-      "escaleras": [
-        {
-          "nombre": "Escalera02",
-          "forma": "U",
-          "caja": [
-            74.225,
-            -7.68,
-            77.4,
-            -2.823
-          ],
-          "descanso": 1.5,
-          "tramo_a": "x0",
-          "hueco": [
-            74.225,
-            -7.68,
-            77.4,
-            -3.1
-          ],
-          "inicio": [
-            74.975,
-            -3.1
-          ],
-          "direccion": [
-            0,
-            -1
-          ],
-          "ancho": 1.5,
-          "peldanos": 11,
-          "contrahuella": 0.1636,
-          "huella": 0.28,
-          "salida": false,
-          "hay_piso_arriba": false
         }
       ],
       "detalles": [

@@ -68,6 +68,7 @@ MATERIALES = {
     "techo":    ([0.93, 0.93, 0.91, 1.0], 0.9, None, None),  # losa del techo, pintada de blanco (videos)
     "viga_gris": ([0.74, 0.75, 0.76, 1.0], 0.8, None, None), # vigas del pasillo, gris claro (videos)
     "gris_oscuro": ([0.22, 0.23, 0.24, 1.0], 0.4, None, None),  # nicho del dispensador
+    "pastelero": ([0.71, 0.44, 0.34, 1.0], 0.9, "pastelero", (1.0, 1.0)),   # azotea oeste: baldosas de 25 cm
     "gris_vitrina": ([0.45, 0.51, 0.55, 1.0], 0.6, None, None),  # madera pintada de las vitrinas (fotos)
     "gris_metal": ([0.42, 0.45, 0.47, 1.0], 0.45, None, None),  # armario y archivadores (Secretaría)
     "azul_oscuro": ([0.08, 0.13, 0.25, 1.0], 0.9, None, None),  # cortinas y mantel de la Secretaría
@@ -78,7 +79,7 @@ _hechos = {}
 # Mapas de normales (normal mapping): relieve sacado de la MISMA foto. Fuerza = cuánto se inclina la
 # normal por cada unidad de cambio de brillo (0 = plano). Las juntas oscuras quedan hundidas.
 RELIEVE = {"ladrillo": 6.0, "mayolica": 4.0, "concreto": 4.0, "pared": 2.0, "zocalo": 2.0,
-           "terrazo": 1.5, "madera": 2.5, "madera_puerta": 2.0, "madera_oscura": 2.5}
+           "terrazo": 1.5, "pastelero": 2.0, "madera": 2.5, "madera_puerta": 2.0, "madera_oscura": 2.5}
 
 
 def mapa_normales(img, fuerza):

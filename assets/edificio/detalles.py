@@ -462,6 +462,40 @@ def modelo_muebles_guardados():
     return p
 
 
+def modelo_jardinera():
+    """Tramo de 3.4 m de la jardinera de concreto de la azotea oeste (fotos IMG_1974-1976): cajón de
+    0.60 m de ancho y 0.50 m de alto contra el parapeto (z = 0), con tierra, 3 arbustos y racimos de
+    flores rojas encima y colgando hacia afuera. Mira a +Z local."""
+    p = defaultdict(list)
+    L, A, h = 3.4, 0.60, 0.50
+    p["parapeto"] += [caja(-L / 2, 0.0, 0.0, L / 2, 0.08, A),                         # fondo
+                      caja(-L / 2, 0.08, A - 0.08, L / 2, h, A),                      # pared del frente
+                      caja(-L / 2, 0.08, 0.0, -L / 2 + 0.08, h, A - 0.08),            # extremos
+                      caja(L / 2 - 0.08, 0.08, 0.0, L / 2, h, A - 0.08)]
+    p["tierra"].append(caja(-L / 2 + 0.08, 0.08, 0.0, L / 2 - 0.08, h - 0.06, A - 0.08))
+    gen = np.random.default_rng(3)                     # siempre los mismos arbustos
+    for xb in (-1.05, 0.0, 1.05):
+        for k in range(3):                             # arbusto: 3 bloques verdes girados
+            w = gen.uniform(0.32, 0.42)      # girado cabe en el cajón: no atraviesa el parapeto
+            p["hoja"].append(girada(caja(-w / 2, 0, -w / 2, w / 2, gen.uniform(0.35, 0.55), w / 2),
+                                    grados_y=gen.uniform(0, 90), mover=(xb + gen.uniform(-0.15, 0.15), h - 0.06, 0.30)))
+        for k in range(9):                             # flores: racimos rojos arriba y hacia afuera
+            s = gen.uniform(0.10, 0.18)
+            x, y, z = xb + gen.uniform(-0.35, 0.35), h + gen.uniform(0.15, 0.50), gen.uniform(0.12, 0.48)
+            p["rojo"].append(girada(caja(-s / 2, 0, -s / 2, s / 2, s, s / 2), grados_y=gen.uniform(0, 90), mover=(x, y, z)))
+    return p
+
+
+def modelo_varillas():
+    """Varillas de fierro que asoman de la losa de la azotea para columnas futuras (fotos IMG_1973-1977):
+    4 varillas de 5/8" en un cuadrado de 20 cm, de 0.6-0.75 m, un poco dobladas, oxidadas."""
+    p = defaultdict(list)
+    for i, (sx, sz) in enumerate(((-0.1, -0.1), (0.1, -0.1), (-0.1, 0.1), (0.1, 0.1))):
+        alto = 0.60 + 0.05 * i
+        p["metal"].append(tubo([sx, 0.0, sz], [sx * 1.3, alto, sz * 1.3], 0.008, 6))
+    return p
+
+
 def modelo_camara_seguridad():
     """Cámara de seguridad tipo domo en la pared, junto al techo (fotos del Lab C): soporte blanco
     en L y domo de 10 cm con la cúpula negra hacia abajo, a 3.0 m. Mira a +Z local."""
@@ -711,6 +745,8 @@ MODELOS = {
     "parlante": modelo_parlante,
     "muebles_guardados": modelo_muebles_guardados,
     "camara_seguridad": modelo_camara_seguridad,
+    "jardinera": modelo_jardinera,
+    "varillas": modelo_varillas,
     "archivador": modelo_archivador,
     "bidon_bandejas": modelo_bidon_bandejas,
     "estante_archivos": modelo_estante_archivos,

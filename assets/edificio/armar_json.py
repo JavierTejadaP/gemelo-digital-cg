@@ -7,6 +7,8 @@
 # el ancho del pasillo (en el plano mide 80 px), usa S_PX_M = 80 / ancho_medido y vuelve a ejecutar.
 import json
 
+import numpy as np
+
 S_PX_M = 80 / 3.75   # px/m: el pasillo mide 80 px en el plano y 3.75 m con wincha (2026-11-18)
 X_MAMPARA = 1845     # x (px) del FRENTE del saliente del ingreso en la foto del plano (origen x = 0)
 Y_EJE = 908          # y (px) del eje del pasillo
@@ -698,7 +700,7 @@ pisos_inferiores = [
     {"nombre": "Piso2", "nivel": 2, "elevacion": H, "escalera": True, "hay_piso_abajo": True,
      "conservar": CONSERVAR, "ambientes": [HALL] + P2.ambientes + amb_pasarela,
      "muros": bloque_ingreso(2) + P2.muros, "barandas": bar_p2, "columnas": COL_12,
-     "vigas": VIG_12 + FRANJA + vig_p2, "escaleras": [pisos12.escalera02(escaleras[0])],
+     "vigas": VIG_12 + FRANJA + vig_p2,
      "detalles": detalles_pasillo_inferior()},
     {"nombre": "Piso1", "nivel": 1, "elevacion": 0.0, "escalera": False, "hay_piso_abajo": False,
      "conservar": CONSERVAR, "ambientes": [HALL] + P1.ambientes,
@@ -726,16 +728,60 @@ vigas.append({"nombre": "FranjaFachadaFondo", "caja": [X(XFIN) + T / 2, H - 0.45
 # La app la oculta cuando la cámara está encima (nombre "TechoAzotea"), para ver la simulación.
 vigas.append({"nombre": "TechoAzotea", "caja": [X_ING, H, Z(YI) - T / 2, X(XFIN) + T / 2, H + 0.15, Z(YD) + T / 2],
               "material": "techo"})
-# Azotea oeste: sobre los pisos 1 y 2, desde el fin del 3er piso hasta la fachada oeste (plano del 3ro:
-# esa zona es techo). Losa a la altura del piso del 3ro (y = 0 en su sistema) y parapeto de 1 m.
-# Empieza en el eje del muro del fondo del 3ro (dentro de él: sus caras no coinciden).
+# AZOTEA OESTE del 3er piso (plano del 3ro y fotos de "TERCER PISO PARTE TRASERA", IMG_1971-1992):
+# de x = 49.36 (fin de Informática) a la fachada oeste. Piso de pastelero sobre la losa, parapeto de
+# 1 m, jardinera con flores en el borde sur, varillas de fierro en los ejes de columnas, la caseta del
+# ascensor (cuadrado del plano) y un cobertizo techado al fondo (rectángulo con X del plano, lado +Z).
+# La ESCALERA 02 sube hasta aquí (caja de mayólica, puerta de reja a la azotea: IMG_1978); es el
+# reflejo en espejo de la 01.
 XO = pisos12.X_OESTE + T / 2
-vigas.append({"nombre": "TechoAzoteaOeste", "caja": [X(XFIN), -0.10, Z(YI) - T / 2, XO, 0.15, Z(YD) + T / 2],
-              "material": "techo"})
-for nombre, caja_ in (("ParapetoAzotea_N", [X(XFIN) + T / 2, 0.15, Z(YD) - 0.03, XO, 1.0, Z(YD) + T / 2]),
-                      ("ParapetoAzotea_S", [X(XFIN) + T / 2, 0.15, Z(YI) - T / 2, XO, 1.0, Z(YI) + 0.03]),
-                      ("ParapetoAzotea_O", [XO - 0.15, 0.15, Z(YI) + 0.03, XO, 1.0, Z(YD) - 0.03])):
+XE0, ZE0 = pisos12.X_ESC02, pisos12.Z_ESC02           # caja de la Escalera 02 (ejes de sus muros)
+ESC02 = pisos12.escalera02(escaleras[0])
+escaleras.append(ESC02)                               # se dibuja desde el 3ro hasta el 1ro (y el 2do la copia)
+hx0, hz0, hx1, hz1 = ESC02["hueco"]
+ZN, ZS = Z(YD) + T / 2, Z(YI) - T / 2                 # bordes de la losa
+for nombre, caja_ in (("AzoteaLosa_E", [X(XFIN), -0.15, ZS, hx0, -0.01, ZN]),    # losa con el hueco de la escalera
+                      ("AzoteaLosa_O", [hx1, -0.15, ZS, XO, -0.01, ZN]),
+                      ("AzoteaLosa_N", [hx0, -0.15, hz1, hx1, -0.01, ZN]),
+                      ("AzoteaLosa_S", [hx0, -0.15, ZS, hx1, -0.01, hz0])):
+    vigas.append({"nombre": nombre, "caja": caja_, "material": "techo"})
+XI0 = XE0 - T / 2                                     # cara este de la caja de la escalera
+for nombre, caja_ in (("AzoteaPiso_E", [X(XFIN) + T / 2, -0.01, ZS, XI0, 0.005, ZN]),   # pastelero, fuera de la caja
+                      ("AzoteaPiso_N", [XI0, -0.01, -1.875 + T / 2, XO, 0.005, ZN]),
+                      ("AzoteaPiso_S", [XI0, -0.01, ZS, XO, 0.005, ZE0 - T / 2])):
+    vigas.append({"nombre": nombre, "caja": caja_, "material": "pastelero"})
+vigas.append({"nombre": "Escalera02_Llegada", "caja": [hx0, -0.01, hz1, hx1, 0.005, -1.875 - T / 2], "material": "granito"})
+for nombre, caja_ in (("ParapetoAzotea_N", [X(XFIN) + T / 2, 0.005, Z(YD) - 0.03, XO, 1.0, ZN]),
+                      ("ParapetoAzotea_S", [X(XFIN) + T / 2, 0.005, ZS, XO, 1.0, Z(YI) + 0.03]),
+                      ("ParapetoAzotea_O1", [XO - 0.15, 0.005, -1.875 + T / 2, XO, 1.0, Z(YD) - 0.03]),
+                      ("ParapetoAzotea_O2", [XO - 0.15, 0.005, Z(YI) + 0.03, XO, 1.0, ZE0 - T / 2])):
     vigas.append({"nombre": nombre, "caja": caja_, "material": "parapeto"})
+# Caja de la Escalera 02 en el 3ro: ladrillo por fuera y mayólica por dentro; hacia la azotea (este)
+# la puerta de reja con una ventana al lado; techo a la altura del piso.
+def muro_esc02(nombre, desde, hasta, lado, aberturas=()):
+    return {"nombre": nombre, "desde": desde, "hasta": hasta, "alto": H, "espesor": T, "material": "ladrillo",
+            "revestimiento": "mayolica", "lado_revestimiento": lado, "aberturas": list(aberturas)}
+# En ESPEJO de la caja de la 01 (Torre_LadoTerraza): la reja de entrada y la ventana van en el muro
+# NORTE (hacia la azotea), la reja junto a la esquina de afuera (aquí la oeste), tras un pilar de 0.5 m.
+muros += [muro_esc02("Escalera02_Este", [XE0, -1.875], [XE0, ZE0], 1.0),
+          muro_esc02("Escalera02_Sur", [XE0, ZE0], [pisos12.X_OESTE, ZE0], 1.0),
+          muro_esc02("Escalera02_Oeste", [pisos12.X_OESTE, ZE0], [pisos12.X_OESTE, -1.875], -1.0),
+          muro_esc02("Escalera02_Norte", [pisos12.X_OESTE, -1.875], [XE0, -1.875], -1.0,
+                     [_ab(0.50, 1.00, "reja", 0.0, 2.40), _ab(1.90, 1.35, "ventana", 1.00, 2.40)])]
+vigas.append({"nombre": "Escalera02_Techo", "caja": [XE0 - T / 2, H, ZE0 - T / 2, XO, H + 0.15, -1.875 + T / 2]})
+# Caseta del ascensor (cuadrado del plano: x 585-638 px, y 822-875 px) y cobertizo del fondo
+vigas.append({"nombre": "CasetaAscensor", "caja": [X(638), 0.005, Z(875), X(585), 2.60, Z(822)]})
+X_COB = X(490)                                        # inicio del cobertizo (plano)
+vigas.append({"nombre": "Cobertizo_Techo", "caja": [X_COB, 3.00, 0.0, XO, 3.12, ZN], "material": "calamina"})
+for i, x in enumerate(e for e in pisos12.EJES if e >= X_COB - 0.1):
+    for k, z in enumerate((0.3, Z(YD) - 0.3)):
+        vigas.append({"nombre": f"Cobertizo_Poste_{i}_{k}", "caja": [x - 0.12, 0.005, z - 0.12, x + 0.12, 3.00, z + 0.12],
+                      "material": "parapeto"})
+for i, x in enumerate(np.arange(X(XFIN) + 2.0, XE0 - 2.0, 3.45)):       # jardinera a lo largo del borde sur
+    det(f"Jardinera_{i}", "jardinera", x + 1.7, Z(YI) + 0.03, 0)
+for i, x in enumerate(e for e in pisos12.EJES if X(XFIN) + 1 < e < X_COB - 1):
+    for k, z in enumerate((1.875, -1.875)):
+        det(f"Varillas_{i}_{k}", "varillas", x, z)
 vigas.append({"nombre": "Torre_Techo", "caja": [X_SAL - T / 2, H, Z_TORRE - T / 2, X_ING, H + 0.15, Z_TER_I + T / 2]})
 # ----------------------------------------------------------------------------------------------
 # RUTA DE BAJADA (navegación por los 3 pisos). La simulación de emergencia (fuego, humo, choques)
