@@ -363,24 +363,6 @@ def modelo_sofa():
     return p
 
 
-def modelo_puesto_computo():
-    """Puesto del Laboratorio de Cómputo (fotos 19/11, IMG_..._095903-095921): mesa blanca de
-    1.20 x 0.60 m a 0.75 m, monitor negro, teclado, CPU debajo y silla negra. Mira a -Z local."""
-    p = defaultdict(list)
-    p["blanco"] += [caja(-0.60, 0.72, -0.30, 0.60, 0.75, 0.30)]                       # tablero
-    p["metal"] += [caja(sx - 0.02, 0.0, sz - 0.02, sx + 0.02, 0.72, sz + 0.02)
-                   for sx in (-0.56, 0.56) for sz in (-0.26, 0.26)]                      # patas
-    p["negro"] += [caja(-0.26, 0.82, -0.24, 0.26, 1.13, -0.22),                          # pantalla
-                   caja(-0.03, 0.75, -0.25, 0.03, 0.83, -0.20), caja(-0.10, 0.75, -0.27, 0.10, 0.76, -0.17),
-                   caja(-0.22, 0.75, -0.08, 0.22, 0.77, 0.07),                            # teclado
-                   caja(0.36, 0.0, -0.25, 0.54, 0.42, 0.20),                              # CPU
-                   caja(-0.23, 0.44, 0.38, 0.23, 0.49, 0.80),                             # silla
-                   caja(-0.23, 0.52, 0.80, 0.23, 0.90, 0.84)]
-    p["luz"].append(caja(-0.24, 0.84, -0.219, 0.24, 1.11, -0.218))                       # imagen encendida
-    p["metal"] += [tubo([sx, 0.0, sz], [sx, 0.44, sz], 0.012) for sx in (-0.2, 0.2) for sz in (0.41, 0.78)]
-    return p
-
-
 def _silla_negra(p, x, z):
     """Silla apilable del Lab A (IMG_..._155256, 155342): asiento y respaldo negros sobre un
     marco de tubo negro. Quien se sienta mira a -Z (hacia la mesa); el respaldo queda en +Z."""
@@ -785,7 +767,6 @@ MODELOS = {
     "ventilador": modelo_ventilador,
     "fluorescente": modelo_fluorescente,
     "tuberia": modelo_tuberia,
-    "puesto_computo": modelo_puesto_computo,
     "escritorio_secretaria": modelo_escritorio_secretaria,
     "armario_metal": modelo_armario_metal,
     "cenefa_azul": modelo_cenefa_azul,

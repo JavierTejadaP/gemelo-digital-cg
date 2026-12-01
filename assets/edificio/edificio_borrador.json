@@ -1828,6 +1828,28 @@
           -3.2
         ]
       ]
+    },
+    {
+      "nombre": "Tarima_LabB",
+      "alto": 0.175,
+      "poligono": [
+        [
+          38.762,
+          3.0
+        ],
+        [
+          39.867,
+          3.0
+        ],
+        [
+          39.867,
+          9.499
+        ],
+        [
+          38.762,
+          9.499
+        ]
+      ]
     }
   ],
   "mobiliario": [
@@ -3257,183 +3279,168 @@
       ]
     },
     {
-      "nombre": "PuestoLab_1_1",
-      "tipo": "puesto_computo",
+      "nombre": "MesaLabB_Fachada_1",
+      "tipo": "mesa_computo_doble",
       "pos": [
-        41.062,
-        3.2
+        40.867,
+        9.189
       ],
       "y": 0.0,
-      "rumbo": 90,
+      "rumbo": 180,
       "huella": [
-        1.2,
+        1.5,
         1.15,
-        0.27
+        0.275
       ]
     },
     {
-      "nombre": "PuestoLab_1_2",
-      "tipo": "puesto_computo",
+      "nombre": "MesaLabB_Fachada_2",
+      "tipo": "mesa_computo_doble",
       "pos": [
-        41.062,
-        4.4
+        42.367,
+        9.189
       ],
       "y": 0.0,
-      "rumbo": 90,
+      "rumbo": 180,
       "huella": [
-        1.2,
+        1.5,
         1.15,
-        0.27
+        0.275
       ]
     },
     {
-      "nombre": "PuestoLab_1_3",
-      "tipo": "puesto_computo",
+      "nombre": "MesaLabB_Fachada_3",
+      "tipo": "mesa_computo_doble",
       "pos": [
-        41.062,
-        6.9
+        43.867,
+        9.189
       ],
       "y": 0.0,
-      "rumbo": 90,
+      "rumbo": 180,
       "huella": [
-        1.2,
+        1.5,
         1.15,
-        0.27
+        0.275
       ]
     },
     {
-      "nombre": "PuestoLab_1_4",
-      "tipo": "puesto_computo",
+      "nombre": "MesaLabB_Fachada_4",
+      "tipo": "mesa_computo_doble",
       "pos": [
-        41.062,
-        8.1
+        45.367,
+        9.189
       ],
       "y": 0.0,
-      "rumbo": 90,
+      "rumbo": 180,
       "huella": [
-        1.2,
+        1.5,
         1.15,
-        0.27
+        0.275
       ]
     },
     {
-      "nombre": "PuestoLab_2_1",
-      "tipo": "puesto_computo",
+      "nombre": "MesaLabB_Fachada_5",
+      "tipo": "mesa_computo_doble",
       "pos": [
-        43.062,
-        3.2
+        46.867,
+        9.189
       ],
       "y": 0.0,
-      "rumbo": 90,
+      "rumbo": 180,
       "huella": [
-        1.2,
+        1.5,
         1.15,
-        0.27
+        0.275
       ]
     },
     {
-      "nombre": "PuestoLab_2_2",
-      "tipo": "puesto_computo",
+      "nombre": "MesaLabB_Fachada_6",
+      "tipo": "mesa_computo_doble",
       "pos": [
-        43.062,
-        4.4
+        48.367,
+        9.189
       ],
       "y": 0.0,
-      "rumbo": 90,
+      "rumbo": 180,
       "huella": [
-        1.2,
+        1.5,
         1.15,
-        0.27
+        0.275
       ]
     },
     {
-      "nombre": "PuestoLab_2_3",
-      "tipo": "puesto_computo",
+      "nombre": "MesaLabB_Pasillo_1",
+      "tipo": "mesa_computo_doble",
       "pos": [
-        43.062,
-        6.9
+        48.369,
+        2.275
       ],
       "y": 0.0,
-      "rumbo": 90,
+      "rumbo": 0,
       "huella": [
-        1.2,
+        1.5,
         1.15,
-        0.27
+        0.275
       ]
     },
     {
-      "nombre": "PuestoLab_2_4",
-      "tipo": "puesto_computo",
+      "nombre": "MesaLabB_Pasillo_2",
+      "tipo": "mesa_computo_doble",
       "pos": [
-        43.062,
-        8.1
+        46.869,
+        2.275
       ],
       "y": 0.0,
-      "rumbo": 90,
+      "rumbo": 0,
       "huella": [
-        1.2,
+        1.5,
         1.15,
-        0.27
+        0.275
       ]
     },
     {
-      "nombre": "PuestoLab_3_1",
-      "tipo": "puesto_computo",
+      "nombre": "MesaLabB_Pasillo_3",
+      "tipo": "mesa_computo_doble",
       "pos": [
-        45.062,
-        3.2
+        45.369,
+        2.275
       ],
       "y": 0.0,
-      "rumbo": 90,
+      "rumbo": 0,
       "huella": [
-        1.2,
+        1.5,
         1.15,
-        0.27
+        0.275
       ]
     },
     {
-      "nombre": "PuestoLab_3_2",
-      "tipo": "puesto_computo",
+      "nombre": "MesaLabB_Pasillo_4",
+      "tipo": "mesa_computo_doble",
       "pos": [
-        45.062,
-        4.4
+        43.869,
+        2.275
       ],
       "y": 0.0,
-      "rumbo": 90,
+      "rumbo": 0,
       "huella": [
-        1.2,
+        1.5,
         1.15,
-        0.27
+        0.275
       ]
     },
     {
-      "nombre": "PuestoLab_3_3",
-      "tipo": "puesto_computo",
+      "nombre": "MesaLabB_Pasillo_5",
+      "tipo": "mesa_computo_doble",
       "pos": [
-        45.062,
-        6.9
+        42.369,
+        2.275
       ],
       "y": 0.0,
-      "rumbo": 90,
+      "rumbo": 0,
       "huella": [
-        1.2,
+        1.5,
         1.15,
-        0.27
-      ]
-    },
-    {
-      "nombre": "PuestoLab_3_4",
-      "tipo": "puesto_computo",
-      "pos": [
-        45.062,
-        8.1
-      ],
-      "y": 0.0,
-      "rumbo": 90,
-      "huella": [
-        1.2,
-        1.15,
-        0.27
+        0.275
       ]
     },
     {
@@ -5826,26 +5833,6 @@
       "rumbo": 0
     },
     {
-      "nombre": "Pizarra_LabComputo",
-      "tipo": "pizarra",
-      "pos": [
-        38.762,
-        5.7
-      ],
-      "y": 0.0,
-      "rumbo": 90
-    },
-    {
-      "nombre": "Proyector_LabComputo",
-      "tipo": "proyector",
-      "pos": [
-        41.762,
-        5.7
-      ],
-      "y": 0.6,
-      "rumbo": 0
-    },
-    {
       "nombre": "Pizarra_Info2",
       "tipo": "pizarra",
       "pos": [
@@ -6574,6 +6561,126 @@
       ],
       "y": 0.0,
       "rumbo": 180
+    },
+    {
+      "nombre": "Pizarra_LabComputo",
+      "tipo": "pizarra",
+      "pos": [
+        38.762,
+        6.332
+      ],
+      "y": 0.175,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Proyector_LabComputo",
+      "tipo": "proyector",
+      "pos": [
+        41.762,
+        6.332
+      ],
+      "y": 0.6,
+      "rumbo": 0
+    },
+    {
+      "nombre": "VentiladorPieLabB",
+      "tipo": "ventilador_pie",
+      "pos": [
+        39.212,
+        8.132
+      ],
+      "y": 0.175,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabB_0_0",
+      "tipo": "fluorescente",
+      "pos": [
+        40.863,
+        3.332
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabB_0_1",
+      "tipo": "fluorescente",
+      "pos": [
+        40.863,
+        5.732
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabB_0_2",
+      "tipo": "fluorescente",
+      "pos": [
+        40.863,
+        8.132
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabB_1_0",
+      "tipo": "fluorescente",
+      "pos": [
+        44.016,
+        3.332
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabB_1_1",
+      "tipo": "fluorescente",
+      "pos": [
+        44.016,
+        5.732
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabB_1_2",
+      "tipo": "fluorescente",
+      "pos": [
+        44.016,
+        8.132
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabB_2_0",
+      "tipo": "fluorescente",
+      "pos": [
+        47.168,
+        3.332
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabB_2_1",
+      "tipo": "fluorescente",
+      "pos": [
+        47.168,
+        5.732
+      ],
+      "y": 0.6,
+      "rumbo": 90
+    },
+    {
+      "nombre": "Fluorescente_LabB_2_2",
+      "tipo": "fluorescente",
+      "pos": [
+        47.168,
+        8.132
+      ],
+      "y": 0.6,
+      "rumbo": 90
     },
     {
       "nombre": "MueblesGuardados_Pasaje",

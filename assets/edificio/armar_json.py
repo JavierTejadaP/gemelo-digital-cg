@@ -503,15 +503,6 @@ det("CortinaRejaSec", "cortina_azul_paño", X_REJA1 + 0.18, SZ0 + 0.03, 0)
 personas = [{"avatar": "jackeline", "pos": [round(ESC_X - 0.42, 3), ESC_Z], "rumbo": 90,
              "animacion": "Sentada"}]                 # sentada en su silla, escribiendo en la computadora
 
-# Laboratorio de Cómputo (fotos 19/11, IMG_..._095903-095921): pizarra y écran en la pared del lado
-# del ingreso (x = 38.7) y puestos con computadora en 3 filas mirando a ella, con un pasillo al centro.
-LX0 = X(1020) + T / 2
-lab_computo = []
-for f, x in enumerate((LX0 + 2.3, LX0 + 4.3, LX0 + 6.3)):
-    for k, z in enumerate((3.2, 4.4, 6.9, 8.1)):
-        lab_computo.append(mueble(f"PuestoLab_{f + 1}_{k + 1}", "puesto_computo", x, z, 90, [1.20, 1.15, 0.27]))
-det("Pizarra_LabComputo", "pizarra", LX0, 5.7, 90)
-det("Proyector_LabComputo", "proyector", LX0 + 3.0, 5.7)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -704,6 +695,30 @@ efin = [mueble("EscritorioEFIN_1", "escritorio_cubiculo", 47.30, Z(YPD) - T / 2 
 for m in muros:
     if m["nombre"] == "MuroPasilloIzq":
         m["aberturas"].append(_ab(48.25 - m["desde"][0], 0.75, "puerta", 0.0, 2.13))   # 308, fin del paso
+
+# Laboratorio de Cómputo = "Lab B" (fotos de LAB B y video WhatsApp 30/11 8.25.09): igual que el Lab A,
+# mesas dobles de cómputo pegadas a las dos paredes largas (bajo las ventanas de la fachada y bajo la
+# franja de vidrio del pasillo), tarima con la pizarra y el écran en la pared del lado del ingreso
+# (x = 38.7), la puerta junto a ella, ventilador de pie sobre la tarima y el centro libre.
+LX0 = X(1020) + T / 2
+BX1 = 49.359 - T / 2
+BZ_PAS, BZ_FAC = 1.875 + T / 2, 9.609 - T / 2 - 0.02
+BZC = (BZ_PAS + BZ_FAC) / 2
+tarimas_lab_b = [{"nombre": "Tarima_LabB", "alto": TAR_ALTO, "poligono": [
+    [round(v, 3) for v in q] for q in ([LX0, 3.0], [LX0 + TAR_FONDO, 3.0], [LX0 + TAR_FONDO, BZ_FAC], [LX0, BZ_FAC])]}]
+lab_computo = []
+for k in range(6):                                  # fachada: 6 mesas desde la tarima
+    x = LX0 + TAR_FONDO + 0.25 + MESA_W / 2 + k * MESA_W
+    lab_computo.append(mueble(f"MesaLabB_Fachada_{k + 1}", "mesa_computo_doble", x, BZ_FAC - 0.31, 180, HUELLA_MESA))
+for k in range(5):                                  # pasillo: 5, dejando libre la entrada por la puerta
+    x = BX1 - 0.15 - MESA_W / 2 - k * MESA_W
+    lab_computo.append(mueble(f"MesaLabB_Pasillo_{k + 1}", "mesa_computo_doble", x, BZ_PAS + 0.31, 0, HUELLA_MESA))
+det("Pizarra_LabComputo", "pizarra", LX0, BZC + 0.6, 90, TAR_ALTO)
+det("Proyector_LabComputo", "proyector", LX0 + 3.0, BZC + 0.6)
+det("VentiladorPieLabB", "ventilador_pie", LX0 + 0.45, BZC + 2.4, 90, TAR_ALTO)
+for i, fx in enumerate((0.2, 0.5, 0.8)):
+    for k, dz in enumerate((-2.4, 0.0, 2.4)):
+        det(f"Fluorescente_LabB_{i}_{k}", "fluorescente", LX0 + fx * (BX1 - LX0), BZC + dz, 90)
 
 # Dirección de Escuela (fotos de DIRECCION DE ESCUELA y video IMG_1892, 30/11). Se entra por el Hall 321
 # al pasaje 322; a la derecha, las puertas de la Dirección y del Cubículo; a la izquierda, las del baño
@@ -991,7 +1006,7 @@ datos = {
     "alto_piso": H, "espesor_muro": T, "alto_zocalo": ZOC,
     "ambientes": ambientes, "muros": muros, "barandas": barandas,
     "escaleras": escaleras, "columnas": columnas, "obstaculos": obstaculos,
-    "tarimas": tarimas + tarimas_lab_a + tarimas_lab_c, "mobiliario": mobiliario + secretaria + lab_computo + lab_a + lab_c + cubiculos + efin, "personas": personas, "vigas": vigas, "detalles": detalles_, "techos": techos,
+    "tarimas": tarimas + tarimas_lab_a + tarimas_lab_c + tarimas_lab_b, "mobiliario": mobiliario + secretaria + lab_computo + lab_a + lab_c + cubiculos + efin, "personas": personas, "vigas": vigas, "detalles": detalles_, "techos": techos,
     "pisos_inferiores": pisos_inferiores,
     "bajada": bajada,
     # Alrededor (vista aérea): áreas verdes y una vereda de concreto de 3 m frente al ingreso.
