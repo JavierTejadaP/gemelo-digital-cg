@@ -14,6 +14,7 @@ from collections import defaultdict
 import numpy as np
 import trimesh
 
+from laboratorios import MODELOS as MODELOS_LABORATORIOS
 from exterior import cobertizo_exterior, letrero_escuela, mesa_exterior
 from geometria import caja, cilindro, cuadro, girada, prisma, rect_redondeado, tubo
 
@@ -918,6 +919,7 @@ def modelo_panel_feria_ficba():
 
 
 MODELOS = {
+    **MODELOS_LABORATORIOS,
     "panel_feria_ficba": modelo_panel_feria_ficba,
     "tablero": modelo_tablero,
     "dispensador": modelo_dispensador,

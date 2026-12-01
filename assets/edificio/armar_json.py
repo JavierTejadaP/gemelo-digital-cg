@@ -877,6 +877,7 @@ def detalles_pasillo_inferior():
 
 # --- Distribución de los pisos 1 y 2: de SUS planos de evacuación (pisos12.py) ---
 import pisos12
+from laboratorios import amoblar_laboratorios
 from pisos12 import X_HALL0, X_HALL1
 COL_12, VIG_12 = pisos12.columnas_y_vigas()
 P2, P1 = pisos12.piso2(), pisos12.piso1()
@@ -973,6 +974,8 @@ for piso, salas in zip(pisos_inferiores, salas_con_estudiantes):
             # Los pies van detrás del tablero. El clip Sentada mueve la cadera hacia el asiento.
             piso["personas"].append({"avatar": modelos_estudiantes[i], "animacion": "Sentada",
                                      "pos": [x, round(z + 0.12, 3)], "rumbo": 180.0})
+
+    amoblar_laboratorios(piso, mueble)
 
 # La caja de la escalera termina en el 3er piso (el edificio tiene 3 pisos, sin 4to ni caseta en el
 # techo): se tapa con una losa a la altura del techo. Solo en el 3ro ("quitar" en los pisos 1 y 2,

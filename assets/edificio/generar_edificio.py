@@ -833,7 +833,8 @@ def datos_otro_piso(datos, p):
     dentro = set(p.get("conservar", []))
     base = lambda clave: [o for o in datos.get(clave, []) if o["nombre"] in dentro]
     return {
-        "alto_zocalo": datos["alto_zocalo"], "alto_piso": datos["alto_piso"],
+        # Fotos del pasillo: pared crema hasta el contrazócalo de granito.
+        "alto_zocalo": 0.0, "alto_piso": datos["alto_piso"],
         "hay_piso_abajo": p["hay_piso_abajo"], "hay_piso_arriba": p.get("hay_piso_arriba", True),
         "ambientes": base("ambientes") + p.get("ambientes", []),
         "muros": base("muros") + p.get("muros", []),

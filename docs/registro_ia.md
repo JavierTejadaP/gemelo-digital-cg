@@ -1436,3 +1436,7 @@ Evacuación e incendio siguieron dando 50/50 en las diez semillas de la prueba e
 ## 2026-12-01 — Codex — Puertas y panel de feria en los pisos bajos
 
 Javier priorizó las referencias de los pisos 1 y 2 y del exterior. Se revisaron las fotos de campo y el video IMG_2442. Se modelaron las puertas bajas con marcos, vidrios, rejas y lamas. El panel FICBA es una placa inclinada con el frente rectificado del fotograma de los 12 s. Su escala y el tramo de pasillo son estimados. Compilación Release con VS 2022, cuatro capturas OpenGL y 50/50 agentes evacuados en cada una de las diez semillas de evacuación e incendio.
+
+## 2026-12-01 — Codex — Laboratorios de los pisos 1 y 2
+
+Se amoblaron 17 espacios del primer piso y 13 del segundo con bancos de física general, térmica, óptica, microscopía, electrónica, materiales y puestos de cómputo. Cada banco tiene huella. La distribución reserva espacio para los vanos y para los puestos con estudiantes ya incorporados. Las formas de los instrumentos y la distribución son de referencia según el uso del plano. Se ajustó el acabado crema hasta el contrazócalo de los pisos bajos según las fotos del pasillo. Se revisaron cinco vistas OpenGL y se verificó 50/50 en las diez semillas de evacuación y de incendio.

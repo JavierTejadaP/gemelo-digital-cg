@@ -12549,6 +12549,136 @@
             -1.785
           ],
           "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabEspectroscopia224",
+          "tipo": "plafon",
+          "pos": [
+            70.566,
+            5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabOpticaLaser225",
+          "tipo": "plafon",
+          "pos": [
+            63.534,
+            5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabOpticaTeorica229",
+          "tipo": "plafon",
+          "pos": [
+            49.416,
+            5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabMicroscopia",
+          "tipo": "plafon",
+          "pos": [
+            33.353,
+            5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabElectronica237",
+          "tipo": "plafon",
+          "pos": [
+            22.903,
+            5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabMateriales241",
+          "tipo": "plafon",
+          "pos": [
+            6.972,
+            5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabBiofisica221",
+          "tipo": "plafon",
+          "pos": [
+            70.593,
+            -5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabMateriales218",
+          "tipo": "plafon",
+          "pos": [
+            60.018,
+            -5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabEnergia215",
+          "tipo": "plafon",
+          "pos": [
+            47.604,
+            -5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabFisicaMedica212",
+          "tipo": "plafon",
+          "pos": [
+            29.869,
+            -5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_Lab211",
+          "tipo": "plafon",
+          "pos": [
+            26.386,
+            -5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabComputo",
+          "tipo": "plafon",
+          "pos": [
+            10.537,
+            -7.821
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_TallerMateriales202",
+          "tipo": "plafon",
+          "pos": [
+            5.244,
+            -3.457
+          ],
+          "y": 0.6,
+          "rumbo": 0
         }
       ],
       "personas": [
@@ -12756,6 +12886,801 @@
           "pos": [
             50.096,
             6.562
+          ]
+        },
+        {
+          "nombre": "Banco_LabEspectroscopia224_1",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            68.21,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabEspectroscopia224_2",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            72.922,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabEspectroscopia224_3",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            70.566,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabEspectroscopia224_4",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            68.21,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabEspectroscopia224_5",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            70.566,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabOpticaLaser225_1",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            61.178,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabOpticaLaser225_2",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            65.89,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabOpticaLaser225_3",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            63.534,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabOpticaLaser225_4",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            61.178,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabOpticaLaser225_5",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            65.89,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabOpticaLaser225_6",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            63.534,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabOpticaTeorica229_1",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            47.114,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabOpticaTeorica229_2",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            51.718,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabOpticaTeorica229_3",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            49.416,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabOpticaTeorica229_4",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            47.114,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabOpticaTeorica229_5",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            51.718,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMicroscopia_1",
+          "tipo": "banco_lab_microscopia",
+          "pos": [
+            33.353,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMicroscopia_2",
+          "tipo": "banco_lab_microscopia",
+          "pos": [
+            33.353,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabElectronica237_1",
+          "tipo": "banco_lab_electronica",
+          "pos": [
+            18.825,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabElectronica237_2",
+          "tipo": "banco_lab_electronica",
+          "pos": [
+            26.981,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabElectronica237_3",
+          "tipo": "banco_lab_electronica",
+          "pos": [
+            22.903,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabElectronica237_4",
+          "tipo": "banco_lab_electronica",
+          "pos": [
+            18.825,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabElectronica237_5",
+          "tipo": "banco_lab_electronica",
+          "pos": [
+            26.981,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMateriales241_1",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            4.676,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMateriales241_2",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            9.268,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMateriales241_3",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            6.972,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMateriales241_4",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            4.676,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMateriales241_5",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            9.268,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabBiofisica221_1",
+          "tipo": "banco_lab_microscopia",
+          "pos": [
+            68.21,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabBiofisica221_2",
+          "tipo": "banco_lab_microscopia",
+          "pos": [
+            72.976,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabBiofisica221_3",
+          "tipo": "banco_lab_microscopia",
+          "pos": [
+            70.593,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabBiofisica221_4",
+          "tipo": "banco_lab_microscopia",
+          "pos": [
+            72.976,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabBiofisica221_5",
+          "tipo": "banco_lab_microscopia",
+          "pos": [
+            70.593,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMateriales218_1",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            57.662,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMateriales218_2",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            62.374,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMateriales218_3",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            60.018,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMateriales218_4",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            57.662,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMateriales218_5",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            62.374,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMateriales218_6",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            60.018,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabEnergia215_1",
+          "tipo": "banco_lab_termica",
+          "pos": [
+            43.49,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabEnergia215_2",
+          "tipo": "banco_lab_termica",
+          "pos": [
+            51.718,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabEnergia215_3",
+          "tipo": "banco_lab_termica",
+          "pos": [
+            47.604,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabEnergia215_4",
+          "tipo": "banco_lab_termica",
+          "pos": [
+            43.49,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabEnergia215_5",
+          "tipo": "banco_lab_termica",
+          "pos": [
+            51.718,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabEnergia215_6",
+          "tipo": "banco_lab_termica",
+          "pos": [
+            47.604,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabFisicaMedica212_1",
+          "tipo": "banco_lab_microscopia",
+          "pos": [
+            29.869,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabFisicaMedica212_2",
+          "tipo": "banco_lab_microscopia",
+          "pos": [
+            29.869,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Lab211_1",
+          "tipo": "banco_lab_general",
+          "pos": [
+            26.386,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Lab211_2",
+          "tipo": "banco_lab_general",
+          "pos": [
+            26.386,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabComputo_1",
+          "tipo": "mesa_computo_doble",
+          "pos": [
+            8.132,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            1.15,
+            0.275
+          ]
+        },
+        {
+          "nombre": "Banco_LabComputo_2",
+          "tipo": "mesa_computo_doble",
+          "pos": [
+            12.941,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            1.15,
+            0.275
+          ]
+        },
+        {
+          "nombre": "Banco_LabComputo_3",
+          "tipo": "mesa_computo_doble",
+          "pos": [
+            10.537,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            1.15,
+            0.275
+          ]
+        },
+        {
+          "nombre": "Banco_TallerMateriales202_1",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            5.244,
+            -4.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
           ]
         },
         {
@@ -16583,6 +17508,176 @@
           "rumbo": 0
         },
         {
+          "nombre": "Plafon_Laboratorio_A",
+          "tipo": "plafon",
+          "pos": [
+            74.15,
+            5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_Laboratorio_B",
+          "tipo": "plafon",
+          "pos": [
+            67.327,
+            5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_Lab103",
+          "tipo": "plafon",
+          "pos": [
+            60.156,
+            7.56
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_Laboratorio_D",
+          "tipo": "plafon",
+          "pos": [
+            52.984,
+            5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_Laboratorio_E",
+          "tipo": "plafon",
+          "pos": [
+            45.915,
+            5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_Lab102",
+          "tipo": "plafon",
+          "pos": [
+            24.709,
+            5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_Lab103_Fotonica",
+          "tipo": "plafon",
+          "pos": [
+            17.776,
+            5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabFisicaMolecular",
+          "tipo": "plafon",
+          "pos": [
+            71.886,
+            -5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabFisicaMolecular_Cub",
+          "tipo": "plafon",
+          "pos": [
+            68.454,
+            -5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabInstrumentacion117",
+          "tipo": "plafon",
+          "pos": [
+            63.844,
+            -5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_TallerElectronica",
+          "tipo": "plafon",
+          "pos": [
+            51.294,
+            -5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabMateriales111",
+          "tipo": "plafon",
+          "pos": [
+            29.908,
+            -5.742
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabMateriales111_C",
+          "tipo": "plafon",
+          "pos": [
+            24.709,
+            -3.684
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabMateriales111_E",
+          "tipo": "plafon",
+          "pos": [
+            22.828,
+            -7.551
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabMicroscopia",
+          "tipo": "plafon",
+          "pos": [
+            14.062,
+            -3.387
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabProduccion110",
+          "tipo": "plafon",
+          "pos": [
+            6.933,
+            -3.933
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
+          "nombre": "Plafon_LabProduccion110_S",
+          "tipo": "plafon",
+          "pos": [
+            5.2,
+            -7.8
+          ],
+          "y": 0.6,
+          "rumbo": 0
+        },
+        {
           "nombre": "CobertizoExterior_1",
           "tipo": "cobertizo_exterior",
           "pos": [
@@ -16808,6 +17903,951 @@
           "pos": [
             46.595,
             6.562
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_A_1",
+          "tipo": "banco_lab_general",
+          "pos": [
+            71.97,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_A_2",
+          "tipo": "banco_lab_general",
+          "pos": [
+            76.33,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_A_3",
+          "tipo": "banco_lab_general",
+          "pos": [
+            74.15,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_A_4",
+          "tipo": "banco_lab_general",
+          "pos": [
+            71.97,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_A_5",
+          "tipo": "banco_lab_general",
+          "pos": [
+            76.33,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_A_6",
+          "tipo": "banco_lab_general",
+          "pos": [
+            74.15,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_B_1",
+          "tipo": "banco_lab_general",
+          "pos": [
+            65.004,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_B_2",
+          "tipo": "banco_lab_general",
+          "pos": [
+            69.65,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_B_3",
+          "tipo": "banco_lab_general",
+          "pos": [
+            67.327,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_B_4",
+          "tipo": "banco_lab_general",
+          "pos": [
+            65.004,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_B_5",
+          "tipo": "banco_lab_general",
+          "pos": [
+            69.65,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_B_6",
+          "tipo": "banco_lab_general",
+          "pos": [
+            67.327,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Lab103_1",
+          "tipo": "banco_lab_general",
+          "pos": [
+            57.628,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Lab103_2",
+          "tipo": "banco_lab_general",
+          "pos": [
+            62.684,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Lab103_3",
+          "tipo": "banco_lab_general",
+          "pos": [
+            60.156,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_D_1",
+          "tipo": "banco_lab_general",
+          "pos": [
+            50.661,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_D_2",
+          "tipo": "banco_lab_general",
+          "pos": [
+            55.308,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_D_3",
+          "tipo": "banco_lab_general",
+          "pos": [
+            52.984,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_D_4",
+          "tipo": "banco_lab_general",
+          "pos": [
+            50.661,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_D_5",
+          "tipo": "banco_lab_general",
+          "pos": [
+            55.308,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_D_6",
+          "tipo": "banco_lab_general",
+          "pos": [
+            52.984,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_E_1",
+          "tipo": "banco_lab_general",
+          "pos": [
+            43.49,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_E_2",
+          "tipo": "banco_lab_general",
+          "pos": [
+            48.341,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_E_3",
+          "tipo": "banco_lab_general",
+          "pos": [
+            45.915,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_E_4",
+          "tipo": "banco_lab_general",
+          "pos": [
+            43.49,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Laboratorio_E_5",
+          "tipo": "banco_lab_general",
+          "pos": [
+            48.341,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Lab102_1",
+          "tipo": "banco_lab_general",
+          "pos": [
+            22.403,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Lab102_2",
+          "tipo": "banco_lab_general",
+          "pos": [
+            27.015,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Lab102_3",
+          "tipo": "banco_lab_general",
+          "pos": [
+            24.709,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Lab102_4",
+          "tipo": "banco_lab_general",
+          "pos": [
+            22.403,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Lab102_5",
+          "tipo": "banco_lab_general",
+          "pos": [
+            27.015,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Lab102_6",
+          "tipo": "banco_lab_general",
+          "pos": [
+            24.709,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Lab103_Fotonica_1",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            15.47,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Lab103_Fotonica_2",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            20.083,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Lab103_Fotonica_3",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            17.776,
+            8.979
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Lab103_Fotonica_4",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            15.47,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_Lab103_Fotonica_5",
+          "tipo": "banco_lab_optica",
+          "pos": [
+            20.083,
+            7.409
+          ],
+          "y": 0.0,
+          "rumbo": 180,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabFisicaMolecular_1",
+          "tipo": "banco_lab_termica",
+          "pos": [
+            70.639,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabFisicaMolecular_2",
+          "tipo": "banco_lab_termica",
+          "pos": [
+            73.134,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabFisicaMolecular_3",
+          "tipo": "banco_lab_termica",
+          "pos": [
+            70.639,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabFisicaMolecular_4",
+          "tipo": "banco_lab_termica",
+          "pos": [
+            73.134,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabFisicaMolecular_Cub_1",
+          "tipo": "banco_lab_termica",
+          "pos": [
+            68.454,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabFisicaMolecular_Cub_2",
+          "tipo": "banco_lab_termica",
+          "pos": [
+            68.454,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabInstrumentacion117_1",
+          "tipo": "banco_lab_electronica",
+          "pos": [
+            61.418,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabInstrumentacion117_2",
+          "tipo": "banco_lab_electronica",
+          "pos": [
+            66.27,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabInstrumentacion117_3",
+          "tipo": "banco_lab_electronica",
+          "pos": [
+            63.844,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabInstrumentacion117_4",
+          "tipo": "banco_lab_electronica",
+          "pos": [
+            66.27,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabInstrumentacion117_5",
+          "tipo": "banco_lab_electronica",
+          "pos": [
+            63.844,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_TallerElectronica_1",
+          "tipo": "banco_lab_electronica",
+          "pos": [
+            47.076,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_TallerElectronica_2",
+          "tipo": "banco_lab_electronica",
+          "pos": [
+            55.513,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_TallerElectronica_3",
+          "tipo": "banco_lab_electronica",
+          "pos": [
+            51.294,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_TallerElectronica_4",
+          "tipo": "banco_lab_electronica",
+          "pos": [
+            47.076,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_TallerElectronica_5",
+          "tipo": "banco_lab_electronica",
+          "pos": [
+            55.513,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_TallerElectronica_6",
+          "tipo": "banco_lab_electronica",
+          "pos": [
+            51.294,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMateriales111_1",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            29.908,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMateriales111_2",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            29.908,
+            -7.409
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMateriales111_C_1",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            22.403,
+            -4.864
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMateriales111_C_2",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            24.709,
+            -4.864
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMateriales111_E_1",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            22.828,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMicroscopia_1",
+          "tipo": "banco_lab_microscopia",
+          "pos": [
+            11.509,
+            -4.269
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabMicroscopia_2",
+          "tipo": "banco_lab_microscopia",
+          "pos": [
+            14.062,
+            -4.269
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabProduccion110_1",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            4.676,
+            -5.36
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
+          ]
+        },
+        {
+          "nombre": "Banco_LabProduccion110_S_1",
+          "tipo": "banco_lab_materiales",
+          "pos": [
+            5.2,
+            -8.979
+          ],
+          "y": 0.0,
+          "rumbo": 0,
+          "huella": [
+            1.5,
+            0.64,
+            0
           ]
         },
         {
