@@ -1347,3 +1347,11 @@ primer y segundo piso ayudaron a revisar la distribución. Se exportó un GLB se
 pasarela, la escalera de dos tramos y la llegada a la galería. Las dimensiones son estimadas.
 Para conectar este modelo al grafo falta ubicar el paso del primer piso y registrar los umbrales
 de los dos pabellones en el mismo sistema de coordenadas.
+
+## 2026-12-01 — Codex — Paso libre al segundo piso de la Escalera 01
+
+Javier señaló una pared en la bajada desde Informática. Las fotos IMG_1942, IMG_1949 e IMG_1963
+muestran abierto el paso bajo la viga. Se amplió el vano a ambos tramos en el segundo piso y se
+llevó el giro de la ruta al rellano, separado de la baranda. Las capturas de OpenGL y la geometría
+del GLB confirmaron el paso para un agente de 0,50 m de diámetro y 1,70 m de alto.
+Evacuación e incendio dieron 50/50 en cada una de las diez semillas.
