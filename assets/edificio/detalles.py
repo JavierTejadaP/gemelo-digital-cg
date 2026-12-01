@@ -435,6 +435,33 @@ def modelo_mesa_computo_doble():
     return p
 
 
+def modelo_muebles_guardados():
+    """Muebles viejos guardados al fondo del pasaje de la Dirección (IMG_2343, IMG_2344 y video
+    IMG_1892 a los 30 s): escritorio de melamina oscura con canto de madera y repisa abajo; encima,
+    un estante volteado y un tablero negro apoyados hacia la pared, un tubo plateado enrollado; al
+    costado, una plancha transparente apoyada en el muro. Contra la pared (z = 0), mira a +Z."""
+    p = defaultdict(list)
+    # Escritorio de 0.70 x 0.45 m a 0.75 m: tablero, costados y repisa
+    p["gris_oscuro"] += [caja(-0.35, 0.72, 0.0, 0.35, 0.75, 0.45),
+                         caja(-0.35, 0.0, 0.02, -0.32, 0.72, 0.43), caja(0.32, 0.0, 0.02, 0.35, 0.72, 0.43),
+                         caja(-0.32, 0.10, 0.02, 0.32, 0.12, 0.40)]
+    p["madera"].append(caja(-0.35, 0.72, 0.45, 0.35, 0.75, 0.46))                     # canto de madera
+    # Estante volteado (marco abierto de 0.30 x 0.45 x 0.25 m) inclinado 8° hacia la pared
+    estante = [caja(-0.30, 0.0, 0.0, -0.28, 0.45, 0.25), caja(-0.02, 0.0, 0.0, 0.0, 0.45, 0.25),
+               caja(-0.28, 0.20, 0.0, -0.02, 0.22, 0.25)]
+    p["gris_oscuro"] += [girada(m, grados_x=-8, mover=(0.0, 0.751, 0.08)) for m in estante]
+    p["madera"].append(girada(caja(-0.30, 0.45, 0.0, 0.0, 0.47, 0.25), grados_x=-8, mover=(0.0, 0.751, 0.08)))
+    # Tablero negro de 0.36 x 0.30 m apoyado contra el estante, y el tubo plateado enrollado (2 vueltas)
+    p["negro"].append(girada(caja(0.0, 0.0, 0.0, 0.33, 0.30, 0.012), grados_x=-12, mover=(0.0, 0.751, 0.22)))
+    t = np.linspace(0, 2 * np.pi, 13)
+    for cx in (0.09, 0.24):
+        anillo = [[cx + 0.075 * np.cos(a), 0.765, 0.33 + 0.05 * np.sin(a)] for a in t]
+        p["aluminio"] += [tubo(q0, q1, 0.012, 6) for q0, q1 in zip(anillo, anillo[1:])]
+    # Plancha transparente (acrílico) apoyada en el muro del costado
+    p["vidrio"].append(girada(caja(-0.003, 0.0, 0.0, 0.003, 0.90, 0.55), mover=(0.37, 0.0, 0.03)))
+    return p
+
+
 def modelo_parlante():
     """Parlante negro colgado en la pared del fondo del Lab A (IMG_..._155336): caja de
     0.30 x 0.50 x 0.28 m sobre un soporte de pared, a 2.0 m del piso; mira a +Z local."""
@@ -671,6 +698,7 @@ MODELOS = {
     "ventilador_pie": modelo_ventilador_pie,
     "mesa_computo_doble": modelo_mesa_computo_doble,
     "parlante": modelo_parlante,
+    "muebles_guardados": modelo_muebles_guardados,
     "archivador": modelo_archivador,
     "bidon_bandejas": modelo_bidon_bandejas,
     "estante_archivos": modelo_estante_archivos,

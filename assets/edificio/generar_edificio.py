@@ -296,6 +296,11 @@ def puerta(piezas, a, b, ab, esp):
             piezas["cartel:aforo"].append(cuadro(T[:3, :3] @ np.array([w / 2, 1.78, e / 2 + 0.002]) + T[:3, 3],
                                                  nc, 0.24, 0.20))
             ab["chapa_baja"] = True                 # las de aforo tienen también el cerrojo plateado
+        # Carteles de papel pegados en la hoja, del mismo lado: [foto, ancho, alto, altura del centro]
+        # (x = 0.5 -> centrado en la hoja). 2 mm delante de la madera para que no haya z-fighting.
+        for foto, ancho_c, alto_c, y_c in (ab.get("carteles_hoja", []) if k == 0 else []):
+            centro = T[:3, :3] @ np.array([w / 2, y_c, e / 2 + 0.002]) + T[:3, 3]
+            piezas["cartel:" + foto].append(cuadro(centro, nc, ancho_c, alto_c))
 
 
 def piezas_muro(m, zoc):

@@ -574,6 +574,23 @@ for i, fx in enumerate((0.2, 0.5, 0.8)):
     for k, dz in enumerate((-2.4, 0.0, 2.4)):
         det(f"Fluorescente_LabA_{i}_{k}", "fluorescente", AX0 + fx * (AX1 - AX0), AZC + dz, 90)
 
+# Dirección de Escuela (fotos de DIRECCION DE ESCUELA y video IMG_1892, 30/11). Se entra por el Hall 321
+# al pasaje 322; a la derecha, las puertas de la Dirección y del Cubículo; a la izquierda, las del baño
+# de docentes y del depósito. La oficina del director no se ve en las fotos (puerta cerrada): no se
+# amuebla. Sí se modelan los carteles de papel de las puertas y los muebles guardados al fondo.
+# En el video esas puertas están cerradas: se dejan casi cerradas (15°) para que los carteles se lean.
+CARTELES_PASAJE = {   # (muro, posición de la puerta): carteles [foto, ancho, alto, altura del centro]
+    ("PasajeDireccion", 2.719): {"carteles_hoja": [["cartel_direccion", 0.26, 0.20, 1.55]], "aforo": True, "abierta": 15.0},
+    ("PasajeDireccion", 3.75): {"carteles_hoja": [["cartel_cubiculo", 0.30, 0.112, 1.60]], "abierta": 15.0},
+    ("PasajeDeposito_Banio", 0.047): {"carteles_hoja": [["cartel_banos", 0.21, 0.40, 1.50]], "abierta": 15.0},
+}
+for m in muros:
+    for ab in m["aberturas"]:
+        extra = CARTELES_PASAJE.get((m["nombre"], round(ab["pos"], 3)))
+        if extra and ab["tipo"] == "puerta":
+            ab.update(extra)
+det("MueblesGuardados_Pasaje", "muebles_guardados", 14.062 - T / 2, (3.984 + 4.922) / 2, -90)
+
 
 # ----------------------------------------------------------------------------------------------
 # PISOS 1 y 2 (videos del 28/11: IMG_2002 = 1er piso; IMG_1970, IMG_2007 y VID_..._155912

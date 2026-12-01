@@ -44,6 +44,11 @@ CARTELES = {
     "zona_segura":    ("TERCER PISO/IMG_20261127_150518.jpg", (0.27, 0.10, 0.72, 0.62), 256),
     "extintor":       ("TERCER PISO/IMG_20261127_150409.jpg", (0.18, 0.08, 0.82, 0.80), 256),
     "aforo":          ("TERCER PISO/IMG_20261127_150634.jpg", (0.14, 0.08, 0.80, 0.67), 128),
+    # Carteles de papel de las puertas del pasaje de la Dirección (video IMG_1892). Del cubículo solo el
+    # encabezado: abajo tiene los nombres de los docentes (privacidad).
+    "cartel_banos":     ("DIRECCION DE ESCUELA/IMG_1892.MOV@15.0", (0.19, 0.10, 0.71, 0.65), 400),
+    "cartel_direccion": ("DIRECCION DE ESCUELA/IMG_1892.MOV@21.0", (0.35, 0.33, 0.79, 0.52), 300),
+    "cartel_cubiculo":  ("DIRECCION DE ESCUELA/IMG_1892.MOV@27.0", (0.14, 0.37, 0.90, 0.53), 300),
     "silencio":       ("TERCER PISO/IMG_20261127_150949.jpg", (0.06, 0.25, 0.96, 0.76), 128),
     "malla":          ("TERCER PISO/IMG_20261127_151825.jpg", (0.08, 0.17, 0.88, 0.78), 512),
     "vitrina_escuela": ("TERCER PISO/IMG_20261127_152158.jpg", (0.12, 0.06, 0.93, 0.95), 512),
@@ -157,7 +162,17 @@ def puerta(nombre, rel, esquinas, hojas):
 
 
 def abrir(rel, caja):
-    im = ImageOps.exif_transpose(Image.open(buscar_foto(rel))).convert("RGB")
+    if "@" in rel:                                   # "VIDEO.MOV@15.0": el cuadro del segundo 15 de un video
+        import cv2                                   # solo aquí: preparar archivos
+        video, segundo = rel.split("@")
+        v = cv2.VideoCapture(buscar_foto(video))
+        v.set(cv2.CAP_PROP_POS_FRAMES, int(float(segundo) * v.get(cv2.CAP_PROP_FPS)))
+        ok, cuadro = v.read()
+        if not ok:
+            raise FileNotFoundError(rel)
+        im = Image.fromarray(cv2.cvtColor(cuadro, cv2.COLOR_BGR2RGB))
+    else:
+        im = ImageOps.exif_transpose(Image.open(buscar_foto(rel))).convert("RGB")
     w, h = im.size
     x0, y0, x1, y1 = caja
     return im.crop((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h)))
