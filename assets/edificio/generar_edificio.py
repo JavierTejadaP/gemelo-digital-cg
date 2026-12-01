@@ -37,7 +37,7 @@ MATERIALES = {
     "zocalo":   ([0.66, 0.64, 0.49, 1.0], 0.8, "zocalo", (1.5, 1.5)),
     "mayolica": ([0.93, 0.58, 0.12, 1.0], 0.3, "mayolica", (0.9, 0.9)),   # caja de escalera
     "ladrillo": ([0.68, 0.22, 0.15, 1.0], 0.95, "ladrillo", (1.2, 0.6)),
-    "granito":  ([0.80, 0.80, 0.78, 1.0], 0.3, "terrazo", (0.9, 0.9)),   # terrazo pulido: brilla (videos)
+    "granito":  ([0.80, 0.80, 0.78, 1.0], 0.3, "terrazo", (0.8, 0.8)),   # terrazo pulido; la foto = 2 x 2 baldosas de 40 cm
     "madera":   ([0.55, 0.25, 0.14, 1.0], 0.7, "madera", (0.43, 0.88)),
     "madera_puerta": ([0.50, 0.22, 0.12, 1.0], 0.5, "madera_puerta", (0.45, 1.10)),  # tablas barnizadas
     "negro":    ([0.08, 0.08, 0.08, 1.0], 0.5, None, None),

@@ -155,7 +155,10 @@ for nombre, xp in (("DivLabComputo_Aula5", 1020), ("DivAula5_Aula3", X_DIV_35),
 # Zona de Dirección (plano ampliado + video IMG_1892): del pasillo se entra al Hall 321 y de ahí a
 # un PASAJE 322 angosto (~0.95 m) que corre a lo largo del Cubículo y de la Dirección (puertas a un
 # lado). Debajo del pasaje: Depósito 319, Baño 320 (docentes) y el Hall 321.
-Y_PASAJE0, Y_PASAJE1 = 803, 823                           # bordes del pasaje en el plano (px)
+# Bordes del pasaje en el plano (px). En el plano mide 20 px (0.76 m libres), pero en el lugar mide
+# ~1.20 m (Javier, 01/12): a ese tamaño el grosor de las líneas del plano se come el espacio. Se
+# abre 4.7 px hacia cada lado (1.38 m entre ejes = 1.20 m libres con muros de 18 cm).
+Y_PASAJE0, Y_PASAJE1 = 803 - 4.7, 823 + 4.7
 muro_v("DivCubiculo_Direccion", 1617, YD, Y_PASAJE0)
 muro_h("PasajeDireccion", Y_PASAJE0, 1545, 1695, [(1598, 1615, "puerta"), (1620, 1637, "puerta")])
 muro_h("PasajeDeposito_Banio", Y_PASAJE1, 1545, 1667, [(1549, 1565, "puerta"), (1650, 1666, "puerta")])
@@ -589,7 +592,7 @@ for m in muros:
         extra = CARTELES_PASAJE.get((m["nombre"], round(ab["pos"], 3)))
         if extra and ab["tipo"] == "puerta":
             ab.update(extra)
-det("MueblesGuardados_Pasaje", "muebles_guardados", 14.062 - T / 2, (3.984 + 4.922) / 2, -90)
+det("MueblesGuardados_Pasaje", "muebles_guardados", 14.062 - T / 2, (Z(Y_PASAJE0) + Z(Y_PASAJE1)) / 2, -90)
 
 
 # ----------------------------------------------------------------------------------------------

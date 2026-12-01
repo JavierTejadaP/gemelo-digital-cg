@@ -188,6 +188,28 @@ def sin_costuras(a):
     return a * (1 - peso) + corrida * peso
 
 
+def con_juntas(nombre, n=2, ancho_junta=4, color_junta=(132, 130, 124)):
+    """Convierte la textura repetible en n x n BALDOSAS (el piso es de baldosas de terrazo de 40 cm:
+    con n = 2 la imagen cubre 0.80 m). Cada baldosa recibe un tono un poco distinto (como las
+    reales) y se dibujan las juntas en el borde y cada L/n px. La junta del borde se parte en dos
+    mitades (al inicio y al final), así al repetirse la textura sigue sin costuras."""
+    ruta = os.path.join(SALIDA, nombre + ".jpg")
+    a = np.asarray(Image.open(ruta), float)
+    L = a.shape[0]
+    paso = L // n
+    gen = np.random.default_rng(7)                    # semilla fija: siempre la misma textura
+    for i in range(n):
+        for j in range(n):
+            a[i * paso:(i + 1) * paso, j * paso:(j + 1) * paso] *= gen.uniform(0.96, 1.04)
+    m = ancho_junta // 2
+    for k in range(n):
+        c = k * paso
+        for desde, hasta in ((c - m, c + m),) if k else ((0, m), (L - m, L)):
+            a[desde:hasta, :] = color_junta           # junta horizontal
+            a[:, desde:hasta] = color_junta           # junta vertical
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(ruta, quality=88)
+
+
 def material(nombre, rel, caja, color):
     im = abrir(rel, caja).resize((LADO_MATERIAL, LADO_MATERIAL), Image.LANCZOS)
     a = np.asarray(im, float)
@@ -255,6 +277,7 @@ if __name__ == "__main__":
     os.makedirs(SALIDA, exist_ok=True)
     for n, (rel, caja, color) in MATERIALES.items():
         hacer(material, n, rel, caja, color)
+    con_juntas("terrazo")                             # piso: baldosas de 40 x 40 cm (fotos del Lab A)
     for n, (rel, caja, alto) in CARTELES.items():
         hacer(cartel, n, rel, caja, alto)
     for n, (cartel_base, esquinas, tam) in FONDOS_VITRINA.items():   # después de los carteles
