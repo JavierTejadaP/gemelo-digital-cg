@@ -441,7 +441,8 @@
             0.3,
             0.09
           ],
-          "alto_hoja": 2.13
+          "alto_hoja": 2.13,
+          "foto_aforo": "aforo_8"
         },
         {
           "pos": 30.609,
@@ -524,6 +525,11 @@
           "y1": 3.4,
           "tipo": "puerta",
           "aforo": true,
+          "placa": "nombre_dpto",
+          "tam_placa": [
+            0.4,
+            0.21
+          ],
           "alto_hoja": 2.13
         },
         {

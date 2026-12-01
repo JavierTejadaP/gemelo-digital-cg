@@ -294,7 +294,7 @@ def puerta(piezas, a, b, ab, esp):
             piezas["cartel:manija_empotrada"].append(cuadro(pm, nc, 0.05, 0.13))
         # Cartel de aforo (foto del cartel) en la cara del pasillo, solo en la primera hoja
         if ab.get("aforo") and k == 0:
-            piezas["cartel:aforo"].append(cuadro(T[:3, :3] @ np.array([w / 2, 1.78, e / 2 + 0.002]) + T[:3, 3],
+            piezas["cartel:" + ab.get("foto_aforo", "aforo")].append(cuadro(T[:3, :3] @ np.array([w / 2, 1.78, e / 2 + 0.002]) + T[:3, 3],
                                                  nc, 0.24, 0.20))
             ab["chapa_baja"] = True                 # las de aforo tienen también el cerrojo plateado
         # Carteles de papel pegados en la hoja, del mismo lado: [foto, ancho, alto, altura del centro]

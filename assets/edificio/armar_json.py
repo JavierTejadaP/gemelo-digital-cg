@@ -122,10 +122,10 @@ PUERTAS_PASILLO = {   # (muro, x de inicio en el plano) -> (ventanita, cartel de
     ("MuroPasilloIzq", 30.61): (True, True, "nombre_oflab"),        # Of. Laboratorio de Cómputo
     ("MuroPasilloIzq", 27.09): (False, True, "nombre_laba"),        # Laboratorio A
     ("MuroPasilloIzq", 14.30): (False, False, "nombre_salaprof"),   # Sala de Profesores (foto)
-    ("MuroPasilloIzq", 10.78): (False, True, None),    # Of. 317 (plano). Sin placa: no se sabe su nombre
+    ("MuroPasilloIzq", 10.78): (False, True, "nombre_dpto"),        # Of. 317: Departamento Académico (foto IMG_2384)
     ("MuroPasilloIzq", 9.70): (False, False, "nombre_labc"),        # Lab C (dos hojas, sin ventanita: fotos)
 }
-TAM_PLACA = {"nombre_labc": [0.36, 0.24], "nombre_salaprof": [0.50, 0.30], "nombre_comite": [0.30, 0.09],
+TAM_PLACA = {"nombre_labc": [0.36, 0.24], "nombre_dpto": [0.40, 0.21], "nombre_salaprof": [0.50, 0.30], "nombre_comite": [0.30, 0.09],
              "nombre_info2": [0.28, 0.14], "nombre_info5": [0.28, 0.14], "nombre_direccion": [0.40, 0.17]}
 for m in muros:
     for ab in m["aberturas"]:
@@ -651,6 +651,11 @@ for m in muros:
         if ab["tipo"] == "puerta" and num:
             ab["carteles_hoja"] = [["cartel_cub" + num, 0.30, 0.21, 1.55]]
 
+# Comité de Calidad (fotos de COMITE CALIDAD): su cartel de aforo dice 8 personas (no 21 como el genérico)
+for m in muros:
+    for ab in m["aberturas"]:
+        if ab.get("placa") == "nombre_comite":
+            ab["foto_aforo"] = "aforo_8"
 # Fondo: EFIN - Servicio Técnico (fotos de FONDO (TECNICOS), 27/11 y 30/11). En el frente de la caseta,
 # a la izquierda de la puerta, los carteles de botiquín, primeros auxilios, gel y COVID (una foto);
 # adentro, computadoras (foto 150302). Al final del paso de 0.9 m junto a la caseta hay otra puerta,

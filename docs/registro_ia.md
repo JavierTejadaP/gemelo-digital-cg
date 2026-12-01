@@ -1284,3 +1284,22 @@ Dirección de 1.20 m y rehacer los pisos 1 y 2 con los planos de evacuación que
   cada plano se pasan a metros por tramos, anclados en columnas que se ven en los tres planos.
   Antes, los pisos 1 y 2 eran copias del 3ro con cambios estimados de videos.
 - Evacuación con 10 semillas: 500/500 evacuados en evacuación e incendio (igual que antes).
+
+## 2026-12-01 — Claude (Claude Opus 5.5) — Ambientes del 3er piso y azotea oeste
+
+**Qué se pidió:** seguir ambiente por ambiente con las fotos, la Escalera 02 hasta el 3er piso y
+corregir un hueco en esa escalera.
+
+**Qué se hizo:**
+- Lab C, cubículos 308-310, Fondo (EFIN), Comité de Calidad y Departamento Académico según el plano y
+  las fotos/videos: computadoras en islas, escritorios de cubículo, estantes, armarios, cuartitos
+  cerrados del plano, carteles de las puertas. Los carteles con nombres de docentes se difuminan o se
+  generan solo con el encabezado (privacidad).
+- Azotea oeste (fotos "parte trasera"): Escalera 02 en espejo de la 01 hasta el 3ro, pastelero
+  (textura generada), jardinera, varillas, caseta del ascensor y cobertizo.
+- Hueco en la Escalera 02: el ambiente y la escalera se llamaban igual y un nodo del grafo de escena
+  pisaba al otro. El generador ahora se detiene si hay nombres repetidos en un piso.
+- La navegación ya no crea nodos para aberturas que no dan a ningún ambiente (la reja de la azotea
+  cambiaba los resultados del sismo). Los experimentos exportan el detalle de las semillas con
+  agentes que no salen: así se encontró un armario que cerraba el único paso del cubículo 308.
+- Con 10 semillas: evacuación e incendio 500/500 evacuados, 0 atrapados.
