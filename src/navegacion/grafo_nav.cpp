@@ -313,7 +313,13 @@ bool cargarGrafoNav(const std::string& ruta, GrafoNav& g)
             float pos = ab["pos"].get<float>(), ancho = ab["ancho"].get<float>();
             huecos.push_back({ pos, pos + ancho });
             glm::vec2 c = a + u * (pos + ancho / 2.0f);
-            int id = agregarNodo(g, m["nombre"].get<std::string>() + "/" + tipo + std::to_string(++k),
+            ++k;
+            // Una abertura que no da a NINGÚN ambiente navegable (p. ej. la reja de la Escalera 02 a la
+            // azotea oeste, fuera de Informática) no es parte de la red: no se crea su nodo. Si se
+            // creara, quedaría suelto y el sismo podría "bloquearlo" en vez de una puerta real.
+            glm::vec2 lado1 = c + 0.4f * n, lado2 = c - 0.4f * n;
+            if (ambienteEn(g, lado1.x, lado1.y) < 0 && ambienteEn(g, lado2.x, lado2.y) < 0) continue;
+            int id = agregarNodo(g, m["nombre"].get<std::string>() + "/" + tipo + std::to_string(k),
                                  { c.x, 0.0f, c.y }, TipoNodoNav::Puerta);
             g.nodos[id].ancho = ancho;
             g.nodos[id].normal = n;
