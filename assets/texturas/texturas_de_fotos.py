@@ -124,9 +124,29 @@ def fondo_vitrina(nombre, cartel, esquinas, tam):
     im.transform(tam, Image.QUAD, esquinas, Image.BICUBIC).save(os.path.join(SALIDA, nombre + ".jpg"), quality=92)
 
 
+_indice = {}   # nombre de archivo (en minúsculas) -> ruta completa, dentro de FOTOS
+
+
+def buscar_foto(rel):
+    """Ruta de la foto. Se busca por su NOMBRE de archivo en cualquier subcarpeta de FOTOS, así las
+    fotos se pueden reordenar por ambiente (PASILLO, LAB A...) sin tocar este script; la carpeta
+    escrita en 'rel' ("TERCER PISO/...") es solo de referencia. Una ruta completa (las imágenes de
+    docs/) se usa tal cual."""
+    if os.path.isabs(rel) and os.path.isfile(rel):
+        return rel
+    if not _indice:
+        for raiz, _, archivos in os.walk(FOTOS):
+            for a in archivos:
+                _indice.setdefault(a.lower(), os.path.join(raiz, a))
+    ruta = _indice.get(os.path.basename(rel).lower())
+    if ruta is None:
+        raise FileNotFoundError(os.path.basename(rel))
+    return ruta
+
+
 def puerta(nombre, rel, esquinas, hojas):
     import cv2                                       # solo aquí: preparar archivos
-    im = np.asarray(ImageOps.exif_transpose(Image.open(os.path.join(FOTOS, rel))).convert("RGB"))
+    im = np.asarray(ImageOps.exif_transpose(Image.open(buscar_foto(rel))).convert("RGB"))
     h, w = im.shape[:2]
     origen = np.float32([[x * w, y * h] for x, y in esquinas])
     W, H = 512 * hojas, 1280
@@ -137,7 +157,7 @@ def puerta(nombre, rel, esquinas, hojas):
 
 
 def abrir(rel, caja):
-    im = ImageOps.exif_transpose(Image.open(os.path.join(FOTOS, rel))).convert("RGB")
+    im = ImageOps.exif_transpose(Image.open(buscar_foto(rel))).convert("RGB")
     w, h = im.size
     x0, y0, x1, y1 = caja
     return im.crop((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h)))
@@ -208,16 +228,24 @@ def cartel(nombre, rel, caja, alto):
     im.save(os.path.join(SALIDA, nombre + ".jpg"), quality=88)
 
 
+def hacer(funcion, nombre, *datos):
+    """Llama a la función; si su foto ya no está, avisa y deja la textura que ya existía."""
+    try:
+        funcion(nombre, *datos)
+    except FileNotFoundError as e:
+        print(f"AVISO: no se encontró la foto {e} para '{nombre}': se conserva fotos/{nombre}.jpg")
+
+
 if __name__ == "__main__":
     os.makedirs(SALIDA, exist_ok=True)
     for n, (rel, caja, color) in MATERIALES.items():
-        material(n, rel, caja, color)
+        hacer(material, n, rel, caja, color)
     for n, (rel, caja, alto) in CARTELES.items():
-        cartel(n, rel, caja, alto)
+        hacer(cartel, n, rel, caja, alto)
     for n, (cartel_base, esquinas, tam) in FONDOS_VITRINA.items():   # después de los carteles
         fondo_vitrina(n, cartel_base, esquinas, tam)
     for n, lineas in PLACAS_GENERADAS.items():
         placa_generada(n, lineas)
     for n, (rel, esquinas, hojas) in PUERTAS.items():
-        puerta(n, rel, esquinas, hojas)
+        hacer(puerta, n, rel, esquinas, hojas)
     print(len(MATERIALES), "materiales y", len(CARTELES), "carteles en", SALIDA)
