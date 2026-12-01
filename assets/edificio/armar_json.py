@@ -408,6 +408,12 @@ for nombre, x in (("promo_minsky", 4.10), ("promo_kohonen", 4.83), ("promo_brin"
     # (a la derecha de la pilastra caben justo las 3 entre ella, x = 7.17, y el marco de la puerta del
     #  Lab C, x = 9.04, a 3 cm una de otra; antes Knuth tapaba la puerta)
     izq("Placa_" + nombre, nombre, x)
+# Más plantas y bancas del pasillo (video IMG_1933, 16-40 s): macetas junto a las pilastras del muro
+# derecho y bancas largas en el izquierdo, en tramos sin puertas.
+for i, x in enumerate((19.21, 23.07, 27.77, 35.51)):
+    det(f"MacetaPasillo_{i}", "maceta", x, Z_DER - 0.35)
+izq("BancaLarga_4", "banca_larga", 29.30)
+izq("BancaLarga_5", "banca_larga", 36.30)
 izq("BancaLarga_1", "banca_larga", 5.20)
 izq("BancaLarga_2", "banca_larga", 8.45)
 # Fluorescentes del pasillo, a lo largo del eje

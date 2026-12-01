@@ -1303,3 +1303,17 @@ corregir un hueco en esa escalera.
   cambiaba los resultados del sismo). Los experimentos exportan el detalle de las semillas con
   agentes que no salen: así se encontró un armario que cerraba el único paso del cubículo 308.
 - Con 10 semillas: evacuación e incendio 500/500 evacuados, 0 atrapados.
+
+## 2026-12-01 — Claude (Claude Opus 5.5) — Correcciones con los videos del pabellón de Informática
+
+**Qué se pidió:** revertir el pabellón II (no se parecía al real) y revisar los videos del pabellón de
+Informática a 1 cuadro por segundo antes de seguir modelando.
+
+**Qué se hizo:** se revirtió el pabellón II. Se extrajeron 985 cuadros de los 96 videos del 3er piso y se
+compararon con capturas del modelo desde los mismos puntos de vista. Con eso se corrigieron: la mampara
+del ingreso (dos hojas de vidrio con marco de aluminio), las rejas de las cajas de escalera (fierro
+negro con barras), el Lab A (parlante grande colgado, ventilador sobre la tarima, carpetas al centro),
+las aulas (écran desplegado, cortinas largas, ventiladores junto a las ventanas, piso más oscuro), la
+Escalera 01 (mayólica en todas sus caras interiores, peldaños beige) y el pasillo (más macetas y bancas).
+Lección: el pabellón II se había armado solo con planos de pared y una ubicación supuesta, sin comparar
+con imágenes del lugar; por eso no se parecía. Con 10 semillas: evacuación e incendio 500/500.

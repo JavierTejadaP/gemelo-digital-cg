@@ -5456,6 +5456,66 @@
       "rumbo": 0
     },
     {
+      "nombre": "MacetaPasillo_0",
+      "tipo": "maceta",
+      "pos": [
+        19.21,
+        1.435
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "MacetaPasillo_1",
+      "tipo": "maceta",
+      "pos": [
+        23.07,
+        1.435
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "MacetaPasillo_2",
+      "tipo": "maceta",
+      "pos": [
+        27.77,
+        1.435
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "MacetaPasillo_3",
+      "tipo": "maceta",
+      "pos": [
+        35.51,
+        1.435
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "BancaLarga_4",
+      "tipo": "banca_larga",
+      "pos": [
+        29.3,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
+      "nombre": "BancaLarga_5",
+      "tipo": "banca_larga",
+      "pos": [
+        36.3,
+        -1.785
+      ],
+      "y": 0.0,
+      "rumbo": 0
+    },
+    {
       "nombre": "BancaLarga_1",
       "tipo": "banca_larga",
       "pos": [
