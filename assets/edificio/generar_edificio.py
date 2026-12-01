@@ -2,7 +2,7 @@
 Genera un modelo glTF (.glb) del edificio a partir de un JSON de medidas.
 
 Uso:  python generar_edificio.py edificio_borrador.json edificio_borrador.glb
-Requiere: pip install trimesh numpy pillow
+Requiere: pip install trimesh numpy pillow matplotlib "shapely>=2.1"
 
 Convenciones (las del curso): mano derecha, Y hacia arriba, metros.
 X = a lo largo del pasillo, Z = transversal. Cada elemento es un nodo del

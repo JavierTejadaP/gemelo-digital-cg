@@ -1331,3 +1331,19 @@ en cada semilla. El modo sin IA aceptó las órdenes de abrir con una puerta ide
 ambiguas. En la semilla 1 se comprobó el movimiento continuo en 3D hasta alcanzar la vereda.
 Las capturas de OpenGL confirmaron el cierre y la reapertura de Info 2, las rejas abiertas
 y los agentes en la escalera y en el exterior.
+
+## 2026-12-01 — Codex — Exterior y alternativas de evacuación
+
+Javier pidió revisar el enunciado, las fotos del exterior y la conexión con el pabellón
+de Ciencias Físicas y Matemáticas II. El punto 4 exige dos rutas alternativas. El panel de
+navegación calcula una ruta de menor costo y la pasarela actual termina junto al borde de la losa.
+
+Con IMG_20261130_162916 e IMG_2548 se modelaron las mesas con bancas, los cobertizos, la
+plataforma de concreto y el cartel con letras extruidas. Se regeneró el edificio y se inspeccionó
+en OpenGL. Evacuación e incendio dieron 50/50 en las diez semillas.
+
+IMG_2007 y IMG_2537 muestran la pasarela y la bajada a la galería. Los planos fotografiados del
+primer y segundo piso ayudaron a revisar la distribución. Se exportó un GLB separado con la
+pasarela, la escalera de dos tramos y la llegada a la galería. Las dimensiones son estimadas.
+Para conectar este modelo al grafo falta ubicar el paso del primer piso y registrar los umbrales
+de los dos pabellones en el mismo sistema de coordenadas.
