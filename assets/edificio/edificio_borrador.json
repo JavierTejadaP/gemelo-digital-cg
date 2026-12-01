@@ -1388,7 +1388,11 @@
           "y0": 0.0,
           "y1": 2.4,
           "tipo": "reja",
-          "diseno": true
+          "diseno": true,
+          "direccion_abierta": [
+            0,
+            1
+          ]
         },
         {
           "pos": 1.4,
@@ -1475,7 +1479,11 @@
           "y0": 0.0,
           "y1": 2.4,
           "tipo": "reja",
-          "diseno": true
+          "diseno": true,
+          "direccion_abierta": [
+            0,
+            1
+          ]
         },
         {
           "pos": 1.9,

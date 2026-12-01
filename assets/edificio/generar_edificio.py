@@ -450,7 +450,14 @@ def piezas_muro(m, zoc, hojas):
         if ab.get("hojas_vidrio"):
             hojas_vidrio(piezas, a, b, ab)
         if ab["tipo"] == "reja" and ab.get("diseno"):     # reja de fierro negro con dibujo (fotos)
-            reja_con_diseno(piezas, a, b, s0, s1, ab["y0"], ab["y1"])
+            if "direccion_abierta" in ab:
+                # La hoja sale hacia la terraza desde la bisagra y deja libre el vano completo.
+                u = (np.asarray(b) - a) / largo
+                bisagra = a + u * s0
+                canto = bisagra + np.asarray(ab["direccion_abierta"]) * (s1 - s0)
+                reja_con_diseno(piezas, bisagra, canto, 0.0, s1 - s0, ab["y0"], ab["y1"])
+            else:
+                reja_con_diseno(piezas, a, b, s0, s1, ab["y0"], ab["y1"])
         elif ab["tipo"] == "reja":                        # reja metálica (semitransparente)
             piezas["reja"].append(caja_en_muro(a, b, s0, s1, ab["y0"], ab["y1"], 0.03))
         if ab["tipo"] in ("ventana", "ventana_alta"):      # vidrio con marco de aluminio

@@ -274,7 +274,7 @@ def torre_ladrillo(con_muro_terraza):
         # un murete blanco.
         lista.append(muro("Torre_PilarLadrillo", [X_SAL, Z_TER_I], [X_SAL + 0.5, Z_TER_I]))
         lado = muro("Torre_LadoTerraza", [X_SAL + 0.5, Z_TER_I], [X_ING, Z_TER_I],
-                    [{**_ab(0.0, 1.00, "reja", 0.0, 2.40), "diseno": True},
+                    [{**_ab(0.0, 1.00, "reja", 0.0, 2.40), "diseno": True, "direccion_abierta": [0, 1]},
                      {**_ab(1.40, 1.45, "reja", 1.00, 2.40), "diseno": True}])
         lado["material"] = "parapeto"
         lista.append(lado)
@@ -999,7 +999,7 @@ muros += [muro_esc02("Escalera02_Este", [XE0, -1.875], [XE0, ZE0], 1.0),
           muro_esc02("Escalera02_Sur", [XE0, ZE0], [pisos12.X_OESTE, ZE0], 1.0),
           muro_esc02("Escalera02_Oeste", [pisos12.X_OESTE, ZE0], [pisos12.X_OESTE, -1.875], -1.0),
           muro_esc02("Escalera02_Norte", [pisos12.X_OESTE, -1.875], [XE0, -1.875], -1.0,
-                     [{**_ab(0.50, 1.00, "reja", 0.0, 2.40), "diseno": True}, _ab(1.90, 1.35, "ventana", 1.00, 2.40)])]
+                     [{**_ab(0.50, 1.00, "reja", 0.0, 2.40), "diseno": True, "direccion_abierta": [0, 1]}, _ab(1.90, 1.35, "ventana", 1.00, 2.40)])]
 vigas.append({"nombre": "Escalera02_Techo", "caja": [XE0 - T / 2, H, ZE0 - T / 2, XO, H + 0.15, -1.875 + T / 2]})
 # Caseta del ascensor (cuadrado del plano: x 585-638 px, y 822-875 px) y cobertizo del fondo
 vigas.append({"nombre": "CasetaAscensor", "caja": [X(638), 0.005, Z(875), X(585), 2.60, Z(822)]})
