@@ -52,7 +52,7 @@ struct EstadoVoz {
 
 // "" si la transcripción se puede pasar al intérprete; si no, por qué se pide repetir
 // (error, silencio o confianza baja). La usan el bucle y la prueba --probar-voz.
-std::string motivoRechazoStt(const ResultadoSTT& r);
+std::string motivoRechazoStt(const ResultadoSTT& r, float confianzaMin = CONFIANZA_STT_MIN);
 
 // La voz y la prueba con WAV usan el mismo camino. Puede pedir una aclaración sin encolar nada.
 void procesarTranscripcionVoz(EstadoOrdenes& e, const ResultadoSTT& r, OrigenOrden origen,

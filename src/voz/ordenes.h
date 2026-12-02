@@ -55,6 +55,7 @@ struct EstadoOrdenes {
     ResultadoValidacion validacion;
     std::vector<Ejecucion> ejecuciones;
     std::string respuesta;
+    std::optional<ComparacionRutas> rutas;  // última consulta para dibujar en la escena
     std::string ultimaRespuesta;       // para "repite"
     double msValidar = 0.0;            // validar (+ interpretar, si fue el de prueba)
     double msAccion = 0.0;             // latencia: desde el fin del habla (o el Enter) hasta que el motor ejecutó

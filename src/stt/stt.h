@@ -12,6 +12,9 @@ struct whisper_context;
 // las frases bien transcritas dieron 0.86-0.92 y las malas o el ruido 0.68-0.71. A revisar con
 // los voluntarios.
 const float CONFIANZA_STT_MIN = 0.8f;
+// En una aclaración se acepta un poco menos: la respuesta es corta (un lugar, "sí", "no") y whisper
+// le da menos confianza; si se oyó mal, el validador igual exige un lugar que exista.
+const float CONFIANZA_ACLARACION_MIN = 0.7f;
 
 struct ResultadoSTT {
     bool ok = false;

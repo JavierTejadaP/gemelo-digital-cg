@@ -31,13 +31,13 @@ ConfigVoz leerConfigVoz(const std::string& rutaConfig)
     return c;
 }
 
-std::string motivoRechazoStt(const ResultadoSTT& r)
+std::string motivoRechazoStt(const ResultadoSTT& r, float confianzaMin)
 {
     if (!r.ok) return r.error;
     if (r.texto.empty() || r.noHabla > NO_HABLA_MAX) return "no se escucho habla";
-    if (r.confianza < CONFIANZA_STT_MIN) {
+    if (r.confianza < confianzaMin) {
         char m[48];
-        std::snprintf(m, sizeof(m), "confianza baja: %.2f < %.2f", r.confianza, CONFIANZA_STT_MIN);
+        std::snprintf(m, sizeof(m), "confianza baja: %.2f < %.2f", r.confianza, confianzaMin);
         return m;
     }
     return "";
@@ -87,6 +87,15 @@ void responderAclaracionVoz(EstadoOrdenes& e, const std::string& respuesta, cons
         return;
     }
 
+    // Si en vez de aclarar dice una orden completa y válida ("simula un incendio..."), se toma como
+    // orden NUEVA: se olvida la aclaración pendiente y la frase sigue el camino de siempre.
+    if (breve != "si" && breve != "confirmo" && breve != "si confirmo" &&
+        validarOrdenes(interpretarPrueba(respuesta), s, g, !e.ultimaRespuesta.empty(), respuesta).ok) {
+        e.aclaracion = {};
+        enviarOrden(e, respuesta, s, g, il, cola, t, e.origen);
+        return;
+    }
+
     std::string frase = e.aclaracion.propuesta;
     if (e.aclaracion.destino) {
         frase = "ve a " + respuesta;
@@ -118,6 +127,7 @@ void procesarTranscripcionVoz(EstadoOrdenes& e, const ResultadoSTT& r, OrigenOrd
     origen.msStt = r.ms;
     std::string motivo = motivoRechazoStt(r);
     if (e.aclaracion.activa()) {
+        motivo = motivoRechazoStt(r, CONFIANZA_ACLARACION_MIN);
         if (motivo.empty()) responderAclaracionVoz(e, r.texto, s, g, il, cola, t);
         else {
             e.respuesta = "No entendi la aclaracion. Vuelve a decirla o usa el panel.";
@@ -135,6 +145,14 @@ void procesarTranscripcionVoz(EstadoOrdenes& e, const ResultadoSTT& r, OrigenOrd
                                "¿Quisiste decir «" + leida + "»? Responde sí o no.");
             return;
         }
+    }
+    // Confianza baja pero la frase ES una orden válida: no se ejecuta sola, se pide confirmar con "sí".
+    if (!motivo.empty() && r.ok && !r.texto.empty() && r.noHabla <= NO_HABLA_MAX && r.confianza >= 0.5f &&
+        validarOrdenes(interpretarPrueba(r.texto), s, g, !e.ultimaRespuesta.empty(), r.texto).ok) {
+        std::string leida = r.texto.substr(0, r.texto.find_last_not_of(" .!?") + 1);
+        pedirAclaracionVoz(e, r.texto, origen, { r.texto, false },
+                           "¿Quisiste decir «" + leida + "»? Responde sí o no.");
+        return;
     }
     if (!motivo.empty()) {
         registrarRechazoVoz(e, r.texto, motivo, origen);

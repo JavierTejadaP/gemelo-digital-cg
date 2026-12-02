@@ -226,7 +226,7 @@ static std::string responderUna(const OrdenValidada& o, const Ejecucion& e, cons
             if (lista.empty()) return "No quedan agentes en el tercer piso.";
             std::sort(lista.begin(), lista.end(), [](const Riesgo& x, const Riesgo& y) {
                 if (x.sinRuta != y.sinRuta) return x.sinRuta;
-                if (std::abs(x.humo - y.humo) > 0.05f) return x.humo > y.humo;
+                if (x.humo != y.humo) return x.humo > y.humo;
                 return x.metros > y.metros;
             });
             int sinRuta = 0;
@@ -257,30 +257,38 @@ static std::string responderUna(const OrdenValidada& o, const Ejecucion& e, cons
             if (n >= 0) o = g.nodos[n].pos;
             amb = c.entero;
         }
-        auto buscar = [&](const GrafoNav& gr, bool aEstrella) {
-            return c.entero2 >= 0 ? buscarRutaANodo(gr, o, amb, c.entero2, aEstrella) : buscarRuta(gr, o, amb, aEstrella);
+        auto buscar = [&](bool aEstrella, int evitar = -1) {
+            return c.entero2 >= 0 ? buscarRutaANodo(g, o, amb, c.entero2, aEstrella, evitar)
+                                  : buscarRuta(g, o, amb, aEstrella, evitar);
         };
         std::string desde = amb >= 0 ? g.ambientes[amb].nombre : "aqui";
-        ResultadoRuta a = buscar(g, true), dj = buscar(g, false);
+        d.rutas = ComparacionRutas{o, buscar(true), {}, -1, (float)s.tiempo};
+        ComparacionRutas& rutas = *d.rutas;
+        const ResultadoRuta& a = rutas.principal;
+        ResultadoRuta dj = buscar(false);
         if (!a.hay) return "Desde " + desde + " no hay ninguna ruta disponible.";
         std::string fin = g.nodos[a.nodos.back()].nombre;
         std::string r = f("Desde %s hasta %s: A* %.1f m (expandio %d nodos), Dijkstra %.1f m (expandio %d).", desde.c_str(),
                           fin.c_str(), a.longitud, a.expandidos, dj.longitud, dj.expandidos);
         if (!c.bandera) return r;
-        // Alternativa: sobre una COPIA del grafo se bloquea una abertura que usa la mejor ruta y se
-        // busca otra. Hacia una salida: la ÚLTIMA abertura (la puerta del edificio por la que sale;
-        // la escalera es una sola y bloquearla no deja alternativa). Hacia otro destino: la primera.
-        int quitar = -1;
+        // A otra salida: excluye el destino principal. A un destino concreto: evita la primera
+        // abertura intermedia. Es una consulta sobre el grafo, no un bloqueo en la simulación.
         bool haciaSalida = c.entero2 < 0;
-        for (int n : a.nodos)
-            if (esAbertura(g.nodos[n]) && n != c.entero2 && (haciaSalida || quitar < 0)) quitar = n;
-        if (quitar < 0) return r + " No hay ninguna abertura en el camino que evitar: no busco alternativa.";
-        GrafoNav copia = g;
-        copia.nodos[quitar].bloqueado = true;
-        ResultadoRuta alt = buscar(copia, true);
-        if (!alt.hay) return r + " No hay ruta alternativa sin pasar por " + g.nodos[quitar].nombre + ".";
-        return r + f(" Ruta alternativa sin pasar por %s: %.1f m hasta %s (%+.1f m).", g.nodos[quitar].nombre.c_str(),
-                     alt.longitud, g.nodos[alt.nodos.back()].nombre.c_str(), alt.longitud - a.longitud);
+        if (haciaSalida) rutas.evitar = a.nodos.back();
+        else {
+            auto it = std::find_if(a.nodos.begin(), a.nodos.end(), [&](int n) {
+                return n != c.entero2 && esAbertura(g.nodos[n]);
+            });
+            if (it != a.nodos.end()) rutas.evitar = *it;
+        }
+        if (rutas.evitar < 0) return r + " No hay una abertura intermedia que permita comparar una alternativa.";
+        rutas.alternativa = buscar(true, rutas.evitar);
+        const ResultadoRuta& alt = rutas.alternativa;
+        if (!alt.hay) return r + (haciaSalida ? " No hay otra salida alcanzable con los bloqueos actuales."
+                                              : " No hay ruta alternativa sin pasar por " + g.nodos[rutas.evitar].nombre + ".");
+        return r + f(" Elegi la ruta principal porque es la mas corta. Alternativa: %.1f m hasta %s (%+.1f m).",
+                     alt.longitud, g.nodos[alt.nodos.back()].nombre.c_str(), alt.longitud - a.longitud)
+                 + (haciaSalida ? " Las rutas pueden compartir tramos." : " Evita " + g.nodos[rutas.evitar].nombre + ".");
     }
     case TipoComando::Cancelar:
         return e.nota == "no habia orden de movimiento en curso" ? "No habia ninguna orden de movimiento que cancelar."

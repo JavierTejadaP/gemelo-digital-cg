@@ -90,6 +90,8 @@ static bool resolverLugar(const std::string& texto, const GrafoNav& g, const Con
 {
     std::string c = compactar(texto);
     if (c.empty()) { motivo = "falta decir el lugar"; return false; }
+    // Nombre de uso diario: el "Lab B" del piso 3 es el Laboratorio de Cómputo.
+    if (c == "laboratoriob" || c == "labb") c = "laboratoriocomputo";
     std::vector<Lugar> opciones;
     auto agregarAmbiente = [&](int a) {
         Lugar l;
@@ -394,7 +396,7 @@ static bool validarUna(const json& o, const Simulacion& s, const GrafoNav& g, Co
         else { motivo = "dato desconocido '" + dato + "'"; return false; }
     } else if (v.intencion == "comparar_rutas") {
         c = Comando{ TipoComando::CompararRutas };
-        c.entero = ctx.ambiente;  // por defecto: desde donde estará el avatar
+        c.entero = -1;          // usa la posición real del avatar al responder
         c.entero2 = -1;           // por defecto: hasta la salida más cercana
         c.bandera = bandera("alternativa", false);
         std::string notaO, notaD;

@@ -3,6 +3,7 @@
 // evacuados). Si el motor dice que algo no se pudo (Ejecucion.ok = false), la respuesta lo dice:
 // nunca se afirma una acción que no se ejecutó.
 #pragma once
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -24,6 +25,14 @@ Pronostico pronosticar(Simulacion s, GrafoNav g);  // por valor: trabaja sobre c
 // Puntos donde se mide la visibilidad: el centro de cada ambiente, en MUNDO.
 std::vector<glm::vec3> puntosVisibilidad(const GrafoNav& g);
 
+// La respuesta hablada y el dibujo usan el mismo resultado de la consulta.
+struct ComparacionRutas {
+    glm::vec3 origen{0.0f};  // sistema del piso inicial
+    ResultadoRuta principal, alternativa;
+    int evitar = -1;
+    float tiempoSimulado = 0.0f;
+};
+
 struct DatosRespuesta {
     const std::vector<OrdenValidada>* ordenes;
     const std::vector<Ejecucion>* ejecuciones;  // misma cantidad y orden que 'ordenes'
@@ -33,6 +42,7 @@ struct DatosRespuesta {
     float t;                     // tiempo real (para el parpadeo de emergencia)
     float visibilidadAntes;      // antes de la primera orden de luces de esta frase (< 0 = no hubo)
     const Pronostico* pronostico;  // si se pidió "atrapados"
+    std::optional<ComparacionRutas>& rutas;
     std::string ultimaRespuesta;   // para RepetirUltimaRespuesta
 };
 

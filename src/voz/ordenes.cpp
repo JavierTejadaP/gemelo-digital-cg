@@ -205,7 +205,7 @@ void atenderOrdenes(EstadoOrdenes& e, Simulacion& s, const GrafoNav& g, const Il
     // 3) Respuesta con el estado del motor ya actualizado.
     DatosRespuesta d{ &e.validacion.ordenes, &e.ejecuciones, necesita ? &e.simEjecutada : &s,
                       necesita ? &e.grafoEjecutado : &g, &il, t, e.visibilidadAntes,
-                      &e.pronosticoListo, e.ultimaRespuesta };
+                      &e.pronosticoListo, e.rutas, e.ultimaRespuesta };
     e.respuesta = armarRespuesta(d);
     bool soloRepetir = e.validacion.ordenes.size() == 1 &&
                        e.validacion.ordenes[0].cmd.tipo == TipoComando::RepetirUltimaRespuesta;
