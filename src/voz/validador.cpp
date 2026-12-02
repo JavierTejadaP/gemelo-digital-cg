@@ -92,6 +92,10 @@ static bool resolverLugar(const std::string& texto, const GrafoNav& g, const Con
     if (c.empty()) { motivo = "falta decir el lugar"; return false; }
     // Nombre de uso diario: el "Lab B" del piso 3 es el Laboratorio de Cómputo.
     if (c == "laboratoriob" || c == "labb") c = "laboratoriocomputo";
+    // El acceso principal del 3er piso es el saliente del ingreso (terraza junto a la Escalera 01).
+    if (c == "accesoprincipal" || c == "acceso" || c == "ingreso" || c == "ingresoprincipal" ||
+        c == "entrada" || c == "entradaprincipal")
+        c = "terrazaingreso";
     std::vector<Lugar> opciones;
     auto agregarAmbiente = [&](int a) {
         Lugar l;
@@ -427,7 +431,7 @@ static bool accionDicha(const std::string& intencion, const std::string& textoUs
         { "abrir_puerta", { "abre", "abra", "abrir", "abran", "abreme", "abres" } },
         { "bloquear_ruta", { "bloquea", "bloquear", "bloqueen", "cierra", "cierre", "cerrar", "cierren", "obstruye", "obstruir",
                              "tapa", "desbloquea", "desbloquee", "desbloquear", "libera", "libere", "liberar" } },
-        { "evacuar", { "evacua", "evacuar", "evacuen", "desaloja", "desalojar", "simula", "simular", "incendio", "fuego",
+        { "evacuar", { "evacua", "evacuar", "evacuen", "desaloja", "desalojar", "simula", "simular", "incendio", "inseno", "insendio", "incendios", "fuego",
                        "sismo", "terremoto", "temblor", "alarma" } },
         { "activar_luces", { "luz", "luces", "emergencia", "ilumina", "iluminacion" } },
     };

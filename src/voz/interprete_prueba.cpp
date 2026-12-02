@@ -121,9 +121,10 @@ static json interpretarClausula(const std::string& c, const std::string& previa)
         bool cerrar = !tiene(c, liberar);
         p["bloquear"] = cerrar;
         p["nodo"] = complemento(c, cerrar ? bloquear : liberar);
-    } else if (tiene(c, { "evacua", "desaloja", "incendio", "fuego", "sismo", "terremoto", "temblor", "alarma" })) {
+    } else if (tiene(c, { "evacua", "desaloja", "incen", "insen", "fuego", "sismo", "terremoto", "temblor", "alarma" })) {
+        // "incen"/"insen": whisper a veces oye "incendio" como "inseño" o "insendio".
         es("evacuar");
-        p["escenario"] = tiene(c, { "incendio", "fuego" }) ? "incendio"
+        p["escenario"] = tiene(c, { "incen", "insen", "fuego" }) ? "incendio"
                        : tiene(c, { "sismo", "terremoto", "temblor" }) ? "sismo" : "general";
         std::string lugar = complemento(c, { "cerca de", "junto a", " en " });
         if (!lugar.empty()) p["lugar"] = lugar;

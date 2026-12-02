@@ -39,7 +39,8 @@ ResultadoSTT STTWhisper::transcribir(const std::vector<float>& audio, bool soloD
         ? "Info 2, Info 3, Info 5, Laboratorio A, Laboratorio C, Laboratorio de Cómputo, "
           "Sala de Profesores, Dirección de Informática, Escalera 01, salida principal, pasarela."
         : "Órdenes al avatar: dirígete a Info3, al laboratorio C; verifica la salida; busca una ruta "
-          "alternativa; simula un incendio cerca de la escalera; acompaña al agente más alejado; "
+          "alternativa; se ha producido un incendio en el acceso principal; identifica a las personas "
+          "en mayor riesgo; simula un incendio cerca de la escalera; acompaña al agente más alejado; "
           "apaga las luces; detente; cancela la orden anterior.";
     if (whisper_full(ctx_, p, audio.data(), (int)audio.size()) != 0) {
         r.error = "whisper no pudo procesar el audio";
