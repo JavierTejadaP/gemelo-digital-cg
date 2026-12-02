@@ -567,7 +567,7 @@ int nodoBloqueableCercano(const GrafoNav& g, const glm::vec3& p, float radioMax)
 }
 
 // Núcleo de A*/Dijkstra. Objetivo: el nodo 'destino', o (destino < 0) la salida más cercana.
-static ResultadoRuta buscarHacia(const GrafoNav& g, const glm::vec3& origen, int ambiente, int destino, bool aEstrella)
+static ResultadoRuta buscarHacia(const GrafoNav& g, const glm::vec3& origen, int ambiente, int destino, bool aEstrella, int evitar)
 {
     ResultadoRuta r;
     if (ambiente < 0) return r;
@@ -578,7 +578,9 @@ static ResultadoRuta buscarHacia(const GrafoNav& g, const glm::vec3& origen, int
     // En Dijkstra h = 0.
     std::vector<int> salidas;
     for (int i = 0; i < N; i++)
-        if (destino >= 0 ? i == destino : g.nodos[i].tipo == TipoNodoNav::Salida) salidas.push_back(i);
+        if (i != evitar && !g.nodos[i].bloqueado && (destino >= 0 ? i == destino : g.nodos[i].tipo == TipoNodoNav::Salida))
+            salidas.push_back(i);
+    if (salidas.empty()) return r;
     auto h = [&](int n) {
         if (!aEstrella) return 0.0f;
         float minimo = INF;
@@ -599,7 +601,7 @@ static ResultadoRuta buscarHacia(const GrafoNav& g, const glm::vec3& origen, int
     float margen = MARGEN_LIBRE - 0.005f;
     if (!puntoLibre(g, {origen.x, origen.z}, margen)) margen = 0.0f;
     for (int n : amb.nodos) {
-        if (g.nodos[n].bloqueado) continue;
+        if (n == evitar || g.nodos[n].bloqueado) continue;
         if (cruzaObstaculo(g, { origen.x, origen.z }, { g.nodos[n].pos.x, g.nodos[n].pos.z }, margen))
             continue;
         float d = glm::length(g.nodos[n].pos - origen);
@@ -625,7 +627,7 @@ static ResultadoRuta buscarHacia(const GrafoNav& g, const glm::vec3& origen, int
         }
         for (const AristaNav& e : g.vecinos[n]) {
             int m = e.destino;
-            if (cerrado[m] || g.nodos[m].bloqueado) continue;
+            if (m == evitar || cerrado[m] || g.nodos[m].bloqueado) continue;
             float nuevo = costo[n] + e.peso;
             if (nuevo < costo[m]) {  // se encontró un camino más corto hasta m
                 costo[m] = nuevo;
@@ -637,14 +639,14 @@ static ResultadoRuta buscarHacia(const GrafoNav& g, const glm::vec3& origen, int
     return r;  // ninguna salida alcanzable (todas bloqueadas o aisladas)
 }
 
-ResultadoRuta buscarRuta(const GrafoNav& g, const glm::vec3& origen, int ambiente, bool aEstrella)
+ResultadoRuta buscarRuta(const GrafoNav& g, const glm::vec3& origen, int ambiente, bool aEstrella, int evitar)
 {
-    return buscarHacia(g, origen, ambiente, -1, aEstrella);
+    return buscarHacia(g, origen, ambiente, -1, aEstrella, evitar);
 }
 
-ResultadoRuta buscarRutaANodo(const GrafoNav& g, const glm::vec3& origen, int ambiente, int destino, bool aEstrella)
+ResultadoRuta buscarRutaANodo(const GrafoNav& g, const glm::vec3& origen, int ambiente, int destino, bool aEstrella, int evitar)
 {
-    return buscarHacia(g, origen, ambiente, destino, aEstrella);
+    return buscarHacia(g, origen, ambiente, destino, aEstrella, evitar);
 }
 
 int nodoRepresentativo(const GrafoNav& g, int ambiente)
