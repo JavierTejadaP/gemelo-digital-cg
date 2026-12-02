@@ -1,10 +1,10 @@
-# Informe técnico (borrador) — Gemelo digital de la Escuela de Informática (UNT)
+# Informe técnico — Gemelo digital de la Escuela de Informática (UNT)
 
 Computación Gráfica, 2026-II. Prof. Ing. José Luis Peralta Luján.
 Grupo: Tejada Paredes Javier Alexander Junior, Pesantes Huaylla Jhunior, Morales Castellanos Kytzia.
 
-> Borrador armado desde el código y los documentos del repositorio (29/11/2026). Cada número tiene
-> detrás un archivo: se cita entre paréntesis. Revisar redacción y agregar figuras (capturas de la app).
+> Cada número del informe tiene detrás un archivo del repositorio, citado entre paréntesis, y se
+> reproduce con los comandos indicados.
 
 ## 1. Problema
 
@@ -95,8 +95,8 @@ Diagrama de módulos e hilos:
 
 ## 5. Validación
 
-- Experimentos con 10 semillas (`docs/experimentos.md`): evacuación 78.3 ± 1.9 s (50/50); incendio
-  78.6 ± 2.0 s (50/50); sismo: en 4 de 10 corridas no sale nadie (el 3er piso tiene una sola vía de escape).
+- Experimentos con 10 semillas (`docs/experimentos.md`): evacuación 82.7 ± 1.8 s (50/50); incendio
+  82.9 ± 1.6 s (50/50); sismo: en 4 de 10 corridas no sale nadie (el 3er piso tiene una sola vía de escape).
 - Rendimiento: Release 145 FPS con 50 avatares (RTX 5050 Laptop, 1280×720); la simulación usa menos del
   0.5 % del presupuesto de un paso.
 - Visemas: correlación boca-energía de 0.56–0.65 con desfase de 0–10 ms; con boca fija a 4 Hz, ≈ 0.

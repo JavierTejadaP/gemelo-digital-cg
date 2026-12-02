@@ -1,4 +1,4 @@
-# Procedencia, licencias y autorizaciones de los recursos (borrador)
+# Procedencia, licencias y autorizaciones de los recursos
 
 ## Recursos 3D y texturas
 

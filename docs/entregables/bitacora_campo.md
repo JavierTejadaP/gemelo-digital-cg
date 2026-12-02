@@ -1,4 +1,4 @@
-# Bitácora de campo (borrador)
+# Bitácora de campo
 
 > Armada con lo que quedó registrado en el repositorio (`armar_json.py`, `docs/registro_ia.md`). Lo que
 > solo saben los integrantes está marcado [COMPLETAR].

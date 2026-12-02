@@ -1444,3 +1444,7 @@ Se amoblaron 17 espacios del primer piso y 13 del segundo con bancos de física 
 ## 2026-12-01 — Codex — Prueba final integradora
 
 Javier pidió preparar el informe y verificar la demostración desde la voz hasta el motor. La comparación ahora conserva los mismos recorridos para la voz y la escena, usa la posición del avatar y busca una salida distinta sin modificar el grafo. Se verificaron tres focos con la salida principal bloqueada, incluido un turno por micrófono con fallo de conexión a Ollama. Se observó reproducción, visemas y avance tras cambiar de cámara. En Release, evacuación e incendio dieron 50/50 en diez semillas cada uno. El informe técnico y experimental recoge los resultados.
+
+## 2026-12-01 — Claude Code (Claude Opus 5.5) — Aclaraciones de voz y cierre de entregables
+
+Javier probó las órdenes por micrófono y encontró que la app se quedaba esperando una aclaración. Se aceptó confianza 0.7 en las respuestas de aclaración y una orden completa durante una aclaración pasa a ser orden nueva. Con confianza baja y una orden válida se pide confirmar con sí o no. "Laboratorio B" lleva al Laboratorio de Cómputo. Las 12 frases del protocolo, escritas y sin IA, dieron el resultado esperado. También se cambió la carátula del informe por la plantilla UNT del grupo, se pasaron los entregables a Word para el Drive y se dejó a Javier un guion con lo que solo el grupo puede hacer: datos de campo, prueba con voluntarios y video.

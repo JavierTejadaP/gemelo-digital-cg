@@ -1,7 +1,7 @@
 # Experimentos de simulación y rendimiento (29/11/2026)
 
-Edificio actual: 3 pisos a 3.60 m, 101 + 60 nodos de navegación (con la rejilla de las salas con
-muebles), 3 salidas en el 1er piso (puerta principal, hall lateral y pasarela), 54 216 triángulos.
+Edificio actual: 3 pisos a 3.60 m, 1296 nodos de navegación en el 3er piso (rejilla de 0.5 m en las salas con
+muebles y nodos de acercamiento a cada puerta), 3 salidas en el 1er piso (puerta principal, hall lateral y pasarela), 104 366 triángulos.
 
 ## Cómo reproducir
 
@@ -18,16 +18,16 @@ muebles), 3 salidas en el 1er piso (puerta principal, hall lateral y pasarela), 
 - `--medir-fps S`: abre la ventana (1280×720), apaga el vsync, inicia la evacuación y guarda FPS,
   ms medio y peor cuadro de cada segundo en `pruebas/rendimiento_{debug,release}.csv`.
 
-## Resultados de la simulación (10 semillas, 50 agentes)
+## Resultados de la simulación (10 semillas, 50 agentes; corrida del 01/12/2026)
 
 | Escenario | Evacuados | Atrapados (media) | Tiempo total (s) | Tiempo medio por agente (s) | Contactos | CPU por paso |
 |---|---|---|---|---|---|---|
-| Evacuación | 50 en las 10 | 0 | 78.3 ± 1.9 | 56.0 | 128 | 62 µs |
-| Incendio | 50 en las 10 | 0 | 78.6 ± 2.0 | 56.0 | 128 | 74 µs |
-| Sismo | 0 en 4 corridas, 42–47 en 6 | 23.5 | 97.3 ± 12.4 (las 6 que salen) | 75.4 | 104 | 42 µs |
+| Evacuación | 50 en las 10 | 0 | 82.7 ± 1.8 | 60.2 | 114 | 289 µs |
+| Incendio | 50 en las 10 | 0 | 82.9 ± 1.6 | 60.2 | 113 | 285 µs |
+| Sismo | 0 en 4 corridas, 43–49 en 6 | 22.9 | 95.8 ± 3.9 (las 6 que salen) | 74.8 | 60 | 188 µs |
 
 Tiempos medidos desde la alarma. CPU por paso en Release: el presupuesto de un paso de 1/60 s es
-16 667 µs, así que la simulación usa menos del 0.5 %.
+16 667 µs, así que la simulación usa menos del 2 % (el grafo creció a 1296 nodos con la rejilla de 0.5 m).
 
 **Hallazgos**
 

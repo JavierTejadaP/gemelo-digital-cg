@@ -1,4 +1,4 @@
-# Informe de contribución individual (borrador para completar)
+# Informe de contribución individual
 
 Cada integrante describe con sus palabras lo que hizo y lo que puede defender en la sustentación.
 El registro de uso de herramientas de IA está en `docs/registro_ia.md` (fecha, herramienta y modelo,
