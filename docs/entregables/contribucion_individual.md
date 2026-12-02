@@ -11,17 +11,23 @@ qué se pidió y qué se usó).
 - Modelado del edificio a partir del plano, las mediciones y los videos; navegación y simulación.
 - Avatares (preparación, esqueleto, animaciones, skinning), voz (STT, IA, TTS) y visemas.
 - Uso de IA: Claude Code (ver `docs/registro_ia.md`); todo lo generado se revisó y se probó.
-- [COMPLETAR: qué partes explica en la sustentación, horas aproximadas]
+- En la sustentación explica el pipeline y las matemáticas (cálculo a mano de M, V, P, NDC y viewport), la navegación y la simulación, la arquitectura y la cadena de voz.
+- Trabajo en el repositorio del 13/11 al 01/12/2026 (126 commits en 10 días distintos); las horas no se registraron.
 
 ## Pesantes Huaylla Jhunior Alexander
 
-- Escaneo propio para el avatar (1.62 m). [COMPLETAR: otras tareas: mediciones, videos, pruebas de STT…]
+- Escaneo propio para el avatar (1.62 m, KIRI Engine, 28/11/2026).
+- Trabajo de campo en el pabellón: fotos y recorridos de los pisos.
+- En la sustentación explica su avatar (escaneo, limpieza y rigging), el skinning y las animaciones, la iluminación y las texturas.
 
 ## Morales Castellanos Kytzia Kysabel
 
-- Escaneo propio para el avatar (1.63 m). [COMPLETAR: otras tareas]
+- Escaneo propio para el avatar (1.63 m, KIRI Engine, 28/11/2026).
+- En la sustentación explica su avatar, el STT y el TTS con los visemas, y los experimentos y métricas.
 
 ## Historial de commits
 
-`git shortlog -sn` y `git log --author=...` muestran quién hizo cada commit (61 commits al 29/11/2026).
-[COMPLETAR: si otros integrantes trabajaron fuera del repo (fotos, mediciones, escaneos), anotarlo aquí]
+`git shortlog -sn HEAD` muestra quién hizo cada commit: 126 commits al 01/12/2026, todos desde la cuenta de
+Javier Tejada, que integró el código. El trabajo de campo quedó fuera del repositorio: 990 fotos y videos del
+pabellón tomados con dos celulares (iPhone 13 y Xiaomi Redmi Note 12) entre el 18 y el 30/11/2026, las mediciones
+con wincha del 18/11/2026 y los escaneos de los avatares (ver la bitácora de campo).
