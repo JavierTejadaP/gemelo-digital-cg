@@ -8289,6 +8289,16 @@
       ],
       "y": 0.0,
       "rumbo": -90
+    },
+    {
+      "nombre": "LonaBicentenario",
+      "tipo": "lona_bicentenario",
+      "pos": [
+        -0.095,
+        -6.592
+      ],
+      "y": 0.0,
+      "rumbo": -90
     }
   ],
   "techos": [
@@ -15210,70 +15220,80 @@
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 3.966,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 7.482,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 10.998,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 14.514,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 18.03,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 21.546,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 25.062,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 28.578,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 32.094,
               "ancho": 2.612,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             }
           ]
         },
@@ -15367,70 +15387,80 @@
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 3.966,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 7.482,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 10.998,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 14.514,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 18.03,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 21.546,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 25.062,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 28.578,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 32.094,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             }
           ]
         },
@@ -15547,70 +15577,80 @@
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 3.966,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 7.482,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 10.998,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 14.514,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 18.03,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 21.546,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 25.062,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 28.578,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 32.094,
               "ancho": 2.612,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             }
           ]
         },
@@ -15682,63 +15722,72 @@
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 3.966,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 7.482,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 10.998,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 14.514,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 18.03,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 21.546,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 25.062,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             },
             {
               "pos": 28.578,
               "ancho": 2.616,
               "y0": 1.3,
               "y1": 2.76,
-              "tipo": "ventana"
+              "tipo": "ventana",
+              "reja_exterior": true
             }
           ]
         },
@@ -17696,6 +17745,86 @@
           ],
           "y": -0.02,
           "rumbo": -90
+        },
+        {
+          "nombre": "DirectorioFacultad",
+          "tipo": "directorio_facultad",
+          "pos": [
+            -0.094,
+            -1.39
+          ],
+          "y": 0.0,
+          "rumbo": -90
+        },
+        {
+          "nombre": "IslaParque_0",
+          "tipo": "isla_parque",
+          "pos": [
+            3,
+            16.4
+          ],
+          "y": -0.112,
+          "rumbo": 0
+        },
+        {
+          "nombre": "IslaParque_1",
+          "tipo": "isla_parque",
+          "pos": [
+            16,
+            17.7
+          ],
+          "y": -0.112,
+          "rumbo": 18
+        },
+        {
+          "nombre": "IslaParque_2",
+          "tipo": "isla_parque",
+          "pos": [
+            28.2,
+            20
+          ],
+          "y": -0.112,
+          "rumbo": 36
+        },
+        {
+          "nombre": "IslaParque_3",
+          "tipo": "isla_parque",
+          "pos": [
+            55,
+            22
+          ],
+          "y": -0.112,
+          "rumbo": 54
+        },
+        {
+          "nombre": "IslaParque_4",
+          "tipo": "isla_parque",
+          "pos": [
+            68.7,
+            20.4
+          ],
+          "y": -0.112,
+          "rumbo": 72
+        },
+        {
+          "nombre": "IslaParque_5",
+          "tipo": "isla_parque",
+          "pos": [
+            10,
+            27
+          ],
+          "y": -0.112,
+          "rumbo": 90
+        },
+        {
+          "nombre": "FlorDelParterre",
+          "tipo": "arbusto_flor",
+          "pos": [
+            34.7,
+            -15.55
+          ],
+          "y": -0.065,
+          "rumbo": 0
         }
       ],
       "personas": [
@@ -18879,6 +19008,756 @@
             1.22,
             0.0
           ]
+        },
+        {
+          "nombre": "ArbolParque_0",
+          "tipo": "arbol_alto",
+          "pos": [
+            2.5,
+            16.2
+          ],
+          "y": 0.28,
+          "rumbo": 0,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbolParque_1",
+          "tipo": "arbol_ancho",
+          "pos": [
+            10.3,
+            14.7
+          ],
+          "y": -0.12,
+          "rumbo": 37,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbolParque_2",
+          "tipo": "arbol_ancho",
+          "pos": [
+            15,
+            17.6
+          ],
+          "y": 0.27,
+          "rumbo": 74,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbolParque_3",
+          "tipo": "arbol_alto",
+          "pos": [
+            21.5,
+            25.5
+          ],
+          "y": -0.12,
+          "rumbo": 111,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbolParque_4",
+          "tipo": "arbol_ancho",
+          "pos": [
+            29.1,
+            20.2
+          ],
+          "y": 0.24,
+          "rumbo": 148,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbolParque_5",
+          "tipo": "arbol_ancho",
+          "pos": [
+            35,
+            14.5
+          ],
+          "y": -0.12,
+          "rumbo": 185,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbolParque_6",
+          "tipo": "arbol_alto",
+          "pos": [
+            46,
+            15.4
+          ],
+          "y": -0.12,
+          "rumbo": 222,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbolParque_7",
+          "tipo": "arbol_ancho",
+          "pos": [
+            49,
+            27
+          ],
+          "y": -0.12,
+          "rumbo": 259,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbolParque_8",
+          "tipo": "arbol_ancho",
+          "pos": [
+            55.7,
+            22
+          ],
+          "y": 0.25,
+          "rumbo": 296,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbolParque_9",
+          "tipo": "arbol_alto",
+          "pos": [
+            64,
+            13.7
+          ],
+          "y": -0.12,
+          "rumbo": 333,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbolParque_10",
+          "tipo": "arbol_ancho",
+          "pos": [
+            69,
+            20.4
+          ],
+          "y": 0.28,
+          "rumbo": 370,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbolParque_11",
+          "tipo": "arbol_ancho",
+          "pos": [
+            75.3,
+            26
+          ],
+          "y": -0.12,
+          "rumbo": 407,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbolParque_12",
+          "tipo": "arbol_alto",
+          "pos": [
+            7,
+            27
+          ],
+          "y": 0.12,
+          "rumbo": 444,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbolParque_13",
+          "tipo": "arbol_ancho",
+          "pos": [
+            13,
+            28.2
+          ],
+          "y": 0.09,
+          "rumbo": 481,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbolParque_14",
+          "tipo": "arbol_ancho",
+          "pos": [
+            -9.8,
+            9.1
+          ],
+          "y": -0.12,
+          "rumbo": 518,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbolParque_15",
+          "tipo": "arbol_alto",
+          "pos": [
+            -11.7,
+            17.8
+          ],
+          "y": -0.12,
+          "rumbo": 555,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbolParque_16",
+          "tipo": "arbol_ancho",
+          "pos": [
+            5.2,
+            -25.8
+          ],
+          "y": -0.12,
+          "rumbo": 592,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbolParque_17",
+          "tipo": "arbol_ancho",
+          "pos": [
+            16.2,
+            -26.5
+          ],
+          "y": -0.12,
+          "rumbo": 629,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbolParque_18",
+          "tipo": "arbol_alto",
+          "pos": [
+            29,
+            -27.6
+          ],
+          "y": -0.12,
+          "rumbo": 666,
+          "huella": [
+            0.68,
+            0.68,
+            0
+          ]
+        },
+        {
+          "nombre": "EquipamientoCampus_0",
+          "tipo": "senal_informatica",
+          "pos": [
+            -2.8,
+            13.12
+          ],
+          "y": -0.115,
+          "rumbo": 0,
+          "huella": [
+            0.08,
+            0.09,
+            0
+          ]
+        },
+        {
+          "nombre": "EquipamientoCampus_1",
+          "tipo": "banca_parque",
+          "pos": [
+            3.5,
+            13.49
+          ],
+          "y": -0.115,
+          "rumbo": 0,
+          "huella": [
+            1.76,
+            0.47,
+            0
+          ]
+        },
+        {
+          "nombre": "EquipamientoCampus_2",
+          "tipo": "banca_parque",
+          "pos": [
+            20.8,
+            13.39
+          ],
+          "y": -0.115,
+          "rumbo": 0,
+          "huella": [
+            1.76,
+            0.47,
+            0
+          ]
+        },
+        {
+          "nombre": "EquipamientoCampus_3",
+          "tipo": "banca_parque",
+          "pos": [
+            34.0,
+            -13.18
+          ],
+          "y": -0.115,
+          "rumbo": 0,
+          "huella": [
+            1.76,
+            0.47,
+            0
+          ]
+        },
+        {
+          "nombre": "EquipamientoCampus_4",
+          "tipo": "jardin_redondo",
+          "pos": [
+            34.7,
+            -15.55
+          ],
+          "y": -0.115,
+          "rumbo": 0,
+          "huella": [
+            3.56,
+            3.56,
+            0
+          ]
+        },
+        {
+          "nombre": "MastilPatio_0",
+          "tipo": "mastil_patio",
+          "pos": [
+            14.8,
+            -18.2
+          ],
+          "y": -0.115,
+          "rumbo": 0,
+          "huella": [
+            0.42,
+            0.42,
+            0
+          ]
+        },
+        {
+          "nombre": "MastilPatio_1",
+          "tipo": "mastil_patio",
+          "pos": [
+            23.3,
+            -18.2
+          ],
+          "y": -0.115,
+          "rumbo": 0,
+          "huella": [
+            0.42,
+            0.42,
+            0
+          ]
+        },
+        {
+          "nombre": "MastilPatio_2",
+          "tipo": "mastil_patio",
+          "pos": [
+            30.5,
+            -18.2
+          ],
+          "y": -0.115,
+          "rumbo": 0,
+          "huella": [
+            0.42,
+            0.42,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbustoPatio_0",
+          "tipo": "arbusto_patio",
+          "pos": [
+            6.5,
+            -11.83
+          ],
+          "y": -0.115,
+          "rumbo": 0,
+          "huella": [
+            1.2,
+            1.1,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbustoPatio_1",
+          "tipo": "arbusto_patio",
+          "pos": [
+            10.6,
+            -11.99
+          ],
+          "y": -0.115,
+          "rumbo": 47,
+          "huella": [
+            1.2,
+            1.1,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbustoPatio_2",
+          "tipo": "arbusto_patio",
+          "pos": [
+            15.1,
+            -12.15
+          ],
+          "y": -0.115,
+          "rumbo": 94,
+          "huella": [
+            1.2,
+            1.1,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbustoPatio_3",
+          "tipo": "arbusto_patio",
+          "pos": [
+            19.0,
+            -11.83
+          ],
+          "y": -0.115,
+          "rumbo": 141,
+          "huella": [
+            1.2,
+            1.1,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbustoPatio_4",
+          "tipo": "arbusto_patio",
+          "pos": [
+            23.6,
+            -11.99
+          ],
+          "y": -0.115,
+          "rumbo": 188,
+          "huella": [
+            1.2,
+            1.1,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbustoPatio_5",
+          "tipo": "arbusto_patio",
+          "pos": [
+            27.7,
+            -12.15
+          ],
+          "y": -0.115,
+          "rumbo": 235,
+          "huella": [
+            1.2,
+            1.1,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbustoPatio_6",
+          "tipo": "arbusto_patio",
+          "pos": [
+            31.8,
+            -11.83
+          ],
+          "y": -0.115,
+          "rumbo": 282,
+          "huella": [
+            1.2,
+            1.1,
+            0
+          ]
+        },
+        {
+          "nombre": "ArbustoPatio_7",
+          "tipo": "arbusto_patio",
+          "pos": [
+            35.9,
+            -11.99
+          ],
+          "y": -0.115,
+          "rumbo": 329,
+          "huella": [
+            1.2,
+            1.1,
+            0
+          ]
+        },
+        {
+          "nombre": "Agave_0",
+          "tipo": "agave",
+          "pos": [
+            32.5,
+            -13.3
+          ],
+          "y": -0.115,
+          "rumbo": 0,
+          "huella": [
+            1.32,
+            1.32,
+            0
+          ]
+        },
+        {
+          "nombre": "Agave_1",
+          "tipo": "agave",
+          "pos": [
+            31.6,
+            -13.7
+          ],
+          "y": -0.115,
+          "rumbo": 47,
+          "huella": [
+            1.32,
+            1.32,
+            0
+          ]
+        },
+        {
+          "nombre": "Agave_2",
+          "tipo": "agave",
+          "pos": [
+            35.8,
+            -13.5
+          ],
+          "y": -0.115,
+          "rumbo": 94,
+          "huella": [
+            1.32,
+            1.32,
+            0
+          ]
+        },
+        {
+          "nombre": "Agave_3",
+          "tipo": "agave",
+          "pos": [
+            36.4,
+            -14.7
+          ],
+          "y": -0.115,
+          "rumbo": 141,
+          "huella": [
+            1.32,
+            1.32,
+            0
+          ]
+        },
+        {
+          "nombre": "Agave_4",
+          "tipo": "agave",
+          "pos": [
+            4.3,
+            -12.4
+          ],
+          "y": -0.115,
+          "rumbo": 188,
+          "huella": [
+            1.32,
+            1.32,
+            0
+          ]
+        },
+        {
+          "nombre": "Agave_5",
+          "tipo": "agave",
+          "pos": [
+            5.15,
+            -12.82
+          ],
+          "y": -0.115,
+          "rumbo": 235,
+          "huella": [
+            1.32,
+            1.32,
+            0
+          ]
+        },
+        {
+          "nombre": "Agave_6",
+          "tipo": "agave",
+          "pos": [
+            -2.2,
+            12.65
+          ],
+          "y": -0.115,
+          "rumbo": 282,
+          "huella": [
+            1.32,
+            1.32,
+            0
+          ]
+        },
+        {
+          "nombre": "Agave_7",
+          "tipo": "agave",
+          "pos": [
+            -1.25,
+            13.05
+          ],
+          "y": -0.115,
+          "rumbo": 329,
+          "huella": [
+            1.32,
+            1.32,
+            0
+          ]
+        },
+        {
+          "nombre": "MacizoFloral_0",
+          "tipo": "arbusto_flor",
+          "pos": [
+            -1.84,
+            14.1
+          ],
+          "y": -0.115,
+          "rumbo": 0,
+          "huella": [
+            1.2,
+            1.1,
+            0
+          ]
+        },
+        {
+          "nombre": "MacizoFloral_1",
+          "tipo": "arbusto_flor",
+          "pos": [
+            0.3,
+            13.55
+          ],
+          "y": -0.115,
+          "rumbo": 75,
+          "huella": [
+            1.2,
+            1.1,
+            0
+          ]
+        },
+        {
+          "nombre": "MacizoFloral_2",
+          "tipo": "arbusto_flor",
+          "pos": [
+            21,
+            14.2
+          ],
+          "y": -0.115,
+          "rumbo": 150,
+          "huella": [
+            1.2,
+            1.1,
+            0
+          ]
+        },
+        {
+          "nombre": "MacizoFloral_3",
+          "tipo": "arbusto_flor",
+          "pos": [
+            29.6,
+            14.1
+          ],
+          "y": -0.115,
+          "rumbo": 225,
+          "huella": [
+            1.2,
+            1.1,
+            0
+          ]
+        },
+        {
+          "nombre": "MacizoFloral_4",
+          "tipo": "arbusto_flor",
+          "pos": [
+            34.4,
+            -12.1
+          ],
+          "y": -0.115,
+          "rumbo": 300,
+          "huella": [
+            1.2,
+            1.1,
+            0
+          ]
+        },
+        {
+          "nombre": "MacizoFloral_5",
+          "tipo": "arbusto_flor",
+          "pos": [
+            9.4,
+            -13.1
+          ],
+          "y": -0.115,
+          "rumbo": 375,
+          "huella": [
+            1.2,
+            1.1,
+            0
+          ]
+        },
+        {
+          "nombre": "MacizoFloral_6",
+          "tipo": "arbusto_flor",
+          "pos": [
+            29.1,
+            -21.6
+          ],
+          "y": -0.115,
+          "rumbo": 450,
+          "huella": [
+            1.2,
+            1.1,
+            0
+          ]
         }
       ]
     }
@@ -19418,36 +20297,59 @@
     {
       "nombre": "Terreno_Pasto",
       "rect": [
-        -40.0,
-        -45.0,
-        90.0,
-        40.0
+        -40,
+        -45,
+        90,
+        40
       ],
-      "material": "pasto"
+      "material": "tierra_parque"
+    },
+    {
+      "nombre": "CespedPatio",
+      "rect": [
+        4.0,
+        -25.0,
+        37.2,
+        -11.12
+      ],
+      "material": "pasto_patio",
+      "y": -0.116
     },
     {
       "nombre": "Terreno_Vereda",
       "rect": [
-        -12.0,
-        -4.0,
-        0.0,
-        2.0
+        -15,
+        -3.85,
+        0,
+        2.1
       ],
       "material": "vereda",
       "y": -0.11,
       "paño": 0.92
     },
     {
-      "nombre": "VeredaExterior",
+      "nombre": "VeredaFrenteIzq",
       "rect": [
-        -2.85,
-        2.0,
-        3.51,
-        10.05
+        -2.68,
+        -9.59,
+        3.516,
+        -3.85
       ],
       "material": "vereda",
       "y": -0.11,
-      "paño": 0.92
+      "paño": 0.96
+    },
+    {
+      "nombre": "VeredaExterior",
+      "rect": [
+        -3.6,
+        2.1,
+        3.516,
+        11.86
+      ],
+      "material": "vereda",
+      "y": -0.11,
+      "paño": 0.94
     },
     {
       "nombre": "PlataformaMesas",
@@ -19466,12 +20368,72 @@
       "rect": [
         3.516,
         9.609,
-        48.0,
-        11.4
+        78.5,
+        11.86
       ],
       "material": "vereda",
       "y": -0.11,
       "paño": 0.96
+    },
+    {
+      "nombre": "CaminoParque",
+      "rect": [
+        -6.05,
+        11.86,
+        -3.07,
+        29.6
+      ],
+      "material": "vereda",
+      "y": -0.11,
+      "paño": 0.94
+    },
+    {
+      "nombre": "EnlaceParque",
+      "rect": [
+        -6.05,
+        5.3,
+        -3.6,
+        11.86
+      ],
+      "material": "vereda",
+      "y": -0.11,
+      "paño": 0.94
+    },
+    {
+      "nombre": "VeredaPatio",
+      "rect": [
+        3.516,
+        -11.12,
+        42.6,
+        -9.609
+      ],
+      "material": "vereda",
+      "y": -0.11,
+      "paño": 0.94
+    },
+    {
+      "nombre": "EnlacePatio",
+      "rect": [
+        37.2,
+        -28.899,
+        39.4,
+        -11.12
+      ],
+      "material": "vereda",
+      "y": -0.11,
+      "paño": 0.94
+    },
+    {
+      "nombre": "VeredaFondo",
+      "rect": [
+        77.49,
+        -7.77,
+        79.8,
+        9.609
+      ],
+      "material": "vereda",
+      "y": -0.11,
+      "paño": 0.94
     }
   ]
 }

@@ -9,6 +9,7 @@ import json
 
 import numpy as np
 
+from exterior import objetos_campus, terreno_campus
 from pabellon2_tramo import LARGO, puntos_bajada
 
 S_PX_M = 80 / 3.75   # px/m: el pasillo mide 80 px en el plano y 3.75 m con wincha (2026-11-18)
@@ -1134,6 +1135,9 @@ for nombre, (x, y, z) in puntos_ii:
 # franja (que sale hasta XB0 - 0.12): si su placa quedara en ese mismo plano habría z-fighting.
 det("LetreroEscuela", "letrero_escuela", XB0 - 0.13, 0.0, -90)
 
+# La lona del bicentenario se ve en el paño alto de ladrillo (IMG_2547).
+det("LonaBicentenario", "lona_bicentenario", X_SAL - T / 2 - 0.005, Z_TORRE + 1.47, -90)
+
 DEL_TECHO = {"fluorescente", "proyector", "ventilador_techo", "plafon", "tuberia"}
 for d_ in detalles_ + [x for p in pisos_inferiores for x in p.get("detalles", [])]:
     if d_["tipo"] in DEL_TECHO:
@@ -1178,6 +1182,15 @@ for k, z in enumerate((3.38, 6.43), 1):
                                      [1.56, 1.22, 0.0], y=-0.02))
     piso1["detalles"].append(mueble(f"CobertizoExterior_{k}", "cobertizo_exterior", 2.26, z, -90, y=-0.02))
 
+objetos_campus(piso1, mueble, T)
+
+# Los barrotes y el antepecho crema se distinguen a ras del suelo en IMG_2550 (9, 60 y 80 s).
+for muro in piso1["muros"]:
+    if muro["nombre"].startswith(("FachadaDer", "FachadaIzq")):
+        for abertura in muro["aberturas"]:
+            if abertura["tipo"] == "ventana":
+                abertura["reja_exterior"] = True
+
 datos = {
     "_aviso": "BORRADOR basado en el plano oficial de evacuación del 3er piso (UNT, SE-FM-1.2.11-c, esc. 1/100, "
               "ago. 2018). Distribución del plano; medidas convertidas con una escala PROVISIONAL "
@@ -1196,12 +1209,7 @@ datos = {
     "tarimas": tarimas + tarimas_lab_a + tarimas_lab_c + tarimas_lab_b, "mobiliario": mobiliario + secretaria + lab_computo + lab_a + lab_c + cubiculos + efin + sala_prof + muebles_detalle, "personas": personas, "vigas": vigas, "detalles": detalles_, "techos": techos,
     "pisos_inferiores": pisos_inferiores,
     "bajada": bajada, "tramo_pabellon_ii": tramo_pabellon_ii,
-    # Alrededor (vista aérea): áreas verdes y una vereda de concreto de 3 m frente al ingreso.
-    "terreno": [{"nombre": "Terreno_Pasto", "rect": [-40.0, -45.0, 90.0, 40.0], "material": "pasto"},
-                {"nombre": "Terreno_Vereda", "rect": [-12.0, -4.0, 0.0, 2.0], "material": "vereda", "y": -0.11, "paño": 0.92},
-                {"nombre": "VeredaExterior", "rect": [-2.85, 2.0, 3.51, 10.05], "material": "vereda", "y": -0.11, "paño": 0.92},
-                {"nombre": "PlataformaMesas", "rect": [0.87, 1.96, 3.49, 9.36], "material": "vereda", "y": -0.02, "paño": 0.84},
-                {"nombre": "VeredaLateral", "rect": [3.516, 9.609, 48.0, 11.40], "material": "vereda", "y": -0.11, "paño": 0.96}],
+    "terreno": terreno_campus(),
 }
 json.dump(datos, open("edificio_borrador.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 print(len(muros), "muros,", len(ambientes), "ambientes; pasillo",

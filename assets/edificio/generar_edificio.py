@@ -66,7 +66,16 @@ MATERIALES = {
     "calamina": ([0.80, 0.81, 0.82, 1.0], 0.35, None, None),  # techo metálico de la terraza
     "pasto":    ([0.33, 0.45, 0.22, 1.0], 1.0, None, None),   # áreas verdes alrededor (vista aérea)
     "cartel_grafito": ([0.09, 0.10, 0.11, 1.0], 0.80, None, None),
-    "vereda":   ([0.62, 0.60, 0.56, 1.0], 0.9, None, None),   # veredas de concreto
+    "vereda":       ([.70, .67, .62, 1], .91, "concreto", (1.6, 1.6)),
+    "tierra_parque": ([.36, .27, .17, 1.0], .99, "tierra_parque", (2.3, 2.3)),
+    "pasto_patio":   ([.27, .48, .17, 1.0], .95, "cesped_patio", (1.35, 1.35)),
+    "corteza":       ([.32, .22, .15, 1], .98, None, None),
+    "copa_oscura":   ([.085, .255, .118, 1], .92, None, None),
+    "copa_clara":    ([.29, .49, .17, 1], .88, None, None),
+    "agave_claro":   ([.50, .64, .46, 1], .76, None, None),
+    "flor_rosa":     ([.79, .12, .30, 1], .87, None, None),
+    "azul_jardin":   ([.09, .45, .72, 1], .75, None, None),
+    "piedra_patio":  ([.44, .34, .25, 1], .90, None, None),
     "madera_oscura": ([0.20, 0.12, 0.08, 1.0], 0.6, "madera_oscura", (0.8, 1.0)),  # tablas de la caseta del EFIN
     "techo":    ([0.93, 0.93, 0.91, 1.0], 0.9, None, None),  # losa del techo, pintada de blanco (videos)
     "viga_gris": ([0.74, 0.75, 0.76, 1.0], 0.8, None, None), # vigas del pasillo, gris claro (videos)
@@ -123,7 +132,7 @@ def material(nombre):
     img = Image.open(os.path.join(CARPETA_FOTOS, tex + ".jpg")) if tex else None
     normales = mapa_normales(img, RELIEVE[tex]) if tex in RELIEVE else None
     _hechos[nombre] = PBRMaterial(
-        name=nombre.replace(":", "_"), baseColorFactor=[1, 1, 1, color[3]] if img else color,
+        name=nombre.replace(":", "_"), baseColorFactor=[1.0, 1.0, 1.0, color[3]] if img else color,
         baseColorTexture=img, normalTexture=normales, roughnessFactor=rug, metallicFactor=0.0,
         alphaMode="BLEND" if color[3] < 1 else "OPAQUE", doubleSided=True)
     return _hechos[nombre]
@@ -482,6 +491,16 @@ def piezas_muro(m, zoc, hojas):
                         cortina_plisada(piezas, tela, a, b, c0, c1, ab["y0"] - 0.10, ytop, d)
                     if "cortina" in ab:                  # cenefa: franja de tela sobre la ventana
                         piezas[tela].append(caja_en_muro(a, b, s0 - 0.05, s1 + 0.05, ab["y1"] - 0.25, ytop, 0.05, d))
+            if ab.get("reja_exterior"):
+                exterior = -lado_interior(a, b) * (esp / 2 + .028)
+                n = round((s1 - s0) / .18)
+                for i in range(n + 1):
+                    x = s0 + (s1 - s0) * i / n
+                    piezas["gris_oscuro"].append(caja_en_muro(a, b, x - .009, x + .009,
+                                                              ab["y0"], ab["y1"], .022, exterior))
+                for y in (ab["y0"] + .03, (ab["y0"] + ab["y1"]) / 2, ab["y1"] - .03):
+                    piezas["gris_oscuro"].append(caja_en_muro(a, b, s0, s1, y - .009, y + .009, .022, exterior))
+                piezas["parapeto"].append(caja_en_muro(a, b, s0, s1, .06, ab["y0"], .024, exterior))
             if ab.get("rejilla"):
                 # Reja blanca de diseño geométrico (fotos 114915, 114917): barras horizontales cada
                 # ~0.33 m y verticales cortas alternadas, como ladrillos.
