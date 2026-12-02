@@ -94,3 +94,39 @@ bloque, y resuelve o descarta cada aclaración antes de pasar a la siguiente fra
 solo admite bloques completos y genera la matriz, los éxitos, los rechazos y la latencia por
 condición. La tanda completa son 72 turnos iniciales por ronda. Sustituye las horas del ejemplo
 por las que marque la PC durante la prueba.
+
+## Verificación con ventana (01/12/2026)
+
+La consulta de comparación conserva el mismo resultado para la respuesta y el dibujo.
+Desde la posición del avatar, la ruta verde es la más corta. Para una segunda salida
+se excluye el destino principal de la búsqueda. Los dos caminos pueden compartir
+tramos. Si un bloqueo posterior afecta a una ruta mostrada, se retira la comparación
+y se indica que se puede pedir de nuevo. La consulta no modifica los obstáculos.
+
+Compilar Release con VS 2022. Utilizar un WAV que diga la frase de ejemplo del
+enunciado, o hablar por el micrófono después de que aparezca «Micrófono listo».
+
+~~~powershell
+.\build\Release\gemelo.exe --ensayo-final-visual orden.wav build/ensayo-visual 3
+.\build\Release\gemelo.exe --ensayo-final-visual orden.wav build/ensayo-caida 7 --caida-ia
+.\build\Release\gemelo.exe --ensayo-final-visual --microfono build/ensayo-mic 11 --caida-ia
+~~~
+
+El ensayo abre la aplicación, activa un foco por semilla, bloquea el umbral de la puerta
+principal y envía el audio por el detector que usa el micrófono. El modo de fallo fuerza
+una consulta a un puerto local sin servicio. La salida incluye dos capturas, el WAV
+sintetizado y, al redirigir la consola, el registro de transcripción, validación,
+respuesta y métricas. El archivo de entrada se puede generar con el Piper del proyecto.
+
+| Semilla | Entrada y servicio | Foco calculado | Confianza | Fin de habla a acción | Pasos tras cambiar de cámara |
+|---|---|---|---|---|---|
+| 3 | WAV, IA disponible | Oficina de Cómputo | 0,908 | 3,14 s | 95 |
+| 7 | WAV, fallo de conexión | Secretaría | 0,908 | 4,14 s | 93 |
+| 11 | Micrófono, fallo de conexión | Laboratorio C | 0,887 | 4,15 s | 95 |
+
+Las tres pruebas pasaron con la frase del enunciado. En la tercera el micrófono
+captó el WAV reproducido por la salida de audio de Windows. La respuesta nombró el
+foco de cada corrida, enumeró los agentes en riesgo y mostró las rutas al hall lateral
+(89,4 m) y al patio del pabellón II (107,7 m). Piper reprodujo audio, el cursor avanzó
+y la apertura de la boca varió. Las capturas muestran las rutas y el cambio de cámara.
+Las pruebas con hablantes distintos y ruido sostenido siguen documentadas aparte.

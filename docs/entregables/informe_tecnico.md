@@ -1,7 +1,7 @@
 # Informe técnico (borrador) — Gemelo digital de la Escuela de Informática (UNT)
 
 Computación Gráfica, 2026-II. Prof. Ing. José Luis Peralta Luján.
-Grupo: Javier Tejada, [COMPLETAR: nombre completo de Pesantes], [COMPLETAR: nombre completo de Kytzia].
+Grupo: Tejada Paredes Javier Alexander Junior, Pesantes Huaylla Jhunior, Morales Castellanos Kytzia.
 
 > Borrador armado desde el código y los documentos del repositorio (29/11/2026). Cada número tiene
 > detrás un archivo: se cita entre paréntesis. Revisar redacción y agregar figuras (capturas de la app).

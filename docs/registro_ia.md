@@ -1440,3 +1440,7 @@ Javier priorizó las referencias de los pisos 1 y 2 y del exterior. Se revisaron
 ## 2026-12-01 — Codex — Laboratorios de los pisos 1 y 2
 
 Se amoblaron 17 espacios del primer piso y 13 del segundo con bancos de física general, térmica, óptica, microscopía, electrónica, materiales y puestos de cómputo. Cada banco tiene huella. La distribución reserva espacio para los vanos y para los puestos con estudiantes ya incorporados. Las formas de los instrumentos y la distribución son de referencia según el uso del plano. Se ajustó el acabado crema hasta el contrazócalo de los pisos bajos según las fotos del pasillo. Se revisaron cinco vistas OpenGL y se verificó 50/50 en las diez semillas de evacuación y de incendio.
+
+## 2026-12-01 — Codex — Prueba final integradora
+
+Javier pidió preparar el informe y verificar la demostración desde la voz hasta el motor. La comparación ahora conserva los mismos recorridos para la voz y la escena, usa la posición del avatar y busca una salida distinta sin modificar el grafo. Se verificaron tres focos con la salida principal bloqueada, incluido un turno por micrófono con fallo de conexión a Ollama. Se observó reproducción, visemas y avance tras cambiar de cámara. En Release, evacuación e incendio dieron 50/50 en diez semillas cada uno. El informe técnico y experimental recoge los resultados.
