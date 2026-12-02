@@ -1,7 +1,7 @@
 # Informe técnico — Gemelo digital de la Escuela de Informática (UNT)
 
 Computación Gráfica, 2026-II. Prof. Ing. José Luis Peralta Luján.
-Grupo: Tejada Paredes Javier Alexander Junior, Pesantes Huaylla Jhunior, Morales Castellanos Kytzia.
+Grupo: Tejada Paredes Javier Alexander Junior, Pesantes Huaylla Jhunior Alexander, Morales Castellanos Kytzia Kysabel.
 
 > Cada número del informe tiene detrás un archivo del repositorio, citado entre paréntesis, y se
 > reproduce con los comandos indicados.

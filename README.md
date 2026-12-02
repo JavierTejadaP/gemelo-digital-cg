@@ -2,7 +2,7 @@
 
 Gemelo digital del pabellón de Informática (UNT) en C++17 con OpenGL 4.1 Core y shaders GLSL propios
 (`shaders/`), sin motores de juego. Docente: Ing. José Luis Peralta Luján.
-Grupo: Tejada Paredes Javier Alexander Junior, Pesantes Huaylla Jhunior, Morales Castellanos Kytzia.
+Grupo: Tejada Paredes Javier Alexander Junior, Pesantes Huaylla Jhunior Alexander, Morales Castellanos Kytzia Kysabel.
 
 ## Compilar y ejecutar (Windows, PowerShell)
 

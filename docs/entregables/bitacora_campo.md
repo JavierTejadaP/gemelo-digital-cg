@@ -23,9 +23,9 @@ del recorrido por los 3 pisos y la parte trasera, y fotos de la Secretaría, las
 
 | Integrante | Estatura real | App / dispositivo | Fecha y lugar | Fotos / duración | Problemas |
 |---|---|---|---|---|---|
-| Javier Tejada | 1.72 m | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] | El OBJ traía el disco del piso; se quitó |
-| Pesantes | 1.62 m | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] | Escala y giro arbitrarios |
-| Kytzia | 1.63 m | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] | Escala arbitraria (medía 2.73 "m") |
+| Tejada Paredes Javier Alexander Junior | 1.72 m | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] | El OBJ traía el disco del piso; se quitó |
+| Pesantes Huaylla Jhunior Alexander | 1.62 m | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] | Escala y giro arbitrarios |
+| Morales Castellanos Kytzia Kysabel | 1.63 m | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] | Escala arbitraria (medía 2.73 "m") |
 | Jackeline (secretaria, con autorización) | 1.58 m (estimada) | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] | Decimate rompía las texturas; se dejó sin reducir |
 
 ## 3. Proceso de rigging (scripts propios, Blender en modo background)
