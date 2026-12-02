@@ -32,38 +32,15 @@ navegación tienen que ser propios: no se permite usar un motor como Unity, Unre
   `edificio_borrador.glb` (3 pisos y azotea, 1733 mallas, 104 366 triángulos). Los muebles se modelan una
   vez y se instancian con su M = T·R_y (`detalles.py`).
 
-Diagrama de módulos e hilos:
+![Figura 1. Módulos e hilos de la aplicación: la voz corre en otro hilo y solo entrega órdenes ya validadas a la cola de comandos.](../figuras/fig_arquitectura.png)
 
-```
- HILO DE VOZ (no bloquea el render)                 HILO PRINCIPAL (bucle de la app)
- ┌──────────────┐  audio   ┌──────────────┐         ┌───────────────────────────────────────────┐
- │ audio        │────────▶ │ stt (ISTT)   │ texto   │ entrada: teclado, mouse, paneles (ImGui)  │
- │ (miniaudio,  │          │ whisper.cpp /│──┐      └──────────────┬────────────────────────────┘
- │  turno por   │          │ prueba       │  │                     │ comandos
- │  energía)    │          └──────────────┘  ▼                     ▼
- └──────────────┘                  ┌─────────────────┐   ┌────────────────────┐
-                                   │ ia (IIA)        │   │ COLA DE COMANDOS   │◀── voz validada
-                                   │ local primero / │   │ (mutex)            │
-                                   │ Ollama → JSON   │   └─────────┬──────────┘
-                                   └────────┬────────┘             │ cada paso fijo de 1/60 s
-                                            ▼                      ▼
-                                   ┌─────────────────┐   ┌────────────────────┐   ┌──────────────┐
-                                   │ VALIDADOR       │   │ simulación         │──▶│ navegación   │
-                                   │ esquema, nombres│   │ agentes, incendio, │   │ grafo, A*,   │
-                                   │ rutas, confianza│   │ sismo, colisiones  │◀──│ Dijkstra     │
-                                   └─────────────────┘   └─────────┬──────────┘   └──────────────┘
-                                                                   │ estado          ┌───────────┐
-   ┌──────────────┐  respuesta  ┌──────────────┐                  ├────────────────▶│ métricas  │
-   │ tts (ITTS)   │◀────────────│ respuesta    │◀─────────────────┘                 │ (CSV)     │
-   │ Piper /      │  audio +    │ (datos del   │                                    └───────────┘
-   │ solo texto   │──visemas──▶ │  motor)      │       ┌──────────────────────────────────────────┐
-   └──────────────┘             └──────────────┘       │ render (a los FPS de la GPU): escena     │
-                                        │              │ (grafo, BVH), animación (skinning,        │
-                                        └─────────────▶│ visemas), luces, sombras, shaders GLSL    │
-                                                       └──────────────────────────────────────────┘
-```
+![Figura 2. El edificio descrito en datos: de las fuentes de campo al modelo 3D y al grafo de navegación.](../figuras/fig_edificio.png)
+
+![Figura 3. Recorrido de una orden por voz. La IA solo interpreta; el motor calcula y el validador decide si se ejecuta.](../figuras/fig_orden_voz.png)
 
 ## 3. Matemáticas (convenciones del curso)
+
+![Figura 4. Pipeline de transformaciones, con el nombre de cada sistema de coordenadas y la matriz que lleva de uno al siguiente.](../figuras/fig_pipeline.png)
 
 - Mano derecha, vectores columna, se multiplica por la izquierda: p_clip = P·V·M·p_local;
   p_ndc = p_clip / w_clip; luego viewport.
