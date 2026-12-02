@@ -42,21 +42,52 @@ navegación tienen que ser propios: no se permite usar un motor como Unity, Unre
 
 ![Figura 4. Pipeline de transformaciones, con el nombre de cada sistema de coordenadas y la matriz que lleva de uno al siguiente.](../figuras/fig_pipeline.png)
 
-- Mano derecha, vectores columna, se multiplica por la izquierda: p_clip = P·V·M·p_local;
-  p_ndc = p_clip / w_clip; luego viewport.
-- **Grafo de escena**: M_mundo = M_padre · M_local (`src/escena/grafo.cpp`); en cada piso M_piso = T(0, elev, 0).
-- **Cámara**: V = (matriz de la cámara)⁻¹. lookAt con f = norm(centro − ojo), r = norm(f × up), u = r × f;
-  filas r, u, −f. Inversas: T⁻¹ = T(−d), R⁻¹ = Rᵀ.
-- **Normales**: N = (M⁻¹)ᵀ. **Normal mapping**: base TBN por triángulo (regla de Cramer sobre las
-  diferencias de (u, v), Gram-Schmidt y signo w); N' = T·n.x + B·n.y + N·n.z (`docs/normal_mapping.md`).
-- **Iluminación**: Blinn-Phong con luz direccional, 16 puntuales y focal; ambiental hemisférica
-  Ka·(La + La_piso·max(−N.y, 0)); sombras del sol con mapa de profundidad de 4096² y PCF 3×3.
-- **Skinning**: P_i = M_global_i · B_i⁻¹; p' = Σ w_i P_i p (hasta 4 huesos por vértice).
-  Interpolación de keyframes con lerp y slerp escrito a mano.
-- **Visemas**: alineación por pesos con pausas ancladas a silencios reales, smoothstep entre marcas,
-  apertura × energía RMS (`docs/visemas.md`).
-- **Movimiento de agentes**: v = v_deseada·dir + K·Σ max(0, (D − d)/D)·(p_i − p_j)/d, limitada a la
-  rapidez deseada; p ← p + v·dt.
+**Pipeline.** Mano derecha, vectores columna, se multiplica por la izquierda. Un punto pasa de local a
+recorte con las tres matrices, luego a NDC al dividir entre w y al final a la ventana:
+
+$$p_{\mathrm{clip}} = P\,V\,M\,p_{\mathrm{local}} \qquad p_{\mathrm{ndc}} = \dfrac{p_{\mathrm{clip}}}{w_{\mathrm{clip}}} \qquad x_{\mathrm{v}} = \dfrac{x_{\mathrm{ndc}}+1}{2}\,W,\quad y_{\mathrm{v}} = \dfrac{y_{\mathrm{ndc}}+1}{2}\,H$$
+
+**Grafo de escena** (`src/escena/grafo.cpp`). Cada nodo hereda la matriz de su padre; cada piso solo se
+traslada en altura:
+
+$$M_{\mathrm{mundo}} = M_{\mathrm{padre}}\,M_{\mathrm{local}} \qquad M_{\mathrm{piso}} = T(0,\ h_{\mathrm{piso}},\ 0)$$
+
+**Cámara.** La matriz de vista es la inversa de la matriz de la cámara. Con lookAt, la base de la cámara
+sale de la posición del ojo e, el centro c y el vector up; sus filas son r, u y −f:
+
+$$f = \dfrac{c-e}{\Vert c-e \Vert} \qquad r = \dfrac{f \times up}{\Vert f \times up \Vert} \qquad u = r \times f \qquad V = C^{-1}$$
+
+$$T^{-1} = T(-d) \qquad R^{-1} = R^{T} \qquad (A\,B\,C)^{-1} = C^{-1}\,B^{-1}\,A^{-1}$$
+
+**Normales y normal mapping** (`docs/normal_mapping.md`). Las normales se transforman con la inversa
+transpuesta; con normal mapping, la normal leída de la textura se lleva al mundo con la base TBN de cada
+triángulo (regla de Cramer sobre las diferencias de (u, v) y Gram-Schmidt):
+
+$$N_{\mathrm{mundo}} = (M^{-1})^{T}\,N \qquad N' = T\,n_x + B\,n_y + N\,n_z$$
+
+**Iluminación** (`shaders/iluminacion.frag`). Blinn-Phong por fragmento con luz direccional, 16 puntuales
+y una focal; sombras del sol con mapa de profundidad de 4096² y PCF 3×3:
+
+$$I = K_a L_a + \sum_{l} \left[ K_d L_d \max(N \cdot L,\ 0) + K_s L_s \max(N \cdot H,\ 0)^{s} \right] a_l\, f_l \qquad H = \dfrac{L+V}{\Vert L+V \Vert} \qquad a = \dfrac{1}{k_c + k_l\, d + k_q\, d^{2}}$$
+
+**Skinning.** Cada vértice se mueve con hasta 4 huesos; P_i lleva del sistema de la malla al del hueso
+animado. Entre keyframes se interpola con lerp y con slerp, escrito a mano:
+
+$$P_i = M^{\mathrm{global}}_i\, B_i^{-1} \qquad p' = \sum_{i=1}^{4} w_i\, P_i\, p \qquad \sum_{i} w_i = 1$$
+
+$$\mathrm{slerp}(q_0, q_1, t) = \dfrac{\sin((1-t)\,\theta)}{\sin\theta}\, q_0 + \dfrac{\sin(t\,\theta)}{\sin\theta}\, q_1 \qquad \cos\theta = q_0 \cdot q_1$$
+
+**Visemas** (`docs/visemas.md`). Alineación por pesos con pausas ancladas a silencios reales, smoothstep
+entre marcas y apertura de la boca multiplicada por la energía RMS del audio.
+
+**Movimiento de agentes.** Cada agente va hacia su siguiente nodo y se separa de los vecinos cercanos
+(D = distancia de separación); la velocidad se limita a la rapidez deseada y se integra con paso fijo:
+
+$$v_i = v_d\,\hat{d}_i + K \sum_{j} \max\left(0,\ \dfrac{D - d_{ij}}{D}\right) \dfrac{p_i - p_j}{d_{ij}} \qquad p_i \leftarrow p_i + v_i\,\Delta t, \quad \Delta t = \dfrac{1}{60}\ \mathrm{s}$$
+
+**Búsqueda de rutas.** A* ordena por f(n); Dijkstra es el mismo algoritmo con h = 0:
+
+$$f(n) = g(n) + h(n) \qquad h(n) = \Vert p_n - p_{\mathrm{salida}} \Vert$$
 
 ## 4. Algoritmos
 
@@ -75,7 +106,7 @@ navegación tienen que ser propios: no se permite usar un motor como Unity, Unre
 - Experimentos con 10 semillas (`docs/experimentos.md`): evacuación 82.7 ± 1.8 s (50/50); incendio
   82.9 ± 1.6 s (50/50); sismo: en 4 de 10 corridas no sale nadie (el 3er piso tiene una sola vía de escape).
 - Rendimiento: Release 145 FPS con 50 avatares (RTX 5050 Laptop, 1280×720); la simulación usa menos del
-  0.5 % del presupuesto de un paso.
+  2 % del presupuesto de un paso.
 - Visemas: correlación boca-energía de 0.56–0.65 con desfase de 0–10 ms; con boca fija a 4 Hz, ≈ 0.
 - Ensayo de la prueba final (`docs/ensayo_prueba_final.md`): la orden de ejemplo del enunciado se
   ejecuta en 1.3 s desde el fin del habla, con la IA conectada o desconectada.
