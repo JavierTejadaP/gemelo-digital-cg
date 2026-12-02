@@ -1,5 +1,47 @@
 ﻿# Gemelo digital - Computación Gráfica UNT 2026-II
 
+Gemelo digital del pabellón de Informática (UNT) en C++17 con OpenGL 4.1 Core y shaders GLSL propios
+(`shaders/`), sin motores de juego. Docente: Ing. José Luis Peralta Luján.
+Grupo: Tejada Paredes Javier Alexander Junior, Pesantes Huaylla Jhunior, Morales Castellanos Kytzia.
+
+## Compilar y ejecutar (Windows, PowerShell)
+
+Requisitos: Visual Studio 2022 (con C++ y su vcpkg), Git LFS, GPU con OpenGL 4.1 o superior.
+
+```powershell
+git lfs install; git clone https://github.com/JavierTejadaP/gemelo-digital-cg.git; cd gemelo-digital-cg
+$env:VCPKG_ROOT = "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\vcpkg"
+$cmake = "C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
+& $cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+& $cmake --build build --config Release
+.\build\Release\gemelo.exe
+```
+
+Las dependencias (glfw3, glad, glm, assimp, imgui, nlohmann-json, miniaudio, stb, whisper.cpp) las
+instala vcpkg desde `vcpkg.json`. Qué es cada una, por qué se usa y su licencia: `docs/dependencias.md`.
+
+**Voz e IA (opcionales).** La app funciona sin internet ni IA (intérprete local de prueba). Para la voz:
+copiar `config_local.ejemplo.json` a `config_local.json` y poner las rutas del modelo de whisper
+(`ggml-base.bin`), de `piper.exe` y de la voz `es_MX-ald-medium` (carpeta `modelos_ia/`). Para la IA:
+instalar Ollama y `ollama pull qwen2.5:3b`.
+
+**Pruebas reproducibles (sin ventana):**
+
+| Comando | Qué hace |
+|---|---|
+| `gemelo.exe --experimentos 10` | evacuación, incendio y sismo con 10 semillas → `pruebas/experimentos_resumen.csv` |
+| `gemelo.exe --medir-fps 90` | FPS con 50 agentes → `pruebas/rendimiento_*.csv` |
+| `gemelo.exe --probar-ordenes --sin-ia frases.txt` | pasa cada frase por intérprete, validador y motor |
+| `gemelo.exe --ensayo-final 3` | ensayo de la prueba final integradora → `pruebas/ensayo_final.csv` |
+| `python pruebas/prueba_stt.py frases` | protocolo de 12 frases para la prueba de voz con voluntarios |
+
+Controles: C cambia de cámara, P alterna perspectiva/ortográfica, B bloquea la puerta más cercana,
+V habla al avatar. El panel (ImGui) tiene las pestañas Cámara, Simulación, Órdenes, Navegación,
+Iluminación y Avatar.
+
+Documentos del proyecto: `docs/entregables/` (informes técnico y experimental, bitácora, licencias,
+contribución) y `docs/registro_ia.md` (registro de uso de IA).
+
 ## Modelo del edificio: BORRADOR
 
 `assets/edificio/edificio_borrador.glb` (piso 3 de la Escuela de Informática UNT) es un
