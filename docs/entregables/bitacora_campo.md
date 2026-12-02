@@ -19,10 +19,10 @@ Fuentes de la distribución: plano oficial de evacuación del 3er piso (UNT SE-F
 del recorrido por los 3 pisos y la parte trasera, y fotos de la Secretaría, las puertas y las chapas
 (carpeta `InformaticaPabellon`, 990 archivos). Según sus metadatos se tomaron con dos celulares:
 
-| Celular | Fotos | Videos | Fechas |
+| Celular (de quién) | Fotos | Videos | Fechas |
 |---|---|---|---|
-| iPhone 13 | 455 | 221 (36.6 min en total) | 27/11/2026 y 30/11/2026 |
-| Xiaomi Redmi Note 12 (2303ERA42L) | 248 | — | 24, 25, 26, 27 y 30/11/2026 |
+| iPhone 13 (Pesantes Huaylla Jhunior Alexander) | 455 | 221 (36.6 min en total) | 27/11/2026 y 30/11/2026 |
+| Xiaomi Redmi Note 12, 2303ERA42L (Tejada Paredes Javier Alexander Junior) | 248 | — | 24, 25, 26, 27 y 30/11/2026 |
 | Fotos enviadas por WhatsApp (sin metadatos) | 56 | 5 | 18/11/2026 (día de las mediciones con wincha) |
 
 Los videos recorren los 3 pisos, la parte trasera y el exterior; de ellos se sacó 1 cuadro por segundo para
