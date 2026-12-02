@@ -864,6 +864,17 @@ static int ensayoFinal(unsigned semilla)
     return 0;
 }
 
+// Ensayo con ventana. Se sustituye la fuente del turno por un WAV reproducible; el bucle, la
+// simulación, el trabajador STT, la voz de salida y el dibujo son los de la aplicación.
+struct EnsayoVisual {
+    std::vector<float> audio;
+    std::string carpeta;
+    int fase = 0, obstaculo = -1, resultado = 1;
+    long pasosConsulta = 0, pasosCambioCamara = 0;
+    float aperturaMin = 1.0f, aperturaMax = 0.0f;
+    double inicio = 0.0;
+};
+
 int main(int argc, char** argv)
 {
     bool sinIA = argc > 2 && std::string(argv[2]) == "--sin-ia";  // compara con el intérprete de prueba
@@ -880,6 +891,19 @@ int main(int argc, char** argv)
     if (argc > 3 && std::string(argv[1]) == "--captura") {
         capVistas = leerVistasCaptura(argv[2]);
         capCarpeta = argv[3];
+    }
+    EnsayoVisual ensayo;
+    const bool ensayarVisual = argc > 1 && std::string(argv[1]) == "--ensayo-final-visual";
+    const bool ensayarCaida = ensayarVisual && argc > 5 && std::string(argv[5]) == "--caida-ia";
+    const bool ensayarMicrofono = ensayarVisual && argc > 2 && std::string(argv[2]) == "--microfono";
+    if (ensayarVisual) {
+        std::string error;
+        if (argc < 4 || (!ensayarMicrofono && (!leerWav16k(argv[2], ensayo.audio, error) || ensayo.audio.empty()))) {
+            std::cerr << "Uso: --ensayo-final-visual orden.wav|--microfono carpeta [semilla] [--caida-ia] " << error << "\n";
+            return 1;
+        }
+        ensayo.carpeta = argv[3];
+        std::filesystem::create_directories(ensayo.carpeta);
     }
     size_t capIndice = 0;
     // --medir-fps segundos: sin vsync, inicia la evacuación y guarda FPS cada 1 s en
@@ -1054,17 +1078,21 @@ int main(int argc, char** argv)
     ConfigIA configIA = leerConfigIA(RUTA_CONFIG);
     std::unique_ptr<IAOllama> ia;
     if (!configIA.modelo.empty()) ia = std::make_unique<IAOllama>(configIA.url, configIA.modelo, configIA.timeoutSeg);
+    if (ensayarCaida)
+        ia = std::make_unique<IAOllama>("http://127.0.0.1:9", configIA.modelo, 2);
     EstadoOrdenes ordenes;
     ordenes.rutaCSV = std::string(RUTA_PRUEBAS) + "ordenes.csv";
+    if (ensayarVisual) ordenes.rutaCSV.clear();
     ordenes.ia = ia.get();
-    if (ia) {  // cargar el modelo en la GPU en otro hilo: la ventana abre ya
+    if (ia && !ensayarCaida) {  // cargar el modelo en la GPU en otro hilo: la ventana abre ya
         IAOllama* p = ia.get();
         ordenes.cargaIA = std::async(std::launch::async, [p]() { return p->precalentar(); });
         ordenes.estadoIA = "cargando " + configIA.modelo + " en Ollama...";
     }
     // Voz: micrófono + whisper (STT) + Piper (TTS). Sin modelos o sin micrófono, sigue por texto.
     EstadoVoz voz;
-    iniciarVoz(voz, leerConfigVoz(RUTA_CONFIG), RUTA_PRIVADOS);
+    iniciarVoz(voz, leerConfigVoz(RUTA_CONFIG), ensayarVisual ? ensayo.carpeta + "/" : RUTA_PRIVADOS);
+    if (ensayarVisual && !ensayarMicrofono) cerrarMicrofono(voz.mic);  // una sola fuente de muestras
     std::cout << "Voz: STT " << voz.estadoStt << " | TTS " << voz.estadoTts << std::endl;
     Animador animPrincipal;             // avatar principal (el que recibe las órdenes)
     float rumboPrincipal = 0.0f;
@@ -1254,6 +1282,17 @@ int main(int argc, char** argv)
                << " | ventana 1280x720 | build " << build << "\n";
         csvFps << "t_s,fps,ms_medio,ms_peor,agentes_en_piso,triangulos_edificio\n";
         tInicioMedicion = glfwGetTime();
+    }
+    if (ensayarVisual) {
+        ensayo.inicio = glfwGetTime();
+        // La salida que queda a menos distancia al iniciar se bloquea en su umbral de planta baja.
+        ensayo.obstaculo = nodoBloqueableCercano(grafoNav, {0.0f, -grafoNav.elevacion, 0.0f}, 0.25f);
+        unsigned semilla = argc > 4 ? (unsigned)std::atoi(argv[4]) : 3;
+        colaComandos.encolar(cmdReiniciar(50, semilla));
+        camara.posLibre = {45.0f, 21.0f, -30.0f};
+        camara.fLibre = glm::normalize(glm::vec3(18.0f, 3.0f, 0.0f) - camara.posLibre);
+        camara.uLibre = glm::normalize(glm::cross(glm::cross(camara.fLibre, {0, 1, 0}), camara.fLibre));
+        camara.fovY = 58.0f;
     }
     glm::vec2 teclasPersonajePrevias(0.0f);
     while (!glfwWindowShouldClose(ventana)) {
@@ -1474,6 +1513,7 @@ int main(int argc, char** argv)
         // ---- Simulación: paso fijo de 1/60 s, independiente de los FPS del render ----
         // Recibe el tiempo real de este cuadro; aplica los comandos encolados y avanza 0, 1 o
         // varios pasos según lo acumulado. El render de abajo solo DIBUJA el estado resultante.
+        double tiempoAntes = sim.tiempo;
         leerTecladoPersonaje(ventana, teclasPersonajePrevias);
         actualizarSimulacion(sim, grafoNav, colaComandos, dt);
         animarPuertas(edificio, bvh, grafoNav, hojasPuertas, dt);
@@ -1487,6 +1527,39 @@ int main(int argc, char** argv)
         // Boca del que habla: el reloj es el CURSOR del audio (lo que ya sonó), no el reloj del cuadro.
         FormaBoca bocaVoz;
         if (sonando(voz.altavoz)) bocaVoz = bocaEn(voz.pista, segundosReproducidos(voz.altavoz), voz.sincronizarLabios);
+        if (ensayarVisual) {
+            if (ensayo.fase == 0 && voz.sttListo && ensayo.obstaculo >= 0) {
+                colaComandos.encolar(cmdIniciarIncendio(-1, 45.0f, 0.5f));
+                colaComandos.encolar(cmdBloquearAbertura(ensayo.obstaculo, true));
+                ensayo.fase = 1;
+            } else if (ensayo.fase == 1 && sim.alarma && grafoNav.nodos[ensayo.obstaculo].bloqueado &&
+                       sim.tiempo - sim.tAlarma >= 2.0) {
+                ordenes.iaSoloSiHaceFalta = !ensayarCaida;
+                ensayo.pasosConsulta = sim.pasos;
+                if (ensayarMicrofono) {
+                    pulsarParaHablar(voz);
+                    std::cout << "Microfono listo; espera la calibracion y di la orden." << std::endl;
+                } else {
+                    std::vector<float> muestras(FRECUENCIA_MIC / 2, 0.0f);
+                    muestras.insert(muestras.end(), ensayo.audio.begin(), ensayo.audio.end());
+                    muestras.resize(muestras.size() + FRECUENCIA_MIC + 160, 0.0f);
+                    escuchar(voz.mic);
+                    for (size_t i = 0; i + 160 <= muestras.size(); i += 160)
+                        procesarBloque(voz.mic, &muestras[i], 160);
+                    std::cout << "Detector de turno: " << nombreEstadoMicro(voz.mic.estado) << "\n";
+                }
+                ensayo.fase = 2;
+            }
+            if (ensayo.fase >= 2 && sonando(voz.altavoz)) {
+                ensayo.aperturaMin = std::min(ensayo.aperturaMin, bocaVoz.apertura);
+                ensayo.aperturaMax = std::max(ensayo.aperturaMax, bocaVoz.apertura);
+            }
+            if (t - ensayo.inicio > 60.0 || (ensayo.fase >= 2 && ordenes.nRespuestas > 0 && !ordenes.validacion.ok)) {
+                std::cerr << "Ensayo visual incompleto. STT: " << voz.estadoStt << "; TTS: " << voz.estadoTts
+                          << "; respuesta: " << ordenes.respuesta << "\n";
+                glfwSetWindowShouldClose(ventana, 1);
+            }
+        }
 
         // ---- Animación de los avatares (sigue al tiempo SIMULADO: se congela en pausa, va x4 a x4) ----
         avataresCuadro.clear();
@@ -1602,7 +1675,19 @@ int main(int argc, char** argv)
                 avataresCuadro.push_back(std::move(ad));
             }
         }
+        if (sim.tiempo < tiempoAntes) ordenes.rutas.reset();
         if (sim.cambioBloqueos) {  // se aplicó un bloqueo: la ruta del panel también cambia
+            if (ordenes.rutas) {
+                const ComparacionRutas& rutas = *ordenes.rutas;
+                auto bloqueada = [&](const ResultadoRuta& r) {
+                    return std::any_of(r.nodos.begin(), r.nodos.end(),
+                                       [&](int n) { return grafoNav.nodos[n].bloqueado; });
+                };
+                if (bloqueada(rutas.principal) || bloqueada(rutas.alternativa)) {
+                    ordenes.rutas.reset();
+                    nav.mensaje = "La ultima ruta consultada cambio por un bloqueo. Vuelve a comparar las rutas.";
+                }
+            }
             nav.recalcular = true;
             sim.cambioBloqueos = false;
         }
@@ -1632,7 +1717,8 @@ int main(int argc, char** argv)
         ImGui::SetNextWindowSize(ImVec2(520.0f, ImGui::GetIO().DisplaySize.y - 20.0f), ImGuiCond_FirstUseEver);
         bool panelAbierto = ImGui::Begin("Panel");   // false si la ventana está plegada
         bool pestanas = panelAbierto && ImGui::BeginTabBar("pestanas", ImGuiTabBarFlags_FittingPolicyScroll);
-        if (pestanas && ImGui::BeginTabItem("Camara")) {
+        ImGuiTabItemFlags verCamara = ensayarVisual && ensayo.fase == 3 ? ImGuiTabItemFlags_SetSelected : 0;
+        if (pestanas && ImGui::BeginTabItem("Camara", nullptr, verCamara)) {
             if (dibujarInspector(inspector, camara, modoGizmo, trSel, nombreSel, nombresCubos, modelos, N_CUBOS,
                                  edificio, ocu, V, P, ancho, alto))
                 cambioCamara = true;
@@ -1657,7 +1743,22 @@ int main(int argc, char** argv)
             dibujarPanelOrdenes(ordenes, voz, sim, grafoNav, iluminacion, colaComandos, (float)t);
             ImGui::EndTabItem();
         }
-        if (pestanas && ImGui::BeginTabItem("Navegacion")) {
+        ImGuiTabItemFlags verRutas = ensayarVisual && ensayo.fase == 2 ? ImGuiTabItemFlags_SetSelected : 0;
+        if (pestanas && ImGui::BeginTabItem("Navegacion", nullptr, verRutas)) {
+            if (ordenes.rutas) {
+                const ComparacionRutas& rutas = *ordenes.rutas;
+                ImGui::Text("Ultima comparacion (t = %.1f s)", rutas.tiempoSimulado);
+                auto mostrarRuta = [&](const char* nombre, const ResultadoRuta& r) {
+                    if (r.hay) ImGui::TextWrapped("%s %.1f m a %s", nombre, r.longitud,
+                                                   grafoNav.nodos[r.nodos.back()].nombre.c_str());
+                };
+                mostrarRuta("Principal (verde):", rutas.principal);
+                mostrarRuta("Alternativa (naranja):", rutas.alternativa);
+                if (!rutas.principal.hay) ImGui::TextUnformatted("Sin ruta desde el origen consultado.");
+                else if (rutas.evitar >= 0 && !rutas.alternativa.hay) ImGui::TextUnformatted("Sin alternativa.");
+                if (ImGui::SmallButton("Ocultar la ultima comparacion")) ordenes.rutas.reset();
+                ImGui::Separator();
+            }
             dibujarPanelNavegacion(nav, grafoNav, colaComandos);
             ImGui::EndTabItem();
         }
@@ -2104,15 +2205,22 @@ int main(int argc, char** argv)
                     agregarVertice(puntosNav, pisoAMundo(grafoNav, n.pos) + alzar, c);
                 }
             }
-            // Ruta de A*: origen -> nodos -> salida (verde).
-            if (nav.hayOrigen && nav.aEstrella.hay) {
-                glm::vec3 anterior = pisoAMundo(grafoNav, nav.origen) + 2.0f * alzar;
-                for (int n : nav.aEstrella.nodos) {
-                    glm::vec3 p = pisoAMundo(grafoNav, grafoNav.nodos[n].pos) + 2.0f * alzar;
-                    agregarVertice(lineasNav, anterior, {0.1f, 1.0f, 0.3f});
-                    agregarVertice(lineasNav, p, {0.1f, 1.0f, 0.3f});
+            auto agregarRuta = [&](const ResultadoRuta& ruta, glm::vec3 origen, glm::vec3 color, float altura) {
+                if (!ruta.hay) return;
+                glm::vec3 anterior = pisoAMundo(grafoNav, origen) + altura * alzar;
+                for (int n : ruta.nodos) {
+                    glm::vec3 p = pisoAMundo(grafoNav, grafoNav.nodos[n].pos) + altura * alzar;
+                    agregarVertice(lineasNav, anterior, color);
+                    agregarVertice(lineasNav, p, color);
                     anterior = p;
                 }
+            };
+            if (ordenes.rutas) {
+                const ComparacionRutas& rutas = *ordenes.rutas;
+                agregarRuta(rutas.alternativa, rutas.origen, {1.0f, 0.55f, 0.1f}, 1.0f);
+                agregarRuta(rutas.principal, rutas.origen, {0.1f, 1.0f, 0.3f}, 2.0f);
+            } else if (nav.hayOrigen) {
+                agregarRuta(nav.aEstrella, nav.origen, {0.1f, 1.0f, 0.3f}, 2.0f);
             }
             // Ruta del avatar principal (cian): de donde está a los puntos que le faltan.
             const AvatarPrincipal& av = sim.avatar;
@@ -2169,6 +2277,41 @@ int main(int argc, char** argv)
 
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+        if (ensayarVisual && ordenes.rutas && voz.pista.marcas.size() > 1 && sonando(voz.altavoz)) {
+            const auto& rutas = *ordenes.rutas;
+            if (ensayo.fase == 2 && rutas.principal.hay && rutas.alternativa.hay &&
+                guardarCapturaPNG(ensayo.carpeta + "/rutas.png", ancho, alto)) {
+                ensayo.pasosCambioCamara = sim.pasos;
+                camara.tipo = TipoCamara::Inspeccion;
+                glm::vec3 avatarMundo = pisoAMundo(grafoNav, {sim.avatar.pos.x, 0.0f, sim.avatar.pos.y});
+                camara.ojoInspeccion = avatarMundo + glm::vec3(0.0f, 1.58f, 1.5f);
+                camara.centroInspeccion = avatarMundo + glm::vec3(0.0f, 1.46f, 0.0f);
+                ensayo.fase = 3;
+            } else if (ensayo.fase == 3 && segundosReproducidos(voz.altavoz) > 1.5f &&
+                       ensayo.aperturaMax - ensayo.aperturaMin > 0.1f) {
+                const ResumenMetricas m = calcularMetricas(sim, grafoNav);
+                bool ok = avatar.cargado && bocas[0].nodo >= 0 && sim.pasos > ensayo.pasosCambioCamara &&
+                          rutas.principal.nodos.back() != rutas.alternativa.nodos.back() &&
+                          grafoNav.nodos[ensayo.obstaculo].bloqueado &&
+                          ordenes.respuesta.find(m.foco) != std::string::npos &&
+                          (!ensayarCaida || (ordenes.interprete == "prueba" && !ordenes.motivoRespaldo.empty()));
+                ok = guardarCapturaPNG(ensayo.carpeta + "/avatar.png", ancho, alto) && ok;
+                std::cout << "Ensayo visual " << (ok ? "OK" : "FALLO") << "\n"
+                          << "Foco: " << m.foco << "; obstaculo: " << grafoNav.nodos[ensayo.obstaculo].nombre << "\n"
+                          << "STT: " << voz.ultimo.texto << " (confianza " << voz.ultimo.confianza << ")\n"
+                          << "Interprete: " << ordenes.interprete << "; respaldo: " << ordenes.motivoRespaldo << "\n"
+                          << "Validada: " << ordenes.validacion.ok << "; fin de habla a accion: "
+                          << ordenes.msAccion << " ms\nRespuesta: " << ordenes.respuesta << "\n"
+                          << "Visemas: " << voz.pista.marcas.size() << "; apertura observada " << ensayo.aperturaMin
+                          << " a " << ensayo.aperturaMax << "; pasos desde la consulta: "
+                          << sim.pasos - ensayo.pasosConsulta << "; pasos tras cambiar de camara: "
+                          << sim.pasos - ensayo.pasosCambioCamara << "\n"
+                          << "Evacuados: " << m.evacuados << "; sin ruta: " << m.sinRuta
+                          << "; tiempo simulado: " << sim.tiempo << " s\n";
+                ensayo.resultado = ok ? 0 : 1;
+                glfwSetWindowShouldClose(ventana, 1);
+            }
+        }
 
         glfwSwapBuffers(ventana);
         glfwPollEvents();
@@ -2198,5 +2341,5 @@ int main(int argc, char** argv)
     glDeleteProgram(programa);
     glfwDestroyWindow(ventana);
     glfwTerminate();
-    return 0;
+    return ensayarVisual ? ensayo.resultado : 0;
 }
